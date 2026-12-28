@@ -577,7 +577,10 @@ local function mount(node, parent)
 		end
 	end
 	for _, child in node.children or {} do
-		mount(child, instance)
+		-- The simulated runs always play the test block. blocks.test checks the real ones.
+		if node.name ~= "Blocks" or child.name == "Placeholder" then
+			mount(child, instance)
+		end
 	end
 	instance.Parent = parent
 	return instance

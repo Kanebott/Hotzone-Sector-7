@@ -21,7 +21,7 @@ The server decides everything. The client shows state and sends requests.
   then rolls spread and damage. `Hit` does the geometry on plain positions.
 - Mutants are data on the server, not models. `MutantCodec` sends them to nearby players; the client draws pooled
   models from `Models/MutantRigs` and animates them in `Models/MutantPoses`.
-- Everything audible goes through `NoiseService.emit(position, metres)`. Blinders follow only that; packs react to it too.
+- Everything audible goes through `NoiseService.emit(position, metres)`. Blind Ones follow only that; packs react to it too.
 - The director (`Logic/Director` and `direct()` in `MutantService`) decides how many mutants there are. Tuning: `Config/Mutants`.
 - Rookie ammo is `bound`. Magazines count free and real rounds apart, so free rounds never become real ones.
 - Weapon models (`WeaponModels`), creature bodies and all sounds are stand-ins made from built-in parts and files.

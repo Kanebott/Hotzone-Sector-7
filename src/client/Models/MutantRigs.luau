@@ -20,13 +20,13 @@ local function bone(name: string, parent: string?, x: number, y: number, z: numb
 	return { name = name, bone = { parent = parent, at = v(x, y, z) } }
 end
 
--- Blinder: hunched, starved, arms down to the ground, no eyes, a split mouth and large ears.
+-- Blind One: hunched, starved, arms down to the ground, no eyes, a split mouth and large ears.
 local SKIN = rgb(150, 126, 112)
 local SKIN_DARK = rgb(104, 82, 74)
 local RAW = rgb(122, 48, 44)
 local TOOTH = rgb(206, 196, 168)
 
-local blinder: Rig = {
+local blindOne: Rig = {
 	bones = {
 		bone("hips", nil, 0, 2.7, 0.35),
 		bone("chest", "hips", 0, 0.9, -0.45),
@@ -194,5 +194,5 @@ local hunter: Rig = {
 	pieces = hunterPieces,
 }
 
-local Rigs: { [string]: Rig } = { Blinder = blinder, Burrower = burrower, PackHunter = hunter }
+local Rigs: { [string]: Rig } = { BlindOne = blindOne, Burrower = burrower, PackHunter = hunter }
 return Rigs

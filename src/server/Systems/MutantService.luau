@@ -231,8 +231,8 @@ end
 -- Kinds --------------------------------------------------------------------------------------------------
 
 -- Blind: only knows where the last noise was. Standing still is safe, unless it walks into you.
-local function thinkBlinder(mutant: Mutant, dt: number)
-	local rules = Mutants.Blinder
+local function thinkBlindOne(mutant: Mutant, dt: number)
+	local rules = Mutants.BlindOne
 	local touching = nearestRun(mutant.position, rules.touch)
 	local heard = mutant.heard
 	if heard then
@@ -368,7 +368,7 @@ local function thinkPackHunter(mutant: Mutant, dt: number)
 end
 
 local THINK: { [string]: (Mutant, number) -> () } =
-	{ Blinder = thinkBlinder, Burrower = thinkBurrower, PackHunter = thinkPackHunter }
+	{ BlindOne = thinkBlindOne, Burrower = thinkBurrower, PackHunter = thinkPackHunter }
 
 local function keepApart(mutant: Mutant)
 	for _, other in mutant.group do
@@ -467,6 +467,10 @@ function MutantService.setup(markers: BlockLoader.Markers)
 	for _, marker in list do
 		if marker:IsA("BasePart") then
 			local type = marker:GetAttribute("Type")
+			if type ~= nil and not Mutants.Types[type :: string] then
+				warn(`{marker:GetFullName()} has unknown mutant Type "{type}", the zone decides instead`)
+				type = nil
+			end
 			local position = marker.Position - Vector3.new(0, marker.Size.Y / 2, 0)
 			table.insert(spots, { position = position, only = type :: any })
 		end
@@ -508,7 +512,7 @@ function MutantService.hurt(id: number, amount: number, by: Runs.Run)
 	if mutant.health > 0 then
 		if mutant.type == "PackHunter" and mutant.mode == "patrol" then
 			alertPack(mutant, by)
-		elseif mutant.type == "Blinder" then
+		elseif mutant.type == "BlindOne" then
 			mutant.heard = { position = feet(by), strength = math.huge, at = os.clock() }
 		end
 		return
@@ -567,7 +571,7 @@ function MutantService.start()
 		for _, mutant in mutants do
 			local strength = studs - (position - mutant.position).Magnitude
 			if strength > 0 and mutant.health > 0 then
-				-- A louder noise wins for two seconds, so a bolt can draw a Blinder away from footsteps.
+				-- A louder noise wins for two seconds, so a bolt can draw a Blind One away from footsteps.
 				local old = mutant.heard
 				if not old or strength > old.strength or now - old.at > 2 then
 					mutant.heard = { position = position, strength = strength, at = now }

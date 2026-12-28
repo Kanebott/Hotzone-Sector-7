@@ -16,7 +16,7 @@ local CAUSES: { [string]: string } = {
 	TimeUp = "Time ran out",
 	Left = "You left the sector",
 	Stalker = "Killed by another stalker",
-	Blinder = "Mauled by a Blinder",
+	BlindOne = "Mauled by a Blind One",
 	Burrower = "Ambushed by a Burrower",
 	PackHunter = "Hunted down by a pack",
 }
