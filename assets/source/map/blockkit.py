@@ -3,6 +3,7 @@ import math
 import numpy as np
 import block_north as north
 import civic
+import homes
 import interior
 import works
 import props
@@ -93,6 +94,43 @@ class Site:
                                 g = 1 if side < 0 else -1
                                 s.box(q[0], *T(c + 8 * h + g * q[1], 15 * side + g * q[2]), z0 + 12 * f, rot + r + q[3])
                                 s.loot += 1
+
+    def house(s, no, kind, x, y, rot, floors, side=(True, True), p=.5):
+        """row of the approved apartment houses; floors = storeys of every 56 wide section in local +x order, x, y = middle of the first"""
+        nm, B, H = kind.capitalize(), north.BASE, north.H
+        if nm + 'G' not in s.P:
+            s.add(homes.storey(nm + 'G', kind, 0, True), *[homes.storey('%s%d' % (nm, i), kind, i) for i in (1, 2, 3)])
+            for t, e in (('', (False, False)), ('L', (True, False)), ('R', (False, True)), ('LR', (True, True))):
+                s.add(homes.roof(nm + 'Roof' + t, kind, e))
+        if 'Fit0L' not in s.P:
+            s.add(*north.fits())
+        a, g, n, r = math.radians(rot), 'House%d' % no, len(floors), s.rng
+        T = lambda u, v: (x + math.cos(a) * u - math.sin(a) * v, y + math.sin(a) * u + math.cos(a) * v)
+        c = [T(u, v) for u in (-28, (n - 1) * 56 + 28) for v in (-22, 22)]
+        s.foot.append((min(q[0] for q in c), min(q[1] for q in c), max(q[0] for q in c), max(q[1] for q in c)))
+        for i, f in enumerate(floors):
+            px, py = T(i * 56, 0)
+            for k in range(f):
+                v = 0 if k == 0 else 1 + (k + i + no) % 3
+                s.put(nm + ('G' if k == 0 else str(v)), px, py, B + H * k, rot, g)
+                for q in (-1, 1):
+                    st = int(r.integers(4))
+                    st = 2 if v == 2 and st in (0, 3) else st
+                    s.put('Fit%d%s' % (st, 'LR'[q > 0]), px, py, B + H * k, rot, g)
+                    if r.random() < p:
+                        free = [w for w in north.SLOTS if all(math.hypot(w[1] - b[1], w[2] - b[2]) > 4.2 for b in north.SETS[st]) and (w[0] != 'Safe' or k >= 2)] or [north.SLOTS[2]]
+                        w = free[int(r.integers(len(free)))]
+                        s.box(w[0], *T(i * 56 + w[1] * -q, w[2]), B + H * k, rot + w[3] * -q)
+            L, R = (i == 0 and side[0]) or (i > 0 and floors[i - 1] < f), (i == n - 1 and side[1]) or (i < n - 1 and floors[i + 1] < f)
+            s.put(nm + 'Roof' + 'L' * bool(L) + 'R' * bool(R), px, py, B + H * f, rot, g)
+            for q, w in ((L, -1), (R, 1)):
+                if q:
+                    e = '%sEnd%d%s' % (nm, f, 'L' if w < 0 else 'R')
+                    if e not in s.P:
+                        s.add(homes.gable(e, kind, f, w, False))
+                    s.put(e, px, py, B, rot, g)
+            s.put('IvyWall', *T(i * 56 + float(r.uniform(-20, 20)), 22.6), 0, rot + 180, 'Plants')
+        return T
 
     def canal(s, x, y, n):
         """two chambers with stairs to the street, n tunnel pieces of 28 between them; the west stairs go north, the east ones south"""

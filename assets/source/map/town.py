@@ -95,7 +95,7 @@ interior.WANT.update(klass=('Wardrobe', 'Corpse', 'Toolbox', 'Safe'), lab=('MedC
 
 
 # ---------- gym and pool ----------
-def bighall(name, w, d, h, skin, inner, floor, style, ways=(), door_x=0, through=False, seed=3):
+def bighall(name, w, d, h, skin, inner, floor, style, ways=(), door_x=0, through=False, seed=3, blind=False, plain=False):
     """one-room hall w x d, h high inside; floor at 0 (stands on GF), front -y with entrance, ways = sides (-1, 1) with a passage on the x ends"""
     p, rng = Piece(name), np.random.default_rng(seed)
     W2, D2 = w / 2, d / 2
@@ -107,10 +107,20 @@ def bighall(name, w, d, h, skin, inner, floor, style, ways=(), door_x=0, through
             ops = []
             for i, (a, b) in enumerate(bays):
                 gate = (rot == 0 or through) and a <= door_x < b
-                ops.append((door_x - 4, door_x + 4, 0, 8.4) if gate else (a + 2, b - 2, 5, h - 3))
+                ops.append((door_x - 4, door_x + 4, 0, 8.4) if gate else ((a + b) / 2 - 2.2, (a + b) / 2 + 2.2, 6, 21, 2.2) if plain else (a + 2, b - 2, 5, h - 3))
+            ops = [o for o in ops if o[2] == 0 or not blind]
             p.wall('x', -D2 + .5, 1, -W2, W2, -1, h, ops, skin, inner, 'Concrete', off=(0, 1))
-            for a, b, c, e in ops:
-                if c:
+            for a, b, c, e, *r in ops:
+                if r:                                        # narrow arched window
+                    x, z = (a + b) / 2, e - r[0]
+                    with p.at(x, -D2 + .5, c):
+                        steel_window(p, b - a, z - c, rng, .7, 1.5)
+                    p.poly('Glass', [(x - 2.2 * math.cos(math.pi * i / 8), -D2 + .5, z + 2.2 * math.sin(math.pi * i / 8)) for i in range(9)], (0, -1, 0))
+                    block(p, m, a - .9, b + .9, c - 1, c, -D2, -D2 - 1, .12, U(rng))
+                    for q in (a - .5, b + .5):
+                        block(p, m, q - .45, q + .45, c, z, -D2, -D2 - .55, .08, U(rng))
+                    p.tube('Stone', [(x + 2.75 * math.cos(math.pi * i / 10), -D2 - .15, z + 2.75 * math.sin(math.pi * i / 10)) for i in range(11)], .5, 6, False)
+                elif c:
                     with p.at((a + b) / 2, -D2 + .5, c):
                         steel_window(p, b - a, e - c, rng, .6, 2.6)
                     block(p, m, a - .5, b + .5, c - .8, c, -D2, -D2 - .8, .12, U(rng)), shade(p, (a + b) / 2, -D2 - .03, c - .8, (b - a) / 2, 2.4)
@@ -140,7 +150,7 @@ def bighall(name, w, d, h, skin, inner, floor, style, ways=(), door_x=0, through
             for q in (-D2 + 6, D2 - 9):
                 p.decal(1, (q, -.05, h - 6), (4, 0, 0), (0, 0, 5))
     p.rect('Felt', -W2, -D2, W2, D2, h + .7), p.rect('Stucco:white', -W2 + 1, -D2 + 1, W2 - 1, D2 - 1, h - .3, -1), p.solid(-W2, -D2, h - .3, W2, D2, h + .7)
-    for i in range(1, n):
+    for i in range(1, 1 if plain else n):
         truss(p, -W2 + w * i / n, -D2 + 1, D2 - 1, h - 3.4, 2.8, 'Rust:steel', 8)
     p.solid(-W2, -D2, -civic.GF - 1, W2, -D2 + 1, 0), p.solid(-W2, D2 - 1, -civic.GF - 1, W2, D2, 0)
     # steps at the entrance
@@ -150,7 +160,7 @@ def bighall(name, w, d, h, skin, inner, floor, style, ways=(), door_x=0, through
                 ledge(p, m, door_x - 6, door_x + 6, [(6.4 - i * 1.1, -.5), (6.4 - i * 1.1, -.06), (6.3 - i * 1.1, 0)], -D2, -civic.GF + .5 * (i + 1), U(rng))
             p.rect(m, door_x - 6, -D2 - 3, door_x + 6, -D2 + 1, .01), p.solid(door_x - 6, -D2 - 3.2, -civic.GF - 1, door_x + 6, -D2 + 1, 0), p.ramp(door_x - 6, -D2 - 7, -civic.GF, door_x + 6, -D2 - 3.2, 0, '+y')
             block(p, 'Concrete', door_x - 7, door_x + 7, 9.4, 10.2, -D2 + .1, -D2 - 7, .15), p.solid(door_x - 7, -D2 - 7, 9.4, door_x + 7, -D2, 10.2)
-    for i in (1, n // 2, n - 1):                             # lamps on rods below the trusses
+    for i in () if plain else (1, n // 2, n - 1):                             # lamps on rods below the trusses
         x = -W2 + w * i / n
         with p.at(x, 0, h - 3.4 - 1.6 - 10.6):
             civic.light(p, 0, 0, i == n // 2)
