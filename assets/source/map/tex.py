@@ -190,17 +190,16 @@ def stucco():
 
 def asphalt():
     """40 studs a picture: aggregate, alligator cracks, moss in the seams, damp hollows that shine"""
-    g, mid, big = spec(.45, 90, 512), spec(1.3, 6, 120), spec(2., 1, 9)
-    c1 = cracks(.011, 1.5, 60)
+    g, mid, big = spec(.45, 90, 512), spec(1.3, 8, 120), spec(1.2, 4, 14)
+    c1 = cracks(.006, 2.5, 60)
     c2 = cracks(.018, 14, 120, step(big, .56, .66))
     seam = np.maximum(c1, c2)
     moss = step(blur(seam, 5) * 2.2 + .5 * (mid - .5), .42, .75)
-    wet = step(big + .16 * (mid - .5), .70, .76) * (1 - c2)
-    patch = step(spec(2.3, 1, 7), .62, .625)
-    t = .36 + .30 * (g - .5) + .13 * (mid - .5) + .10 * (big - .5) - .08 * patch - .26 * seam
+    wet = step(big + .16 * (mid - .5), .86, .93) * (1 - c2)
+    t = .36 + .30 * (g - .5) + .13 * (mid - .5) + .04 * (big - .5) - .20 * seam
     t = t * (1 - .40 * wet)
     col = mix(grey(t, .03), mix(C(.25, .27, .13), C(.37, .36, .17), g), moss * .85)
-    save('Asphalt', col, (.55 * g + .2 * mid + .15 * patch - .5 * seam + .35 * moss * g) * (1 - .9 * wet), .86 - .74 * wet + .08 * (g - .5), 2.8)
+    save('Asphalt', col, (.55 * g + .2 * mid - .5 * seam + .35 * moss * g) * (1 - .9 * wet), .86 - .74 * wet + .08 * (g - .5), 2.8)
 
 
 def walk():
@@ -217,16 +216,16 @@ def walk():
 
 def ground():
     """forest floor over old lawn, 40 studs: soil, dry grass, moss and fallen leaves"""
-    g, mid, big = spec(.8, 30, 512), spec(1.4, 5, 140), spec(1.9, 1, 12)
+    g, mid, big = spec(.8, 30, 512), spec(1.2, 8, 140), spec(1.0, 4, 18)
     blade = spec(.7, 40, 512, 1, 5)
     soil = mix(C(.20, .155, .105), C(.33, .27, .19), g)
     grass = mix(C(.27, .27, .12), C(.56, .50, .27), blade)
     moss = mix(C(.20, .24, .09), C(.35, .38, .15), g)
     a = step(big + .5 * (mid - .5), .38, .60)
-    col = mix(mix(soil, grass, a), moss, step(spec(2., 2, 30), .60, .72) * .8)
+    col = mix(mix(soil, grass, a), moss, step(spec(1.2, 5, 30), .62, .80) * .6)
     h = .5 * g + .35 * blade * a
     pal = [C(.74, .48, .14), C(.62, .33, .10), C(.50, .25, .10), C(.78, .62, .25), C(.42, .28, .16)]
-    dens = step(spec(1.9, 1, 14), .40, .62)
+    dens = .25 + .5 * step(spec(1.1, 4, 18), .40, .62)
     yy, xx = np.mgrid[-11:12, -11:12].astype(float)
     for i in range(5200):
         cx, cy = RN.integers(0, N, 2)
@@ -558,6 +557,24 @@ def sheet():
     save('Sheet', mix(col, col * C(.55, .50, .42), step(dirt, .45, .8)), None, .9 + .05 * dirt)
 
 
+def water():
+    """still canal water: dark green brown, scum in slow streaks"""
+    a, b, g = spec(1.7, 2, 60), spec(1.5, 3, 90, 1, 3), spec(1.2, 8, 200)
+    scum = step(b + .25 * (g - .5), .62, .74)
+    col = mix(mix(C(.075, .08, .055), C(.13, .13, .085), a), C(.25, .25, .15), scum * .75)
+    save('Water', col, .10 * a + .06 * scum * g, .06 + .55 * scum, 1.6)
+
+
+def puddle():
+    """one puddle with a ragged shore: dark, smooth, seen through at the rim"""
+    y, x = np.mgrid[0:N, 0:N].astype(float) / N * 2 - 1
+    f = spec(1.9, 1.5, 40)
+    d = np.hypot(x, y) + .9 * (f - .5)
+    al = step(-d, -.80, -.62) * step(-np.maximum(abs(x), abs(y)), -.98, -.90)
+    mud = grey(.17 + .10 * step(d, .3, .75) + .03 * (f - .5), .10)
+    save('Puddle', mud, None, .04 + .5 * step(d, .66, .80), 1., al * .9)
+
+
 def mural():
     """gable mosaic, 2:3 look on a square picture: an atom over a rising sun and a city line, made of little square stones"""
     n = 128
@@ -590,7 +607,7 @@ def mural():
     save('Mural', col, .5 * m * (1 - gone) + .15 * g, .45 + .4 * gone + .15 * (1 - m), 2.6)
 
 
-ALL = (panel, concrete, brick, stone, stucco, asphalt, walk, ground, rust, wood, parquet, paper, tiles, felt, glass, leaf, decal, sheet, mural)
+ALL = (panel, concrete, brick, stone, stucco, asphalt, walk, ground, rust, wood, parquet, paper, tiles, felt, glass, leaf, decal, sheet, mural, puddle, water)
 
 
 def run(only=None):

@@ -6,11 +6,11 @@ import numpy as np
 
 # studs one picture covers (u, v)
 TILE = dict(Panel=(14, 12), Concrete=(16, 16), Brick=(8, 8), Stone=(10, 10), Stucco=(16, 16), Asphalt=(40, 40), Walk=(16, 16), Ground=(40, 40),
-            Rust=(8, 8), Wood=(8, 8), Parquet=(8, 8), Paper=(12, 12), Tiles=(8, 8), Felt=(24, 24), Glass=(6, 6), Leaf=(1, 1), Decal=(1, 1), Sheet=(1, 1), Mural=(1, 1), Glow=(1, 1))
+            Rust=(8, 8), Wood=(8, 8), Parquet=(8, 8), Paper=(12, 12), Tiles=(8, 8), Felt=(24, 24), Glass=(6, 6), Leaf=(1, 1), Decal=(1, 1), Sheet=(1, 1), Mural=(1, 1), Puddle=(1, 1), Water=(20, 20), Glow=(1, 1))
 TINT = dict(cream=(.86, .80, .68), grey=(.72, .72, .70), red=(.46, .17, .12), ochre=(.80, .60, .32), white=(.88, .87, .83), green=(.38, .46, .36), mint=(.56, .68, .60),
             blue=(.33, .43, .52), sky=(.55, .66, .72), rose=(.78, .58, .52), brown=(.40, .27, .18), dark=(.17, .16, .155), yellow=(.86, .62, .14), steel=(.46, .48, .49),
             olive=(.34, .36, .24), birch=(.90, .88, .82), bark=(.36, .29, .23), amber=(.88, .62, .24), rust=(.66, .37, .17), gold=(1., .82, .34), moss=(.47, .50, .25),
-            fir=(.46, .60, .42), dry=(.74, .66, .44), teal=(.20, .40, .42), lemon=(.90, .80, .50), wine=(.36, .10, .10), pale=(.86, .83, .77), old=(.62, .60, .57), zinc=(.60, .64, .66), glow=(1, 1, 1), sand=(.74, .64, .48))
+            fir=(.42, .48, .37), dry=(.74, .66, .44), teal=(.20, .40, .42), lemon=(.90, .80, .50), wine=(.36, .10, .10), pale=(.86, .83, .77), old=(.62, .60, .57), zinc=(.60, .64, .66), glow=(1, 1, 1), sand=(.74, .64, .48))
 
 
 # few tints per picture keep the draw calls low

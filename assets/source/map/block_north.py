@@ -73,7 +73,7 @@ def signs():
     p = Piece('RoofSlogan')
     text(p, 'Panel:red', 'THE ATOM SERVES US', 9, 104, .6)
     for x in range(-50, 51, 10):
-        p.tube('Rust:steel', [(x, .9, -4.5), (x, .9, 9)], .16, 4, False), p.tube('Rust:steel', [(x, .9, 6), (x, 6, -4.5)], .13, 4, False)
+        p.tube('Rust:steel', [(x, .9, -13), (x, .9, 9)], .16, 4, False), p.tube('Rust:steel', [(x, .9, 6), (x, 9, -13)], .13, 4, False)
     for z in (.4, 7.6):
         p.tube('Rust:steel', [(-52, .9, z), (52, .9, z)], .13, 4, False)
     out.append(p)
@@ -117,8 +117,8 @@ ROADS = dict(
     asphalt=[(-HALF, -428, HALF, -372), (372, -372, 428, HALF), (-358, -290, -334, 184), (-358, 160, 372, 184), (232, -290, 256, 184), (-358, -290, 372, -266), (-144, -372, -120, -266),
              (-500, 330, -300, 384), (-358, 184, -334, 340), (428, 470, 480, 500), (-60, 300, 20, 350)],
     walk=[(-HALF, -442, HALF, -428), (-HALF, -372, 372, -356), (356, -356, 372, HALF), (428, -372, 442, HALF), (372, -372, 372, -372), (60, -356, 200, -290), (-139, -266, -125, -60), (-226, -8, -74, 4), (-156, 4, -144, 160), (-372, -230, -358, 0),
-          (-230, 184, -60, 200), (30, 184, 146, 230), (256, -160, 270, 10), (150, 60, 232, 74), (-125, -140, -82, -126), (185, -140, 232, -126)])
-HOLES = [(-93.5, -172, -82.5, -138), (186.5, -172, 197.5, -138)]      # canal stairs
+          (-230, 184, -60, 200), (30, 184, 146, 230), (256, -160, 270, 10), (150, 60, 232, 74), (-125, -140, -82, -126), (-74, -8, 110, 4), (-20, 4, -12, 84), (104, 4, 112, 60)])
+HOLES = [(-93.5, -172, -82.5, -138), (186.5, -262, 197.5, -228)]      # canal stairs
 
 
 def ground(boxes):
@@ -180,6 +180,12 @@ def ground(boxes):
                     # cell 5: soil at the lower edge, ragged towards the top; lower edge on the lawn side
                     ux, uy = -n[1] * al, n[0] * al
                     p.card('Decal', (x - n[0] * h * .9, y - n[1] * h * .9, z + .05 + .008 * (s % 3)), (ux * (1 if rng.random() < .5 else 1), uy, 0), (-n[0] * h, -n[1] * h, 0), 5, 4, nrm=(0, 0, 1), both=False)
+    p = P['Outside'] = Piece('Ground_Outside')               # what one sees over the wall, nobody gets there
+    F = 960.
+    for a, b, c, d in ((-F, -F, F, -HALF), (-F, HALF, F, F), (-F, -HALF, -HALF, HALF), (HALF, -HALF, F, HALF)):
+        p.rect('Ground', a, b, c, d, .1)
+    for a, b, c, d in ((-F, -428, -HALF, -372), (HALF, -428, F, -372), (372, HALF, 428, F)):
+        p.rect('Asphalt', a, b, c, d, .16)
     return list(P.values())
 
 
@@ -247,14 +253,14 @@ def build(seed=1986):
                     if e not in P:
                         add(homes.gable(e, kind.lower(), f, s, bool(m)))
                     put(e, px, py, BASE, rot, g)
-            sx, sy = T(i * 56 + (8.6 if kind == 'Panel' else 9), -23.3)
+            sx, sy = T(i * 56 + (11.2 if kind == 'Panel' else 9), -23.3)
             put('SignHouse%d' % no, sx, sy, 6.4 if kind == 'Panel' else 6, rot, g)
             for _ in range(2):                               # air conditioners, ivy
                 u, k = float(rng.choice([-17, -6 if 0 else 17])), int(rng.integers(1, max(2, f)))
                 q = T(i * 56 + u, -22.5)
                 put('ACUnit', *q, BASE + H * k + 1.2, rot, g)
             if rng.random() < .8:
-                q = T(i * 56 + float(rng.choice([-26, 27])), -22.6)
+                q = T(i * 56 + float(rng.choice([-18, 18])), -22.6)
                 put('IvyWall', *q, 0, rot, 'Plants')
             q = T(i * 56 + float(rng.uniform(-20, 20)), 22.6)
             put('IvyWall', *q, 0, rot + 180, 'Plants')
@@ -281,7 +287,7 @@ def build(seed=1986):
         put('Rubble', x4 + dx, 230 + dy, 0, s, 'House4')
     add(topslab())
     put('TopSlab', x4, 230, BASE + H * 3, 0, 'House4')
-    put('RoofSlogan', 88, 240, BASE + H * 9 + 7.6, 0, 'House5')
+    put('RoofSlogan', 88, 261, BASE + H * 9 + 13, 0, 'House5')
 
     put('Shop', 130, -318, .5, 0, 'Shop')
     put('SignGrocery', 130, -338.3, .5 + 15.8, 0, 'Shop')
@@ -296,8 +302,151 @@ def build(seed=1986):
     for i in range(8):
         put('SewerTunnel', -46 + i * 28, -200, 0, 0, 'Canal')
     put('SewerRoom', -88, -200, 0, 0, 'Canal'), put('SewerRoom', 192, -200, 0, 180, 'Canal')
-    put('SewerStairs', -88, -172, 0, 0, 'Canal')
+    put('SewerStairs', -88, -172, 0, 0, 'Canal'), put('SewerStairs', 192, -228, 0, 180, 'Canal')
+    dress(put, box, mark, add, foot, rng)
     return dict(P=P, puts=puts, marks=marks, foot=foot, put=put, box=box, mark=mark, add=add, rng=rng)
+
+
+def puddles(spots):
+    """shallow water in the hollows of the road, ragged outline"""
+    p, rng = Piece('Puddles'), np.random.default_rng(12)
+    for x, y, r in spots:
+        with p.at(x, y, .05, float(rng.uniform(-25, 25))):
+            w = r * float(rng.uniform(1.5, 2.3))
+            p.rect('Puddle', -w, -r, w, r, 0, uv=[(0, 0), (1, 0), (1, 1), (0, 1)])
+    return p
+
+
+def markings():
+    """worn paint: middle line, zebra crossings, parking bays"""
+    p = Piece('RoadPaint')
+    for x in range(-540, 560, 26):
+        if not 350 < x < 450:
+            p.decal(8, (x, -400, .04), (0, .5, 0), (6, 0, 0))
+    for y in range(-340, 560, 26):
+        p.decal(8, (400, y, .04), (.5, 0, 0), (0, 6, 0))
+    for i in range(9):
+        p.decal(8, (-172 + i * 6 - 24, -400, .045), (1.4, 0, 0), (0, 25, 0)) if 0 else p.decal(8, (60, -424 + i * 6, .045), (0, 1.3, 0), (8, 0, 0))
+        p.decal(8, (376 + i * 6, -352, .045), (1.3, 0, 0), (0, 8, 0))
+    for i in range(8):
+        p.decal(8, (-52 + i * 10, 336, .04), (.4, 0, 0), (0, 10, 0))
+    return p
+
+
+def dress(put, box, mark, add, foot, rng):
+    """street furniture, yard, trees, wall, landmarks, and the invisible markers of docs/BLOCKS.md"""
+    U = lambda a, b: float(rng.uniform(a, b))
+    solid = []                                               # circles that stay free of trees: x, y, r
+
+    def P(n, x, y, r=0., g='Street', z=0., clear=0.):
+        put(n, x, y, z, r, g)
+        solid.append((x, y, clear or 5))
+    # ---- two streets
+    for i, x in enumerate(range(-520, 330, 85)):
+        P('Lamp', x, -366, 0, z=.5) if i % 4 != 2 else P('PowerPole', x, -366, 90, z=.5)
+    for i, x in enumerate(range(-480, 560, 85)):
+        P('PowerPole', x, -436, 90, z=.5) if i % 2 else P('Lamp', x, -434, 180, z=.5)
+    for i, y in enumerate(range(-300, 540, 85)):
+        P('Lamp', 366, y, 90, z=.5) if i % 3 != 1 else P('PowerPole', 366, y, 0, z=.5)
+        P('Lamp', 434, y + 40, -90, z=.5) if i % 2 else None
+    for n, x, y, r in (('CarA', -430, -379, 88), ('CarB', -232, -380, -91), ('Carcass', -30, -414, 60), ('CarC', 40, -379, 92), ('CarB', 235, -421, 84), ('Carcass', 300, -392, 20), ('CarA', 379, -120, 2), ('CarC', 421, 90, 178), ('Carcass', 404, 250, 130), ('CarB', 379, 330, -3),
+                       ('CarC', -46, 338, 4), ('Carcass', -27, 337, -3), ('CarA', 3, 339, 181), ('CarA', -346, -120, 1), ('Carcass', -345, 60, -8), ('CarB', 245, -60, 182), ('CarC', 120, 172, 90), ('Carcass', -420, 356, 70), ('CarB', -365, 350, 15), ('CarA', 60, -278, 88)):
+        P(n, x, y, r, 'Cars', clear=9)
+    P('BusStop', -20, -363, 0, z=.5), put('SignBus', -20, -366.4, 8.7, 0, 'Street')
+    for x, y in ((-330, -362), (-60, -362), (90, -345), (180, -345), (362, -200), (362, 60), (362, 260), (100, 196), (-170, 192), (-364, -60)):
+        P('TrashCan', x, y, U(0, 90), z=.5), P('Bench', x + (9 if y < -300 or y > 150 else 0), y + (0 if y < -300 or y > 150 else 9), 180 if y < -300 else 0 if y > 150 else 90 if x > 0 else -90, z=.5)
+    for x, y in ((-250, -361), (150, -352), (361, 160), (-225, 188)):
+        P('Hydrant', x, y, 0, z=.5)
+    for x, y in ((-300, -400), (120, -410), (400, 20), (-346, -20), (244, 60), (-60, 172), (100, -278)):
+        put('Manhole', x, y, .02, 0, 'Street')
+    P('OpenManhole', -190, -408, 0)
+    # ---- checkpoint of the army at the east end of the street, road blocks at every other end
+    P('ArmyTruck', 500, -388, 96, 'Army', clear=16), P('Tent', 492, -462, 90, 'Army', clear=16), P('Mast', 466, -470, 0, 'Army')
+    P('SignEvac', 520, -366, 0, 'Army')
+    for x, y, r in ((452, -424, 90), (452, -412, 88), (455, -388, 70), (448, -376, 95), (-552, -422, 90), (-552, -410, 90), (-552, -398, 92), (-552, -386, 90), (-552, -375, 88), (378, 552, 0), (390, 552, 0), (402, 551, 3), (414, 552, 0), (424, 552, -2)):
+        P('Barrier', x, y, r, 'Army')
+    for x, y in ((-538, -414), (-537, -394), (392, 536), (412, 534), (440, -400)):
+        P('Hedgehog', x, y, U(0, 90), 'Army')
+    for x, y, r in ((470, -440, 0), (481, -440, 4), (459, -448, 80), (470, 460, 90)):
+        P('Sandbags', x, y, r, 'Army')
+    for x, y in ((478, -452), (483, -449), (150, 112), (156, 109)):
+        P('BarrelRad', x, y, 0, 'Army')
+    P('Helipad', 514, 485, 0, 'Army', clear=40), P('Windsock', 474, 515, 0, 'Army'), P('SignHelipad', 476, 466, -90, 'Army')
+    P('SignWelcome', -505, -350, -25, clear=14)
+    for x, y, r in ((-300, -358, 0), (150, 122, 0), (-128, -262, 180), (300, -352, 0), (346, -20, 90), (180, -130, 0)):
+        P('SignRadiation', x, y, r)
+    put('SignSewer', -88, -135.9, 8.5, 180, 'Canal'), put('SignSewer', 192, -264.1, 8.5, 0, 'Canal')
+    # ---- the yard in the middle
+    for n, x, y, r in (('RocketClimber', 60, 62, 20), ('Swings', 20, 40, 8), ('Swings', 34, 86, -80), ('Carousel', 86, 34, 0), ('Sandbox', 40, 22, 12), ('TireRow', 76, 92, 5), ('CarpetRack', -180, 60, 0), ('CarpetRack', 150, -40, 90),
+                       ('ClothesLine', -200, 100, 10), ('ClothesLine', -200, 122, 6), ('ClothesLine', 170, -80, 80), ('Mound', -250, 60, 0), ('Mound', -40, -90, 0), ('Dumpster', -318, 130, 90), ('Dumpster', -318, 118, 90), ('Dumpster', 214, 140, 0), ('Dumpster', 224, -250, 180), ('Rubble', -90, 280, 40)):
+        P(n, x, y, r, 'Yard', clear=15 if n in ('RocketClimber', 'Mound') else 9)
+    for x, y, r in ((-28, 24, -90), (-28, 60, -90), (10, -13, 0), (64, -13, 0), (-160, 60, 90), (-120, -40, 90), (-190, -14, 0), (-144, -160, -90)):
+        P('Bench', x, y, r, 'Yard')
+    for x, y in ((-9, 12), (-9, 76), (100, 10), (-160, 12), (-122, -70), (-122, -200), (-141, 130), (-225, 12)):
+        P('YardLamp', x, y, 0, 'Yard')
+    for i in range(9):                                       # heating pipe on stilts along the west yard
+        P('HeatPipe', -300, -240 + 14 + i * 28, 90, 'Yard') if i not in (4,) else None
+    P('Tent', 130, -20, 15, 'Yard', clear=14), P('Pram', 70, 14, 40, 'Yard'), P('Campfire', 118, -48, 0, 'Yard')
+    # ---- wall round the block; the streets stay shut by the road blocks
+    n = int(2 * WALL // 14)
+    for k in range(n):
+        t = -WALL + 7 + k * 14 + (2 * WALL - n * 14) / 2
+        for x, y, r in ((t, -WALL, 0), (t, WALL, 180), (-WALL, t, -90), (WALL, t, 90)):
+            if (abs(x) == WALL and -430 < y < -370) or (y == WALL and 370 < x < 430):
+                continue
+            put('Fence', x, y, 0, r, 'Wall')
+            if (k // 4) % 2:
+                put('BarbedWire', x, y, 0, r, 'Wall')
+    for x, y, r in ((-700, -640, 20), (-760, -250, 90), (-730, 160, 75), (-690, 560, 30), (-300, 760, 0), (60, 720, 8), (420, 770, -5), (740, 540, 100), (720, 120, 90), (770, -260, 80), (690, -680, 40), (180, -740, 0), (-250, -730, 5)):
+        put('FarBlock', x, y, 0, r, 'Far')
+    # ---- plants
+    roads = [r for v in ROADS.values() for r in v]
+
+    def free(x, y, r, road=3.):
+        return all(not (a - road < x < c + road and b - road < y < d + road) for a, b, c, d in roads) and all(not (a - r < x < c + r and b - r < y < d + r) for a, b, c, d in [*foot, *HOLES]) and all(math.hypot(x - a, y - b) > c + r * .4 for a, b, c in solid)
+    trees = []
+    for _ in range(6000):
+        x, y = U(-548, 548), U(-548, 548)
+        edge = max(abs(x), abs(y)) > 442
+        gap = 27 if edge else 38
+        if len(trees) >= 185 or not free(x, y, 17) or any(math.hypot(x - a, y - b) < gap for a, b in trees) or math.hypot(x - 45, y - 50) < 70:
+            continue
+        trees.append((x, y))
+        put(str(rng.choice(['Fir', 'BirchB', 'Poplar', 'Maple', 'BirchA'], p=[.42, .16, .16, .10, .16] if edge else [.05, .25, .10, .30, .30])), x, y, 0, U(0, 360), 'Trees')
+    solid.extend((x, y, 1.5) for x, y in trees)
+    for kind, n, r in (('BirchC', 40, 9), ('Shrub', 110, 4), ('GrassA', 190, 4), ('GrassB', 130, 4), ('LeafPile', 60, 5)):
+        k = 0
+        while k < n:
+            x, y = U(-545, 545), U(-545, 545)
+            if free(x, y, r, 1.):
+                put(kind, x, y, .13, U(0, 360), 'Plants')
+                k += 1
+    for a, b, c, d in foot:                                  # weeds and leaves along the walls
+        for _ in range(int((c - a + d - b) / 22)):
+            if rng.random() < .5:
+                x, y = U(a, c), b - 3 if rng.random() < .5 else d + 3
+            else:
+                x, y = a - 3 if rng.random() < .5 else c + 3, U(b, d)
+            put(str(rng.choice(['GrassB', 'GrassA', 'Shrub'])), x, y, .13, U(0, 360), 'Plants')
+    # ---- loot outside of the flats
+    for t, x, y, z, r in (('AmmoBox', 488, -455, 0, 10), ('Crate', 494, -468, 0, 80), ('AmmoBox', 511, -379, 0, 40), ('Corpse', 462, -396, 0, 30), ('Crate', 505, 455, 0, 0), ('AmmoBox', 484, 500, 0, 60), ('MedCabinet', 129, -25.5, 0, 15) if 0 else ('Crate', 128, -22, 0, 15),
+                          ('Corpse', 108, -36, 0, 200), ('Toolbox', -471, 398, 0, 20), ('Toolbox', -435, 400, 0, 200), ('Crate', -397, 403, 0, 0), ('Toolbox', -399, 316, 0, 90), ('Crate', -349, 314, 0, 10), ('Corpse', -196, -394, 0, 100), ('Crate', 120, -310, .5, 0), ('Crate', 150, -312, .5, 80), ('Corpse', 108, -322, .5, 20),
+                          ('Toolbox', 184, 122, 0, 0), ('Crate', -100, -186, -19, 10), ('Corpse', -66, -212, -19, 70), ('AmmoBox', 200, -184, -19, 0), ('Toolbox', 176, -214, -19, 30), ('Corpse', 56, -204.6, -19, 90), ('Corpse', 70, 40, 0, 10)):
+        box(t, x, y, z, r)
+    # ---- markers: x, y, z = middle of the part
+    for i, (x, y) in enumerate(((-535, -330), (-535, -120), (-535, 120), (-520, 300), (-535, 500), (-300, 530), (-80, 530), (180, 530), (330, 520), (535, 330), (535, 60), (535, -180), (330, -500), (60, -510), (-240, -510), (-480, -500))):
+        mark('PlayerSpawns', 'Spawn%d' % (i + 1), x, y, .7, 4, 4, 1, math.degrees(math.atan2(x, -y)))
+    for n, x, y, z, sx, sy, sz, b in (('House1', -228, -324, 30, 176, 60, 76, ''), ('House2', -64, -324, 30, 116, 60, 76, 'Cold'), ('House3South', -400, -172, 34, 60, 116, 84, ''), ('House3North', -400, -60, 34, 60, 116, 84, ''), ('House4', -144, 230, 32, 176, 60, 80, 'Hot'), ('House5Low', 88, 260, 30, 120, 60, 70, ''), ('House5High', 88, 260, 92, 120, 60, 54, 'Hot'),
+                                      ('House6', 290, -74, 34, 60, 176, 84, ''), ('Playground', 45, 50, 14, 130, 110, 34, ''), ('Garages', -404, 357, 8, 190, 120, 24, 'Cold'), ('Canal', 52, -200, -12, 340, 60, 20, 'Hot'), ('Shop', 130, -318, 10, 72, 52, 26, 'Cold'), ('Crossing', 400, -400, 14, 110, 100, 36, ''), ('Substation', 190, 100, 10, 60, 60, 30, 'Hot')):
+        mark('RadZones', n, x, y, z, sx, sy, sz, 0, **({'Bias': b} if b else {}))
+    for i, (x, y, t) in enumerate(((0, -60, 'Gravity'), (190, 72, 'Electric'), (-230, 60, 'Thermal'), (-40, -400, 'Chemical'), (400, 180, 'Gravity'), (-400, 357, 'Electric'), (300, -400, ''), (130, 176, 'Thermal'), (-346, -240, 'Chemical'), (-90, 172, ''))):
+        mark('Anomalies', 'Anomaly%d' % (i + 1), x, y, 3, 4, 4, 4, 0, **({'Type': t} if t else {}))
+    for n, x, y, z, sx, sy, sz, k in (('Truck', 524, -400, 7, 26, 40, 14, 'Truck'), ('Helipad', 514, 485, 9, 56, 56, 18, 'Helipad'), ('CanalWest', -88, -200, -12.5, 24, 40, 13, 'Sewer'), ('CanalEast', 192, -200, -12.5, 24, 40, 13, 'Sewer')):
+        mark('Extractions', n, x, y, z, sx, sy, sz, 0, Kind=k)
+    for i, (x, y, t) in enumerate(((-460, -60, ''), (-480, 200, ''), (-200, 420, ''), (60, 440, ''), (480, 20, ''), (200, -80, ''), (-60, 20, ''), (-300, -400, ''), (150, -480, ''), (10, -200, ''), (0, 120, 'PackHunter'), (-250, -60, 'PackHunter'), (460, 250, 'PackHunter'), (150, 40, 'Burrower'), (-200, -500, 'Burrower'), (300, 350, 'Blinder'), (-400, 230, 'Blinder'), (0, -240, 'Blinder'))):
+        mark('MutantSpawns', 'Mutant%d' % (i + 1), x, y, -18 if (x, y) == (10, -200) else 1, 4, 4, 1, 0, **({'Type': t} if t else {}))
+    add(markings(), puddles([(-380, -412, 6), (-160, -386, 7), (90, -396, 5), (200, -384, 8), (340, -416, 7), (408, -260, 7), (392, 60, 6), (414, 300, 8), (-346, -180, 5), (-344, 100, 5), (20, 172, 5), (245, -160, 5), (-430, 360, 8), (-20, -278, 5), (-20, 318, 6)]))
+    put('RoadPaint', 0, 0, 0, 0, 'Ground'), put('Puddles', 0, 0, 0, 0, 'Ground')
 
 
 def topslab():

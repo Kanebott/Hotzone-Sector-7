@@ -63,14 +63,19 @@ def Maple(p, rng): tree(p, rng, 32, 'Wood:bark', 1.1, 'Leaf:rust', 0, 26, 13, 6.
 
 @prop
 def Fir(p, rng):
-    p.tube('Wood:bark', [(0, 0, -.5), (0, 0, 42)], [1., .1], 6, False)
+    p.tube('Wood:bark', [(0, 0, -.5), (0, 0, 20), (.2, .1, 42)], [1., .6, .06], 7, False)
     p.solid(-.8, -.8, 0, .8, .8, 30)
-    for i in range(12):
-        z, r = 5 + i * 3.1, 10.5 * (1 - i / 13)
-        for k in range(5):
-            a = i * .7 + k * 2 * math.pi / 5
+    for i in range(17):
+        t = i / 17
+        z, r = 5.5 + 35.5 * t ** .95, (12.5 * (1 - t) ** .8 + .8) * rng.uniform(.88, 1.1)
+        n = 7 if i < 9 else 5
+        for k in range(n):
+            a = i * 1.1 + (k + rng.uniform(-.15, .15)) * 2 * math.pi / n
             o = np.array([math.cos(a), math.sin(a), 0])
-            p.card('Leaf:fir', o * r * .5 + (0, 0, z - r * .12), np.cross(o, (0, 0, 1)) * r * .52, o * r * .5 - (0, 0, r * .22), 2, nrm=o + (0, 0, .7))
+            w = np.cross(o, (0, 0, 1)) * r * .5 + (0, 0, r * rng.uniform(-.12, .12))
+            p.card('Leaf:fir', o * r * .5 + (0, 0, z - r * .16), w, o * r * .52 - (0, 0, r * .24), 2, nrm=o + (0, 0, .8))
+    for a in (0, 1.05, 2.1):
+        p.card('Leaf:fir', (0, 0, 39.5), (1.3 * math.cos(a), 1.3 * math.sin(a), 0), (0, 0, 3.6), 2, nrm=(math.cos(a), math.sin(a), .6))
 
 
 @prop
@@ -260,7 +265,7 @@ def Barrier(p, rng):
         p.poly('Concrete', [(s * 5, a, b) for a, b in (prof[0], prof[1], prof[6], prof[7])], (s, 0, 0))
         p.poly('Concrete', [(s * 5, a, b) for a, b in (prof[1], prof[2], prof[5], prof[6])], (s, 0, 0))
         p.poly('Concrete', [(s * 5, a, b) for a, b in (prof[2], prof[3], prof[4], prof[5])], (s, 0, 0))
-    p.box('Panel:red', -4.9, -.62, 2, 4.9, .62, 2.9, 'zZxX')
+    p.box('Rust:wine', -4.9, -.62, 2, 4.9, .62, 2.9, 'zZxX')
     p.solid(-5, -1, 0, 5, 1, 3.6)
 
 
@@ -273,11 +278,17 @@ def Hedgehog(p, rng):
 
 @prop
 def Sandbags(p, rng):
+    """filled sacks, sagging into each other"""
     for j in range(4):
         for i in range(5 - (j % 2)):
-            with p.at(-4.4 + i * 2.2 + (j % 2) * 1.1, rng.uniform(-.1, .1), j * .78, rng.uniform(-7, 7)):
-                p.tube('Sheet', [(-1.05, 0, .42), (-.75, 0, .42), (.75, 0, .42), (1.05, 0, .42)], [.15, .55, .55, .15], 6, True)
-    p.solid(-5.4, -.8, 0, 5.4, .8, 3.2)
+            with p.at(-4.4 + i * 2.2 + (j % 2) * 1.1, rng.uniform(-.12, .12), j * .66, rng.uniform(-8, 8), roll=rng.uniform(-4, 4)):
+                X, k = ((-1.22, .06, .2), (-1.08, .42, .24), (-.7, .72, .37), (0, .8, .41), (.7, .72, .37), (1.08, .42, .24), (1.22, .06, .2)), 8
+                ring = [[(x, w * math.cos(2 * math.pi * q / k), .38 + h * math.sin(2 * math.pi * q / k)) for q in range(k + 1)] for x, w, h in X]
+                for A, B in zip(ring, ring[1:]):
+                    for q in range(k):
+                        f = [A[q], A[q + 1], B[q + 1], B[q]]
+                        p.poly('Stucco:olive', f, np.mean(f, 0) - (0, 0, .38), nrm=[(v[0] * .25, v[1], (v[2] - .38) * 2 + .001) for v in f])
+    p.solid(-5.4, -.8, 0, 5.4, .8, 3.0)
 
 
 @prop
@@ -304,71 +315,144 @@ def CarB(p, rng): car(p, rng, 'Rust:cream', True)
 def CarC(p, rng): car(p, rng, 'Rust:teal', True)
 
 
+def skin(p, m, A, B, out):
+    """strip between two rows of points with soft normals; out = middle the normals point away from"""
+    for i in range(len(A) - 1):
+        q = [A[i], A[i + 1], B[i + 1], B[i]]
+        c = np.mean(q, 0) - out
+        c[1] *= .15
+        p.poly(m, q, c)
+
+
 def car(p, rng, m, whole):
-    """boxy saloon of the seventies, 14.6 long along y, nose at -y"""
-    w, L = 2.8, 7.3
-    drop = 0 if whole else .55
-    wheels = (-4.5, 4.4)
-    line = [(-L, 1.1), (-L, 2.7), (-6.9, 3.1), (-2.7, 3.35), (3.9, 3.4), (7.0, 3.15), (L, 2.6), (L, 1.2)]
-    low = [-L]
-    for c in wheels:
-        low += [c - 1.55, c - 1.3, c - .7, c, c + .7, c + 1.3, c + 1.55]
-    low += [L]
-    zl = [1.1] + [1.0, 1.9, 2.45, 2.6, 2.45, 1.9, 1.0] * 2 + [1.2]
+    """family saloon of the seventies, 14.6 long along y, nose at -y: rounded body, shut lines, trim, lamps, seats"""
+    L, wheels = 7.3, (-4.5, 4.4)
+    drop = 0 if whole else .62
+    Y = [-L, -7.1, -6.6, -6.05, -5.8, -5.2, -4.5, -3.8, -3.2, -2.95, -2.6, -.2, .7, 2.2, 2.85, 3.1, 3.7, 4.4, 5.1, 5.7, 5.95, 6.6, 7.1, L]
+    wid = lambda y: float(np.interp(y, (-7.3, -7.1, -6.6, -4, 0, 4.5, 6.6, 7.1, 7.3), (2.45, 2.62, 2.72, 2.8, 2.86, 2.8, 2.7, 2.6, 2.45)))
+    top = lambda y: float(np.interp(y, (-7.3, -7.1, -6.6, -4, -2.6, 3.7, 6.6, 7.1, 7.3), (2.75, 2.95, 3.06, 3.24, 3.36, 3.4, 3.24, 3.1, 2.9)))
+
+    def low(y):
+        for c in wheels:
+            if abs(y - c) < 1.56:
+                return 1.0 + math.sqrt(max(0, 1 - ((y - c) / 1.56) ** 2)) * 1.5
+        return 1.0
     with p.at(0, 0, -drop):
-        hi = lambda y: float(np.interp(y, [q[0] for q in line[1:7]], [q[1] for q in line[1:7]]))
-        ys = sorted(set(low) | {-6.9, -2.7, 3.9, 7.0})
-        lo = lambda y: float(np.interp(y, low, zl))
-        for a, b in zip(ys, ys[1:]):
+        rows = {}
+        for y in Y:
+            w, h, b = wid(y), top(y), low(y)
+            mid = max(b + .05, 2.3)
+            rows[y] = [(w - .16, b), (w - .02, max(b, 1.45)), (w, mid), (w - .1, max(mid, h - .42)), (w - .26, h - .1), (w - .6, h)]
+        for a, b in zip(Y, Y[1:]):
             for s in (-1, 1):
-                p.poly(m, [(s * w, a, lo(a)), (s * w, b, lo(b)), (s * w, b, hi(b) - .25), (s * w, a, hi(a) - .25)], (s, 0, 0))
-                p.poly(m, [(s * w, a, hi(a) - .25), (s * w, b, hi(b) - .25), (s * (w - .3), b, hi(b)), (s * (w - .3), a, hi(a))], (s, 0, 1))
-            if b <= -2.7 or a >= 3.9:
-                p.poly(m, [(-w + .3, a, hi(a)), (w - .3, a, hi(a)), (w - .3, b, hi(b)), (-w + .3, b, hi(b))], (0, 0, 1))
+                A, B = [(s * u, a, z) for u, z in rows[a]], [(s * u, b, z) for u, z in rows[b]]
+                skin(p, m, A, B, np.array([s * 1.2, (a + b) / 2, 1.8]))
+            if b <= -2.6 or a >= 3.7:                       # bonnet and boot lid, slightly crowned
+                wa, wb = rows[a][-1], rows[b][-1]
+                for s in (-1, 1):
+                    p.poly(m, [(s * wa[0], a, wa[1]), (0, a, wa[1] + .1), (0, b, wb[1] + .1), (s * wb[0], b, wb[1])], (s * .05, 0, 1))
+        # shut lines, trim, handles, sills, arch lips
+        for s in (-1, 1):
+            for y in (-2.5, .72, 2.95):
+                p.box('Rust:dark', min(s * 2.8, s * 2.875), y - .025, 1.5, max(s * 2.8, s * 2.875), y + .025, 3.2, 'zZ')
+            p.box('Rust:steel', min(s * 2.8, s * 2.93), -2.9, 2.28, max(s * 2.8, s * 2.93), 2.8, 2.38)
+            for y in (.2, 2.45):
+                p.box('Rust:steel', min(s * 2.8, s * 2.96), y - .3, 2.72, max(s * 2.8, s * 2.96), y + .2, 2.84)
+            p.box('Rust:dark', min(s * 2.3, s * 2.72), -2.9, .85, max(s * 2.3, s * 2.72), 2.8, 1.08)
+            for c in wheels:
+                q = [(s * 2.84, c + 1.58 * math.cos(math.pi * i / 8), 1.0 + 1.53 * math.sin(math.pi * i / 8)) for i in range(9)]
+                p.tube(m, q, .07, 4, False)
+                q = [(c + 1.5 * math.cos(math.pi * i / 6), 1.0 + 1.45 * math.sin(math.pi * i / 6)) for i in range(7)]
+                for (a, b), (d, e) in zip(q, q[1:]):         # dark wheel house
+                    p.poly('Rust:dark', [(s * 2.75, a, b), (s * 1.3, a, b), (s * 1.3, d, e), (s * 2.75, d, e)], (0, c - (a + d) / 2, 1.0 - (b + e) / 2))
+                p.poly('Rust:dark', [(s * 1.3, a, b) for a, b in q], (s, 0, 0))
+        p.box('Rust:dark', -1.8, -2.6, 1.74, -1.75 + 3.55, -2.5, 3.2, 'zZ') if 0 else None
+        for y in (-2.72, 5.9):                              # lid gaps
+            p.box('Rust:dark', -2.2, y - .025, top(y) + .02, 2.2, y + .025, top(y) + .09, 'z')
         for y, s in ((-L, -1), (L, 1)):
-            z0, z1 = (1.1, 2.7) if s < 0 else (1.2, 2.6)
-            p.poly(m, [(-w, y, z0), (w, y, z0), (w, y, z1 - .25), (w - .3, y, z1), (-w + .3, y, z1), (-w, y, z1 - .25)], (0, s, 0))
-            p.box('Rust:steel', -w - .1, min(y, y + s * .4), 1.2, w + .1, max(y, y + s * .4), 1.7)
+            q = [(-2.29, y, 1.0), (2.29, y, 1.0), (2.43, y, 1.45), (2.45, y, 2.3), (2.19, y, top(y) - .1), (1.85, y, top(y)), (-1.85, y, top(y)), (-2.19, y, top(y) - .1), (-2.45, y, 2.3), (-2.43, y, 1.45)]
+            p.poly(m, q, (0, s, 0))
+            # bumper: chrome bar wrapped round the corners, with rubber horns
+            p.tube('Rust:steel', [(-2.95, y - s * .9, 1.45), (-2.8, y + s * .28, 1.45), (-1.6, y + s * .42, 1.45), (1.6, y + s * .42, 1.45), (2.8, y + s * .28, 1.45), (2.95, y - s * .9, 1.45)], .23, 6)
+            for x in (-1.3, 1.3):
+                p.box('Rust:dark', x - .13, min(y, y + s * .72), 1.1, x + .13, max(y, y + s * .72), 1.95)
+            p.box('Rust:white', -.75, min(y, y + s * .09) , 1.85 if s > 0 else 1.05, .75, max(y, y + s * .09), 2.2 if s > 0 else 1.35, 'y' if s > 0 else 'Y')
             for x in (-1, 1):
                 if s < 0:
-                    p.box('Rust:dark', -1.1, y - .06, 1.9, 1.1, y, 2.5, 'Y') if x > 0 else None
-                    with p.at(x * 2.0, y - .02, 2.15, tilt=90):
-                        p.lathe('Rust:steel', [(.52, 0), (.52, .12), (.44, .12)], 10)
-                        p.lathe('Glass', [(.44, .08), (0, .14)], 10)
+                    with p.at(x * 1.92, y - .01, 2.28, tilt=90):
+                        p.lathe('Rust:steel', [(.47, 0), (.47, .14), (.39, .16), (.36, .06)], 14)
+                        p.lathe('Glass', [(.37, .07), (.25, .13), (0, .16)], 14) if whole or x < 0 else p.lathe('Rust:dark', [(.37, .07), (0, .01)], 10)
+                    p.box('Rust:yellow', x * 2.05 - .3, y - .06, 1.68, x * 2.05 + .3, y, 1.85, 'Y')
                 else:
-                    p.box('Rust:wine' if m != 'Rust:wine' else 'Rust:yellow', x * 2.1 - .5, y, 1.75, x * 2.1 + .5, y + .06, 2.4, 'y')
-        # cabin
-        a0, a1, b1, b0, r = -2.7, -1.0, 3.0, 3.9, 5.1
+                    p.box('Rust:steel', x * 1.75 - .58, y, 1.92, x * 1.75 + .58, y + .05, 2.62, 'y')
+                    for k, (a, b) in enumerate(((-.52, .08), (.14, .52))):
+                        a, b = sorted((x * 1.75 + x * a, x * 1.75 + x * b))
+                        p.box('Rust:yellow' if k else 'Rust:wine', a, y, 1.98, b, y + .1, 2.56, 'y')
+            if s < 0:                                        # grille
+                p.box('Rust:dark', -1.38, y - .02, 1.95, 1.38, y, 2.62, 'Y')
+                for i in range(6):
+                    p.box('Rust:steel', -1.4, y - .09, 1.95 + i * .125, 1.4, y - .02, 1.99 + i * .125, 'Y')
+                p.box('Rust:steel', -.12, y - .12, 1.93, .12, y - .02, 2.66, 'Y')
+        # cabin: roof with rounded edge, tapered pillars, drip rail, rubber seals
+        a0, a1, b1, b0, r = -2.6, -.95, 2.75, 3.75, 5.05
+        ys, prof = [a1, a1 + .35, 1., b1 - .35, b1], [(2.14, -.12), (2.06, .02), (1.8, .12), (1.0, .19), (0, .21)]
+        cr = lambda y: r - (.06 if y in (a1, b1) else 0)
+        for a, b in zip(ys, ys[1:]):
+            for s in (-1, 1):
+                skin(p, m, [(s * u, a, cr(a) + z) for u, z in prof], [(s * u, b, cr(b) + z) for u, z in prof], np.array([0, (a + b) / 2, r - 2.]))
+        p.poly('Stucco:dark', [(-2.1, a1, r - .12), (2.1, a1, r - .12), (2.1, b1, r - .12), (-2.1, b1, r - .12)], (0, 0, -1))
+        for y, s in ((a1, -1), (b1, 1)):
+            p.box(m, -2.1, min(y, y + s * .08), r - .14, 2.1, max(y, y + s * .08), r + .1)
+        side = lambda s, y, k: (s * (2.58 - .46 * k), y, 3.36 + (r - .1 - 3.36) * k)
         for s in (-1, 1):
-            A, B, Cc, Dd = (s * 2.55, a0, 3.35), (s * 2.55, b0, 3.4), (s * 2.1, b1, r), (s * 2.1, a1, r)
-            for q in (.9,):
-                p.tube(m, [A, Dd], .13, 4, False), p.tube(m, [B, Cc], .16, 4, False), p.tube(m, [(s * 2.55, .7, 3.35), (s * 2.1, .7, r)], .13, 4, False), p.tube(m, [Dd, Cc], .13, 4, False)
-            if whole or s > 0:
-                if rng.random() < .6:
-                    p.poly('Glass', [(s * 2.5, a0 + .2, 3.4), (s * 2.5, .6, 3.4), (s * 2.1, .6, r - .1), (s * 2.1, a1 + .1, r - .1)], (s, 0, .3))
-                p.poly('Glass', [(s * 2.5, .8, 3.4), (s * 2.5, b0 - .2, 3.4), (s * 2.1, b1 - .1, r - .1), (s * 2.1, .8, r - .1)], (s, 0, .3))
-        p.poly(m, [(-2.2, a1 - .1, r + .05), (2.2, a1 - .1, r + .05), (2.2, b1 + .1, r + .05), (-2.2, b1 + .1, r + .05)], (0, 0, 1))
-        p.poly('Stucco:dark', [(-2.2, a1 - .1, r), (2.2, a1 - .1, r), (2.2, b1 + .1, r), (-2.2, b1 + .1, r)], (0, 0, -1))
+            for (y0, w0), (y1, w1) in (((a0, .3), (a1, .2)), ((.62, .22), (.66, .18)), ((b0 - .62, .7), (b1 - .42, .5))):
+                q = [side(s, y0, 0), side(s, y0 + w0, 0), side(s, y1 + w1, 1), side(s, y1, 1)]
+                p.poly(m, q, (s, 0, .3))
+                p.poly('Rust:dark', [(x - s * .08, y, z) for x, y, z in q], (-s, 0, -.3))
+                for e in ((q[0], q[3]), (q[1], q[2])):
+                    p.tube('Rust:dark', list(e), .045, 4, False)
+            p.tube('Rust:steel', [side(s, a0, 0), side(s, b0, 0)], .06, 4, False), p.tube('Rust:steel', [side(s, a1, 1.02), side(s, b1, 1.02)], .06, 4, False)
+            for a, b, c, d in ((a0 + .3, .62, a1 + .2, .66), (.84, b0 - .62, .84, b1 - .42)):
+                if rng.random() < (.75 if whole else .25):
+                    p.poly('Glass', [side(s, a, 0), side(s, b, 0), side(s, d, 1), side(s, c, 1)], (s, 0, .3))
+            p.box(m, min(s * 2.7, s * 3.2), -2.1, 3.45, max(s * 2.7, s * 3.2), -1.85, 3.8) if whole or s < 0 else None
+        for (y0, y1), s, g in (((a0, a1), -1, whole), ((b0, b1), 1, True)):
+            q = [(-2.5, y0, 3.42), (2.5, y0, 3.42), (2.06, y1, r - .06), (-2.06, y1, r - .06)]
+            if g:
+                p.poly('Glass', q, (0, s, .5))
+            p.tube('Rust:dark', q + q[:1], .07, 4, False)
         if whole:
-            p.poly('Glass', [(-2.45, a0, 3.4), (2.45, a0, 3.4), (2.05, a1, r), (-2.05, a1, r)], (0, -1, .5))
-        p.poly('Glass', [(-2.45, b0, 3.4), (2.45, b0, 3.4), (2.05, b1, r), (-2.05, b1, r)], (0, 1, .5))
-        p.rect('Stucco:dark', -2.5, a0, 2.5, b0, 1.5)
-        for y in (-.4, 2.4):
-            p.box('Sheet', -2.2, y, 1.5, 2.2, y + 1.4, 2.4, 'z'), p.box('Sheet', -2.2, y + 1.1, 2.4, 2.2, y + 1.5, 4.1, 'z')
-        with p.at(-1.2, -1.6, 3.1, tilt=60):
-            p.lathe('Rust:dark', [(.7, 0), (.7, .1), (.58, .1), (.58, 0)], 10)
+            for x in (-.9, .7):
+                p.tube('Rust:dark', [(x, -2.62, 3.44), (x + 1.3, -2.1, 3.98)], .035, 4)
+        # inside
+        p.rect('Stucco:dark', -2.6, a0, 2.6, b0, 1.35), p.poly('Rust:dark', [(-2.6, 3.72, 1.3), (2.6, 3.72, 1.3), (2.6, 3.72, 3.4), (-2.6, 3.72, 3.4)], (0, -1, 0)), p.rect('Rust:dark', -2.5, 3.0, 2.5, 3.75, 3.36)
+        p.box('Rust:dark', -2.5, -2.55, 2.4, 2.5, -1.75, 3.35, 'yz')
+        S = 'Stucco:olive'
+        for x, w in ((-1.2, .95), (1.2, .95)):
+            p.box(S, x - w, -.6, 1.7, x + w, .75, 2.3, 'z')
+            with p.at(x, .75, 2.1, tilt=-14):
+                p.box(S, -w, -.2, 0, w, .2, 1.75, 'z'), p.box('Rust:dark', -w - .02, -.05, 1.0, w + .02, .22, 1.04), p.box(S, -.4, -.14, 1.8, .4, .14, 2.3)
+        p.box(S, -2.2, 1.7, 1.5, 2.2, 2.9, 2.3, 'z')
+        with p.at(0, 2.95, 2.1, tilt=-14):
+            p.box(S, -2.2, -.2, 0, 2.2, .2, 1.6, 'z')
+        with p.at(-1.2, -1.45, 3.05, tilt=62):
+            n = 12
+            p.tube('Rust:dark', [(.62 * math.cos(2 * math.pi * i / n), .62 * math.sin(2 * math.pi * i / n), 0) for i in range(n + 1)], .055, 5, False), p.box('Rust:dark', -.6, -.06, -.05, .6, .06, .03)
+        p.tube('Rust:wine', [(1.4, 5.2, .95), (1.4, 7.6, .9)], .13, 6)
     for y in wheels:
         for s in (-1, 1):
-            if whole or rng.random() < .4:
-                with p.at(s * 2.15, y, 1.12, roll=90 * s):
-                    p.lathe('Rust:dark', [(1.0, 0), (1.12, .1), (1.12, .6), (1.0, .7), (.6, .7)], 12)
-                    p.lathe('Rust:steel', [(.6, .7), (.55, .55), (.2, .62), (0, .62)], 10)
+            if whole or rng.random() < .3:
+                with p.at(s * 1.95, y, 1.13, roll=90 * s):
+                    p.lathe('Rust:dark', [(.85, 0), (1.08, .06), (1.15, .2), (1.15, .62), (1.08, .78), (.9, .84), (.7, .8)], 16)
+                    p.lathe('Rust:steel', [(.7, .8), (.66, .62), (.42, .56), (.36, .74), (0, .8)], 14)
+            else:                                            # stands on a brick instead
+                p.box('Brick:white', s * 1.9 - .5, y - .35, 0, s * 1.9 + .5, y + .35, .42, 'z')
     if not whole:
-        with p.at(2.9, -.9, 0, 40):
-            p.box(m, 0, -.1, .1, 3.2, .1, 2.3)
+        with p.at(4.2, -.6, 0, 65):
+            p.box(m, 0, -.1, .1, 3.2, .1, 2.2), p.box('Rust:dark', .1, -.13, .2, 3.1, -.1, 2.1, 'Y')
         p.decal(9, (0, 0, .04), (5, 0, 0), (0, 8, 0))
-    p.decal(4, (0, -4.6, 3.32 - drop), (2.1, 0, 0), (0, 2, 0))
-    p.solid(-w, -L, 0, w, L, 3.3), p.solid(-2.3, -2, 3, 2.3, 3.5, 5.1)
+    p.decal(4, (0, -4.8, 3.27 - drop), (1.9, 0, 0), (0, 1.8, 0)), p.decal(10, (2.9, 1.8, 1.7 - drop), (0, .8, 0), (0, 0, .8), .02), p.decal(10, (-2.9, -1.4, 1.7 - drop), (0, -.8, 0), (0, 0, .8), .02)
+    p.solid(-2.8, -L, 0, 2.8, L, 3.3), p.solid(-2.3, -2, 3, 2.3, 3.5, 5.1)
 
 
 @prop
@@ -678,21 +762,27 @@ def Crate(p, rng):
 
 @prop(kind='Corpse')
 def Corpse(p, rng):
-    """someone who did not make it, under a blanket; boots and a pack show"""
-    prof = [(-3, .15, .3), (-2.4, .75, .95), (-1.2, .95, 1.05), (.6, .8, .85), (2.2, .62, .7), (3., .3, .45)]
-    k = 6
-    ring = lambda y, w, h: [(w * math.cos(math.pi * i / k) * 1.25, y, h * math.sin(math.pi * i / k)) for i in range(k + 1)]
-    R = [ring(*q) for q in prof]
-    for a, (A, B) in enumerate(zip(R, R[1:])):
-        for i in range(k):
-            q = [A[i], A[i + 1], B[i + 1], B[i]]
-            m = np.mean(q, 0)
-            p.poly('Sheet', q, (m[0], 0, m[2] + .2), [(.52 + .46 * (v[1] + 3) / 6, .02 + .46 * (v[0] + 1.3) / 2.6) for v in q], [(v[0], 0, v[2] + .05) for v in q])
+    """someone who did not make it, under a blanket that falls in folds; boots and a pack show"""
+    k, P = 12, []
+    for y, w, h in ((-3.1, .5, .04), (-2.95, .62, .62), (-2.5, .72, .82), (-2.1, .85, .55), (-1.6, 1.12, .92), (-.8, 1.15, 1.02), (.1, .98, .82), (.9, .92, .74), (1.7, .84, .72), (2.4, .78, .56), (2.75, .9, .05)):
+        f = [math.pi * i / k for i in range(k + 1)]
+        P.append([(w * 1.3 * (1 if abs(math.cos(a)) < .95 else 1.12) * math.cos(a) + .05 * math.sin(3 * y), y + .08 * math.sin(4 * a), max(.02, h * math.sin(a) * (1 + .13 * math.cos(6 * a + 1.7 * y)))) for a in f])
+    P = np.array(P)
+    N = np.cross(np.gradient(P, axis=0), np.gradient(P, axis=1))
+    N *= np.sign((N * (P - (0, 0, -.4))).sum(-1, keepdims=True))
+    for i in range(len(P) - 1):
+        for j in range(k):
+            c = [(i, j), (i, j + 1), (i + 1, j + 1), (i + 1, j)]
+            q = [P[v] for v in c]
+            p.poly('Sheet', q, sum(N[v] for v in c), [(.52 + .46 * (v[1] + 3.1) / 6, .02 + .46 * (v[0] + 1.7) / 3.4) for v in q], [N[v] for v in c])
     for x in (-.45, .45):
-        with p.at(x, 3, 0, rot=12 * x):
-            p.box('Wood:brown', -.3, 0, 0, .3, .8, .5, 'z'), p.box('Wood:brown', -.3, .45, .5, .3, .85, 1.15, 'z')
-    with p.at(1.9, -1.4, 0, 25):
-        p.box('Stucco:olive', -.7, -.5, 0, .7, .5, 1.5, 'z'), p.box('Wood:brown', -.72, -.62, .7, .72, -.5, .95)
+        with p.at(x, 2.7, 0, rot=-22 * x):                   # boots, toes up
+            p.tube('Wood:brown', [(0, -.4, .36), (0, .45, .36)], [.3, .33], 8), p.tube('Wood:brown', [(0, .3, .4), (0, .36, .9), (0, .28, 1.28)], [.3, .27, .16], 8), p.box('Rust:dark', -.3, .5, .06, .3, .64, 1.36)
+    with p.at(2.2, -1.3, 0, 25, roll=6):
+        p.box('Stucco:olive', -.75, -.45, 0, .75, .5, 1.45, 'z'), p.box('Stucco:olive', -.55, -.7, .1, .55, -.45, .85, 'Y'), p.box('Wood:brown', -.78, -.5, 1.05, .78, .54, 1.2)
+        for x in (-.35, .35):
+            p.box('Wood:brown', x - .07, -.74, .1, x + .07, -.45, 1.5, 'Y')
+        p.tube('Stucco:cream', [(-.8, .05, 1.65), (.8, .05, 1.65)], .27, 8)
     p.decal(15, (-.8, -1.6, .04), (2.4, 0, 0), (0, 2.4, 0))
 
 
@@ -950,7 +1040,7 @@ def tunnel(p, y0, y1):
         p.tube('Rust:steel', [(s * 6.3, y0, -10.2), (s * 6.3, y1, -10.2)], .35, 6, False)
     for (a, b), (c, d) in zip(arc, arc[1:]):
         p.poly('Brick:white', [(a, y0, b), (c, y0, d), (c, y1, d), (a, y1, b)], (-(a + c), 0, 2 * (sp + 1) - b - d))
-    p.rect('Glass', -2.6, y0, 2.6, y1, z0 - .7)
+    p.rect('Water', -2.6, y0, 2.6, y1, z0 - .7)
     p.rect('Stucco:dark', -2.6, y0, 2.6, y1, z0 - 1.6)
     p.solid(-w, y0, z0 - 1.4, w, y1, z0 - .4, 'Concrete'), p.solid(-w, y0, z0 - 1, -2.6, y1, z0), p.solid(2.6, y0, z0 - 1, w, y1, z0), p.solid(-w, y0, -6.4, w, y1, -5.4)
 
@@ -984,7 +1074,7 @@ def SewerRoom(p, rng):
     for s in (-1, 1):
         p.poly(K, [(-h, s * 5, z0 - 1.6), (h, s * 5, z0 - 1.6), (h, s * 5, z0), (-h, s * 5, z0)], (0, -s, 0))
         p.ramp(12, s * 5 if s < 0 else 1.5, z0 - .7, 18, -1.5 if s < 0 else 5, z0, '-y' if s < 0 else '+y')
-    p.rect('Glass', -h, -5, h, 5, z0 - .7), p.rect('Stucco:dark', -h, -5, h, 5, z0 - 1.6), p.solid(-h, -5, z0 - 1.4, h, 5, z0 - .4)
+    p.rect('Water', -h, -5, h, 5, z0 - .7), p.rect('Stucco:dark', -h, -5, h, 5, z0 - 1.6), p.solid(-h, -5, z0 - 1.4, h, 5, z0 - .4)
     p.box('Wood', -3, -6, z0, 3, 6, z0 + .3, '', True)
     p.rect(K, -h, -h, h, h, z1, -1), p.solid(-h, -h, z1, h, h, z1 + .6)
     for x in (-14, 14):
