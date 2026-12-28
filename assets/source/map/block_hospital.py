@@ -3,6 +3,7 @@ import math
 import civic
 import props
 import interior
+from works import steel_window
 from blockkit import Site, HALF
 from mb import Piece
 from facade import block, corrugated, door, ledge, window, frame, U
@@ -33,26 +34,14 @@ def boilerhouse():
     p, B = Piece('BoilerHouse'), 'Brick:white'
     import numpy as np
     rng = np.random.default_rng(8)
-    ops = [(-29 + i * 13 if i < 2 else -29 + i * 13 + 6, (-29 + i * 13 if i < 2 else -29 + i * 13 + 6) + 9, 9, 18) for i in range(4)]
-    gate = (-5.5, 5.5, 0, 12)
-    for rot, o in ((0, [ops[0], gate, ops[3]]), (180, [(-27, -16, 9, 18), (-6, 5, 9, 18), (15, 26, 9, 18)])):
+    side = [(-30, -21, 9, 18), (-17.4, -8.2, 9, 18), (8.2, 17.4, 9, 18), (21, 30, 9, 18)]
+    for rot, o in ((0, side + [(-5.5, 5.5, 0, 12)]), (180, side + [(-4.6, 4.6, 9, 18)])):
         with p.at(rot=rot):
             p.wall('x', -21.5, 1, -32, 32, 0, 22, o, B, 'Stucco:white', 'Concrete')
             for a, b, c, d in o:
                 if c:
-                    with p.at((a + b) / 2, -21.5, c):       # factory window: steel bars, small panes
-                        frame(p, 'Rust:steel', a - (a + b) / 2, 0, b - (a + b) / 2, d - c, -.1, .15, .25)
-                        w = (b - a) / 2
-                        for i in range(1, 5):
-                            p.box('Rust:steel', -w, -.06, (d - c) * i / 5 - .07, w, .08, (d - c) * i / 5 + .07, 'xX')
-                        for i in range(1, 6):
-                            x = -w + 2 * w * i / 6
-                            p.box('Rust:steel', x - .06, -.06, 0, x + .06, .08, d - c, 'zZ')
-                        for i in range(6):
-                            for j in range(5):
-                                if rng.random() < .62:
-                                    x0, z0 = -w + 2 * w * i / 6, (d - c) * j / 5
-                                    p.poly('Glass', [(x0, 0, z0), (x0 + w / 3, 0, z0), (x0 + w / 3, 0, z0 + (d - c) / 5), (x0, 0, z0 + (d - c) / 5)], (0, -1, 0))
+                    with p.at((a + b) / 2, -21.5, c):
+                        steel_window(p, b - a, d - c, rng)
                     block(p, 'Stone', a - .6, b + .6, c - .9, c, -22, -22.8, .12, U(rng)), block(p, 'Stone', a - .6, b + .6, d, d + 1.2, -22, -22.5, .1, U(rng))
     for s in (-1, 1):
         p.wall('y', s * 31.5, 1, -21, 21, 0, 22, (), *((B, 'Stucco:white') if s < 0 else ('Stucco:white', B)))
@@ -111,7 +100,7 @@ def build():
     global S
     s = S = Site('Hosp', 77, ('Boiler', 'Ambulances', 'Link'))
     s.asphalt += [(-HALF, -428, HALF, -372), (-428, -372, -372, HALF), (-72, -372, -44, -236), (-150, -240, 40, -200), (-372, -240, -150, -212), (40, -236, 372, -212), (58, -212, 84, 84), (24, -76, 58, 12), (84, 58, 372, 84), (346, 84, 372, 300), (180, 84, 346, 130)]
-    s.walk += [(-HALF, -442, HALF, -428), (-HALF, -372, -428, -358), (-372, -372, -72, -358), (-44, -372, HALF, -358), (-444, -358, -428, HALF), (-372, -358, -356, -240), (-372, -212, -356, HALF), (-190, -64, -178, 60), (-356, 84, -196, 96), (-164, 84, -74, 96), (-186, 112, -174, 262), (280, -106, 296, -94), (84, -106, 270, -94), (-268, -358, -252, -342)]
+    s.walk += [(-HALF, -442, HALF, -428), (-HALF, -372, -428, -358), (-372, -372, -72, -358), (-44, -372, HALF, -358), (-444, -358, -428, HALF), (-372, -358, -356, -240), (-372, -212, -356, HALF), (-190, -64, -178, 60), (-356, 84, -196, 96), (-164, 84, -74, 96), (-186, 112, -174, 262), (84, -106, 291, -94), (-268, -358, -252, -342)]
     # ---- ward tower and surgery behind it
     s.group = 'House1'
     J = {3: (1, 3)}
@@ -157,7 +146,7 @@ def build():
     s.put('SignMorgue', 74, 291.7, civic.GF + 10.8, 0, 'House6')
     # ---- boiler house
     s.add(boilerhouse(), chimney(), coal())
-    s.put('BoilerHouse', 440, 330, 0, 0, 'Boiler'), s.foot.append((407, 307, 473, 353)), s.put('Chimney', 440, 385, 0, 0, 'Boiler', 12), s.put('CoalHeap', 500, 330, 0, 20, 'Boiler', 16)
+    s.put('BoilerHouse', 440, 330, 0, 0, 'Boiler'), s.foot.append((408, 308, 472, 352)), s.put('Chimney', 440, 385, 0, 0, 'Boiler', 12), s.put('CoalHeap', 500, 330, 0, 20, 'Boiler', 16)
     s.put('Boiler', 422, 334, .06, 0, 'Boiler'), s.put('Boiler', 458, 334, .06, 0, 'Boiler')
     s.sign('SignBoiler', ['BOILER HOUSE'], 13, 1.8, 'Rust:teal', 'Rust:white'), s.put('SignBoiler', 440, 307.0, 13, 0, 'Boiler')
     s.asphalt.append((372, 272, 460, 300))
@@ -235,7 +224,7 @@ def build():
     s.zones((('WardLow', -20, -150, 20, 200, 64, 44, ''), ('WardHigh', -20, -150, 66, 200, 64, 48, 'Hot'), ('Surgery', -20, -42, 20, 64, 124, 44, 'Hot'), ('Clinic', -250, -306, 20, 120, 64, 44, 'Cold'), ('Maternity', 330, -100, 26, 64, 168, 56, ''), ('Infectious', -180, 330, 14, 120, 64, 32, 'Hot'), ('Morgue', 90, 330, 8, 74, 64, 20, 'Hot'),
              ('BoilerHouse', 440, 335, 12, 90, 70, 26, ''), ('AmbulanceYard', 260, 115, 8, 160, 80, 20, 'Cold'), ('FieldHospital', 190, -95, 10, 130, 140, 24, ''), ('Fountain', -180, 86, 10, 90, 90, 24, ''), ('Crossing', -400, -400, 14, 110, 110, 36, '')))
     s.anomalies(((-240, 40, 'Gravity'), (110, 20, 'Chemical'), (-400, 0, 'Electric'), (250, -224, 'Thermal'), (-40, -400, 'Gravity'), (190, -95, ''), (-100, 380, 'Chemical'), (359, 150, 'Electric'), (-300, 240, 'Thermal'), (400, 200, '')))
-    s.mutants(((-460, 60, ''), (-480, 250, ''), (-250, 440, ''), (0, 440, ''), (480, 100, ''), (270, 220, ''), (-110, 30, ''), (-250, -405, ''), (180, -480, ''), (440, -100, 'PackHunter'), (-250, 130, 'PackHunter'), (250, 400, 'PackHunter'), (130, 160, 'Burrower'), (-200, -480, 'Burrower'), (-20, 300, 'Blinder'), (-320, 380, 'Blinder'), (-20, -150, 'Blinder', 2)))
+    s.mutants(((-460, 60, ''), (-480, 250, ''), (-250, 440, ''), (0, 440, ''), (480, 100, ''), (270, 220, ''), (-110, 30, ''), (-250, -405, ''), (180, -480, ''), (440, -100, 'PackHunter'), (-250, 130, 'PackHunter'), (250, 400, 'PackHunter'), (130, 160, 'Burrower'), (-200, -480, 'Burrower'), (-20, 300, 'BlindOne'), (-320, 380, 'BlindOne'), (-20, -150, 'BlindOne', 2)))
     s.scatter(18), s.ring(), s.plants(165, ((-180, 86, 45), (190, -95, 70)))
     return s.done()
 

@@ -4,6 +4,7 @@ import numpy as np
 import block_north as north
 import civic
 import interior
+import works
 import props
 from mb import Piece
 from block_north import HALF, WALL, text
@@ -46,8 +47,14 @@ class Site:
         s.add(p)
         return name
 
-    def letters(s, name, t, size, w, mat='Rust:white', depth=.5):
+    def letters(s, name, t, size, w, mat='Rust:white', depth=.5, legs=0):
         p = Piece(name)
+        if legs:                                             # steel frame that holds the letters up on a roof
+            for i in range(int(w // 11) + 1):
+                x = -w / 2 + w * i / int(w // 11)
+                p.tube('Rust:steel', [(x, .9, -legs), (x, .9, size)], .16, 4, False), p.tube('Rust:steel', [(x, .9, size * .7), (x, 7, -legs)], .13, 4, False)
+            for z in (.3, size * .8):
+                p.tube('Rust:steel', [(-w / 2, .9, z), (w / 2, .9, z)], .13, 4, False)
         text(p, mat, t, size, w, depth)
         s.add(p)
         return name
@@ -111,6 +118,9 @@ class Site:
         n = max(1, round(math.hypot(x1 - x0, y1 - y0) / every))
         for i in range(n + 1):
             u = i / n
+            x, y = x0 + (x1 - x0) * u, y0 + (y1 - y0) * u
+            if any(a < x < c and b < y < d for a, b, c, d in s.asphalt):
+                continue
             s.put('PowerPole' if pole and i % pole == 2 else 'Lamp', x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, .5, r + (90 if pole and i % pole == 2 else 0), 'Street', 5)
 
     def zebra(s, x, y, across):

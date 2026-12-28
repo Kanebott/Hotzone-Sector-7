@@ -73,6 +73,8 @@ def show(piece):
     col = bpy.data.collections.new(piece.name)
     lib.children.link(col)
     for key, a in piece.arrays().items():
+        q = a['idx']                                         # a triangle that uses a point twice makes normals_split_custom_set crash Blender
+        assert np.isfinite(a['pos']).all() and np.isfinite(a['nrm']).all() and not ((q[:, 0] == q[:, 1]) | (q[:, 1] == q[:, 2]) | (q[:, 0] == q[:, 2])).any(), (piece.name, key)
         me = bpy.data.meshes.new(piece.name + '|' + key)
         me.from_pydata(a['pos'].tolist(), [], a['idx'].tolist())
         me.uv_layers.new(name='UV')

@@ -1,18 +1,18 @@
-HOTZONE: SECTOR 7 - what to do once for Residential Block North (about 20 minutes)
-Until this is done the block is playable, but it only shows plain grey and brick coloured shapes. After it, everything gets the look from the renders.
+HOTZONE: SECTOR 7 - what to do once for every new model file
+Until a block's files are uploaded it is playable, but it only shows plain coloured shapes. After it, everything gets the look from the renders.
 
-A) THE FOUR MODEL FILES  (folder "Models")
+A) THE MODEL FILES  (folder "Models")
+   HZ_01 to HZ_04 = Residential Block North.  HZ_05 and up = the later blocks, in the order they were built.
+   A file you have uploaded never changes again, so you can do a few now and the rest later.
 1. Open any place in Roblox Studio, signed in to the account (or group) that will own the game.
-2. Click Import 3D and choose Models\HZ_01.glb.
+2. Click Import 3D and choose the first file, Models\HZ_01.glb.
 3. Leave the settings as they are. Only check: "Merge Meshes" is OFF, and if there is an "Upload to Roblox" box, it is ON.
-4. Press Import and wait. 240 grey pieces appear in a grid. That is right, they are put together later.
-5. In the Explorer, right-click the new model, choose Save to File, and save it as  HZ_01.rbxm  in the folder "Saved back" next to this text.
-6. Do the same with HZ_02 (240 pieces), HZ_03 (240 pieces) and HZ_04 (230 pieces).
-7. Delete the four grey models from your place again.
+4. Press Import and wait. Up to 240 grey pieces appear in a grid. That is right, they are put together later.
+5. In the Explorer, right-click the new model, choose Save to File, and save it under the same name (HZ_01.rbxm) in the folder "Saved back" next to this text.
+6. Do the same with the other files, then delete the grey models from your place again.
 
-B) THE PICTURES  (folder "Pictures", 56 files)
-8. Upload all 56 with the Asset Manager (bulk import). Do not rename them.
-9. Put the table with the ids (CSV) into "Saved back" too, or send it in the chat.
+B) THE PICTURES  (folder "Pictures", 56 files, only once for all blocks)
+7. Upload all 56 with the Asset Manager (bulk import). Do not rename them.
+8. Put the table with the ids (CSV) into "Saved back" too, or send it in the chat.
 
-C) Write "done" in the chat. Claude does the rest and gives you the new build.
-The next blocks reuse these pieces, so they only add a few new files.
+C) Write "done" in the chat, and which files you did. Claude does the rest and gives you the new build.

@@ -248,7 +248,7 @@ class Piece:
                         seen[k] = len(pos)
                         pos.append(p), nrm.append(q), uv.append(t)
                     ids.append(seen[k])
-                idx += [(ids[0], ids[i], ids[i + 1]) for i in range(1, len(ids) - 1)]
+                idx += [q for q in ((ids[0], ids[i], ids[i + 1]) for i in range(1, len(ids) - 1)) if len(set(q)) == 3]
             out[m] = dict(pos=np.array(pos, 'f4'), nrm=np.array(nrm, 'f4'), uv=np.array(uv, 'f4'), idx=np.array(idx, 'u4'))
         return out
 

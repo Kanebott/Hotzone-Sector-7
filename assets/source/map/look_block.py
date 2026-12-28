@@ -5,8 +5,9 @@ import scene
 
 
 def load(mod):
-    for o in list(bpy.data.objects):
-        bpy.data.objects.remove(o)
+    bpy.data.batch_remove(list(bpy.data.objects))
+    bpy.data.batch_remove(list(bpy.data.collections))
+    bpy.data.batch_remove(list(bpy.data.meshes))              # otherwise every reload keeps the old block in memory
     B = mod.build()
     for p in mod.ground(B['foot']):
         B['P'][p.name] = p
