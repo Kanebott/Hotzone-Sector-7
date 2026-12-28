@@ -9,6 +9,7 @@ from homes import H, BASE
 
 HALF = 566.
 PRE = 'North'
+OUTER = [(-960., -428, -566., -372), (566., -428, 960., -372), (372, 566., 428, 960.)]     # roads that go on behind the wall
 WALL = 560.
 
 
@@ -185,7 +186,7 @@ def ground(boxes):
     F = 960.
     for a, b, c, d in ((-F, -F, F, -HALF), (-F, HALF, F, F), (-F, -HALF, -HALF, HALF), (HALF, -HALF, F, HALF)):
         p.rect('Ground', a, b, c, d, .1)
-    for a, b, c, d in ((-F, -428, -HALF, -372), (HALF, -428, F, -372), (372, HALF, 428, F)):
+    for a, b, c, d in OUTER:
         p.rect('Asphalt', a, b, c, d, .16)
     return list(P.values())
 

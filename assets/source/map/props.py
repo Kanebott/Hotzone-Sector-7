@@ -820,7 +820,7 @@ def MedCabinet(p, rng):
     p.box('Rust:white', -1.1, -.7, 4.8, 1.1, -.1, 4.9)
     with p.at(-1.2, -.8, 0, -75):
         p.box('Rust:white', 0, -.08, 3.6, 2.4, 0, 6.2)
-        p.box('Panel:red', .95, -.13, 4.3, 1.45, -.08, 5.5, 'Y'), p.box('Panel:red', .6, -.13, 4.65, 1.8, -.08, 5.15, 'Y')
+        p.box('Rust:teal', .95, -.13, 4.3, 1.45, -.08, 5.5, 'Y'), p.box('Rust:teal', .6, -.13, 4.65, 1.8, -.08, 5.15, 'Y')
     for x, z, m in ((-.7, 3.6, 'Tiles:mint'), (-.2, 3.6, 'Rust:wine'), (.5, 4.9, 'Tiles:mint')):
         with p.at(x, -.4, z):
             p.lathe(m, [(.17, 0), (.17, .5), (.07, .6), (.07, .75), (0, .75)], 7)
