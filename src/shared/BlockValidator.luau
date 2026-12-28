@@ -4,6 +4,7 @@ local Blocks = require("./Config/Blocks")
 local Containers = require("./Config/Containers")
 local Anomalies = require("./Config/Anomalies")
 local Extraction = require("./Config/Extraction")
+local Mutants = require("./Config/Mutants")
 
 local MINIMUM: { [string]: number } = { PlayerSpawns = 6, Containers = 10, RadZones = 4, Anomalies = 4, Extractions = 2 }
 
@@ -41,6 +42,8 @@ return function(block: Instance): { string }
 				check(type and Containers.Types[type :: string], `{where} has unknown Type "{type}"`)
 			elseif folder.Name == "Anomalies" then
 				check(type == nil or Anomalies.Types[type :: string], `{where} has unknown Type "{type}"`)
+			elseif folder.Name == "MutantSpawns" then
+				check(type == nil or Mutants.Types[type :: string], `{where} has unknown Type "{type}"`)
 			elseif folder.Name == "Extractions" then
 				local kind = marker:GetAttribute("Kind")
 				check(kind and (Extraction.Kinds :: any)[kind], `{where} has unknown Kind "{kind}"`)

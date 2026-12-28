@@ -19,8 +19,8 @@ export type Mutant = {
 }
 
 local Types: { [string]: Mutant } = {
-	Blinder = {
-		name = "Blinder", health = 60, damage = 15, every = 1.3, windup = 0.45, reach = 6, radius = 2.2, height = 2.8,
+	BlindOne = {
+		name = "Blind One", health = 60, damage = 15, every = 1.3, windup = 0.45, reach = 6, radius = 2.2, height = 2.8,
 		walk = 5, run = 15, xp = 15, group = { min = 2, max = 4 }, cost = 1,
 		zones = { Green = true, Yellow = true }, notBefore = 0,
 	},
@@ -38,14 +38,14 @@ local Types: { [string]: Mutant } = {
 
 return table.freeze({
 	Types = Types,
-	Order = { "Blinder", "Burrower", "PackHunter" }, -- index = id on the wire
+	Order = { "BlindOne", "Burrower", "PackHunter" }, -- index = id on the wire
 	States = { "Idle", "Walk", "Run", "Attack", "Howl", "Emerge", "Dead" },
 
 	Tick = 0.1,
 	ShowRange = 90, -- mutants farther away are not sent to a player
 	CorpseSeconds = 4,
 
-	Blinder = { touch = 5, search = 4, patrol = 30 }, -- touch in studs: closer than this it notices you without noise
+	BlindOne = { touch = 5, search = 4, patrol = 30 }, -- touch in studs: closer than this it notices you without noise
 	Burrower = { sense = 25, surfaced = 4, stun = 2 },
 	PackHunter = { sight = 35, howl = 2.5, howlRange = 60, giveUp = 70, circle = 14, attackers = 2 },
 

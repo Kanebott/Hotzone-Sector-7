@@ -66,26 +66,26 @@ Check.equal(a.received.RunSync.magazine, 5, "and loaded")
 Check.equal(a.received.RunSync.ammo, 15, "with rounds in the bag")
 Check.that(a.Character:FindFirstChild("HeldWeapon"), "the weapon model is in the hand")
 calm()
-MutantService.spawn("Blinder", V3.new(0, 0, 170), 1)
-local blinder = only()
+MutantService.spawn("BlindOne", V3.new(0, 0, 170), 1)
+local blindOne = only()
 local function aimAt(mutant)
 	return mutant.position + V3.new(0, mutant.config.height, 0)
 end
-request(a, "Attack", aimAt(blinder))
-Check.equal(blinder.health, 2, "a bolt rifle hit does 58")
-request(a, "Attack", aimAt(blinder))
-Check.equal(blinder.health, 2, "the next shot has to wait")
+request(a, "Attack", aimAt(blindOne))
+Check.equal(blindOne.health, 2, "a bolt rifle hit does 58")
+request(a, "Attack", aimAt(blindOne))
+Check.equal(blindOne.health, 2, "the next shot has to wait")
 Check.equal(a.received.MagazineSync.magazine, 4, "one round used")
 World.advance(1.4)
-request(a, "Attack", aimAt(blinder))
-Check.equal(blinder.state, "Dead", "two hits kill a Blinder")
+request(a, "Attack", aimAt(blindOne))
+Check.equal(blindOne.state, "Dead", "two hits kill a Blind One")
 Check.equal(runA.kills, 1, "the kill counts")
 World.advance(5)
-Check.equal(MutantService.all()[blinder.id], nil, "the body disappears")
+Check.equal(MutantService.all()[blindOne.id], nil, "the body disappears")
 
 -- Walls
 calm()
-MutantService.spawn("Blinder", V3.new(0, 0, 170), 1)
+MutantService.spawn("BlindOne", V3.new(0, 0, 170), 1)
 World.raycast = function(from, reach)
 	if reach.Magnitude > 20 and math.abs(reach.Unit.Y) < 0.5 then
 		return { Position = from + reach.Unit * 10 }
@@ -156,29 +156,29 @@ Check.equal(burrower.health, 88, "an axe hit does 42")
 Check.that(request(a, "DropItem", axe.uid), "drop the axe")
 Check.equal(Runs.held(runA).id, "BoltRifle", "the rifle is back in hand")
 
--- Blinders hear, they do not see ---------------------------------------------------------------------------
+-- Blind Ones hear, they do not see ---------------------------------------------------------------------------
 calm()
-MutantService.spawn("Blinder", V3.new(0, 0, 170), 1)
-blinder = only()
-blinder.modeUntil = World.now() + 1000 -- no strolling
+MutantService.spawn("BlindOne", V3.new(0, 0, 170), 1)
+blindOne = only()
+blindOne.modeUntil = World.now() + 1000 -- no strolling
 runA.humanoid.Health = 100
 World.advance(5)
 Check.equal(runA.humanoid.Health, 100, "a silent player is not noticed")
-Check.equal(blinder.mode, "patrol", "the Blinder stays calm")
+Check.equal(blindOne.mode, "patrol", "the Blind One stays calm")
 NoiseService.emit(origin, 20)
 World.advance(0.2)
-Check.equal(blinder.mode, "chase", "a noise draws it")
+Check.equal(blindOne.mode, "chase", "a noise draws it")
 World.advance(5)
 Check.that(runA.humanoid.Health < 100, "it attacks at the place of the noise")
-Check.equal(runA.lastHit.cause, "Blinder", "for the right reason")
+Check.equal(runA.lastHit.cause, "BlindOne", "for the right reason")
 NoiseService.emit(origin + V3.new(60, 0, 0), 25)
 World.advance(6)
-Check.that((blinder.position - origin).Magnitude > 30, "a bolt far away lures it off")
+Check.that((blindOne.position - origin).Magnitude > 30, "a bolt far away lures it off")
 
 -- Stepping back avoids the hit
 calm()
 runA.humanoid.Health = 100
-MutantService.spawn("Blinder", origin - V3.new(0, 3, 4), 1)
+MutantService.spawn("BlindOne", origin - V3.new(0, 3, 4), 1)
 World.advance(0.2)
 Check.equal(only().state, "Attack", "the attack is announced")
 runA.root.CFrame = CF.new(origin + V3.new(0, 0, 20))
@@ -244,8 +244,8 @@ runA.root.CFrame = CF.new(origin)
 
 -- Around a wall
 calm()
-MutantService.spawn("Blinder", V3.new(0, 0, 170), 1)
-blinder = only()
+MutantService.spawn("BlindOne", V3.new(0, 0, 170), 1)
+blindOne = only()
 World.raycast = function(from, reach)
 	-- A wall at z = 185 from x = -20 to 20.
 	local to = from + reach

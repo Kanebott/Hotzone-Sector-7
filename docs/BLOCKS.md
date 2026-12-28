@@ -42,7 +42,7 @@ that helps you in Studio. Container **Models** stay visible.
 | `RadZones` | 4 (better 8 to 15) | A box volume, any rotation. Include the full height of the rooms. The level (green, yellow, red) is rolled every run. | `Bias` (optional): `Hot` is usually red, `Cold` is never red |
 | `Anomalies` | 4 (better 6+) | Centre of a possible anomaly; 2 to 4 are used per run. Keep 14 studs around it reachable on foot. | `Type` (optional): `Gravity`, `Electric`, `Thermal`, `Chemical`. `Radius` (optional, studs) |
 | `Extractions` | 2 (better 4) | A box volume the player stands in for 30 seconds. 2 to 3 are active per run. | `Kind` (required): `Truck`, `Sewer`, `Helipad`, `Metro` |
-| `MutantSpawns` | 0 (better 12 to 24) | Ground position where a group may appear, spread over streets, yards and houses. Without a `Type` the zone decides who comes: Blinders in green and yellow, Burrowers in yellow and red, Pack Hunters in red. Without any markers they appear in the rad zones. | `Type` (optional): `Blinder`, `Burrower`, `PackHunter` |
+| `MutantSpawns` | 0 (better 12 to 24) | Ground position where a group may appear, spread over streets, yards and houses. Without a `Type` the zone decides who comes: Blind Ones in green and yellow, Burrowers in yellow and red, Pack Hunters in red. Without any markers they appear in the rad zones. | `Type` (optional): `BlindOne`, `Burrower`, `PackHunter` |
 
 Everything outside a rad zone counts as green. Where zones overlap, the higher level wins.
 

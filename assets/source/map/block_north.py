@@ -445,7 +445,7 @@ def dress(put, box, mark, add, foot, rng):
         mark('Anomalies', 'Anomaly%d' % (i + 1), x, y, 3, 4, 4, 4, 0, **({'Type': t} if t else {}))
     for n, x, y, z, sx, sy, sz, k in (('Truck', 524, -400, 7, 26, 40, 14, 'Truck'), ('Helipad', 514, 485, 9, 56, 56, 18, 'Helipad'), ('CanalWest', -88, -200, -12.5, 24, 40, 13, 'Sewer'), ('CanalEast', 192, -200, -12.5, 24, 40, 13, 'Sewer')):
         mark('Extractions', n, x, y, z, sx, sy, sz, 0, Kind=k)
-    for i, (x, y, t) in enumerate(((-460, -60, ''), (-480, 200, ''), (-200, 420, ''), (60, 440, ''), (480, 20, ''), (200, -80, ''), (-60, 20, ''), (-300, -400, ''), (150, -480, ''), (10, -200, ''), (0, 120, 'PackHunter'), (-250, -60, 'PackHunter'), (460, 250, 'PackHunter'), (150, 40, 'Burrower'), (-200, -500, 'Burrower'), (300, 350, 'Blinder'), (-400, 230, 'Blinder'), (0, -240, 'Blinder'))):
+    for i, (x, y, t) in enumerate(((-460, -60, ''), (-480, 200, ''), (-200, 420, ''), (60, 440, ''), (480, 20, ''), (200, -80, ''), (-60, 20, ''), (-300, -400, ''), (150, -480, ''), (10, -200, ''), (0, 120, 'PackHunter'), (-250, -60, 'PackHunter'), (460, 250, 'PackHunter'), (150, 40, 'Burrower'), (-200, -500, 'Burrower'), (300, 350, 'BlindOne'), (-400, 230, 'BlindOne'), (0, -240, 'BlindOne'))):
         mark('MutantSpawns', 'Mutant%d' % (i + 1), x, y, -18 if (x, y) == (10, -200) else 1, 4, 4, 1, 0, **({'Type': t} if t else {}))
     add(markings(), puddles([(-380, -412, 6), (-160, -386, 7), (90, -396, 5), (200, -384, 8), (340, -416, 7), (408, -260, 7), (392, 60, 6), (414, 300, 8), (-346, -180, 5), (-344, 100, 5), (20, 172, 5), (245, -160, 5), (-430, 360, 8), (-20, -278, 5), (-20, 318, 6)]))
     put(PRE + 'RoadPaint', 0, 0, 0, 0, 'Ground'), put(PRE + 'Puddles', 0, 0, 0, 0, 'Ground')

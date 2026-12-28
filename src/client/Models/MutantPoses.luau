@@ -19,7 +19,7 @@ end
 local Poses: { [string]: (Motion) -> (Pose, Vector3) } = {}
 
 -- The second result moves the whole body: X tilt in degrees, Y height in studs, Z roll in degrees.
-function Poses.Blinder(motion: Motion): (Pose, Vector3)
+function Poses.BlindOne(motion: Motion): (Pose, Vector3)
 	local swing = math.sin(motion.phase) * motion.speed
 	local breath = math.sin(motion.clock * 2.2)
 	local listen = if motion.state == "Idle" then math.sin(motion.clock * 1.3) * 25 else 0

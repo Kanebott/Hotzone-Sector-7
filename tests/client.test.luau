@@ -146,7 +146,7 @@ if process.env.PREVIEW_DIR then
 	local rigs = run(World.game:GetService("StarterPlayer").StarterPlayerScripts.Client.Models.MutantRigs)
 	local sheet = {}
 	local shots = {
-		{ "Blinder", "Idle", 1, 0, 0 }, { "Blinder", "Run", 1, 1, 1.2 }, { "Blinder", "Attack", 0.38, 0, 0 },
+		{ "BlindOne", "Idle", 1, 0, 0 }, { "BlindOne", "Run", 1, 1, 1.2 }, { "BlindOne", "Attack", 0.38, 0, 0 },
 		{ "Burrower", "Emerge", 1.2, 0, 0 }, { "Burrower", "Attack", 0.17, 0, 0 }, { "Burrower", "Idle", 1, 0, 0 },
 		{ "PackHunter", "Howl", 1, 0, 0 }, { "PackHunter", "Run", 1, 1, 1 }, { "PackHunter", "Attack", 0.4, 0, 0 },
 	}
@@ -187,7 +187,7 @@ end
 local here = current.root.Position - V3.new(0, 3, 0)
 local camera = World.workspace.CurrentCamera
 camera.CFrame = CF.lookAt(here + V3.new(0, 8, 14), here + V3.new(0, 2, -20))
-MutantService.spawn("Blinder", here + V3.new(0, 0, -30), 2)
+MutantService.spawn("BlindOne", here + V3.new(0, 0, -30), 2)
 MutantService.spawn("PackHunter", here + V3.new(12, 0, -34), 3)
 wait(1)
 local drawn = World.workspace.Mutants:GetChildren()
