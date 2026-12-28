@@ -29,7 +29,9 @@ def main(mod, bid, *do):
         print(look_block.stats(B))
     if 'models' in do:
         print(export.models(B))
+    sky = bpy.context.scene.world.node_tree.nodes['Background'].inputs[1] if shots else None
     for n, e, to, lens, *x in shots:
+        sky.default_value = .85 if float(e.split(',')[2]) > -4 else .10
         scene.shot(os.path.join(os.environ['HZ_SHOTS'], n + '.jpg'), tuple(map(float, e.split(','))), tuple(map(float, to.split(','))), float(lens), **({'exposure': float(x[0])} if x else {}))
     print('done', round(time.time() - t, 1))
 

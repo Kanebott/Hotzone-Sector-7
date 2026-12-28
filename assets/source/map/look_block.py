@@ -18,6 +18,20 @@ def load(mod):
     for q in B['puts']:
         scene.put(q[0], *q[1:5])
     scene.light()
+    if B.get('reach'):                                       # dark block: the lamps have to give light
+        import export
+        T, C = {}, bpy.context.scene.collection
+        for n, x, y, z, r, *_ in B['puts']:
+            if n not in T:
+                k = B['reach'].get(n, 22)
+                L = bpy.data.lights.new('Lamp_' + n, 'POINT')
+                L.energy, L.color, L.shadow_soft_size, L.use_shadow = 14. * k * k, (1., .78, .5), .5, k > 22
+                T[n] = L, [export.MAP.T @ g for g in export.lights(B['P'][n])]
+            a = np.radians(r)
+            for g in T[n][1]:
+                o = bpy.data.objects.new('Lamp', T[n][0])
+                o.location = (x + np.cos(a) * g[0] - np.sin(a) * g[1], y + np.sin(a) * g[0] + np.cos(a) * g[1], z + g[2] - .4)
+                C.objects.link(o)
     return B
 
 

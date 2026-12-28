@@ -252,7 +252,7 @@ def block(B, bid, ids=None):
             count['box'] += 1
         for c in q['lights']:
             X.open('Part', 'Lamp', part(o + R @ c, R, (.4, .4, .4), 288, LOOK['Glow'][1], 1. if q['done'] else 0., False, False))
-            X.item('PointLight', 'Light', C3('Color', (1., .74, .44)) + Fl('Brightness', 1.5) + Fl('Range', 22) + Bo('Shadows', False))
+            X.item('PointLight', 'Light', C3('Color', (1., .74, .44)) + Fl('Brightness', 1.5) + Fl('Range', B.get('reach', {}).get(n, 22)) + Bo('Shadows', False))
             X.close()
         return ref
     X.open('Model', bid)

@@ -42,6 +42,8 @@ def geo(p):
 
 
 def run(bid):
+    global Z0
+    Z0 = -50 if bid == 'Sewers' else -24
     root = ET.parse(os.path.join(HERE, 'out', bid + '.rbxmx')).getroot().find('Item')
     kids = {props(k)['Name'].text: k for k in root.findall('Item')}
     bad, marks = [], {}
