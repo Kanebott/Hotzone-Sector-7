@@ -95,7 +95,7 @@ interior.WANT.update(klass=('Wardrobe', 'Corpse', 'Toolbox', 'Safe'), lab=('MedC
 
 
 # ---------- gym and pool ----------
-def bighall(name, w, d, h, skin, inner, floor, style, ways=(), door_x=0, back=True, seed=3):
+def bighall(name, w, d, h, skin, inner, floor, style, ways=(), door_x=0, through=False, seed=3):
     """one-room hall w x d, h high inside; floor at 0 (stands on GF), front -y with entrance, ways = sides (-1, 1) with a passage on the x ends"""
     p, rng = Piece(name), np.random.default_rng(seed)
     W2, D2 = w / 2, d / 2
@@ -106,7 +106,7 @@ def bighall(name, w, d, h, skin, inner, floor, style, ways=(), door_x=0, back=Tr
         with p.at(rot=rot):
             ops = []
             for i, (a, b) in enumerate(bays):
-                gate = rot == 0 and a <= door_x < b
+                gate = (rot == 0 or through) and a <= door_x < b
                 ops.append((door_x - 4, door_x + 4, 0, 8.4) if gate else (a + 2, b - 2, 5, h - 3))
             p.wall('x', -D2 + .5, 1, -W2, W2, -1, h, ops, skin, inner, 'Concrete', off=(0, 1))
             for a, b, c, e in ops:
@@ -124,7 +124,7 @@ def bighall(name, w, d, h, skin, inner, floor, style, ways=(), door_x=0, back=Tr
             for a, b in bays + [(W2, W2)]:
                 block(p, skin if skin.startswith('Brick') else m, max(a - .8, -W2), min(a + .8, W2), -1, h, -D2, -D2 - .8, .08, (0, 1), skip='bt')
             ledge(p, m, -W2 - .6, W2 + .6, [(.3, -.4), (.9, 0), (1.3, .6), (1.3, 1.6), (.2, 1.9)], -D2, h - 1.2, U(rng))
-            for a, b in ((-W2, W2),) if rot else ((-W2, door_x - 5), (door_x + 5, W2)):
+            for a, b in ((-W2, W2),) if rot and not through else ((-W2, door_x - 5), (door_x + 5, W2)):
                 k = max(1, round((b - a) / 5))
                 for i in range(k):
                     block(p, m, a + (b - a) * i / k, a + (b - a) * (i + 1) / k, -civic.GF - .3, 0, -D2, -D2 - 1, .1, U(rng), skip='b')
@@ -144,12 +144,18 @@ def bighall(name, w, d, h, skin, inner, floor, style, ways=(), door_x=0, back=Tr
         truss(p, -W2 + w * i / n, -D2 + 1, D2 - 1, h - 3.4, 2.8, 'Rust:steel', 8)
     p.solid(-W2, -D2, -civic.GF - 1, W2, -D2 + 1, 0), p.solid(-W2, D2 - 1, -civic.GF - 1, W2, D2, 0)
     # steps at the entrance
-    for i in range(4):
-        ledge(p, m, door_x - 6, door_x + 6, [(6.4 - i * 1.1, -.5), (6.4 - i * 1.1, -.06), (6.3 - i * 1.1, 0)], -D2, -civic.GF + .5 * (i + 1), U(rng))
-    p.rect(m, door_x - 6, -D2 - 3, door_x + 6, -D2 + 1, .01), p.solid(door_x - 6, -D2 - 3.2, -civic.GF - 1, door_x + 6, -D2 + 1, 0), p.ramp(door_x - 6, -D2 - 7, -civic.GF, door_x + 6, -D2 - 3.2, 0, '+y')
-    block(p, 'Concrete', door_x - 7, door_x + 7, 9.4, 10.2, -D2 + .1, -D2 - 7, .15), p.solid(door_x - 7, -D2 - 7, 9.4, door_x + 7, -D2, 10.2)
-    for x in (-n // 2 * 7, 0, n // 2 * 7):
-        civic.light(p, x, 0, x == 0)
+    for r_ in (0, 180) if through else (0,):
+        with p.at(rot=r_):
+            for i in range(4):
+                ledge(p, m, door_x - 6, door_x + 6, [(6.4 - i * 1.1, -.5), (6.4 - i * 1.1, -.06), (6.3 - i * 1.1, 0)], -D2, -civic.GF + .5 * (i + 1), U(rng))
+            p.rect(m, door_x - 6, -D2 - 3, door_x + 6, -D2 + 1, .01), p.solid(door_x - 6, -D2 - 3.2, -civic.GF - 1, door_x + 6, -D2 + 1, 0), p.ramp(door_x - 6, -D2 - 7, -civic.GF, door_x + 6, -D2 - 3.2, 0, '+y')
+            block(p, 'Concrete', door_x - 7, door_x + 7, 9.4, 10.2, -D2 + .1, -D2 - 7, .15), p.solid(door_x - 7, -D2 - 7, 9.4, door_x + 7, -D2, 10.2)
+    for i in (1, n // 2, n - 1):                             # lamps on rods below the trusses
+        x = -W2 + w * i / n
+        with p.at(x, 0, h - 3.4 - 1.6 - 10.6):
+            civic.light(p, 0, 0, i == n // 2)
+        for q in (-1.2, 1.2):
+            p.tube('Rust:dark', [(x + q, 0, h - 5), (x + q * .2, 0, h - 3.4)], .05, 4, False)
     return p, rng
 
 
