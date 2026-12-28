@@ -1,0 +1,80 @@
+--!strict
+-- Every item in the game. `price` = the trader sells it; `value` = what selling it pays.
+export type Category =
+	"weapon" | "armor" | "mask" | "backpack" | "ammo" | "medicine" | "radaway" | "filter" | "tool" | "valuable" | "blueprint" | "artifact"
+export type Rarity = "Common" | "Uncommon" | "Rare" | "Legendary"
+export type Use = {
+	seconds: number,
+	cooldown: number?,
+	rad: number?, -- added to the radiation meter
+	heal: number?,
+	cureSickness: boolean?,
+	refillFilter: boolean?,
+}
+export type Item = {
+	name: string,
+	category: Category,
+	rarity: Rarity,
+	weight: number,
+	value: number,
+	price: number?,
+	stack: number,
+	durability: number?, -- weapons and armor in %, masks in filter seconds
+	protection: number?, -- mask: share of radiation blocked; armor: share of damage blocked
+	carryKg: number?,
+	use: Use?,
+	unlocks: string?, -- blueprint: recipe id
+	noLoot: boolean?,
+}
+
+local FILTER_SECONDS = 30 * 60
+
+local Items: { [string]: Item } = {
+	-- weapons (carried and saved; combat itself comes with the mutants)
+	Knife = { name = "Knife", category = "weapon", rarity = "Common", weight = 0.5, value = 30, price = 80, stack = 1, durability = 100 },
+	BoltRifle = { name = "Bolt-Action Rifle", category = "weapon", rarity = "Uncommon", weight = 4.5, value = 180, price = 450, stack = 1, durability = 100 },
+	ServicePistol = { name = "Service Pistol", category = "weapon", rarity = "Uncommon", weight = 1.2, value = 120, price = 300, stack = 1, durability = 100 },
+	AssaultRifle = { name = "Assault Rifle", category = "weapon", rarity = "Rare", weight = 4, value = 520, stack = 1, durability = 100 },
+
+	Ammo = { name = "Ammunition", category = "ammo", rarity = "Common", weight = 0.02, value = 1, price = 3, stack = 60 },
+
+	VestLight = { name = "Padded Vest", category = "armor", rarity = "Uncommon", weight = 4, value = 160, price = 400, stack = 1, durability = 100, protection = 0.15 },
+	VestHeavy = { name = "Plate Vest", category = "armor", rarity = "Rare", weight = 9, value = 480, stack = 1, durability = 100, protection = 0.3 },
+
+	MaskT1 = { name = "Dust Mask", category = "mask", rarity = "Uncommon", weight = 0.6, value = 90, price = 220, stack = 1, durability = FILTER_SECONDS, protection = 0.3 },
+	MaskT2 = { name = "Gas Mask", category = "mask", rarity = "Rare", weight = 1.2, value = 340, stack = 1, durability = FILTER_SECONDS, protection = 0.6 },
+	MaskT3 = { name = "Sealed Respirator", category = "mask", rarity = "Legendary", weight = 1.8, value = 1100, stack = 1, durability = FILTER_SECONDS, protection = 0.9 },
+
+	BackpackSmall = { name = "Small Backpack", category = "backpack", rarity = "Common", weight = 1, value = 0, stack = 1, carryKg = 0, noLoot = true },
+	BackpackT1 = { name = "Field Pack", category = "backpack", rarity = "Uncommon", weight = 1.5, value = 140, price = 350, stack = 1, carryKg = 10 },
+	BackpackT2 = { name = "Expedition Pack", category = "backpack", rarity = "Rare", weight = 2, value = 420, stack = 1, carryKg = 20 },
+	BackpackT3 = { name = "Salvager Frame", category = "backpack", rarity = "Legendary", weight = 3, value = 1200, stack = 1, carryKg = 30 },
+
+	RadAway = { name = "Rad-Away", category = "radaway", rarity = "Common", weight = 0.1, value = 25, price = 60, stack = 5, use = { seconds = 3, cooldown = 10, rad = -25 } },
+	Filter = { name = "Mask Filter", category = "filter", rarity = "Common", weight = 0.4, value = 30, price = 75, stack = 3, use = { seconds = 5, refillFilter = true } },
+	Bandage = { name = "Bandage", category = "medicine", rarity = "Common", weight = 0.1, value = 12, price = 30, stack = 5, use = { seconds = 3, heal = 25 } },
+	Medkit = { name = "Medkit", category = "medicine", rarity = "Uncommon", weight = 0.8, value = 70, price = 170, stack = 2, use = { seconds = 5, heal = 75 } },
+	DoctorsKit = { name = "Doctor's Kit", category = "medicine", rarity = "Rare", weight = 2, value = 380, price = 950, stack = 1, use = { seconds = 8, rad = -100, heal = 50, cureSickness = true } },
+
+	ScrapMetal = { name = "Scrap Metal", category = "tool", rarity = "Common", weight = 2, value = 18, stack = 10 },
+	Toolset = { name = "Toolset", category = "tool", rarity = "Uncommon", weight = 3, value = 95, stack = 1 },
+	RepairKit = { name = "Repair Kit", category = "tool", rarity = "Rare", weight = 1.5, value = 210, stack = 2 },
+
+	OldBanknotes = { name = "Old Banknotes", category = "valuable", rarity = "Common", weight = 0.1, value = 35, stack = 10 },
+	SilverWatch = { name = "Silver Watch", category = "valuable", rarity = "Uncommon", weight = 0.2, value = 130, stack = 3 },
+	SealedDossier = { name = "Sealed Dossier", category = "valuable", rarity = "Rare", weight = 0.5, value = 420, stack = 1 },
+	GoldIcon = { name = "Gold Icon", category = "valuable", rarity = "Legendary", weight = 1.5, value = 1500, stack = 1 },
+
+	BlueprintRadAway = { name = "Blueprint: Rad-Away", category = "blueprint", rarity = "Rare", weight = 0.1, value = 250, stack = 1, unlocks = "RadAway" },
+	BlueprintRepairKit = { name = "Blueprint: Repair Kit", category = "blueprint", rarity = "Rare", weight = 0.1, value = 250, stack = 1, unlocks = "RepairKit" },
+
+	-- artifacts (bonuses switch on with the artifact slots)
+	EmberCore = { name = "Ember Core", category = "artifact", rarity = "Legendary", weight = 2, value = 1400, stack = 1 },
+	SparkShard = { name = "Spark Shard", category = "artifact", rarity = "Legendary", weight = 1, value = 1300, stack = 1 },
+	ShadowStone = { name = "Shadow Stone", category = "artifact", rarity = "Legendary", weight = 1.5, value = 1300, stack = 1 },
+	LifeVein = { name = "Life Vein", category = "artifact", rarity = "Legendary", weight = 1, value = 1500, stack = 1 },
+	IronHeart = { name = "Iron Heart", category = "artifact", rarity = "Legendary", weight = 3, value = 1600, stack = 1 },
+	SilentBlade = { name = "Silent Blade", category = "artifact", rarity = "Legendary", weight = 1, value = 1300, stack = 1 },
+}
+
+return table.freeze(Items)

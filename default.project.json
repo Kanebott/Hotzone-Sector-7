@@ -1,0 +1,23 @@
+{
+  "name": "Hotzone-Sector-7",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": { "Shared": { "$path": "src/shared" } },
+    "ServerScriptService": { "Server": { "$path": "src/server" } },
+    "ServerStorage": { "Blocks": { "$path": "assets/blocks" } },
+    "StarterPlayer": {
+      "$properties": {
+        "CameraMaxZoomDistance": 24,
+        "DevComputerMovementMode": "UserChoice",
+        "EnableMouseLockOption": true
+      },
+      "StarterPlayerScripts": { "Client": { "$path": "src/client" } }
+    },
+    "StarterGui": { "$properties": { "ScreenOrientation": "LandscapeSensor" } },
+    "Workspace": {
+      "$properties": { "StreamingEnabled": true, "StreamingMinRadius": 192, "StreamingTargetRadius": 512 }
+    },
+    "Lighting": { "$properties": { "Technology": "Future" } },
+    "Players": { "$properties": { "CharacterAutoLoads": false } }
+  }
+}

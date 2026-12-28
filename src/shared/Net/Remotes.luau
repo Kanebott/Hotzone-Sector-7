@@ -1,0 +1,36 @@
+--!strict
+-- `args` are checked by Logic/Guard before a handler sees them. A RemoteFunction answers (ok: boolean, code: string?).
+export type Remote = {
+	class: "RemoteEvent" | "UnreliableRemoteEvent" | "RemoteFunction",
+	args: { string }?, -- only client -> server
+	limit: { calls: number, per: number }?,
+}
+
+local Remotes: { [string]: Remote } = {
+	-- client -> server
+	ClientReady = { class = "RemoteEvent", args = {}, limit = { calls = 2, per = 10 } }, -- asks for a full sync
+	RequestDeploy = { class = "RemoteFunction", args = { "loadout" }, limit = { calls = 1, per = 2 } },
+	SellItem = { class = "RemoteFunction", args = { "int", "int" }, limit = { calls = 8, per = 1 } }, -- uid, count
+	BuyItem = { class = "RemoteFunction", args = { "id", "int" }, limit = { calls = 8, per = 1 } }, -- item id, count
+	TreatSickness = { class = "RemoteFunction", args = {}, limit = { calls = 1, per = 1 } }, -- uses a Doctor's Kit from the stash
+	TakeLoot = { class = "RemoteFunction", args = { "int", "int" }, limit = { calls = 8, per = 1 } }, -- container id, stack uid (0 = all)
+	DropItem = { class = "RemoteFunction", args = { "int" }, limit = { calls = 5, per = 1 } }, -- uid
+	SetPouch = { class = "RemoteFunction", args = { "int" }, limit = { calls = 3, per = 1 } }, -- uid (0 = empty)
+	UseConsumable = { class = "RemoteFunction", args = { "int" }, limit = { calls = 2, per = 1 } }, -- uid
+	PingGeiger = { class = "RemoteFunction", args = {}, limit = { calls = 5, per = 1 } },
+	ThrowBolt = { class = "RemoteFunction", args = { "vector3" }, limit = { calls = 2, per = 1 } }, -- aim direction
+	SetSprint = { class = "RemoteEvent", args = { "boolean" }, limit = { calls = 8, per = 1 } },
+
+	-- server -> client (payload types in Types.luau)
+	ProfileSync = { class = "RemoteEvent" }, -- ProfileView
+	MatchSync = { class = "RemoteEvent" }, -- MatchView
+	RunSync = { class = "RemoteEvent" }, -- RunView? (nil = not in a run)
+	VitalsSync = { class = "UnreliableRemoteEvent" }, -- Vitals, 4x per second
+	ChannelSync = { class = "RemoteEvent" }, -- ChannelView? (nil = finished or interrupted)
+	ContainerSync = { class = "RemoteEvent" }, -- ContainerView? (nil = close the loot window)
+	GeigerPing = { class = "RemoteEvent" }, -- { PingZone }
+	AnomalySync = { class = "RemoteEvent" }, -- AnomalyView
+	RunEnded = { class = "RemoteEvent" }, -- Debrief
+}
+
+return table.freeze(Remotes)
