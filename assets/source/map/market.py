@@ -337,7 +337,7 @@ def Tram(p, rng):
     for x in (-10, 10):
         for d in (-2.6, 2.6):
             for s in (-1, 1):
-                with p.at(x + d, s * 2.6, 1.35, tilt=90 * s):
+                with p.at(x + d, s * 2.6, 1.35, tilt=-90 * s):
                     p.lathe('Rust:dark', [(1.3, 0), (1.3, .5), (.4, .7), (0, .7)], 14)
         p.box('Rust:dark', x - 4, -3, .9, x + 4, 3, 2.2, 'Z')
     p.box('Rust:dark', -L, -4.3, 2, L, 4.3, f), p.rect('Wood:old', -L + .2, -4.2, L - .2, 4.2, f + .02), p.solid(-L, -4.5, .8, L, 4.5, f)
