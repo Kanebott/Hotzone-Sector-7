@@ -48,8 +48,9 @@ def houses(S=None, pre='', shots=('brick', 'panel', 'both', 'yard')):
     me.materials.append(scene.material('Asphalt'))
     bpy.context.scene.collection.objects.link(bpy.data.objects.new('floor', me))
     V = dict(brick=((72, -62, 7), (88, -22, 22), 26), panel=((26, -62, 7), (4, -22, 22), 26), both=((45, -125, 14), (45, 0, 33), 24), yard=((45, 100, 12), (48, 0, 30), 22),
-             bay=((104, -50, 26), (112, -22, 29), 40), door=((84, -47, 6), (90, -22, 6.5), 30), joint=((14, -40, 24), (22, -22, 26), 40), top=((60, -80, 74), (92, -10, 56), 32), balcony=((-26, 52, 26), (-8, 22, 24), 32), entry=((-8, -52, 6), (0, -22, 6), 26))
+             bay=((104, -50, 26), (112, -22, 29), 40), door=((84, -47, 6), (90, -22, 6.5), 30), joint=((14, -40, 24), (22, -22, 26), 40), top=((60, -80, 74), (92, -10, 56), 32), balcony=((-26, 52, 26), (-8, 22, 24), 32), entry=((-8, -52, 6), (0, -22, 6), 26),
+             room=((74.5, 2.0, 22.4), (66, -22, 20.5), 18), stairs=((95, -4.5, 22.4), (86, -20, 23), 17), living=((76, 20, 22.4), (88, 7, 20.5), 18))
     if S:
         for k in shots:
-            scene.shot(S + '\\' + pre + k + '.jpg', *V[k])
+            scene.shot(S + '\\' + pre + k + '.jpg', *V[k], exposure=1.8 if k in ('room', 'stairs', 'living') else 0)
     return {p.name: p.tris() for p in P}

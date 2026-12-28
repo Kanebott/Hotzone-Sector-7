@@ -6,7 +6,7 @@ import numpy as np
 
 # studs one picture covers (u, v)
 TILE = dict(Panel=(14, 12), Concrete=(16, 16), Brick=(8, 8), Stone=(10, 10), Stucco=(16, 16), Asphalt=(40, 40), Walk=(16, 16), Ground=(40, 40),
-            Rust=(8, 8), Wood=(8, 8), Parquet=(8, 8), Paper=(8, 8), Tiles=(8, 8), Felt=(24, 24), Glass=(6, 6), Leaf=(1, 1), Decal=(1, 1), Sheet=(1, 1), Mural=(1, 1), Glow=(1, 1))
+            Rust=(8, 8), Wood=(8, 8), Parquet=(8, 8), Paper=(12, 12), Tiles=(8, 8), Felt=(24, 24), Glass=(6, 6), Leaf=(1, 1), Decal=(1, 1), Sheet=(1, 1), Mural=(1, 1), Glow=(1, 1))
 TINT = dict(cream=(.86, .80, .68), grey=(.72, .72, .70), red=(.46, .17, .12), ochre=(.80, .60, .32), white=(.88, .87, .83), green=(.38, .46, .36), mint=(.56, .68, .60),
             blue=(.33, .43, .52), sky=(.55, .66, .72), rose=(.78, .58, .52), brown=(.40, .27, .18), dark=(.17, .16, .155), yellow=(.86, .62, .14), steel=(.46, .48, .49),
             olive=(.34, .36, .24), birch=(.90, .88, .82), bark=(.36, .29, .23), amber=(.88, .62, .24), rust=(.66, .37, .17), gold=(1., .82, .34), moss=(.47, .50, .25),
@@ -14,7 +14,7 @@ TINT = dict(cream=(.86, .80, .68), grey=(.72, .72, .70), red=(.46, .17, .12), oc
 
 
 # few tints per picture keep the draw calls low
-ALIAS = {'Rust:brown': 'Rust:wine', 'Rust:blue': 'Rust:teal', 'Rust:ochre': 'Rust:cream', 'Rust:grey': 'Rust:white', 'Wood:wine': 'Wood:brown', 'Stucco:sand': 'Stucco:cream', 'Stucco:ochre': 'Stucco:cream',
+ALIAS = {'Rust:brown': 'Rust:wine', 'Rust:blue': 'Rust:teal', 'Rust:ochre': 'Rust:cream', 'Rust:grey': 'Rust:white', 'Wood:wine': 'Wood:brown', 'Wood:white': 'Stucco:white', 'Stucco:sand': 'Stucco:cream', 'Stucco:ochre': 'Stucco:cream',
          'Stucco:sky': 'Stucco:blue', 'Stucco:teal': 'Stucco:green', 'Tiles:white': 'Tiles:grey', 'Tiles:ochre': 'Tiles:sand', 'Tiles:rose': 'Tiles:sand', 'Tiles:sky': 'Tiles:mint', 'Brick:grey': 'Brick:white', 'Brick': 'Brick:white',
          'Paper:cream': 'Paper:lemon', 'Paper:ochre': 'Paper:sand', 'Paper:sky': 'Paper:mint', 'Leaf:gold': 'Leaf:amber'}
 
@@ -193,6 +193,14 @@ class Piece:
                 for w, m, q in ((w0, mn, nn), (w1, mp, -nn)):
                     if m != '-':
                         s.poly(m, [pt(a, w, c), pt(b, w, c), pt(b, w, d), pt(a, w, d)], q, off=off)
+                        if m.startswith('Paper') and b - a > .3:    # skirting board and ceiling moulding of the living rooms
+                            f = lambda e: w + e * (-1 if q is nn else 1)
+                            for e, z2, z3, at in ((.14, c, c + .75, c == z0), (.10, d - .3, d, d == z1)):
+                                if at:
+                                    s.poly('Wood:white', [pt(a, f(e), z2), pt(b, f(e), z2), pt(b, f(e), z3), pt(a, f(e), z3)], q)
+                                    top = z2 != c
+                                    k = z2 if top else z3
+                                    s.poly('Wood:white', [pt(a, f(0), k), pt(b, f(0), k), pt(b, f(e), k), pt(a, f(e), k)], (0, 0, -1 if top else 1))
                 if col:
                     s.solid(*[f(p, q) for f in (min, max) for p, q in zip(pt(a, w0, c), pt(b, w1, d))], mn if mn != '-' else mp if mp != '-' else 'Concrete')
         along = np.array(pt(1, 0, 0), float)

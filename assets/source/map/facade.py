@@ -88,10 +88,10 @@ def frame(p, mat, x0, z0, x1, z1, y0, y1, t):
     """four bars, seen from front, inside edge and back"""
     for a, b, c, d in ((x0, z0, x0 + t, z1), (x1 - t, z0, x1, z1), (x0 + t, z0, x1 - t, z0 + t), (x0 + t, z1 - t, x1 - t, z1)):
         for y, n in ((y0, -1), (y1, 1)):
-            p.poly(mat, [(a, y, b), (c, y, b), (c, y, d), (a, y, d)], (0, n, 0))
+            p.poly(mat, [(a, y, b), (c, y, b), (c, y, d), (a, y, d)], (0, n, 0), turn=c - a > d - b)
     a, b, c, d = x0 + t, z0 + t, x1 - t, z1 - t
     for q, n in (([(a, b), (a, d)], (1, 0, 0)), ([(c, b), (c, d)], (-1, 0, 0)), ([(a, b), (c, b)], (0, 0, 1)), ([(a, d), (c, d)], (0, 0, -1))):
-        p.poly(mat, [(q[0][0], y0, q[0][1]), (q[1][0], y0, q[1][1]), (q[1][0], y1, q[1][1]), (q[0][0], y1, q[0][1])], n)
+        p.poly(mat, [(q[0][0], y0, q[0][1]), (q[1][0], y0, q[1][1]), (q[1][0], y1, q[1][1]), (q[0][0], y1, q[0][1])], n, turn=q[0][1] == q[1][1])
 
 
 def sash(p, mat, x0, z0, x1, z1, y, state, rng, swing=0, bars=0):
@@ -105,7 +105,7 @@ def sash(p, mat, x0, z0, x1, z1, y, state, rng, swing=0, bars=0):
                 p.poly(mat, [(x, 0, z0), (x, .26, z0), (x, .26, z1), (x, 0, z1)], (n, 0, 0))
         zs = np.linspace(z0 + t, z1 - t, bars + 2)
         for z in zs[1:-1]:
-            p.box(mat, a + t, .04, z - .08, c - t, .22, z + .08, 'xX')
+            p.box(mat, a + t, .04, z - .08, c - t, .22, z + .08, 'xX', turn=True)
         for b, d in zip(zs, zs[1:]):
             pane(p, a + t, b, c - t, d, .13, state if state != 'mixed' else rng.choice(['whole', 'shards', 'none']), rng)
 
@@ -120,7 +120,7 @@ def window(p, w, h, rng, mat='Wood:white', kind='', split=.36, sill='Rust:zinc',
     top = h * .68 if vent else h - t
     opened = rng.random()
     if vent:
-        p.box(mat, -w / 2 + t, .15, top, m - .13, .62, top + .2, 'xX')
+        p.box(mat, -w / 2 + t, .15, top, m - .13, .62, top + .2, 'xX', turn=True)
         sash(p, mat, -w / 2 + t, top + .2, m - .13, h - t, .24, st(), rng, 62 if .30 < opened < .55 else 0)
     sash(p, mat, -w / 2 + t, t, m - .13, top, .24, st(), rng, 48 if opened < .16 else 0, bars)
     sash(p, mat, m + .13, t, w / 2 - t, h - t, .24, st(), rng, -38 if opened > .88 else 0, bars)
@@ -155,6 +155,10 @@ def door(p, w, h, mat='Wood:brown', swing=0, frame='Wood:white', knob=True):
     for x0, x1 in ((-.3, 0), (w, w + .3)):
         p.box(frame, x0, -.45, 0, x1, .45, h + .3, 'z')
     p.box(frame, 0, -.45, h, w, .45, h + .3, 'xX')
+    for y0, y1, k in ((-.62, -.3, 'Y'), (.3, .62, 'y')):     # wide casing on both faces of the wall
+        for x0, x1 in ((-.75, -.1), (w + .1, w + .75)):
+            p.box(frame, x0, y0, 0, x1, y1, h + .1, 'z' + k)
+        p.box(frame, -.75, y0, h + .1, w + .75, y1, h + .75, k)
     if swing is not None:
         with p.at(0, 0, 0, swing):
             p.box(mat, .05, -.12, .1, w - .05, .12, h - .05)
@@ -418,8 +422,8 @@ def bay(p, rng, v, inside):
             frame_block(p, -w / 2 + .2, w / 2 - .2, .15, 2.0, .3, -.2, off)
             with p.at(0, 0, 1.08, tilt=90):
                 p.lathe('Stone', [(.42, 0), (.42, .16), (.2, .28), (0, .28)], 10) if i == 1 else None
-            ledge(p, 'Stone', -L / 2 - .1, L / 2 + .1, [(.3, 2.3), (.55, 2.5), (.75, 2.75), (.7, 3.0)], 0, 0, off)
-            ledge(p, 'Stone', -L / 2 - .1, L / 2 + .1, [(.25, 9.4), (.35, 9.75), (.75, 9.9), (.85, 10.3), (1.05, 10.45), (1.05, 10.8), (.2, 11)], 0, 0, off)
+            ledge(p, 'Stone', -L / 2 - .42, L / 2 + .42, [(.3, 2.3), (.55, 2.5), (.75, 2.75), (.7, 3.0)], 0, 0, off)
+            ledge(p, 'Stone', -L / 2 - .42, L / 2 + .42, [(.25, 9.4), (.35, 9.75), (.75, 9.9), (.85, 10.3), (1.05, 10.45), (1.05, 10.8), (.2, 11)], 0, 0, off)
             with p.at(0, .1, 3.0):
                 window(p, w, 6.3, rng, 'Wood:brown', rng.choice(['', 'curtain']), .5 if i == 1 else .5, None, vent=i == 1)
             shade(p, 0, 0, 2.3, w / 2, 1.1)
@@ -621,7 +625,11 @@ def foot(p, style, v, rng, entry=True):
         for i in range(5):
             p.tube('Rust:steel', [(o[0] + .4 + i * .65, -22.9, -3.3), (o[0] + .4 + i * .65, -22.9, -1.7)], .07, 4, False)
         for i in range(3):                                   # splash and moss at the ground
-            p.decal(3, (x0 + 3 + i * 7.5 + rng.uniform(-1, 1), -23.37, -4.0), (3.2, 0, 0), (0, 0, 1.4))
+            x = x0 + 3.5 + i * 7
+            p.decal(12, (x, -23.37, -4.1), (-3.5, 0, 0), (0, 0, -.9))
+            for j in range(4):
+                a, q = rng.uniform(0, 3.1), rng.uniform(.6, 1.2)
+                p.card(('Leaf:dry', 'Leaf:moss')[j % 2], (x + rng.uniform(-3, 3), -23.6 - rng.uniform(0, .5), -5 + q * .9), (q * math.cos(a), q * .5 * math.sin(a), 0), (0, -.15, q), 3, nrm=(0, -.3, 1))
     with p.at(rot=180):
         p.wall('x', -22, 1.5, -28, 28, -5, -1, (), 'Stucco:dark', '-')
         ashlar(p, -28, 28, -5, -1.4, (), rng, 1.8, 7, -22.75, .45) if brick else [block(p, 'Concrete', -28 + i * 4, -24 + i * 4, -5, -1.4, -22.75, -23.35, .12, U(rng)) for i in range(14)]

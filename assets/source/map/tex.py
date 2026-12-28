@@ -122,7 +122,7 @@ C = lambda *v: np.array(v, float)
 def concrete():
     """board-marked raw concrete with pores, damp and hairline cracks"""
     y, x = np.mgrid[0:N, 0:N].astype(float)
-    g, big, pits = spec(1.1, 8, 500), spec(2., 1, 14), step(spec(.9, 60, 420), .70, .80)
+    g, big, pits = spec(1.1, 8, 500), spec(2., 1, 14), step(spec(.8, 90, 512), .74, .86)
     streak = spec(1.5, 3, 120, 1, 10)
     row = np.floor(y / 128).astype(int) % 8
     board = RN.random(8)[row]
@@ -162,13 +162,13 @@ def stone():
     g, big, fine = spec(1.15, 8, 500), spec(2., 1, 12), spec(.7, 60, 512)
     bed = spec(1.3, 4, 200, 7, 1)                            # bedding lines
     f, k = wear()
-    pits = step(spec(.9, 50, 420), .68, .80)
+    pits = step(spec(.8, 90, 512), .72, .84) * step(big, .35, .6)
     streak = spec(1.35, 8, 240, 1, 13)
     t = .76 + .16 * (g - .5) + .10 * (bed - .5) + .10 * (big - .5) + .08 * (fine - .5) - .20 * pits
     col = grey(t, .10)
     scale = step(k, .45, .52)
     col = mix(col, grey(.83 + .2 * (g - .5), .13), scale * .8)
-    dirt = step(big + .4 * (g - .5), .50, .85) * .26 + step(streak, .46, .2) * .16 + .35 * pits
+    dirt = step(big + .4 * (g - .5), .50, .85) * .26 + step(streak, .46, .2) * .16 + .22 * pits
     col = col * (1 - dirt[..., None] * C(.9, 1., 1.1))
     save('Stone', col, .32 * g + .12 * bed - .40 * pits - .30 * scale + .06 * fine, .80 + .14 * (g - .5) + .15 * pits, 3.2)
 
@@ -306,25 +306,29 @@ def parquet():
 
 
 def paper():
-    """faded wallpaper, near white: striped ogee ornament, stains, torn strips showing plaster"""
+    """faded wallpaper, 12 studs, 8 strips: small two-tone ornament, sun fade, old damp from above, a few long torn strips"""
     y, x = np.mgrid[0:N, 0:N].astype(float)
     u, v = x / N, y / N
-    a, b = np.cos(2 * np.pi * 8 * u), np.cos(2 * np.pi * 8 * v)
-    og = a * b                                        # diamonds of little rosettes
-    fl = step(og, .50, .58) * .10 + step(og, .80, .86) * .14 + (step(og, -.12, -.06) - step(og, .06, .12)) * .05
-    line = step(np.cos(2 * np.pi * 16 * u), .95, .985) * .08
-    g, big, f = spec(1.1, 8, 480), spec(2, 1, 12), spec(1.8, 1.5, 90, 1, .55)
-    t = .88 - fl - line + .05 * (g - .5)
-    col = grey(t, .06)
-    seam = 1 - step(np.minimum(x % 256, 256 - x % 256), 0, 3)
-    tear = step(f, .70, .707)
-    curl = step(f, .68, .70) - tear
-    col = mix(col, grey(.62 + .2 * (g - .5), .10), tear)
-    col = col * (1 - .25 * np.clip(curl, 0, 1) - .15 * seam)[..., None]
-    stain = step(big, .56, .60) * .16 + (step(big, .55, .57) - step(big, .57, .60)) * .22
-    streak = step(spec(1.9, 1, 80, 1, 9), .45, .15) * .22
-    col = col * (1 - (np.clip(stain, 0, 1) + streak)[..., None] * C(.7, 1, 1.5))
-    save('Paper', col, .25 * fl - .4 * tear + .4 * np.clip(curl, 0, 1) + .06 * g, .84 + .08 * (g - .5), 2.4)
+    a, b = np.cos(2 * np.pi * 16 * u), np.cos(2 * np.pi * 12 * v)
+    og = a * b
+    ring = step(og, .30, .38) - step(og, .52, .60)
+    line = step(np.cos(2 * np.pi * 16 * u + np.pi), .93, .98)
+    g, big, soft = spec(1.1, 8, 480), spec(2, 1, 8), spec(1.6, 2, 40)
+    fade = step(spec(2, 1, 6), .25, .75)                    # the print is nearly gone where the sun came in
+    fl = (ring * .10 + step(og, .78, .86) * .13 + line * .05) * (.35 + .65 * fade)
+    col = grey(.86 - fl + .05 * (g - .5) + .07 * (soft - .5), .06)
+    d = np.minimum(x % (N / 8), N / 8 - x % (N / 8))
+    seam = 1 - step(d, 0, 2.5)
+    s = spec(1.8, 1, 40, 1, 3.2)                            # tears run down the strips
+    s = (s - s.mean()) / s.std() + .25 * (spec(1.1, 20, 300) - .5)
+    tear, curl = step(s, 1.7, 1.74), step(s, 1.55, 1.68)
+    curl = np.clip(curl - tear, 0, 1)
+    plaster = grey(.70 + .22 * (g - .5) + .12 * (soft - .5), .07)
+    damp = step(big + .10 * (soft - .5), .58, .80) * .26
+    streak = step(spec(1.9, 1, 80, 1, 9), .42, .12) * .16
+    col = col * (1 - .10 * seam)[..., None] * (1 - (damp + streak)[..., None] * C(.85, 1, 1.2))
+    col = mix(col * (1 + .10 * curl)[..., None], plaster, tear)
+    save('Paper', col, .15 * fl - .5 * tear + .45 * curl - .12 * seam + .05 * g, .84 + .08 * (g - .5), 2.4)
 
 
 def tiles():
@@ -469,7 +473,7 @@ def decal():
     cr = np.maximum(cracks(.008, 2, 50)[:s, :s], cracks(.006, 6, 90)[:s, :s] * step(r, .7, .3))
     put(2, C(.10, .09, .08), cr * step(1 - r, 0, .3) * .9)
     n = q(1.5, 4, 200)
-    put(3, mix(C(.20, .24, .08), C(.42, .44, .16), q(.9, 20, 400)), step(1 - r + 1.6 * (n - .5), .28, .40) * edge)
+    put(3, mix(C(.13, .15, .07), C(.29, .30, .14), q(.9, 20, 400)), step(1 - r + 1.6 * (n - .5), .28, .40) * edge)
     put(9, C(.05, .045, .04), step(1 - r + .9 * (n - .5), 0, .9) * .9 * edge)
     put(15, C(.17, .075, .05), step(1 - r + 2. * (q(1.5, 3, 80) - .5), .40, .44) * .8 * edge)
     f = step(1 - r + 1.3 * (q(1.6, 3, 90) - .5), .35, .37) * edge
