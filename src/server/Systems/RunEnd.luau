@@ -1,0 +1,143 @@
+--!strict
+-- The only place where a run is settled. Every run ends here exactly once: extracted, died, or refunded.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Shared = ReplicatedStorage.Shared
+local Zones = require(Shared.Config.Zones)
+local Items = require(Shared.Config.Items)
+local Progression = require(Shared.Config.Progression)
+local Inventory = require(Shared.Logic.Inventory)
+local Types = require(Shared.Types)
+local NetService = require(script.Parent.Parent.Services.NetService)
+local DataService = require(script.Parent.Parent.Services.DataService)
+local EconomyService = require(script.Parent.Parent.Services.EconomyService)
+local ProgressionService = require(script.Parent.Parent.Services.ProgressionService)
+local Analytics = require(script.Parent.Parent.Services.Analytics)
+local LootService = require(script.Parent.LootService)
+local Runs = require(script.Parent.Runs)
+
+type Stack = Types.Stack
+
+local BODY_SECONDS = 3
+local RECENT_HIT = 5
+
+local RunEnd = {}
+
+-- Blueprints are learned on extraction; one that is already known is paid out instead.
+local function keep(player: Player, data: Types.ProfileData, items: { Stack }): { Stack }
+	local kept, stored = {}, {}
+	for _, stack in items do
+		if stack.bound then
+			continue
+		end
+		table.insert(kept, stack)
+		local recipe = Items[stack.id].unlocks
+		if not recipe then
+			table.insert(stored, stack)
+		elseif data.progression.blueprints[recipe] then
+			EconomyService.change(player, Items[stack.id].value, "Gameplay", stack.id)
+		else
+			data.progression.blueprints[recipe] = true
+		end
+	end
+	DataService.store(data, stored)
+	return kept
+end
+
+local function close(run: Runs.Run, bodySeconds: number)
+	run.open = false
+	Runs.set(run.player, nil)
+	NetService.send(run.player, "ChannelSync", nil)
+	NetService.send(run.player, "ContainerSync", nil)
+	local character = run.player.Character
+	if character then
+		task.delay(bodySeconds, function()
+			character:Destroy()
+		end)
+	end
+	NetService.send(run.player, "RunSync", nil)
+end
+
+function RunEnd.finish(run: Runs.Run, outcome: "Extracted" | "Died", cause: string?)
+	local player = run.player
+	local data = DataService.get(player)
+	if not run.open or not data then
+		return
+	end
+	local extracted = outcome == "Extracted"
+	local hit = run.lastHit
+	if not extracted and not cause then
+		cause = if hit and os.clock() - hit.at < RECENT_HIT then hit.cause else "Fall"
+	end
+
+	local saved = run.items
+	local lost: { Stack } = {}
+	if not extracted then
+		saved = {}
+		for _, stack in run.items do
+			table.insert(if stack.uid == run.pouchUid then saved else lost, stack)
+		end
+	end
+	local kept = keep(player, data, saved)
+	data.run = nil
+
+	local lootValue = Inventory.value(kept)
+	local xp = 0
+	if extracted then
+		data.stats.extractions += 1
+		data.radSickness = data.radSickness or run.rad > Zones.LastingSicknessAt
+		xp = Progression.ExtractionXp + math.floor(lootValue * Progression.XpPerLootValue)
+		Analytics.onboarding(player, "first_extraction_success")
+		if data.stats.extractions == 2 then
+			Analytics.onboarding(player, "loop_2x")
+		end
+	else
+		data.stats.deaths += 1
+		local dropped = {}
+		for _, stack in lost do
+			if not stack.bound then
+				table.insert(dropped, stack)
+			end
+		end
+		LootService.spawn("Remains", run.root.Position - Vector3.new(0, 2.4, 0), dropped)
+	end
+	local levelUps = ProgressionService.addXp(player, xp)
+	local seconds = os.clock() - run.startedAt
+	Analytics.custom(
+		player,
+		if extracted then "extraction" else "death",
+		math.floor(seconds),
+		{ cause or "Extracted", `rad_{math.floor(run.rad / 25) * 25}` }
+	)
+
+	NetService.send(player, "RunEnded", {
+		outcome = outcome,
+		cause = cause,
+		items = kept,
+		lostValue = Inventory.value(lost),
+		lootValue = lootValue,
+		xp = xp + run.xp,
+		levelUps = levelUps,
+		rad = run.rad,
+		seconds = seconds,
+		sickness = data.radSickness,
+	} :: Types.Debrief)
+	close(run, if extracted then 0 else BODY_SECONDS)
+	DataService.sync(player)
+	DataService.saveNow(player)
+end
+
+-- Gives back the gear that was taken in, without loot. For failed spawns and server shutdowns.
+function RunEnd.refund(run: Runs.Run)
+	local data = DataService.get(run.player)
+	if not run.open or not data then
+		return
+	end
+	if data.run then
+		DataService.store(data, data.run.items)
+		data.run = nil
+	end
+	close(run, 0)
+	DataService.sync(run.player)
+end
+
+return RunEnd

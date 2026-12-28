@@ -1,0 +1,1 @@
+-- Replaces the default script of the same name, which would regenerate health. Healing only comes from items.

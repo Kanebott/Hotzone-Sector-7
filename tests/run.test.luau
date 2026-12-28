@@ -1,0 +1,304 @@
+-- Plays whole runs against the real server scripts on a virtual clock (see world.luau).
+local process = require("@lune/process")
+local roblox = require("@lune/roblox")
+local Check = require("./check")
+local World = require("./world")
+
+local V3, CF = roblox.Vector3, roblox.CFrame
+World.mount(process.args[1])
+local run = World.startServer()
+local server = World.game:GetService("ServerScriptService").Server
+local DataService = run(server.Services.DataService)
+local Runs = run(server.Systems.Runs)
+local RadiationService = run(server.Systems.RadiationService)
+local AnomalyService = run(server.Systems.AnomalyService)
+World.advance(1)
+
+local request = World.request
+local ROOKIE = { rookie = true, items = {} }
+
+local function join()
+	local player = World.join()
+	World.enter(player)
+	World.advance(1)
+	return player
+end
+local function move(player, position)
+	-- Small steps, like a real walk, so the movement guard has nothing to say.
+	local root = Runs.get(player).root
+	while (root.Position - position).Magnitude > 0.1 do
+		local offset = position - root.Position
+		root.CFrame = CF.new(root.Position + offset.Unit * math.min(offset.Magnitude, 5))
+		World.advance(0.25)
+		local current = Runs.get(player)
+		if not current then
+			return
+		end
+		current.rad = 0 -- these walks test movement, not exposure
+		current.humanoid.Health = 100
+	end
+end
+local function count(stacks, id)
+	local n = 0
+	for _, stack in stacks do
+		if stack.id == id then
+			n += stack.n
+		end
+	end
+	return n
+end
+local function markers(name)
+	return World.workspace.Placeholder.Markers[name]:GetChildren()
+end
+local function safeSpot()
+	-- Between the houses, outside every anomaly.
+	return V3.new(0, 3, 235)
+end
+
+-- Joining ------------------------------------------------------------------------------------------------
+local a = join()
+Check.equal(a.received.ProfileSync.rubles, 250, "starting money")
+Check.equal(a.received.MatchSync == nil, true, "match state waits for ClientReady")
+request(a, "ClientReady")
+Check.equal(a.received.MatchSync.status, "Ready", "block is ready")
+Check.equal(a.received.MatchSync.block, "Placeholder", "placeholder is used while there is no real block")
+
+-- Hideout ------------------------------------------------------------------------------------------------
+Check.that(request(a, "BuyItem", "MaskT1", 1), "buy a mask")
+Check.equal(select(2, request(a, "BuyItem", "MaskT1", 1)), "NoMoney", "cannot overspend")
+Check.equal(select(2, request(a, "BuyItem", "MaskT3", 1)), "NotAllowed", "rare gear is not for sale")
+local mask = a.received.ProfileSync.stash[1]
+
+-- Deploy -------------------------------------------------------------------------------------------------
+Check.that(request(a, "RequestDeploy", { rookie = true, items = { { uid = mask.uid, n = 1 } } }), "deploy")
+Check.equal(#a.received.ProfileSync.stash, 0, "the mask left the stash")
+Check.equal(a.received.RunSync.bolts, 5, "five bolts")
+Check.equal(a.received.MatchSync.status, "Active", "the clock runs")
+World.advance(2.5)
+Check.equal(select(2, request(a, "RequestDeploy", ROOKIE)), "InRun", "cannot deploy twice")
+Check.equal(select(2, request(a, "SellItem", mask.uid, 1)), "InRun", "cannot trade during a run")
+
+-- Loot ---------------------------------------------------------------------------------------------------
+local crate = markers("Containers")[1]
+move(a, crate.PrimaryPart.Position + V3.new(0, 1, 5))
+crate.PrimaryPart.ProximityPrompt.Triggered.fire(a)
+World.advance(0.3)
+Check.equal(a.received.ChannelSync.kind, "open", "opening takes time")
+World.advance(6)
+local shown = a.received.ContainerSync
+Check.that(type(shown) == "table" and #shown.items > 0, "container shows its loot")
+Check.equal(select(2, request(a, "TakeLoot", shown.id + 1, 0)), "TooFar", "cannot loot another container")
+Check.that(request(a, "TakeLoot", shown.id, 0), "take all")
+Check.equal(#a.received.ContainerSync.items, 0, "container is empty")
+Check.equal(select(2, request(a, "TakeLoot", shown.id, 0)), "BagFull", "cannot take the same loot twice")
+
+-- Interrupted opening
+local second = markers("Containers")[2]
+second.PrimaryPart.ProximityPrompt.Triggered.fire(a)
+World.advance(1)
+Check.that(Runs.get(a).channel == nil, "a container out of reach does not open")
+
+-- Drop and pick up ---------------------------------------------------------------------------------------
+local rookieRad = nil
+for _, stack in a.received.RunSync.items do
+	if stack.bound and stack.id == "RadAway" then
+		rookieRad = stack
+	end
+end
+Check.that(request(a, "DropItem", rookieRad.uid), "drop an item")
+Check.equal(select(2, request(a, "DropItem", rookieRad.uid)), "NotOwned", "cannot drop it twice")
+local dropped = World.workspace.Bag
+Check.that(dropped ~= nil, "a bag lies on the ground")
+dropped.ProximityPrompt.Triggered.fire(a)
+World.advance(1.5)
+Check.that(request(a, "TakeLoot", a.received.ContainerSync.id, 0), "pick it up again")
+Check.equal(World.workspace.Bag, nil, "the empty bag is gone")
+
+-- Radiation and consumables ------------------------------------------------------------------------------
+move(a, safeSpot())
+local runA = Runs.get(a)
+runA.rad = 50
+local before = runA.rad
+World.advance(10)
+Check.near(runA.rad - before, 0.7, 0.05, "green zone with a 30 % mask for 10 s")
+local pill
+for _, stack in a.received.RunSync.items do
+	if stack.id == "RadAway" then
+		pill = stack
+	end
+end
+Check.that(request(a, "UseConsumable", pill.uid), "take Rad-Away")
+World.advance(3.5)
+Check.near(runA.rad, 26, 1, "Rad-Away removes 25")
+if count(runA.items, "RadAway") > 0 then
+	Check.equal(select(2, request(a, "UseConsumable", pill.uid)), "Cooldown", "Rad-Away cooldown")
+end
+Check.that(request(a, "PingGeiger"), "ping")
+Check.equal(select(2, request(a, "PingGeiger")), "Cooldown", "ping cooldown")
+runA.rad = 80
+World.advance(0.5)
+Check.near(runA.humanoid.WalkSpeed, 14 * 0.9, 0.01, "sick players are slower")
+runA.rad = 0
+
+-- Teleporting --------------------------------------------------------------------------------------------
+local home = runA.root.Position
+World.advance(3)
+runA.root.CFrame = CF.new(home + V3.new(200, 0, 0))
+World.advance(0.5)
+Check.near((runA.root.Position - home).Magnitude, 0, 0.1, "teleports are undone")
+
+-- Bolts --------------------------------------------------------------------------------------------------
+for _ = 1, 5 do
+	Check.that(request(a, "ThrowBolt", V3.new(0, 0, 1)), "throw a bolt")
+	World.advance(0.6)
+end
+Check.equal(select(2, request(a, "ThrowBolt", V3.new(0, 0, 1))), "NoBolts", "bolts run out")
+
+-- Extraction ---------------------------------------------------------------------------------------------
+local carried = {}
+for _, stack in runA.items do
+	if not stack.bound then
+		carried[stack.id] = (carried[stack.id] or 0) + stack.n
+	end
+end
+local exit = a.received.MatchSync.extractions[1]
+move(a, V3.new(exit.position.X, 3, 235 * math.sign(exit.position.Z)))
+move(a, exit.position)
+World.advance(20)
+Check.that(a.received.VitalsSync.extract and a.received.VitalsSync.extract < 12, "the extraction timer runs")
+move(a, exit.position * V3.new(0.6, 0.5, 1))
+Check.equal(a.received.VitalsSync.extract, nil, "leaving resets the timer")
+move(a, exit.position)
+Runs.get(a).rad = 85
+World.advance(31)
+Check.equal(a.received.RunSync, "nil", "the run is over")
+Check.equal(a.received.RunEnded.outcome, "Extracted", "extracted")
+Check.that(a.received.ProfileSync.radSickness, "leaving with more than 80 % radiation leaves a sickness")
+for id, n in carried do
+	if not id:match("^Blueprint") then
+		Check.equal(count(a.received.ProfileSync.stash, id), n, `{id} reached the stash`)
+	end
+end
+Check.equal(count(a.received.ProfileSync.stash, "BoltRifle"), carried.BoltRifle or 0, "free gear cannot be kept")
+
+-- The block resets, and the next run starts with less health ----------------------------------------------
+World.advance(7)
+Check.equal(a.received.MatchSync.status, "Ready", "a new block is ready")
+Check.equal(World.workspace.Bag, nil, "the ground is clean")
+Check.that(request(a, "RequestDeploy", ROOKIE), "second run")
+Check.equal(Runs.get(a).humanoid.MaxHealth, 80, "lasting sickness lowers max health")
+
+-- Death: loot stays in the block for others ---------------------------------------------------------------
+local b = join()
+request(b, "ClientReady")
+Check.that(request(b, "RequestDeploy", ROOKIE), "second player joins the same run")
+local runB = Runs.get(b)
+move(b, V3.new(0, 3, 190)) -- away from the edge, where the other player may still stand
+local dataB = DataService.get(b)
+local uidOf = {}
+for _, id in { "GoldIcon", "MaskT2" } do
+	local uid = runB.nextUid()
+	uidOf[id] = uid
+	table.insert(runB.items, { uid = uid, id = id, n = 1, dur = if id == "MaskT2" then 100 else nil })
+end
+Check.equal(select(2, request(b, "SetPouch", uidOf.GoldIcon)), "Locked", "the pouch needs level 5")
+dataB.progression.level = 5
+Check.equal(select(2, request(b, "SetPouch", uidOf.MaskT2)), "NotAllowed", "no gear in the pouch")
+Check.that(request(b, "SetPouch", uidOf.GoldIcon), "pouch the icon")
+runB.rad = 100
+World.advance(19)
+Check.that(Runs.get(b) ~= nil, "100 % radiation takes about 20 s to kill")
+World.advance(3)
+Check.equal(b.received.RunEnded.outcome, "Died", "radiation kills")
+Check.equal(b.received.RunEnded.cause, "Radiation", "cause of death")
+Check.equal(count(b.received.ProfileSync.stash, "GoldIcon"), 1, "the pouch saves one item")
+Check.equal(count(b.received.ProfileSync.stash, "MaskT2"), 0, "the rest is lost")
+Check.that(World.workspace.Remains ~= nil, "and lies in the block")
+World.workspace.Remains.ProximityPrompt.Triggered.fire(a)
+World.advance(1)
+Check.that(Runs.get(a).channel == nil, "but not within reach of a player far away")
+
+-- Leaving during a run is a death; the save is written -----------------------------------------------------
+Check.that(request(b, "RequestDeploy", ROOKIE), "b goes again")
+local deaths = dataB.stats.deaths
+World.leave(b)
+World.advance(1)
+Check.equal(dataB.stats.deaths, deaths + 1, "leaving counts as death")
+Check.that(World.saves[tostring(b.UserId)]:find("GoldIcon"), "saved on leave")
+
+-- Time runs out -------------------------------------------------------------------------------------------
+move(a, safeSpot())
+for _ = 1, 100 do
+	if not Runs.get(a) then
+		break
+	end
+	Runs.get(a).rad = 0
+	World.advance(10)
+end
+Check.equal(a.received.RunEnded.cause, "TimeUp", "the clock ends the run")
+World.advance(7)
+
+-- Anomalies ----------------------------------------------------------------------------------------------
+local hurt = false
+for _ = 1, 3 do
+	Check.that(request(a, "RequestDeploy", ROOKIE), "anomaly run")
+	World.advance(3)
+	local current = Runs.get(a)
+	for _, spot in markers("Anomalies") do
+		if hurt or not Runs.get(a) then
+			break
+		end
+		move(a, V3.new(spot.Position.X, 3, 235 * math.sign(spot.Position.Z)))
+		move(a, spot.Position)
+		World.advance(1)
+		if Runs.get(a) and a.received.AnomalySync and current.lastHit and current.lastHit.cause == "Anomaly" then
+			hurt = true
+			AnomalyService.throwBolt(current, V3.new(0, -1, 0))
+			local health = current.humanoid.Health
+			World.advance(1.5)
+			Check.that(a.received.AnomalySync.triggered, "a bolt reveals the anomaly")
+			Check.equal(current.humanoid.Health, health, "and makes it harmless for a moment")
+		end
+	end
+	if hurt then
+		break
+	end
+end
+Check.that(hurt, "anomalies hurt")
+
+-- Bad input ----------------------------------------------------------------------------------------------
+World.advance(2)
+for _, bad in { 0 / 0, -1, "x", {}, true } do
+	for _, name in { "SellItem", "BuyItem", "TakeLoot", "DropItem", "UseConsumable", "SetPouch", "ThrowBolt", "RequestDeploy" } do
+		Check.that(not request(a, name, bad, bad), `{name} rejects {bad}`)
+	end
+end
+
+-- Server shutdown gives the gear back ----------------------------------------------------------------------
+local c = join()
+request(c, "ClientReady")
+DataService.get(c).currencies.rubles = 1000
+World.advance(1)
+if not c.received.MatchSync.canDeploy then
+	World.advance(20)
+end
+Check.that(request(c, "BuyItem", "MaskT1", 1), "c buys a mask")
+local own = c.received.ProfileSync.stash[1]
+Check.that(request(c, "RequestDeploy", { rookie = true, items = { { uid = own.uid, n = 1 } } }), "c deploys")
+Check.that(DataService.get(c).run ~= nil, "the gear is noted in the save")
+-- A crash never settles the run: the save still holds it, and loading returns the gear.
+DataService.saveNow(c)
+local crashed = World.join(c.UserId)
+World.enter(crashed)
+World.advance(1)
+Check.equal(count(crashed.received.ProfileSync.stash, "MaskT1"), 1, "a crash returns the gear")
+World.shutdown()
+World.advance(1)
+Check.equal(count(c.received.ProfileSync.stash, "MaskT1"), 1, "a shutdown returns the gear")
+Check.equal(DataService.get(c).run, nil, "and closes the run")
+
+Check.equal(RadiationService.levelAt(V3.new(0, 3, 10000)), "Green", "outside every zone is green")
+for _, err in World.errors do
+	Check.that(false, err)
+end
+Check.finish("runs")

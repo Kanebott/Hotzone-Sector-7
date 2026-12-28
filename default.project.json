@@ -9,9 +9,10 @@
       "$properties": {
         "CameraMaxZoomDistance": 24,
         "DevComputerMovementMode": "UserChoice",
-        "EnableMouseLockOption": true
+        "EnableMouseLockOption": false
       },
-      "StarterPlayerScripts": { "Client": { "$path": "src/client" } }
+      "StarterPlayerScripts": { "Client": { "$path": "src/client" } },
+      "StarterCharacterScripts": { "$path": "src/character" }
     },
     "StarterGui": { "$properties": { "ScreenOrientation": "LandscapeSensor" } },
     "Workspace": {

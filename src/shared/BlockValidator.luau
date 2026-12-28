@@ -5,7 +5,7 @@ local Containers = require("./Config/Containers")
 local Anomalies = require("./Config/Anomalies")
 local Extraction = require("./Config/Extraction")
 
-local MINIMUM = { PlayerSpawns = 6, Containers = 10, RadZones = 4, Anomalies = 4, Extractions = 2 }
+local MINIMUM: { [string]: number } = { PlayerSpawns = 6, Containers = 10, RadZones = 4, Anomalies = 4, Extractions = 2 }
 
 return function(block: Instance): { string }
 	local problems = {}

@@ -1,0 +1,100 @@
+--!strict
+-- The latest of everything the server sent. All server -> client remotes connect here.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Net = require(ReplicatedStorage.Shared.Net)
+local Types = require(ReplicatedStorage.Shared.Types)
+
+export type Health = { humanoid: Humanoid, health: number, max: number }
+
+local player = Players.LocalPlayer
+
+local State = {
+	profile = nil :: Types.ProfileView?,
+	match = nil :: Types.MatchView?,
+	run = nil :: Types.RunView?,
+	vitals = nil :: Types.Vitals?,
+	channel = nil :: Types.ChannelView?,
+	container = nil :: Types.ContainerView?,
+	debrief = nil :: Types.Debrief?,
+	ping = nil :: { Types.PingZone }?,
+	anomaly = nil :: Types.AnomalyView?,
+	health = nil :: Health?,
+	sprint = false,
+}
+
+local listeners: { [string]: { (any) -> () } } = {}
+
+-- Subscriptions live as long as the client does.
+function State.changed(key: string, fn: (any) -> ())
+	local list = listeners[key] or {}
+	listeners[key] = list
+	table.insert(list, fn)
+end
+
+function State.set(key: string, value: any)
+	(State :: any)[key] = value
+	local list = listeners[key]
+	if list then
+		for _, fn in list do
+			task.spawn(fn, value)
+		end
+	end
+end
+
+function State.root(): BasePart?
+	local character = player.Character
+	return character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+end
+
+local healthConnections: { RBXScriptConnection } = {}
+
+local function watchCharacter(character: Model)
+	for _, connection in healthConnections do
+		connection:Disconnect()
+	end
+	table.clear(healthConnections)
+	local humanoid = character:WaitForChild("Humanoid", 10) :: Humanoid?
+	if not humanoid or player.Character ~= character then
+		return
+	end
+	local function update()
+		State.set("health", { humanoid = humanoid, health = humanoid.Health, max = humanoid.MaxHealth })
+	end
+	table.insert(healthConnections, humanoid.HealthChanged:Connect(update))
+	table.insert(healthConnections, humanoid:GetPropertyChangedSignal("MaxHealth"):Connect(update))
+	update()
+end
+
+function State.start()
+	local function receive(remote: string, key: string)
+		Net.event(remote).OnClientEvent:Connect(function(value)
+			State.set(key, value)
+		end)
+	end
+	receive("ProfileSync", "profile")
+	receive("MatchSync", "match")
+	receive("VitalsSync", "vitals")
+	receive("ChannelSync", "channel")
+	receive("ContainerSync", "container")
+	receive("RunEnded", "debrief")
+	receive("GeigerPing", "ping")
+	receive("AnomalySync", "anomaly")
+
+	Net.event("RunSync").OnClientEvent:Connect(function(run: Types.RunView?)
+		State.set("run", run)
+		if not run then
+			for _, key in { "vitals", "channel", "container", "ping" } do
+				State.set(key, nil)
+			end
+		end
+	end)
+
+	player.CharacterAdded:Connect(watchCharacter)
+	if player.Character then
+		task.spawn(watchCharacter, player.Character)
+	end
+end
+
+return State

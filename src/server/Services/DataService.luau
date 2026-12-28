@@ -1,0 +1,204 @@
+--!strict
+-- Saved player data: session locking and retries by ProfileStore, plus schema versions and crash recovery.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Shared = ReplicatedStorage.Shared
+local Game = require(Shared.Config.Game)
+local Progression = require(Shared.Config.Progression)
+local Items = require(Shared.Config.Items)
+local Inventory = require(Shared.Logic.Inventory)
+local Levels = require(Shared.Logic.Levels)
+local Types = require(Shared.Types)
+local ProfileStore = require(script.Parent.Parent.Lib.ProfileStore) :: any
+local NetService = require(script.Parent.NetService)
+
+type Data = Types.ProfileData
+type Stack = Types.Stack
+
+local VERSION = 1
+
+local TEMPLATE: Data = {
+	version = VERSION,
+	currencies = { rubles = Game.StartingRubles, artifactDust = 0 },
+	inventory = { weapons = {}, armor = {}, consumables = {}, artifacts = {}, misc = {} },
+	nextUid = 1,
+	progression = { level = 1, xp = 0, blueprints = {}, securePouchSlots = 0, stashTabs = 2, hideoutLevel = 1 },
+	radSickness = false,
+	run = nil,
+	daily = { lastClaimDay = 0, streak = 0 },
+	quests = { active = {}, completed = {} },
+	receipts = {},
+	settings = {},
+	stats = { firstJoin = 0, sessions = 0, extractions = 0, deaths = 0 },
+	cooldowns = { lastDailyClaim = 0, lastContractRefresh = 0 },
+}
+
+-- MIGRATIONS[n] turns data of version n into version n + 1.
+local MIGRATIONS: { [number]: (any) -> () } = {}
+
+local BUCKETS: { [string]: string } = {
+	weapon = "weapons",
+	armor = "armor",
+	mask = "armor",
+	backpack = "armor",
+	medicine = "consumables",
+	radaway = "consumables",
+	filter = "consumables",
+	ammo = "consumables",
+	artifact = "artifacts",
+}
+local BUCKET_ORDER = { "weapons", "armor", "consumables", "artifacts", "misc" }
+
+local DataService = {}
+
+ProfileStore.SetConstant("AUTO_SAVE_PERIOD", 120)
+local store = ProfileStore.New("PlayerData", TEMPLATE)
+local profiles: { [Player]: any } = {}
+
+function DataService.get(player: Player): Data?
+	local profile = profiles[player]
+	return if profile then profile.Data else nil
+end
+
+function DataService.uids(data: Data): () -> number
+	return function()
+		local uid = data.nextUid
+		data.nextUid += 1
+		return uid
+	end
+end
+
+function DataService.stash(data: Data): { Stack }
+	local list = {}
+	for _, bucket in BUCKET_ORDER do
+		for _, stack in (data.inventory :: any)[bucket] do
+			table.insert(list, stack)
+		end
+	end
+	return list
+end
+
+function DataService.setStash(data: Data, stacks: { Stack })
+	local inventory: any = {}
+	for _, bucket in BUCKET_ORDER do
+		inventory[bucket] = {}
+	end
+	for _, stack in stacks do
+		table.insert(inventory[BUCKETS[Items[stack.id].category] or "misc"], stack)
+	end
+	data.inventory = inventory
+end
+
+-- Loot is never destroyed for lack of space: the stash may overflow, but then no new run starts until it fits.
+function DataService.store(data: Data, stacks: { Stack })
+	local stash = DataService.stash(data)
+	local nextUid = DataService.uids(data)
+	for _, stack in stacks do
+		if not stack.bound then
+			Inventory.add(stash, nextUid, stack.id, stack.n, stack.dur)
+		end
+	end
+	DataService.setStash(data, stash)
+end
+
+function DataService.stashSlots(data: Data): number
+	return data.progression.stashTabs * Game.StashSlotsPerTab
+end
+
+function DataService.sync(player: Player)
+	local data = DataService.get(player)
+	if not data then
+		return
+	end
+	local progression = data.progression
+	local view: Types.ProfileView = {
+		rubles = data.currencies.rubles,
+		level = progression.level,
+		xp = progression.xp,
+		xpNeeded = Levels.needed(progression.level),
+		stash = DataService.stash(data),
+		stashSlots = DataService.stashSlots(data),
+		capacityKg = Levels.carryKg(progression.level),
+		pouch = progression.level >= Progression.SecurePouchLevel,
+		radSickness = data.radSickness,
+		blueprints = progression.blueprints,
+		stats = { extractions = data.stats.extractions, deaths = data.stats.deaths },
+	}
+	NetService.send(player, "ProfileSync", view)
+end
+
+function DataService.saveNow(player: Player)
+	local profile = profiles[player]
+	if profile then
+		profile:Save()
+	end
+end
+
+local function prepare(data: Data)
+	while data.version < VERSION do
+		MIGRATIONS[data.version](data)
+		data.version += 1
+	end
+	-- Items removed from the game would break every weight calculation.
+	local stash = DataService.stash(data)
+	for index = #stash, 1, -1 do
+		if not Items[stash[index].id] then
+			warn(`[Data] dropped unknown item {stash[index].id}`)
+			table.remove(stash, index)
+		end
+	end
+	DataService.setStash(data, stash)
+	-- A run that is still open means the server went down during it: the player gets the gear back, without loot.
+	if data.run then
+		local gear = data.run.items
+		data.run = nil
+		for index = #gear, 1, -1 do
+			if not Items[gear[index].id] then
+				table.remove(gear, index)
+			end
+		end
+		DataService.store(data, gear)
+	end
+	if data.stats.firstJoin == 0 then
+		data.stats.firstJoin = os.time()
+	end
+	data.stats.sessions += 1
+end
+
+function DataService.load(player: Player): boolean
+	local profile = store:StartSessionAsync(tostring(player.UserId), {
+		Cancel = function()
+			return player.Parent ~= Players
+		end,
+	})
+	if not profile then
+		if player.Parent == Players then
+			player:Kick("Your save data could not be loaded. Please rejoin.")
+		end
+		return false
+	end
+	profile:AddUserId(player.UserId)
+	profile:Reconcile()
+	if player.Parent ~= Players then
+		profile:EndSession()
+		return false
+	end
+	prepare(profile.Data)
+	profile.OnSessionEnd:Connect(function()
+		profiles[player] = nil
+		if player.Parent == Players then
+			player:Kick("Your save data was opened on another server. Please rejoin.")
+		end
+	end)
+	profiles[player] = profile
+	return true
+end
+
+function DataService.release(player: Player)
+	local profile = profiles[player]
+	if profile then
+		profile:EndSession()
+	end
+end
+
+return DataService

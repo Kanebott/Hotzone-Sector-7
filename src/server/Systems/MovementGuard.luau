@@ -1,0 +1,35 @@
+--!strict
+-- Characters are moved by the client, so an exploiter could teleport to the exit. Each player has a distance budget
+-- that refills at a generous running speed; whoever overspends it is put back. The buffer absorbs lag spikes.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Game = require(ReplicatedStorage.Shared.Config.Game)
+local Runs = require(script.Parent.Runs)
+
+local SPEED = Game.SprintSpeed * Game.SpeedTolerance
+local BUFFER_SECONDS = 2
+
+type Track = { cframe: CFrame, budget: number }
+
+local MovementGuard = {}
+
+local tracks: { [Runs.Run]: Track } = setmetatable({}, { __mode = "k" }) :: any
+
+function MovementGuard.step(run: Runs.Run, dt: number)
+	local cframe = run.root.CFrame
+	local track = tracks[run]
+	if not track then
+		tracks[run] = { cframe = cframe, budget = SPEED * BUFFER_SECONDS }
+		return
+	end
+	local moved = cframe.Position - track.cframe.Position
+	track.budget = math.min(SPEED * BUFFER_SECONDS, track.budget + SPEED * dt)
+	local distance = Vector3.new(moved.X, 0, moved.Z).Magnitude
+	if distance > track.budget then
+		run.root.CFrame = track.cframe
+		return
+	end
+	track.budget -= distance
+	track.cframe = cframe
+end
+
+return MovementGuard

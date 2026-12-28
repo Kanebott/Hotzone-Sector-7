@@ -1,0 +1,55 @@
+--!strict
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local StarterGui = game:GetService("StarterGui")
+
+local Net = require(ReplicatedStorage.Shared.Net)
+local Effects = require("./Controllers/Effects")
+local Geiger = require("./Controllers/Geiger")
+local Input = require("./Controllers/Input")
+local State = require("./Controllers/State")
+local Debrief = require("./UI/Debrief")
+local Hideout = require("./UI/Hideout")
+local Hud = require("./UI/Hud")
+local Inventory = require("./UI/Inventory")
+local Loot = require("./UI/Loot")
+
+StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Health, false)
+StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false)
+-- Tab opens the bag instead of the player list.
+StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, false)
+
+local function toggleInventory()
+	Loot.close()
+	Inventory.toggle()
+end
+
+-- UI and effects subscribe first, so nothing the server sends is missed.
+Geiger.start()
+Effects.start()
+Hud.start(toggleInventory)
+Loot.start()
+Inventory.start()
+Hideout.start()
+Debrief.start(Hideout.focus)
+Input.start({
+	toggleInventory = toggleInventory,
+	back = function()
+		if Inventory.isOpen() then
+			Inventory.close()
+		elseif Loot.isOpen() then
+			Loot.close()
+		end
+	end,
+})
+State.start()
+
+RunService.RenderStepped:Connect(function(dt)
+	Geiger.update(dt)
+	Effects.update(dt)
+	Hud.update(dt)
+	Loot.update()
+	Hideout.update(dt)
+end)
+
+Net.event("ClientReady"):FireServer()

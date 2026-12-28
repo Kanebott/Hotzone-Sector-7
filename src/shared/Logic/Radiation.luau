@@ -18,27 +18,40 @@ function Radiation.layout(biases: { string | false }, random: Random01): { Level
 	for index, bias in biases do
 		local roll = random()
 		if bias == "Hot" then
-			levels[index] = if roll < 0.8 then "Red" else "Yellow"
+			levels[index] = if roll < 0.8 then "Red" :: Level else "Yellow"
 		elseif bias == "Cold" then
-			levels[index] = if roll < yellow then "Yellow" else "Green"
+			levels[index] = if roll < yellow then "Yellow" :: Level else "Green"
 		else
-			levels[index] = if roll < red then "Red" elseif roll < red + yellow then "Yellow" else "Green"
+			local level: Level = "Green"
+			if roll < red then
+				level = "Red"
+			elseif roll < red + yellow then
+				level = "Yellow"
+			end
+			levels[index] = level
 		end
 	end
-	-- Rare loot and artifacts need red zones, so every run gets at least one of each.
-	for _, wanted in { "Red", "Yellow" } :: { Level } do
-		if not table.find(levels, wanted) then
-			local options = {}
-			for index, level in levels do
-				if level ~= "Red" and biases[index] ~= "Cold" then
-					table.insert(options, index)
-				end
+	-- Rare loot and artifacts need red zones, so every run gets at least one red and one yellow.
+	local function ensure(wanted: Level)
+		local reds = 0
+		for _, level in levels do
+			if level == wanted then
+				return
 			end
-			if #options > 0 then
-				levels[options[1 + math.floor(random() * #options)]] = wanted
+			reds += if level == "Red" then 1 else 0
+		end
+		local options: { number } = {}
+		for index, level in levels do
+			if biases[index] ~= "Cold" and (level ~= "Red" or reds > 1) then
+				table.insert(options, index)
 			end
 		end
+		if #options > 0 then
+			levels[options[1 + math.floor(random() * #options)]] = wanted
+		end
 	end
+	ensure("Red")
+	ensure("Yellow")
 	return levels
 end
 
