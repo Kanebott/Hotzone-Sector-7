@@ -1,0 +1,192 @@
+-- Runs the server systems on the real geometry of every block: spawning, mutants, anomalies, every way out.
+-- Solid parts are plain boxes here, and there is no pathfinding: mutants only walk where they see their goal.
+local process = require("@lune/process")
+local roblox = require("@lune/roblox")
+local Check = require("./check")
+local World = require("./world")
+
+local V3, CF = roblox.Vector3, roblox.CFrame
+World.mount(process.args[1])
+local Blocks = World.side(true)(World.game:GetService("ReplicatedStorage").Shared.Config.Blocks)
+local storage = World.game:GetService("ServerStorage").Blocks
+local cells, models = {}, {}
+for id, block in Blocks.Pool do
+	if block.weight > 0 then
+		cells[id] = World.addBlock(id)
+		models[id] = storage[id]
+	end
+end
+
+local run = World.startServer()
+local server = World.game:GetService("ServerScriptService").Server
+local shared = World.game:GetService("ReplicatedStorage").Shared
+local Runs = run(server.Systems.Runs)
+local BlockLoader = run(server.Systems.BlockLoader)
+local MutantService = run(server.Systems.MutantService)
+local ExtractionService = run(server.Systems.ExtractionService)
+local NoiseService = run(server.Systems.NoiseService)
+local AnomalyService = run(server.Systems.AnomalyService)
+local Mutants = run(shared.Config.Mutants)
+local Extraction = run(shared.Config.Extraction)
+local Lighting = World.game:GetService("Lighting")
+World.advance(1)
+
+-- The pool ------------------------------------------------------------------------------------------------
+local seen = {}
+for _ = 1, 150 do
+	BlockLoader.unload()
+	seen[(BlockLoader.load())] = true
+end
+for id in models do
+	Check.that(seen[id], `{id} comes up in the draw`)
+end
+Check.equal(seen.Placeholder, nil, "the test block is not drawn any more")
+
+-- Each block, from deploying to every way out ---------------------------------------------------------------
+local mutantStep = MutantService.step
+MutantService.step = function() end -- stepped by hand below
+run(server.Systems.MovementGuard).step = function() end -- the player is carried around here
+local function floor(position, up, down)
+	return World.raycast(position + V3.new(0, up, 0), V3.new(0, -up - down, 0))
+end
+-- A floor up to 60 studs away in a straight line from here: across the room, the street or a pit.
+local function placeInSight(at)
+	for _ = 1, 30 do
+		local angle = math.random() * 2 * math.pi
+		local way = V3.new(math.cos(angle), 0, math.sin(angle)) * (20 + math.random() * 40)
+		local eye = at + V3.new(0, 3, 0)
+		local ground = floor(eye + way, 0, 40)
+		if not World.raycast(eye, way) and ground and not World.raycast(ground.Position, V3.new(0, 5, 0)) then
+			return ground.Position
+		end
+	end
+	return at
+end
+local function only(id)
+	for other, model in models do
+		model.Parent = if other == id then storage else nil
+	end
+	World.raycast = function(from, reach)
+		return World.castInto(cells[id], from, reach)
+	end
+end
+local player = World.join()
+World.enter(player)
+World.advance(1)
+World.request(player, "ClientReady")
+
+local ids = {}
+for id in models do
+	table.insert(ids, id)
+end
+table.sort(ids)
+BlockLoader.unload()
+only(ids[1])
+
+for index, id in ids do
+	if index == 1 then
+		-- The server already drew a block at the start: one short run brings the wanted one.
+		World.request(player, "RequestDeploy", { rookie = true, items = {} })
+		Runs.get(player).humanoid.Health = 0
+		World.advance(30)
+	end
+	local block = World.workspace:FindFirstChild(id)
+	Check.that(block, `{id} is in the world after the reset`)
+	if not block then
+		break
+	end
+	only(id)
+	Check.equal(player.received.MatchSync.block, id, "the client is told")
+	local markers = {}
+	for _, folder in block.Markers:GetChildren() do
+		markers[folder.Name] = folder:GetChildren()
+	end
+	local atmospheres = 0
+	for _, child in Lighting:GetChildren() do
+		atmospheres += if child.ClassName == "Atmosphere" then 1 else 0
+	end
+	Check.equal(atmospheres, 1, `{id}: one Atmosphere`)
+
+	for _, spawn in markers.PlayerSpawns do
+		local root = spawn.Position + V3.new(0, spawn.Size.Y / 2 + 3.5, 0)
+		Check.that(floor(root, 0, 6), `{id}: {spawn.Name} has a floor`)
+		Check.that(not World.raycast(root - V3.new(0, 2, 0), V3.new(0, 4.5, 0)), `{id}: {spawn.Name} has headroom`)
+	end
+	for _, spot in markers.Anomalies do
+		Check.that(floor(spot.Position, 0, 6), `{id}: {spot.Name} floats close to the floor`)
+	end
+
+	-- Every kind at every spawn point, with a player in sight who keeps moving and makes noise.
+	Check.that(World.request(player, "RequestDeploy", { rookie = true, items = {} }), `{id}: deploy`)
+	local me = Runs.get(player)
+	MutantService.setup({ MutantSpawns = {} })
+	AnomalyService.setup({})
+	ExtractionService.setup({})
+	local travelled = 0
+	for _, spot in markers.MutantSpawns do
+		local at = spot.Position - V3.new(0, spot.Size.Y / 2, 0)
+		Check.that(floor(at, 3.5, 4), `{id}: {spot.Name} has a floor`)
+		for kind in Mutants.Types do
+			local wanted = spot:GetAttribute("Type")
+			if wanted and wanted ~= kind then
+				continue
+			end
+			MutantService.clear()
+			MutantService.spawn(kind, at, if kind == "PackHunter" then 3 else 1)
+			local worst, problem, before = 0, nil, {}
+			for tick = 1, 250 do
+				if tick % 50 == 1 then
+					me.root.CFrame = CF.new(placeInSight(at) + V3.new(0, 3, 0))
+				end
+				me.humanoid.Health, me.rad = 100, 0
+				if tick % 50 == 1 then
+					NoiseService.emit(me.root.Position, 200)
+				end
+				World.advance(0.1)
+				mutantStep(0.1, 0)
+				for _, mutant in MutantService.all() do
+					local hit = floor(mutant.position, 0.5, 60)
+					local gap = if hit then mutant.position.Y - hit.Position.Y else 60
+					local old = before[mutant.id]
+					before[mutant.id] = mutant.position
+					travelled += if old then (old - mutant.position).Magnitude else 0
+					local drop = if old then old.Y - mutant.position.Y else 0
+					if mutant.mode ~= "buried" and math.max(gap, drop) > worst then
+						worst, problem = math.max(gap, drop), mutant.position
+					end
+				end
+			end
+			Check.that(worst < 4.5, `{id}: a {kind} from {spot.Name} is {worst} studs above the floor at {problem}`)
+		end
+	end
+	Check.that(travelled > 1000, `{id}: the mutants moved, {travelled} studs`)
+	MutantService.clear()
+
+	-- Every way out works, one run each.
+	for number, exit in markers.Extractions do
+		if number > 1 then
+			World.request(player, "RequestDeploy", { rookie = true, items = {} })
+			me = Runs.get(player)
+			MutantService.setup({ MutantSpawns = {} })
+			AnomalyService.setup({})
+		end
+		exit = World.workspace[id].Markers.Extractions:GetChildren()[number]
+		if number == #markers.Extractions and ids[index + 1] then
+			only(ids[index + 1])
+		end
+		local views = ExtractionService.setup({ Extractions = { exit } })
+		Check.that(Extraction.Kinds[views[1].kind], `{id}: {views[1].kind} has a name`)
+		-- Standing on the floor in the middle of the marker.
+		local ground = World.castInto(cells[id], exit.Position, V3.new(0, -exit.Size.Y, 0))
+		Check.that(ground, `{id}: {exit.Name} has a floor`)
+		me.root.CFrame = CF.new((if ground then ground.Position else exit.Position) + V3.new(0, 3, 0))
+		for _ = 1, 35 do
+			me.humanoid.Health, me.rad = 100, 0
+			World.advance(1)
+		end
+		Check.equal(Runs.get(player), nil, `{id}: {exit.Name} lets the player out`)
+		World.advance(30)
+	end
+end
+Check.equal(#World.errors, 0, `no script errors {World.errors[1] or ""}`)
+Check.finish("maps")

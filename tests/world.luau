@@ -595,6 +595,99 @@ function World.mount(sourcemapPath)
 	rawset(game, "ReplicatedStorage", services.ReplicatedStorage)
 end
 
+-- Real blocks --------------------------------------------------------------------------------------------
+-- Puts assets/blocks/<id>.rbxm into ServerStorage: markers and lighting as instances, everything solid as boxes
+-- for World.raycast. Wedges count as full boxes.
+local CELL = 16
+local function convert(source, parent)
+	local copy = new(if source:IsA("BasePart") then "Part" else source.ClassName, { Name = source.Name })
+	if source:IsA("BasePart") then
+		copy.CFrame, copy.Size = source.CFrame, source.Size
+	elseif source.ClassName == "Atmosphere" then
+		copy.Density, copy.Haze, copy.Color = source.Density, source.Haze, source.Color
+	end
+	copy._attributes = source:GetAttributes()
+	for _, child in source:GetChildren() do
+		local made = convert(child, copy)
+		if source.ClassName == "Model" and source.PrimaryPart == child then
+			copy.PrimaryPart = made
+		end
+	end
+	copy.Parent = parent
+	return copy
+end
+function World.addBlock(id)
+	local source = roblox.deserializeModel(fs.readFile(`assets/blocks/{id}.rbxm`))[1]
+	local folder = services.ServerStorage.Blocks
+	local old = folder:FindFirstChild(id)
+	if old then
+		old.Parent = nil
+	end
+	local block = new("Model", { Name = id })
+	for _, name in { "Markers", "Lighting" } do
+		local child = source:FindFirstChild(name)
+		if child then
+			convert(child, block)
+		end
+	end
+	block.Parent = folder
+	local cells = {}
+	for _, part in source:GetDescendants() do
+		local isContainer = part:FindFirstAncestor("Containers") ~= nil
+		local isMarker = part:FindFirstAncestor("Markers") ~= nil
+		if part:IsA("BasePart") and part.CanCollide and part.CanQuery and (isContainer or not isMarker) then
+			local cf, half = part.CFrame, part.Size / 2
+			local x, y, z = cf.RightVector, cf.UpVector, cf.LookVector
+			local box = { cf = cf, half = half, name = part.Name, stamp = 0 }
+			local reachX = math.abs(x.X) * half.X + math.abs(y.X) * half.Y + math.abs(z.X) * half.Z
+			local reachZ = math.abs(x.Z) * half.X + math.abs(y.Z) * half.Y + math.abs(z.Z) * half.Z
+			for cx = (cf.X - reachX) // CELL, (cf.X + reachX) // CELL do
+				for cz = (cf.Z - reachZ) // CELL, (cf.Z + reachZ) // CELL do
+					local key = cx * 4096 + cz
+					cells[key] = cells[key] or {}
+					table.insert(cells[key], box)
+				end
+			end
+		end
+	end
+	return cells
+end
+local stamp = 0
+-- Like the engine: a part that contains the start of the ray is ignored.
+function World.castInto(cells, from, reach)
+	stamp += 1
+	local best, bestBox = math.huge, nil
+	local samples = math.ceil(math.max(math.abs(reach.X), math.abs(reach.Z)) / 4)
+	for index = 0, samples do
+		local at = from + reach * (if samples == 0 then 0 else index / samples)
+		for _, box in cells[at.X // CELL * 4096 + at.Z // CELL] or {} do
+			if box.stamp ~= stamp then
+				box.stamp = stamp
+				local o, d = box.cf:PointToObjectSpace(from), box.cf:VectorToObjectSpace(reach)
+				local enter, leave = -math.huge, math.huge
+				for _, axis in { "X", "Y", "Z" } do
+					local oa, da, ha = o[axis], d[axis], box.half[axis]
+					if math.abs(da) < 1e-9 then
+						if math.abs(oa) > ha then
+							enter = math.huge
+						end
+					else
+						local a, b = (-ha - oa) / da, (ha - oa) / da
+						enter, leave = math.max(enter, math.min(a, b)), math.min(leave, math.max(a, b))
+					end
+				end
+				if enter >= 0 and enter <= 1 and enter <= leave and enter < best then
+					best, bestBox = enter, box
+				end
+			end
+		end
+		if best < index / math.max(samples, 1) - 0.1 then
+			break
+		end
+	end
+	return if bestBox then { Position = from + reach * best, Instance = bestBox } else nil
+end
+
 local function side(isServer)
 	local cache = {}
 	local env

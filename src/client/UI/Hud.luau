@@ -17,6 +17,7 @@ local Loot = require("./Loot")
 local Theme = require("./Theme")
 
 local MAP = 96
+local OTHER_LEVEL = 9 -- studs up or down before an exit gets an arrow
 local MAP_STUDS = Zones.PingRange * Game.StudsPerMeter -- from the centre to the rim
 local DIAL = 72
 local QUICK_SLOTS = 4
@@ -529,7 +530,9 @@ function Hud.update(dt: number)
 	for index, point in points do
 		local offset = point.position - body.Position
 		local kind = (Extraction.Kinds :: any)[point.kind] or point.kind
-		table.insert(lines, `🚩 {kind}  {math.floor(offset.Magnitude / Game.StudsPerMeter)} m`)
+		-- Exits can be on another level, for example a tunnel under the street.
+		local level = if offset.Y > OTHER_LEVEL then " ▲" elseif offset.Y < -OTHER_LEVEL then " ▼" else ""
+		table.insert(lines, `🚩 {kind}  {math.floor(offset.Magnitude / Game.StudsPerMeter)} m{level}`)
 
 		local dot = dots[index] or addDot()
 		local x, y = toScreen(offset)
