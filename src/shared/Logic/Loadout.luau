@@ -39,6 +39,9 @@ return function(stash: { Stack }, request: Request, baseKg: number, nextUid: () 
 		if not perCategory.radaway then
 			Inventory.add(gear, nextUid, "RadAway", kit.radAway, nil, true)
 		end
+		if not perCategory.ammo then
+			Inventory.add(gear, nextUid, "Ammo", kit.ammo, nil, true)
+		end
 	end
 
 	if Inventory.weight(gear) > Inventory.capacity(gear, baseKg) then

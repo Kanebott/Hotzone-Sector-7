@@ -1,0 +1,132 @@
+-- Turns the simulated UI into HTML, for a rough look at the screens without Studio. Fonts and emoji differ from Roblox.
+local function css(color, transparency)
+	local r, g, b = math.floor(color.R * 255 + 0.5), math.floor(color.G * 255 + 0.5), math.floor(color.B * 255 + 0.5)
+	return `rgba({r},{g},{b},{1 - (transparency or 0)})`
+end
+local function length(udim)
+	return `calc({udim.Scale * 100}% + {udim.Offset}px)`
+end
+local function escape(text)
+	return (text:gsub("&", "&amp;"):gsub("<", "&lt;"):gsub("\n", "<br>"))
+end
+local ALIGN = { Left = "flex-start", Center = "center", Right = "flex-end", Top = "flex-start", Bottom = "flex-end" }
+local function name(enum, default)
+	return if enum then enum.Name else default
+end
+
+local render
+local function children(object)
+	local parts = {}
+	for index, child in object:GetChildren() do
+		if child:IsA("GuiObject") then
+			table.insert(parts, render(child, index, object))
+		end
+	end
+	return table.concat(parts)
+end
+
+render = function(object, index, parent)
+	if not object.Visible then
+		return ""
+	end
+	local style = { "box-sizing:border-box" }
+	local function add(text)
+		table.insert(style, text)
+	end
+	local list = parent and parent:FindFirstChildOfClass("UIListLayout")
+	local grid = parent and parent:FindFirstChildOfClass("UIGridLayout")
+	if grid then
+		add(`position:relative;width:{grid.CellSize.X.Offset}px;height:{grid.CellSize.Y.Offset}px;order:{object.LayoutOrder}`)
+	else
+		add(`width:{length(object.Size.X)};height:{length(object.Size.Y)};flex-shrink:0`)
+		if list then
+			add(`position:relative;order:{object.LayoutOrder}`)
+		else
+			add(`position:absolute;left:{length(object.Position.X)};top:{length(object.Position.Y)}`)
+		end
+	end
+	local scale = object:FindFirstChildOfClass("UIScale")
+	local anchor = object.AnchorPoint
+	add(`transform-origin:{if scale then "0 0" else "center"}`)
+	add(
+		`transform:translate({-anchor.X * 100}%,{-anchor.Y * 100}%) rotate({object.Rotation}deg) scale({if scale
+			then scale.Scale
+			else 1})`
+	)
+	add(`z-index:{object.ZIndex * 100 + index}`)
+
+	local gradient = object:FindFirstChildOfClass("UIGradient")
+	if object.BackgroundTransparency < 1 then
+		if gradient and gradient.Color then
+			local from, to = gradient.Color.Keypoints[1].Value, gradient.Color.Keypoints[2].Value
+			add(`background:linear-gradient({gradient.Rotation + 90}deg,{css(from)},{css(to)})`)
+		else
+			add(`background:{css(object.BackgroundColor3, object.BackgroundTransparency)}`)
+		end
+	end
+	local corner = object:FindFirstChildOfClass("UICorner")
+	if corner then
+		add(`border-radius:{corner.CornerRadius.Offset}px`)
+	end
+	local textStroke = ""
+	for _, stroke in object:GetChildren() do
+		if stroke.ClassName == "UIStroke" then
+			if stroke.ApplyStrokeMode then
+				add(`box-shadow:0 0 0 {stroke.Thickness}px {css(stroke.Color)}`)
+			else
+				textStroke = `;-webkit-text-stroke:{stroke.Thickness * 2}px {css(stroke.Color)};paint-order:stroke fill`
+			end
+		end
+	end
+	if object.ClassName == "ScrollingFrame" or object.ClassName == "CanvasGroup" then
+		add("overflow:hidden")
+	end
+
+	local text = ""
+	if object.Text ~= "" and (object.ClassName == "TextLabel" or object.ClassName == "TextButton") then
+		local x = ALIGN[name(object.TextXAlignment, "Center")]
+		local y = ALIGN[name(object.TextYAlignment, "Center")]
+		local align = name(object.TextXAlignment, "Center"):lower()
+		text = `<div style="position:absolute;inset:0;display:flex;justify-content:{x};align-items:{y};text-align:{align};`
+			.. `font-size:{object.TextSize}px;line-height:1.15;color:{css(object.TextColor3)}{textStroke};white-space:{if object.TextWrapped == false then "nowrap" else "normal"}"><span>{escape(object.Text)}</span></div>`
+	end
+
+	local inner = children(object)
+	local ownList = object:FindFirstChildOfClass("UIListLayout")
+	local ownGrid = object:FindFirstChildOfClass("UIGridLayout")
+	if ownList or ownGrid then
+		local flex = "position:absolute;inset:0;display:flex;"
+		if ownGrid then
+			flex ..= `flex-wrap:wrap;align-content:flex-start;gap:{ownGrid.CellPadding.Y.Offset}px {ownGrid.CellPadding.X.Offset}px;`
+		else
+			local horizontal = name(ownList.FillDirection, "Vertical") == "Horizontal"
+			local main = if horizontal then ownList.HorizontalAlignment else ownList.VerticalAlignment
+			local cross = if horizontal then ownList.VerticalAlignment else ownList.HorizontalAlignment
+			flex ..= `flex-direction:{if horizontal then "row" else "column"};gap:{if ownList.Padding then ownList.Padding.Offset else 0}px;`
+				.. `justify-content:{ALIGN[name(main, "Left")]};align-items:{ALIGN[name(cross, "Left")]};`
+		end
+		local padding = object:FindFirstChildOfClass("UIPadding")
+		if padding then
+			local function side(key)
+				return if padding[key] then padding[key].Offset else 0
+			end
+			flex ..= `padding:{side("PaddingTop")}px {side("PaddingRight")}px {side("PaddingBottom")}px {side("PaddingLeft")}px;`
+		end
+		inner = `<div style="{flex}">{inner}</div>`
+	end
+	return `<div style="{table.concat(style, ";")}">{text}{inner}</div>`
+end
+
+return function(playerGui, viewport)
+	local screens = {}
+	for index, gui in playerGui:GetChildren() do
+		if gui.Enabled then
+			table.insert(
+				screens,
+				`<div style="position:absolute;inset:0;z-index:{gui.DisplayOrder * 100 + index}">{children(gui)}</div>`
+			)
+		end
+	end
+	return `<!DOCTYPE html><meta charset="utf-8"><body style="margin:0;font-family:Montserrat,Poppins,'DejaVu Sans',sans-serif;font-weight:800">`
+		.. `<div style="position:relative;width:{viewport.X}px;height:{viewport.Y}px;overflow:hidden;background:linear-gradient(#b98a5a,#5b5344 55%,#3a3a35)">{table.concat(screens)}</div>`
+end

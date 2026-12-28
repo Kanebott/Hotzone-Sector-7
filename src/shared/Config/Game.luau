@@ -25,6 +25,6 @@ return table.freeze({
 	Bolts = 5,
 	BoltRange = 60,
 
-	RookieKit = { weapon = "BoltRifle", backpack = "BackpackSmall", radAway = 2 },
+	RookieKit = { weapon = "BoltRifle", backpack = "BackpackSmall", radAway = 2, ammo = 20 },
 	StartingRubles = 250,
 })

@@ -1,0 +1,358 @@
+-- Weapons and mutants against the real server scripts.
+local process = require("@lune/process")
+local roblox = require("@lune/roblox")
+local Check = require("./check")
+local World = require("./world")
+
+local V3, CF = roblox.Vector3, roblox.CFrame
+World.mount(process.args[1])
+local run = World.startServer()
+local game = World.game
+local Systems = game:GetService("ServerScriptService").Server.Systems
+local Shared = game:GetService("ReplicatedStorage").Shared
+local Runs = run(Systems.Runs)
+local MutantService = run(Systems.MutantService)
+local NoiseService = run(Systems.NoiseService)
+local Inventory = run(Shared.Logic.Inventory)
+local Codec = run(Shared.Net.MutantCodec)
+local request = World.request
+
+local think = MutantService.step
+local seconds = 0
+local directing = false
+MutantService.step = function(dt)
+	if directing then
+		think(dt, seconds)
+	else
+		-- Without the director: it is asked again only after its interval.
+		think(dt, 0)
+	end
+end
+World.advance(1)
+
+local function deploy()
+	local player = World.join()
+	World.enter(player)
+	World.advance(1)
+	Check.that(request(player, "RequestDeploy", { rookie = true, items = {} }), "deploy")
+	return player, Runs.get(player)
+end
+local function calm()
+	-- Removes what the director spawned and keeps it quiet for one interval.
+	MutantService.clear()
+	World.advance(0.15)
+	for id in MutantService.all() do
+		MutantService.all()[id] = nil
+	end
+end
+local function only()
+	local _, mutant = next(MutantService.all())
+	return mutant
+end
+
+local a, runA = deploy()
+World.advance(3)
+local origin = V3.new(0, 3, 200)
+runA.root.CFrame = CF.new(origin)
+-- The guard would put the player back, so make this the known position.
+local guard = run(Systems.MovementGuard)
+local guardStep = guard.step
+guard.step = function() end
+runA.rad = 0
+
+-- Weapon basics ------------------------------------------------------------------------------------------
+Check.equal(Runs.held(runA).id, "BoltRifle", "the rookie rifle is in hand")
+Check.equal(a.received.RunSync.magazine, 5, "and loaded")
+Check.equal(a.received.RunSync.ammo, 15, "with rounds in the bag")
+Check.that(a.Character:FindFirstChild("HeldWeapon"), "the weapon model is in the hand")
+calm()
+MutantService.spawn("Blinder", V3.new(0, 0, 170), 1)
+local blinder = only()
+local function aimAt(mutant)
+	return mutant.position + V3.new(0, mutant.config.height, 0)
+end
+request(a, "Attack", aimAt(blinder))
+Check.equal(blinder.health, 2, "a bolt rifle hit does 58")
+request(a, "Attack", aimAt(blinder))
+Check.equal(blinder.health, 2, "the next shot has to wait")
+Check.equal(a.received.MagazineSync.magazine, 4, "one round used")
+World.advance(1.4)
+request(a, "Attack", aimAt(blinder))
+Check.equal(blinder.state, "Dead", "two hits kill a Blinder")
+Check.equal(runA.kills, 1, "the kill counts")
+World.advance(5)
+Check.equal(MutantService.all()[blinder.id], nil, "the body disappears")
+
+-- Walls
+calm()
+MutantService.spawn("Blinder", V3.new(0, 0, 170), 1)
+World.raycast = function(from, reach)
+	if reach.Magnitude > 20 and math.abs(reach.Unit.Y) < 0.5 then
+		return { Position = from + reach.Unit * 10 }
+	end
+	return nil
+end
+request(a, "Attack", aimAt(only()))
+Check.equal(only().health, 60, "bullets do not go through walls")
+World.raycast = nil
+
+-- Reload keeps free rounds free
+calm()
+World.advance(1.5)
+Check.that(request(a, "Reload"), "reload")
+Check.equal(select(2, request(a, "Reload")), "Busy", "only one reload at a time")
+World.advance(3.2)
+Check.equal(a.received.RunSync.magazine, 5, "the magazine is full")
+Check.equal(select(2, request(a, "Reload")), "Full", "no reload when full")
+local bound, own = 0, 0
+Runs.unload(runA)
+for _, stack in runA.items do
+	if stack.id == "Ammo" then
+		if stack.bound then
+			bound += stack.n
+		else
+			own += stack.n
+		end
+	end
+end
+Check.equal(own, 0, "free rounds never turn into real ones")
+Check.equal(bound, 17, "and none are lost")
+Runs.load(runA, Runs.held(runA))
+
+-- Wear, jams, repair
+local rifle = Runs.held(runA)
+rifle.dur = 0
+local jams = 0
+for _ = 1, 40 do
+	World.advance(1.5)
+	runA.rad = 0
+	Runs.load(runA, rifle)
+	runA.magazines[rifle.uid].own = 5
+	request(a, "Attack", origin + V3.new(0, 0, -50))
+	jams += if a.received.ShotFx.jam then 1 else 0
+end
+Check.that(jams > 8 and jams < 32, `a broken weapon jams about half the time, got {jams} of 40`)
+Inventory.add(runA.items, runA.nextUid, "RepairKit", 1)
+local kit = Inventory.ofCategory(runA.items, "tool")
+World.advance(2)
+Check.that(request(a, "UseConsumable", kit.uid), "use a repair kit")
+World.advance(5.5)
+Check.equal(rifle.dur, 50, "a repair kit restores 50 %")
+
+-- Melee and switching
+Inventory.add(runA.items, runA.nextUid, "Axe", 1)
+local axe = runA.items[#runA.items]
+Check.that(request(a, "EquipWeapon", axe.uid), "switch to the axe")
+calm()
+MutantService.spawn("Burrower", origin - V3.new(0, 3, 7), 1)
+local burrower = only()
+request(a, "Attack", aimAt(burrower))
+Check.equal(burrower.health, 130, "a buried Burrower cannot be hit")
+burrower.mode = "surface"
+burrower.modeUntil = math.huge
+World.advance(1.2)
+request(a, "Attack", aimAt(burrower))
+Check.equal(burrower.health, 88, "an axe hit does 42")
+Check.that(request(a, "DropItem", axe.uid), "drop the axe")
+Check.equal(Runs.held(runA).id, "BoltRifle", "the rifle is back in hand")
+
+-- Blinders hear, they do not see ---------------------------------------------------------------------------
+calm()
+MutantService.spawn("Blinder", V3.new(0, 0, 170), 1)
+blinder = only()
+blinder.modeUntil = World.now() + 1000 -- no strolling
+runA.humanoid.Health = 100
+World.advance(5)
+Check.equal(runA.humanoid.Health, 100, "a silent player is not noticed")
+Check.equal(blinder.mode, "patrol", "the Blinder stays calm")
+NoiseService.emit(origin, 20)
+World.advance(0.2)
+Check.equal(blinder.mode, "chase", "a noise draws it")
+World.advance(5)
+Check.that(runA.humanoid.Health < 100, "it attacks at the place of the noise")
+Check.equal(runA.lastHit.cause, "Blinder", "for the right reason")
+NoiseService.emit(origin + V3.new(60, 0, 0), 25)
+World.advance(6)
+Check.that((blinder.position - origin).Magnitude > 30, "a bolt far away lures it off")
+
+-- Stepping back avoids the hit
+calm()
+runA.humanoid.Health = 100
+MutantService.spawn("Blinder", origin - V3.new(0, 3, 4), 1)
+World.advance(0.2)
+Check.equal(only().state, "Attack", "the attack is announced")
+runA.root.CFrame = CF.new(origin + V3.new(0, 0, 20))
+World.advance(0.6)
+Check.equal(runA.humanoid.Health, 100, "moving away during the windup works")
+runA.root.CFrame = CF.new(origin)
+
+-- Burrower -----------------------------------------------------------------------------------------------
+calm()
+MutantService.spawn("Burrower", V3.new(0, 0, 150), 1)
+burrower = only()
+local warned = 0
+for _ = 1, 100 do
+	World.advance(0.1)
+	if burrower.mode == "emerge" then
+		warned += 0.1
+	end
+	if burrower.mode == "surface" then
+		break
+	end
+end
+Check.near(warned, 1.4, 0.25, "it needs 1.4 s to break through")
+Check.near(runA.humanoid.Health, 70, 1, "the ambush does 30")
+Check.that(Runs.stunned(runA), "and stuns")
+World.advance(0.3)
+Check.equal(runA.humanoid.WalkSpeed, 0, "stunned players cannot move")
+Check.that(a.received.VitalsSync.stunned, "the client knows")
+World.advance(2)
+Check.that(runA.humanoid.WalkSpeed > 0, "the stun ends after 2 s")
+
+-- Pack Hunters -------------------------------------------------------------------------------------------
+calm()
+runA.humanoid.Health = 100
+MutantService.spawn("PackHunter", V3.new(0, 0, 110), 4)
+World.advance(0.3)
+local pack = {}
+local howling = 0
+for _, mutant in MutantService.all() do
+	table.insert(pack, mutant)
+	howling += if mutant.state == "Howl" then 1 else 0
+end
+Check.equal(howling, 1, "one howls first")
+World.advance(2)
+Check.equal(runA.humanoid.Health, 100, "nobody attacks during the howl")
+local most = 0
+for _ = 1, 60 do
+	World.advance(0.1)
+	runA.humanoid.Health = math.max(runA.humanoid.Health, 60)
+	local lunging = 0
+	for _, mutant in pack do
+		lunging += if mutant.mode == "lunge" then 1 else 0
+	end
+	most = math.max(most, lunging)
+end
+Check.equal(runA.lastHit.cause, "PackHunter", "then the pack attacks")
+Check.that(most >= 1 and most <= 2, `at most two attack at once, got {most}`)
+runA.root.CFrame = CF.new(origin + V3.new(0, 0, 400))
+World.advance(1)
+for _, mutant in pack do
+	Check.equal(mutant.mode, "patrol", "far away prey is given up")
+end
+runA.root.CFrame = CF.new(origin)
+
+-- Around a wall
+calm()
+MutantService.spawn("Blinder", V3.new(0, 0, 170), 1)
+blinder = only()
+World.raycast = function(from, reach)
+	-- A wall at z = 185 from x = -20 to 20.
+	local to = from + reach
+	if math.abs(reach.Y) < 1 and (from.Z - 185) * (to.Z - 185) < 0 then
+		local x = from.X + (to.X - from.X) * (185 - from.Z) / (to.Z - from.Z)
+		return if math.abs(x) < 20 then { Position = V3.new(x, from.Y, 185) } else nil
+	end
+	return nil
+end
+World.path = function(from, to)
+	return { from, V3.new(26, 0, 180), V3.new(26, 0, 190), to }
+end
+runA.humanoid.Health = 100
+for _ = 1, 16 do
+	NoiseService.emit(origin, 20)
+	World.advance(0.5)
+end
+Check.that(runA.humanoid.Health < 100, "mutants find the way around a wall")
+World.raycast, World.path = nil, nil
+
+-- PvP ----------------------------------------------------------------------------------------------------
+calm()
+local b, runB = deploy()
+runB.root.CFrame = CF.new(origin + V3.new(0, 0, -30))
+Runs.equip(runA, rifle.uid)
+rifle.dur = 100
+local function shootB()
+	World.advance(1.5)
+	runA.rad, runB.rad = 0, 0
+	calm()
+	runA.magazines[rifle.uid] = { own = 5, bound = 0 }
+	local before = runB.humanoid.Health
+	request(a, "Attack", runB.root.Position)
+	return before - runB.humanoid.Health
+end
+Check.equal(shootB(), 0, "new players are protected")
+runB.startedAt -= 60
+runA.startedAt -= 60
+Check.near(shootB(), 58, 1, "after that players can fight")
+Inventory.add(runB.items, runB.nextUid, "VestHeavy", 1)
+runB.humanoid.Health = 100
+Check.near(shootB(), 58 * 0.7, 1, "armor helps")
+local exit = a.received.MatchSync and a.received.MatchSync.extractions[1]
+	or (request(a, "ClientReady") and nil)
+	or a.received.MatchSync.extractions[1]
+runB.humanoid.Health = 100
+runB.root.CFrame = CF.new(exit.position + V3.new(exit.size.X / 2 + 20, 0, 0))
+runA.root.CFrame = CF.new(runB.root.Position + V3.new(60, 0, 0))
+Check.equal(shootB(), 0, "no fighting around extraction points")
+runB.root.CFrame = CF.new(origin + V3.new(0, 0, -30))
+runA.root.CFrame = CF.new(origin)
+runB.humanoid.Health = 20
+shootB()
+World.advance(0.5)
+Check.equal(b.received.RunEnded.cause, "Stalker", "killed by a player")
+
+-- Director -----------------------------------------------------------------------------------------------
+directing = true
+seconds = 100
+MutantService.clear()
+runA.root.CFrame = CF.new(0, 3, 65)
+local highest, hunters = 0, 0
+for _ = 1, 60 do
+	World.advance(2)
+	runA.humanoid.Health = 100
+	runA.rad = 0
+	local cost = 0
+	for _, mutant in MutantService.all() do
+		cost += if mutant.health > 0 then mutant.config.cost else 0
+		hunters += if mutant.type == "PackHunter" then 1 else 0
+	end
+	highest = math.max(highest, cost)
+end
+Check.that(highest > 0, "the director sends mutants")
+Check.that(highest <= 4 + 3 + 0.8 * 1.5 * 100 / 60, `but not too many, got {highest}`)
+Check.equal(hunters, 0, "and no Pack Hunters in the first three minutes")
+
+-- hits
+local Hit = run(Shared.Logic.Hit)
+local ahead = V3.new(0, 0, -1)
+local crowd = {
+	{ position = V3.new(0, 0, -30), radius = 2 },
+	{ position = V3.new(1, 0, -10), radius = 2 },
+	{ position = V3.new(0, 0, 5), radius = 2 },
+}
+Check.equal(Hit.ray(V3.zero, ahead, 100, crowd), 2, "the nearest target in the line is hit")
+Check.equal(Hit.ray(V3.zero, ahead, 5, crowd), nil, "a wall or the range stops the shot")
+Check.equal(Hit.ray(V3.zero, V3.new(1, 0, 0), 100, crowd), nil, "a miss")
+Check.equal(Hit.swing(V3.zero, ahead, 9, crowd), 2, "melee reaches what is in front")
+Check.equal(Hit.swing(V3.zero, ahead, 4, { crowd[3] }), nil, "but not what is behind")
+for _ = 1, 200 do
+	local angle = math.deg(math.acos(math.min(1, Hit.spread(ahead, 5, math.random):Dot(ahead))))
+	Check.that(angle <= 5.01, "spread stays inside its cone")
+end
+
+-- Wire format --------------------------------------------------------------------------------------------
+local packed = Codec.pack({
+	{ id = 7, type = "Burrower", state = "Emerge", health = 0.5, position = V3.new(-712.34, 6.2, 80), yaw = -1 },
+})
+local view = Codec.unpack(packed)[1]
+Check.that(view.id == 7 and view.type == "Burrower" and view.state == "Emerge", "mutants survive the wire")
+Check.that((view.position - V3.new(-712.34, 6.2, 80)).Magnitude < 0.1, "with their position")
+Check.near(view.yaw, 2 * math.pi - 1, 0.03, "and direction")
+Check.that(buffer.len(Codec.pack(table.create(100, view))) < 1000, "never more than an unreliable remote can carry")
+
+guard.step = guardStep
+for _, err in World.errors do
+	Check.that(false, err)
+end
+Check.finish("fights")
