@@ -88,7 +88,7 @@ render = function(object, index, parent)
 		local y = ALIGN[name(object.TextYAlignment, "Center")]
 		local align = name(object.TextXAlignment, "Center"):lower()
 		text = `<div style="position:absolute;inset:0;display:flex;justify-content:{x};align-items:{y};text-align:{align};`
-			.. `font-size:{object.TextSize}px;line-height:1.15;color:{css(object.TextColor3)}{textStroke;white-space:{if object.TextWrapped == false then "nowrap" else "normal"}"><span>{escape(object.Text)}</span></div>`
+			.. `font-size:{object.TextSize}px;line-height:1.15;color:{css(object.TextColor3)}{textStroke};white-space:{if object.TextWrapped == false then "nowrap" else "normal"}"><span>{escape(object.Text)}</span></div>`
 	end
 
 	local inner = children(object)
