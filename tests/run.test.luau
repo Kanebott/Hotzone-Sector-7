@@ -12,6 +12,9 @@ local DataService = run(server.Services.DataService)
 local Runs = run(server.Systems.Runs)
 local RadiationService = run(server.Systems.RadiationService)
 local AnomalyService = run(server.Systems.AnomalyService)
+local MutantService = run(server.Systems.MutantService)
+-- Mutants would disturb these tests; fight.test.luau covers them.
+MutantService.step = function() end
 World.advance(1)
 
 local request = World.request

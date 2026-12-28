@@ -91,6 +91,21 @@ function State.start()
 		end
 	end)
 
+	-- Merged into the run without a "run" change, so automatic fire does not rebuild the whole bag.
+	Net.event("MagazineSync").OnClientEvent:Connect(function(view: Types.MagazineView)
+		local run = State.run
+		if not run or run.weapon ~= view.weapon then
+			return
+		end
+		run.magazine = view.magazine
+		for _, stack in run.items do
+			if stack.uid == view.weapon then
+				stack.dur = view.dur
+			end
+		end
+		State.set("magazine", view)
+	end)
+
 	player.CharacterAdded:Connect(watchCharacter)
 	if player.Character then
 		task.spawn(watchCharacter, player.Character)

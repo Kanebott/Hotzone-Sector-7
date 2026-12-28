@@ -10,6 +10,7 @@ export type Use = {
 	heal: number?,
 	cureSickness: boolean?,
 	refillFilter: boolean?,
+	repair: number?, -- % durability for the weapon in hand
 }
 export type Item = {
 	name: string,
@@ -30,11 +31,19 @@ export type Item = {
 local FILTER_SECONDS = 30 * 60
 
 local Items: { [string]: Item } = {
-	-- weapons (carried and saved; combat itself comes with the mutants)
+	-- weapons (how they fight is in Weapons)
 	Knife = { name = "Knife", category = "weapon", rarity = "Common", weight = 0.5, value = 30, price = 80, stack = 1, durability = 100 },
-	BoltRifle = { name = "Bolt-Action Rifle", category = "weapon", rarity = "Uncommon", weight = 4.5, value = 180, price = 450, stack = 1, durability = 100 },
+	Crowbar = { name = "Crowbar", category = "weapon", rarity = "Common", weight = 2.5, value = 40, price = 100, stack = 1, durability = 100 },
+	Axe = { name = "Fire Axe", category = "weapon", rarity = "Uncommon", weight = 3.5, value = 95, price = 240, stack = 1, durability = 100 },
 	ServicePistol = { name = "Service Pistol", category = "weapon", rarity = "Uncommon", weight = 1.2, value = 120, price = 300, stack = 1, durability = 100 },
+	Revolver = { name = "Revolver", category = "weapon", rarity = "Uncommon", weight = 1.4, value = 150, price = 380, stack = 1, durability = 100 },
+	MachinePistol = { name = "Machine Pistol", category = "weapon", rarity = "Rare", weight = 2.2, value = 340, stack = 1, durability = 100 },
+	BoltRifle = { name = "Bolt-Action Rifle", category = "weapon", rarity = "Uncommon", weight = 4.5, value = 180, price = 450, stack = 1, durability = 100 },
+	Carbine = { name = "Carbine", category = "weapon", rarity = "Rare", weight = 3.8, value = 400, stack = 1, durability = 100 },
 	AssaultRifle = { name = "Assault Rifle", category = "weapon", rarity = "Rare", weight = 4, value = 520, stack = 1, durability = 100 },
+	DoubleBarrel = { name = "Double-Barrel Shotgun", category = "weapon", rarity = "Uncommon", weight = 4, value = 170, price = 420, stack = 1, durability = 100 },
+	Shotgun = { name = "Pump Shotgun", category = "weapon", rarity = "Rare", weight = 4.5, value = 430, stack = 1, durability = 100 },
+	LightMachineGun = { name = "Light Machine Gun", category = "weapon", rarity = "Legendary", weight = 10, value = 1300, stack = 1, durability = 100 },
 
 	Ammo = { name = "Ammunition", category = "ammo", rarity = "Common", weight = 0.02, value = 1, price = 3, stack = 60 },
 
@@ -58,7 +67,7 @@ local Items: { [string]: Item } = {
 
 	ScrapMetal = { name = "Scrap Metal", category = "tool", rarity = "Common", weight = 2, value = 18, stack = 10 },
 	Toolset = { name = "Toolset", category = "tool", rarity = "Uncommon", weight = 3, value = 95, stack = 1 },
-	RepairKit = { name = "Repair Kit", category = "tool", rarity = "Rare", weight = 1.5, value = 210, stack = 2 },
+	RepairKit = { name = "Repair Kit", category = "tool", rarity = "Rare", weight = 1.5, value = 210, stack = 2, use = { seconds = 5, repair = 50 } },
 
 	OldBanknotes = { name = "Old Banknotes", category = "valuable", rarity = "Common", weight = 0.1, value = 35, stack = 10 },
 	SilverWatch = { name = "Silver Watch", category = "valuable", rarity = "Uncommon", weight = 0.2, value = 130, stack = 3 },

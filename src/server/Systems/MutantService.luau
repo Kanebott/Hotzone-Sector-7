@@ -1,0 +1,580 @@
+--!strict
+-- Mutants exist on the server only as data: no parts, no humanoids. Clients get positions ten times a second
+-- and draw pooled models. That keeps the server and phones fast, and makes every hit check plain arithmetic.
+local PathfindingService = game:GetService("PathfindingService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Shared = ReplicatedStorage.Shared
+local Game = require(Shared.Config.Game)
+local Mutants = require(Shared.Config.Mutants)
+local Director = require(Shared.Logic.Director)
+local MutantCodec = require(Shared.Net.MutantCodec)
+local NetService = require(script.Parent.Parent.Services.NetService)
+local ProgressionService = require(script.Parent.Parent.Services.ProgressionService)
+local DataService = require(script.Parent.Parent.Services.DataService)
+local BlockLoader = require(script.Parent.BlockLoader)
+local NoiseService = require(script.Parent.NoiseService)
+local RadiationService = require(script.Parent.RadiationService)
+local Runs = require(script.Parent.Runs)
+
+local METRE = Game.StudsPerMeter
+local STEP_HEIGHT = 3.5 -- ground search starts this far above the feet, so stairs work and ceilings do not matter
+local SPACING = 4
+local REPATH = 1.5
+local STUCK = 4 -- seconds without a way before a mutant gives up
+
+export type Mutant = {
+	id: number,
+	type: string,
+	config: Mutants.Mutant,
+	group: { Mutant },
+	home: Vector3,
+	position: Vector3, -- at the feet
+	yaw: number,
+	state: string,
+	health: number,
+	mode: string, -- what it is doing, per kind
+	modeUntil: number,
+	target: Runs.Run?,
+	goal: Vector3?,
+	heard: { position: Vector3, strength: number, at: number }?,
+	nextAttack: number,
+	hitAt: number?, -- when the attack that has started will land
+	path: { Vector3 }?,
+	pathing: boolean,
+	nextPath: number,
+	lostSince: number?,
+}
+
+local MutantService = {}
+
+local mutants: { [number]: Mutant } = {}
+local spots: { { position: Vector3, only: string? } } = {}
+local lastId = 0
+local nextDecision = 0
+local calmUntil = 0
+local generation = 0 -- paths that were requested in an old block are ignored
+
+local function flat(v: Vector3): Vector3
+	return Vector3.new(v.X, 0, v.Z)
+end
+
+local function rayParams(): RaycastParams
+	local characters: { Instance } = {}
+	for _, run in Runs.all() do
+		if run.spawned and run.root.Parent then
+			table.insert(characters, run.root.Parent)
+		end
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = characters
+	return params
+end
+local params = rayParams()
+
+local function ground(position: Vector3): Vector3
+	local result = workspace:Raycast(position + Vector3.new(0, STEP_HEIGHT, 0), Vector3.new(0, -STEP_HEIGHT - 12, 0), params)
+	return if result then result.Position else position
+end
+
+local function clear(from: Vector3, to: Vector3): boolean
+	local eye = Vector3.new(0, 2.5, 0)
+	return workspace:Raycast(from + eye, to - from, params) == nil
+end
+
+local function feet(run: Runs.Run): Vector3
+	return run.root.Position - Vector3.new(0, 3, 0)
+end
+
+local function alive(run: Runs.Run?): boolean
+	return run ~= nil and run.open and run.spawned and run.humanoid.Health > 0
+end
+
+local function nearestRun(position: Vector3, range: number): (Runs.Run?, number)
+	local best: Runs.Run?
+	local bestDistance = range
+	for _, run in Runs.all() do
+		if alive(run) then
+			local distance = (feet(run) - position).Magnitude
+			if distance <= bestDistance then
+				best, bestDistance = run, distance
+			end
+		end
+	end
+	return best, bestDistance
+end
+
+-- Movement -----------------------------------------------------------------------------------------------
+
+local function step(mutant: Mutant, to: Vector3, speed: number, dt: number): boolean
+	local offset = flat(to - mutant.position)
+	local distance = offset.Magnitude
+	if distance < 0.5 then
+		return true
+	end
+	local direction = offset.Unit
+	mutant.yaw = math.atan2(-direction.X, -direction.Z)
+	mutant.position = ground(mutant.position + direction * math.min(distance, speed * dt))
+	return distance <= speed * dt
+end
+
+-- Walks to a point, around walls if needed. Returns true on arrival.
+local function travel(mutant: Mutant, to: Vector3, speed: number, dt: number): boolean
+	mutant.state = if speed > mutant.config.walk then "Run" else "Walk"
+	if math.abs(to.Y - mutant.position.Y) < 4 and clear(mutant.position, to) then
+		mutant.path = nil
+		mutant.lostSince = nil
+		return step(mutant, to, speed, dt)
+	end
+	local now = os.clock()
+	if now >= mutant.nextPath and not mutant.pathing then
+		mutant.pathing = true
+		mutant.nextPath = now + REPATH
+		local current = generation
+		task.spawn(function()
+			local path = PathfindingService:CreatePath({ AgentRadius = 2, AgentHeight = 5, AgentCanJump = false })
+			local ok = pcall(function()
+				path:ComputeAsync(mutant.position, to)
+			end)
+			mutant.pathing = false
+			if ok and current == generation and path.Status == Enum.PathStatus.Success then
+				local points = {}
+				for _, waypoint in path:GetWaypoints() do
+					table.insert(points, waypoint.Position)
+				end
+				table.remove(points, 1) -- the start
+				mutant.path = points
+				mutant.lostSince = nil
+			end
+		end)
+	end
+	local path = mutant.path
+	if not path or #path == 0 then
+		mutant.state = "Idle"
+		mutant.lostSince = mutant.lostSince or now
+		return false
+	end
+	if step(mutant, path[1], speed, dt) then
+		table.remove(path, 1)
+	end
+	return false
+end
+
+local function lost(mutant: Mutant): boolean
+	return mutant.lostSince ~= nil and os.clock() - mutant.lostSince > STUCK
+end
+
+local function setMode(mutant: Mutant, mode: string, seconds: number?)
+	mutant.mode = mode
+	mutant.modeUntil = os.clock() + (seconds or math.huge)
+	mutant.goal = nil
+	mutant.path = nil
+	mutant.lostSince = nil
+end
+
+-- Strolls around home with pauses.
+local function patrol(mutant: Mutant, range: number, dt: number)
+	local now = os.clock()
+	if mutant.goal and not lost(mutant) then
+		if travel(mutant, mutant.goal, mutant.config.walk, dt) then
+			setMode(mutant, "patrol", 2 + math.random() * 4)
+			mutant.state = "Idle"
+		end
+	elseif now >= mutant.modeUntil or lost(mutant) or mutant.modeUntil == math.huge then
+		setMode(mutant, "patrol")
+		local angle = math.random() * 2 * math.pi
+		mutant.goal = ground(mutant.home + Vector3.new(math.cos(angle), 0, math.sin(angle)) * math.random() * range)
+	else
+		mutant.state = "Idle"
+	end
+end
+
+-- Attacks ------------------------------------------------------------------------------------------------
+
+local function bite(mutant: Mutant, victim: Runs.Run)
+	calmUntil = os.clock() + Mutants.Director.calm
+	Runs.hurt(victim, mutant.config.damage, mutant.type)
+end
+
+-- Starts an attack when the target is close. The hit lands after the windup, so stepping back avoids it.
+local function tryAttack(mutant: Mutant, target: Runs.Run): boolean
+	local now = os.clock()
+	local offset = feet(target) - mutant.position
+	if now < mutant.nextAttack or offset.Magnitude > mutant.config.reach then
+		return false
+	end
+	mutant.nextAttack = now + mutant.config.every
+	mutant.hitAt = now + mutant.config.windup
+	mutant.target = target
+	mutant.yaw = math.atan2(-offset.X, -offset.Z)
+	mutant.state = "Attack"
+	return true
+end
+
+-- Returns true while an attack is under way.
+local function finishAttack(mutant: Mutant): boolean
+	local hitAt = mutant.hitAt
+	if not hitAt then
+		return false
+	end
+	if os.clock() >= hitAt then
+		mutant.hitAt = nil
+		local target = mutant.target
+		if target and alive(target) and (feet(target) - mutant.position).Magnitude <= mutant.config.reach * 1.25 then
+			bite(mutant, target)
+		end
+		return false
+	end
+	return true
+end
+
+-- Kinds --------------------------------------------------------------------------------------------------
+
+-- Blind: only knows where the last noise was. Standing still is safe, unless it walks into you.
+local function thinkBlinder(mutant: Mutant, dt: number)
+	local rules = Mutants.Blinder
+	local touching = nearestRun(mutant.position, rules.touch)
+	local heard = mutant.heard
+	if heard then
+		mutant.heard = nil
+		if mutant.mode ~= "chase" then
+			setMode(mutant, "chase")
+		end
+		mutant.goal = heard.position
+	end
+	local close = if mutant.mode == "chase" then nearestRun(mutant.position, mutant.config.reach) else touching
+	if close and tryAttack(mutant, close) then
+		return
+	end
+	if mutant.mode == "chase" and mutant.goal then
+		if travel(mutant, mutant.goal, mutant.config.run, dt) or lost(mutant) then
+			setMode(mutant, "search", rules.search)
+		end
+	elseif mutant.mode == "search" and os.clock() < mutant.modeUntil then
+		mutant.state = "Idle"
+	else
+		if mutant.mode ~= "patrol" then
+			setMode(mutant, "patrol")
+		end
+		patrol(mutant, rules.patrol * METRE, dt)
+	end
+end
+
+-- Follows underground, unseen and unhurt. It has to stop to break through, and that can be heard and seen.
+local function thinkBurrower(mutant: Mutant, dt: number)
+	local rules = Mutants.Burrower
+	local now = os.clock()
+	if mutant.mode == "emerge" then
+		mutant.state = "Emerge"
+		if now >= mutant.modeUntil then
+			for _, run in Runs.all() do
+				if alive(run) and (feet(run) - mutant.position).Magnitude <= mutant.config.reach then
+					run.stunnedUntil = now + rules.stun
+					bite(mutant, run)
+				end
+			end
+			setMode(mutant, "surface", rules.surfaced)
+			mutant.state = "Attack"
+		end
+	elseif mutant.mode == "surface" then
+		if now >= mutant.modeUntil then
+			setMode(mutant, "buried")
+			mutant.nextAttack = now + mutant.config.every
+		elseif now > mutant.modeUntil - rules.surfaced + 0.6 then
+			mutant.state = "Idle"
+		end
+	else
+		mutant.state = "Walk"
+		local prey, distance = nearestRun(mutant.position, rules.sense * METRE)
+		if prey and math.abs(feet(prey).Y - mutant.position.Y) < 6 then
+			if distance <= mutant.config.reach * 0.6 and now >= mutant.nextAttack then
+				setMode(mutant, "emerge", mutant.config.windup)
+			else
+				step(mutant, feet(prey), mutant.config.run, dt) -- through the ground, so walls do not matter
+			end
+		end
+	end
+end
+
+local function packAttackers(mutant: Mutant, target: Runs.Run): number
+	local count = 0
+	for _, other in mutant.group do
+		if other ~= mutant and other.health > 0 and other.target == target and other.mode == "lunge" then
+			count += 1
+		end
+	end
+	return count
+end
+
+local function alertPack(leader: Mutant, target: Runs.Run)
+	for _, other in mutants do
+		if other.type == "PackHunter" and other.health > 0 and other.mode == "patrol" then
+			if other.group == leader.group or (other.position - leader.position).Magnitude <= Mutants.PackHunter.howlRange * METRE then
+				other.target = target
+				setMode(other, "howl", Mutants.PackHunter.howl)
+			end
+		end
+	end
+	leader.target = target
+	setMode(leader, "howl", Mutants.PackHunter.howl)
+end
+
+-- One howls, then the whole pack circles the target while two at a time attack.
+local function thinkPackHunter(mutant: Mutant, dt: number)
+	local rules = Mutants.PackHunter
+	local now = os.clock()
+	if mutant.mode == "patrol" then
+		local seen = nearestRun(mutant.position, rules.sight * METRE)
+		if seen and (mutant.heard or clear(mutant.position, feet(seen))) then
+			alertPack(mutant, seen)
+		elseif mutant.heard then
+			mutant.goal = mutant.heard.position
+			travel(mutant, mutant.heard.position, mutant.config.run, dt)
+			mutant.home = mutant.heard.position
+		else
+			patrol(mutant, 20 * METRE, dt)
+		end
+		mutant.heard = nil
+		return
+	end
+	local target = mutant.target
+	if not target or not alive(target) or (feet(target) - mutant.position).Magnitude > rules.giveUp * METRE or lost(mutant) then
+		mutant.target = nil
+		mutant.home = mutant.position
+		setMode(mutant, "patrol", 2)
+		return
+	end
+	if mutant.mode == "howl" then
+		local offset = feet(target) - mutant.position
+		mutant.yaw = math.atan2(-offset.X, -offset.Z)
+		mutant.state = if mutant == mutant.group[1] or mutant.group[1].health <= 0 then "Howl" else "Idle"
+		if now >= mutant.modeUntil then
+			setMode(mutant, "circle")
+		end
+		return
+	end
+	if tryAttack(mutant, target) then
+		return
+	end
+	if packAttackers(mutant, target) < rules.attackers then
+		mutant.mode = "lunge"
+		travel(mutant, feet(target), mutant.config.run, dt)
+	else
+		mutant.mode = "circle"
+		local index = table.find(mutant.group, mutant) or 1
+		local angle = index / #mutant.group * 2 * math.pi + now * 0.4
+		travel(mutant, feet(target) + Vector3.new(math.cos(angle), 0, math.sin(angle)) * rules.circle, mutant.config.run, dt)
+	end
+end
+
+local THINK: { [string]: (Mutant, number) -> () } =
+	{ Blinder = thinkBlinder, Burrower = thinkBurrower, PackHunter = thinkPackHunter }
+
+local function keepApart(mutant: Mutant)
+	for _, other in mutant.group do
+		local offset = flat(mutant.position - other.position)
+		if other ~= mutant and other.health > 0 and offset.Magnitude < SPACING and offset.Magnitude > 0.01 then
+			local pushed = mutant.position + offset.Unit * 0.3
+			if clear(mutant.position, pushed) then
+				mutant.position = pushed
+			end
+			return
+		end
+	end
+end
+
+-- Director -----------------------------------------------------------------------------------------------
+
+function MutantService.spawn(type: string, at: Vector3, size: number)
+	local config = Mutants.Types[type]
+	local group: { Mutant } = {}
+	for index = 1, size do
+		lastId = lastId % 65535 + 1
+		local angle = index / size * 2 * math.pi
+		local offset = if size > 1 then Vector3.new(math.cos(angle), 0, math.sin(angle)) * SPACING else Vector3.zero
+		local position = if clear(at, at + offset) then at + offset else at
+		local mutant: Mutant = {
+			id = lastId,
+			type = type,
+			config = config,
+			group = group,
+			home = at,
+			position = ground(position),
+			yaw = math.random() * 2 * math.pi,
+			state = "Idle",
+			health = config.health,
+			mode = if type == "Burrower" then "buried" else "patrol",
+			modeUntil = os.clock() + math.random() * 3,
+			nextAttack = 0,
+			pathing = false,
+			nextPath = 0,
+		}
+		table.insert(group, mutant)
+		mutants[lastId] = mutant
+	end
+end
+
+local function direct(seconds: number)
+	local config = Mutants.Director
+	local now = os.clock()
+	if now < nextDecision then
+		return
+	end
+	nextDecision = now + config.every
+
+	local used = 0
+	for id, mutant in mutants do
+		if mutant.health > 0 then
+			if nearestRun(mutant.position, config.despawn * METRE) then
+				used += mutant.config.cost
+			else
+				mutants[id] = nil
+			end
+		end
+	end
+	local room = Director.wanted(Runs.count(), seconds, RadiationService.redShare()) - used
+	if room < 1 or now < calmUntil then
+		return
+	end
+
+	local options = {}
+	for _, spot in spots do
+		local _, distance = nearestRun(spot.position, config.far * METRE)
+		if distance > config.near * METRE and distance < config.far * METRE then
+			for _, type in Director.allowed(RadiationService.levelAt(spot.position + Vector3.new(0, 2, 0)), seconds, spot.only) do
+				local size = Director.groupSize(type, room, math.random)
+				if size > 0 then
+					table.insert(options, { type = type, size = size, position = spot.position })
+				end
+			end
+		end
+	end
+	if #options > 0 then
+		local choice = options[math.random(#options)]
+		MutantService.spawn(choice.type, choice.position, choice.size)
+	end
+end
+
+-- Interface ----------------------------------------------------------------------------------------------
+
+function MutantService.setup(markers: BlockLoader.Markers)
+	MutantService.clear()
+	table.clear(spots)
+	local list: { Instance } = markers.MutantSpawns or {}
+	if #list == 0 then
+		list = markers.RadZones or {}
+	end
+	for _, marker in list do
+		if marker:IsA("BasePart") then
+			local type = marker:GetAttribute("Type")
+			local position = marker.Position - Vector3.new(0, marker.Size.Y / 2, 0)
+			table.insert(spots, { position = position, only = type :: any })
+		end
+	end
+end
+
+function MutantService.clear()
+	table.clear(mutants)
+	generation += 1
+	nextDecision = 0
+	calmUntil = 0
+end
+
+function MutantService.all(): { [number]: Mutant }
+	return mutants
+end
+
+-- What weapons can hit. Buried mutants are out of reach.
+function MutantService.targets(): { { position: Vector3, radius: number, mutant: number } }
+	local list = {}
+	for id, mutant in mutants do
+		if mutant.health > 0 and mutant.mode ~= "buried" then
+			table.insert(list, {
+				position = mutant.position + Vector3.new(0, mutant.config.height, 0),
+				radius = mutant.config.radius,
+				mutant = id,
+			})
+		end
+	end
+	return list
+end
+
+function MutantService.hurt(id: number, amount: number, by: Runs.Run)
+	local mutant = mutants[id]
+	if not mutant or mutant.health <= 0 then
+		return
+	end
+	mutant.health -= amount
+	if mutant.health > 0 then
+		if mutant.type == "PackHunter" and mutant.mode == "patrol" then
+			alertPack(mutant, by)
+		elseif mutant.type == "Blinder" then
+			mutant.heard = { position = feet(by), strength = math.huge, at = os.clock() }
+		end
+		return
+	end
+	mutant.state = "Dead"
+	mutant.mode = "dead"
+	mutant.modeUntil = os.clock() + Mutants.CorpseSeconds
+	by.kills += 1
+	by.xp += mutant.config.xp
+	ProgressionService.addXp(by.player, mutant.config.xp)
+	DataService.sync(by.player)
+end
+
+local function send()
+	for player, run in Runs.all() do
+		if run.spawned then
+			local views = {}
+			for _, mutant in mutants do
+				if mutant.mode ~= "buried" and (mutant.position - run.root.Position).Magnitude <= Mutants.ShowRange * METRE then
+					table.insert(views, {
+						id = mutant.id,
+						type = mutant.type,
+						state = mutant.state,
+						health = math.max(0, mutant.health) / mutant.config.health,
+						position = mutant.position,
+						yaw = mutant.yaw,
+					})
+				end
+			end
+			NetService.send(player, "MutantSync", MutantCodec.pack(views))
+		end
+	end
+end
+
+function MutantService.step(dt: number, seconds: number)
+	params = rayParams()
+	direct(seconds)
+	for id, mutant in mutants do
+		if mutant.health <= 0 then
+			if os.clock() >= mutant.modeUntil then
+				mutants[id] = nil
+			end
+		elseif not finishAttack(mutant) then
+			THINK[mutant.type](mutant, dt)
+			if mutant.mode ~= "buried" then
+				keepApart(mutant)
+			end
+		end
+	end
+	send()
+end
+
+function MutantService.start()
+	NoiseService.listen(function(position, studs)
+		local now = os.clock()
+		for _, mutant in mutants do
+			local strength = studs - (position - mutant.position).Magnitude
+			if strength > 0 and mutant.health > 0 then
+				-- A louder noise wins for two seconds, so a bolt can draw a Blinder away from footsteps.
+				local old = mutant.heard
+				if not old or strength > old.strength or now - old.at > 2 then
+					mutant.heard = { position = position, strength = strength, at = now }
+				end
+			end
+		end
+	end)
+end
+
+return MutantService

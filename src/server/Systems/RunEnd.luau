@@ -69,6 +69,7 @@ function RunEnd.finish(run: Runs.Run, outcome: "Extracted" | "Died", cause: stri
 		cause = if hit and os.clock() - hit.at < RECENT_HIT then hit.cause else "Fall"
 	end
 
+	Runs.unload(run)
 	local saved = run.items
 	local lost: { Stack } = {}
 	if not extracted then
@@ -117,6 +118,7 @@ function RunEnd.finish(run: Runs.Run, outcome: "Extracted" | "Died", cause: stri
 		lootValue = lootValue,
 		xp = xp + run.xp,
 		levelUps = levelUps,
+		kills = run.kills,
 		rad = run.rad,
 		seconds = seconds,
 		sickness = data.radSickness,

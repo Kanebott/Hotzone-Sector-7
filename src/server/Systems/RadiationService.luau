@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Game = require(Shared.Config.Game)
 local Zones = require(Shared.Config.Zones)
+local Noise = require(Shared.Config.Noise)
 local Radiation = require(Shared.Logic.Radiation)
 local Inventory = require(Shared.Logic.Inventory)
 local Box = require(Shared.Logic.Box)
@@ -11,6 +12,7 @@ local Types = require(Shared.Types)
 local NetService = require(script.Parent.Parent.Services.NetService)
 local Analytics = require(script.Parent.Parent.Services.Analytics)
 local BlockLoader = require(script.Parent.BlockLoader)
+local NoiseService = require(script.Parent.NoiseService)
 local Runs = require(script.Parent.Runs)
 
 local RANGE = Zones.GeigerRange * Game.StudsPerMeter
@@ -19,6 +21,7 @@ local PING_RANGE = Zones.PingRange * Game.StudsPerMeter
 local RadiationService = {}
 
 local zones: { Types.PingZone } = {}
+local redShare = 0
 
 function RadiationService.setup(markers: BlockLoader.Markers)
 	table.clear(zones)
@@ -27,7 +30,9 @@ function RadiationService.setup(markers: BlockLoader.Markers)
 	for index, part in parts do
 		biases[index] = (part:GetAttribute("Bias") or false) :: any
 	end
+	local reds = 0
 	for index, level in Radiation.layout(biases, math.random) do
+		reds += if level == "Red" then 1 else 0
 		local part = parts[index] :: BasePart
 		-- Green zones equal the open street, so they need no entry.
 		if level ~= "Green" then
@@ -35,6 +40,12 @@ function RadiationService.setup(markers: BlockLoader.Markers)
 			table.insert(zones, zone)
 		end
 	end
+	redShare = reds / math.max(1, #parts)
+end
+
+-- How much of the block is red in this run, 0..1.
+function RadiationService.redShare(): number
+	return redShare
 end
 
 function RadiationService.levelAt(position: Vector3): Zones.Level
@@ -100,6 +111,7 @@ function RadiationService.start()
 				table.insert(found, zone)
 			end
 		end
+		NoiseService.emit(run.root.Position, Noise.Ping)
 		Analytics.onboarding(player, "first_rad_ping")
 		NetService.send(player, "GeigerPing", found)
 		return true

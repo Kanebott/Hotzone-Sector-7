@@ -32,6 +32,7 @@ return function(): Model
 	local zones = folder(markers, "RadZones")
 	local anomalies = folder(markers, "Anomalies")
 	local extractions = folder(markers, "Extractions")
+	local mutants = folder(markers, "MutantSpawns")
 
 	part(geometry, "Ground", Vector3.new(2 * HALF, 4, 2 * HALF), CFrame.new(0, -2, 0), Color3.fromRGB(70, 72, 70))
 	for side = 0, 3 do
@@ -65,6 +66,9 @@ return function(): Model
 			if x == 0 and z == 0 then
 				zone:SetAttribute("Bias", "Hot")
 			end
+
+			part(mutants, "MutantSpawn", Vector3.new(4, 1, 4), centre * CFrame.new(0, 0.5, 10))
+			part(mutants, "MutantSpawn", Vector3.new(4, 1, 4), centre * CFrame.new(0, 0.5, 48))
 
 			for corner = 0, 3 do
 				index += 1

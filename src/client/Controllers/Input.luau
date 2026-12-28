@@ -6,6 +6,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Net = require(ReplicatedStorage.Shared.Net)
 local Components = require("../UI/Components")
+local Combat = require("./Combat")
 local State = require("./State")
 
 export type Windows = { toggleInventory: () -> (), back: () -> () }
@@ -54,18 +55,33 @@ function Input.start(windows: Windows)
 			Input.ping()
 		elseif not taken and (key == Enum.KeyCode.B or key == Enum.KeyCode.DPadDown) then
 			Input.throwBolt()
+		elseif
+			not processed and input.UserInputType == Enum.UserInputType.MouseButton1
+			or not taken and key == Enum.KeyCode.ButtonR2
+		then
+			Combat.setTrigger(true)
+		elseif not taken and (key == Enum.KeyCode.R or key == Enum.KeyCode.ButtonR1) then
+			Combat.reload()
+		elseif not taken and (key == Enum.KeyCode.Q or key == Enum.KeyCode.ButtonY) then
+			Combat.nextWeapon()
 		end
 	end)
 	UserInputService.InputEnded:Connect(function(input)
 		if input.KeyCode == Enum.KeyCode.LeftShift then
 			Input.setSprint(false)
+		elseif input.UserInputType == Enum.UserInputType.MouseButton1 or input.KeyCode == Enum.KeyCode.ButtonR2 then
+			Combat.setTrigger(false)
 		end
 	end)
 	UserInputService.WindowFocusReleased:Connect(function()
 		Input.setSprint(false)
+		Combat.setTrigger(false)
 	end)
 	-- The server forgets sprinting when a run ends.
 	State.changed("run", function(run)
+		if not run then
+			Combat.setTrigger(false)
+		end
 		if not run and State.sprint then
 			State.set("sprint", false)
 		end

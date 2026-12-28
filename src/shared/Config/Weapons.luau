@@ -1,0 +1,42 @@
+--!strict
+-- How each weapon fights. Weight, price and rarity are in Items. Distances and noise are in metres.
+export type Weapon = {
+	class: "Melee" | "Pistol" | "Rifle" | "Heavy",
+	damage: number, -- per hit or pellet
+	interval: number, -- seconds between attacks
+	range: number,
+	noise: number,
+	wear: number, -- % durability per attack
+	auto: boolean?, -- keeps attacking while the button is held
+	magazine: number?,
+	reload: number?,
+	pellets: number?,
+	spread: number?, -- degrees
+}
+
+local Weapons: { [string]: Weapon } = {
+	Knife = { class = "Melee", damage = 20, interval = 0.5, range = 2, noise = 3, wear = 0.3 },
+	Crowbar = { class = "Melee", damage = 30, interval = 0.8, range = 2.3, noise = 6, wear = 0.2 },
+	Axe = { class = "Melee", damage = 42, interval = 1.1, range = 2.4, noise = 6, wear = 0.4 },
+
+	ServicePistol = { class = "Pistol", damage = 22, interval = 0.28, range = 60, noise = 45, wear = 0.4, magazine = 8, reload = 1.8, spread = 0.8 },
+	Revolver = { class = "Pistol", damage = 40, interval = 0.6, range = 70, noise = 55, wear = 0.4, magazine = 6, reload = 3, spread = 0.5 },
+	MachinePistol = { class = "Pistol", damage = 14, interval = 0.09, range = 45, noise = 45, wear = 0.3, auto = true, magazine = 20, reload = 2.2, spread = 2.5 },
+
+	BoltRifle = { class = "Rifle", damage = 58, interval = 1.4, range = 200, noise = 80, wear = 0.6, magazine = 5, reload = 3, spread = 0.1 },
+	Carbine = { class = "Rifle", damage = 32, interval = 0.25, range = 150, noise = 75, wear = 0.4, magazine = 10, reload = 2.6, spread = 0.5 },
+	AssaultRifle = { class = "Rifle", damage = 26, interval = 0.11, range = 140, noise = 80, wear = 0.3, auto = true, magazine = 30, reload = 2.6, spread = 1.4 },
+
+	Shotgun = { class = "Heavy", damage = 11, interval = 1, range = 30, noise = 90, wear = 0.8, magazine = 6, reload = 4, pellets = 8, spread = 5 },
+	DoubleBarrel = { class = "Heavy", damage = 15, interval = 0.35, range = 22, noise = 95, wear = 1, magazine = 2, reload = 2.8, pellets = 8, spread = 7 },
+	LightMachineGun = { class = "Heavy", damage = 28, interval = 0.1, range = 150, noise = 95, wear = 0.25, auto = true, magazine = 75, reload = 6, spread = 2.2 },
+}
+
+return table.freeze({
+	Types = Weapons,
+	JamChance = 0.5, -- at 0 % durability
+	BrokenDamage = 0.6,
+	SickSpread = 3, -- extra degrees while radiation makes the hands shake
+	SpawnProtection = 60, -- seconds without PvP after spawning, both ways
+	TruceRange = 10, -- metres around active extraction points without PvP
+})

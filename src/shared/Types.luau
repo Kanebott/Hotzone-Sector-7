@@ -47,6 +47,9 @@ export type RunView = {
 	capacity: number,
 	pouchUid: number?,
 	bolts: number,
+	weapon: number?, -- uid of the weapon in hand
+	magazine: number, -- rounds in it
+	ammo: number, -- rounds in the bag
 }
 export type ExtractionView = { id: number, kind: string, position: Vector3, size: Vector3 }
 export type MatchView = {
@@ -65,20 +68,32 @@ export type Vitals = {
 	filter: number?, -- seconds left, nil without a mask
 	extract: number?, -- seconds left on the extraction timer, nil outside a point
 	pull: Vector3?, -- gravity anomaly, studs per second
+	stunned: boolean,
+	safe: boolean, -- other players cannot hurt you right now (just spawned, or at an extraction point)
 }
 export type PingZone = { cframe: CFrame, size: Vector3, level: "Green" | "Yellow" | "Red" }
 export type ContainerView = { id: number, type: string, items: { Stack } }
-export type ChannelView = { kind: "open" | "use", label: string, seconds: number }
+export type ChannelView = { kind: "open" | "use" | "reload", label: string, seconds: number }
 export type AnomalyView = { id: number, type: string, position: Vector3, radius: number, seconds: number, triggered: boolean }
+export type MagazineView = { weapon: number, magazine: number, dur: number }
+-- One attack, for every client to draw. `to` has one point per pellet.
+export type Shot = {
+	shooter: number, -- UserId
+	weapon: string,
+	to: { Vector3 },
+	hits: { "flesh" | "wall" | "none" },
+	jam: boolean?,
+}
 export type Debrief = {
 	outcome: "Extracted" | "Died",
-	cause: string?, -- Radiation | Anomaly | Fall | TimeUp | Left
+	cause: string?, -- Radiation | Anomaly | Fall | TimeUp | Left | Stalker | a mutant id
 	items: { Stack }, -- what reached the stash
 	lostValue: number,
 	lootValue: number,
 	xp: number,
 	levelUps: number,
 	rad: number,
+	kills: number, -- mutants
 	seconds: number,
 	sickness: boolean,
 }

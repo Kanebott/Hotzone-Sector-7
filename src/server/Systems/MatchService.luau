@@ -6,7 +6,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Game = require(Shared.Config.Game)
 local Zones = require(Shared.Config.Zones)
+local Weapons = require(Shared.Config.Weapons)
 local Extraction = require(Shared.Config.Extraction)
+local Mutants = require(Shared.Config.Mutants)
 local Inventory = require(Shared.Logic.Inventory)
 local Levels = require(Shared.Logic.Levels)
 local loadout = require(Shared.Logic.Loadout)
@@ -15,6 +17,8 @@ local NetService = require(script.Parent.Parent.Services.NetService)
 local DataService = require(script.Parent.Parent.Services.DataService)
 local Analytics = require(script.Parent.Parent.Services.Analytics)
 local AnomalyService = require(script.Parent.AnomalyService)
+local CombatService = require(script.Parent.CombatService)
+local MutantService = require(script.Parent.MutantService)
 local BlockLoader = require(script.Parent.BlockLoader)
 local ExtractionService = require(script.Parent.ExtractionService)
 local LootService = require(script.Parent.LootService)
@@ -69,6 +73,7 @@ local function loadBlock()
 	LootService.setup(markers)
 	AnomalyService.setup(markers)
 	extractions = ExtractionService.setup(markers)
+	MutantService.setup(markers)
 	endsAt = nil
 	status = "Ready"
 	broadcast()
@@ -77,6 +82,7 @@ end
 local function reset()
 	status = "Resetting"
 	broadcast()
+	MutantService.clear()
 	task.wait(Game.ResetPause)
 	LootService.clear()
 	BlockLoader.unload()
@@ -175,6 +181,11 @@ local function deploy(player: Player, request: any): (boolean, string?)
 		extract = 0,
 		extracting = false,
 		sprint = false,
+		magazines = {},
+		nextAttack = 0,
+		stunnedUntil = 0,
+		nextStep = 0,
+		kills = 0,
 		cooldowns = {},
 		root = nil :: any, -- set by spawnCharacter
 		humanoid = nil :: any,
@@ -194,6 +205,12 @@ local function deploy(player: Player, request: any): (boolean, string?)
 		broadcast()
 		return false, "NotReady"
 	end
+	for _, stack in table.clone(run.items) do
+		if Weapons.Types[stack.id] then
+			Runs.load(run, stack)
+		end
+	end
+	Runs.checkHeld(run)
 	Runs.applySpeed(run)
 	Runs.sync(run)
 	DataService.sync(player)
@@ -212,6 +229,8 @@ local function sendVitals(run: Runs.Run)
 		filter = if mask then mask.dur else nil,
 		extract = if run.extracting then math.max(0, Extraction.HoldSeconds - run.extract) else nil,
 		pull = run.pull,
+		stunned = Runs.stunned(run),
+		safe = CombatService.isSafe(run),
 	} :: Types.Vitals)
 end
 
@@ -259,6 +278,7 @@ local function step(dt: number)
 			end
 		end
 	end
+	ExtractionService.signal()
 	if Runs.count() == 0 then
 		reset()
 	elseif shownCanDeploy ~= canDeploy() then
@@ -299,6 +319,20 @@ function MatchService.start()
 	end)
 
 	loadBlock()
+	task.spawn(function()
+		while true do
+			local dt = task.wait(Mutants.Tick)
+			if status == "Active" then
+				local seconds = Game.RunLength - ((endsAt :: number) - workspace:GetServerTimeNow())
+				local ok, err = pcall(function()
+					MutantService.step(dt, seconds)
+				end)
+				if not ok then
+					warn(`[Mutants] {err}`)
+				end
+			end
+		end
+	end)
 	task.spawn(function()
 		while true do
 			step(task.wait(Game.Tick))

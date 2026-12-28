@@ -5,11 +5,13 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Game = require(Shared.Config.Game)
 local Anomalies = require(Shared.Config.Anomalies)
+local Noise = require(Shared.Config.Noise)
 local Loot = require(Shared.Logic.Loot)
 local Types = require(Shared.Types)
 local NetService = require(script.Parent.Parent.Services.NetService)
 local BlockLoader = require(script.Parent.BlockLoader)
 local LootService = require(script.Parent.LootService)
+local NoiseService = require(script.Parent.NoiseService)
 local Runs = require(script.Parent.Runs)
 
 type Anomaly = {
@@ -119,6 +121,7 @@ function AnomalyService.throwBolt(run: Runs.Run, aim: Vector3)
 	local reach = aim.Unit * Game.BoltRange
 	local hit = workspace:Raycast(from, reach, params)
 	local to = if hit then hit.Position else from + reach
+	NoiseService.emit(to, Noise.Bolt) -- where it lands, so a bolt also distracts mutants
 	for _, anomaly in anomalies do
 		if distanceToSegment(anomaly.position, from, to) <= anomaly.radius then
 			anomaly.safeUntil = os.clock() + Anomalies.TriggeredSeconds

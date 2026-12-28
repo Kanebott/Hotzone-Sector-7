@@ -30,6 +30,9 @@ local ERRORS: { [string]: string } = {
 	TooFar = "Too far away",
 	BagFull = "Your bag is full",
 	NotAllowed = "Not allowed",
+	NoAmmo = "Out of ammo",
+	Full = "Magazine is full",
+	Stunned = "You are stunned",
 }
 
 export type Button = {
@@ -373,10 +376,9 @@ function Components.toast(text: string, color: Color3?)
 	local holder = toasts
 	if not holder then
 		local root = Components.screen("HotzoneToasts", 50)
-		local created = Components.frame(root, UDim2.fromOffset(300, 120), UDim2.new(0.5, 0, 1, -100))
-		created.AnchorPoint = Vector2.new(0.5, 1)
+		local created = Components.frame(root, UDim2.fromOffset(300, 120), UDim2.fromScale(0.5, 0.36))
+		created.AnchorPoint = Vector2.new(0.5, 0) -- above the crosshair, clear of every button
 		local layout = Instance.new("UIListLayout")
-		layout.VerticalAlignment = Enum.VerticalAlignment.Bottom
 		layout.Padding = UDim.new(0, 4)
 		layout.SortOrder = Enum.SortOrder.LayoutOrder
 		layout.Parent = created

@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Game = require(Shared.Config.Game)
 local Containers = require(Shared.Config.Containers)
+local Noise = require(Shared.Config.Noise)
 local Loot = require(Shared.Logic.Loot)
 local Box = require(Shared.Logic.Box)
 local Inventory = require(Shared.Logic.Inventory)
@@ -14,6 +15,7 @@ local ProgressionService = require(script.Parent.Parent.Services.ProgressionServ
 local Analytics = require(script.Parent.Parent.Services.Analytics)
 local BlockLoader = require(script.Parent.BlockLoader)
 local RadiationService = require(script.Parent.RadiationService)
+local NoiseService = require(script.Parent.NoiseService)
 local Runs = require(script.Parent.Runs)
 
 type Stack = Types.Stack
@@ -78,6 +80,7 @@ local function open(player: Player, container: Container)
 		return
 	end
 	local current: Runs.Run = run
+	NoiseService.emit(container.part.Position, Noise.OpenContainer)
 	Runs.startChannel(run, "open", container.name, container.seconds, function()
 		return inRange(current, container)
 	end, function()
@@ -218,6 +221,7 @@ function LootService.start()
 			return false, "BagFull"
 		end
 		Analytics.onboarding(player, "first_loot")
+		Runs.checkHeld(run)
 		Runs.sync(run)
 		if container.temporary and #container.items == 0 then
 			remove(container)
@@ -240,11 +244,13 @@ function LootService.start()
 		if not stack then
 			return false, "NotOwned"
 		end
+		Runs.unload(run, uid)
 		local dropped = Inventory.take(run.items, uid, stack.n) :: Stack
 		if run.pouchUid == uid then
 			run.pouchUid = nil
 		end
 		LootService.spawn("Bag", run.root.Position - Vector3.new(0, 2.4, 0), { dropped })
+		Runs.checkHeld(run)
 		Runs.sync(run)
 		return true
 	end)

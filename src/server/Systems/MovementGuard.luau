@@ -3,6 +3,8 @@
 -- that refills at a generous running speed; whoever overspends it is put back. The buffer absorbs lag spikes.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Game = require(ReplicatedStorage.Shared.Config.Game)
+local Noise = require(ReplicatedStorage.Shared.Config.Noise)
+local NoiseService = require(script.Parent.NoiseService)
 local Runs = require(script.Parent.Runs)
 
 local SPEED = Game.SprintSpeed * Game.SpeedTolerance
@@ -29,6 +31,12 @@ function MovementGuard.step(run: Runs.Run, dt: number)
 		return
 	end
 	track.budget -= distance
+	-- Footsteps: how far they carry depends on how fast the player really moves.
+	local speed = distance / dt
+	if speed > Game.WalkSpeed / 2 and os.clock() >= run.nextStep then
+		run.nextStep = os.clock() + Noise.StepEvery
+		NoiseService.emit(cframe.Position, if speed > Game.WalkSpeed * 1.15 then Noise.Sprint else Noise.Walk)
+	end
 	track.cframe = cframe
 end
 

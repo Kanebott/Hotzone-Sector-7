@@ -8,15 +8,20 @@ local Game = require(ReplicatedStorage.Shared.Config.Game)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Zones = require(ReplicatedStorage.Shared.Config.Zones)
 local Types = require(ReplicatedStorage.Shared.Types)
+local Combat = require("../Controllers/Combat")
 local Input = require("../Controllers/Input")
 local State = require("../Controllers/State")
 local Components = require("./Components")
+local Inventory = require("./Inventory")
+local Loot = require("./Loot")
 local Theme = require("./Theme")
 
 local MAP = 96
 local MAP_STUDS = Zones.PingRange * Game.StudsPerMeter -- from the centre to the rim
 local DIAL = 72
 local QUICK_SLOTS = 4
+local FIRE = 72
+local RELOAD = 52
 local QUICK_ORDER: { [string]: number } = { radaway = 1, medicine = 2, filter = 3 }
 
 local Hud = {}
@@ -39,6 +44,20 @@ local channelBar: Components.Bar
 local quick: Frame
 local touchPad: Frame
 local hint: TextLabel
+local weaponPanel: TextButton
+local weaponIcon: TextLabel
+local weaponName: TextLabel
+local ammoLabel: TextLabel
+local jamLabel: TextLabel
+local wearTrack: Frame
+local wearFill: Frame
+local fire: TextButton
+local reload: Components.Button
+local safeBadge: Frame
+local stunLabel: TextLabel
+local crosshair: Frame
+local cursorHidden = false
+local fireInput: InputObject? -- the finger or click holding Fire
 
 local dots: { Frame } = {}
 local zoneFrames: { { frame: Frame, zone: Types.PingZone } } = {}
@@ -126,6 +145,133 @@ local function buildCentre()
 	layout.Parent = quick
 end
 
+local function releaseFire()
+	if fireInput then
+		fireInput = nil
+		Combat.setTrigger(false)
+	end
+end
+
+local function buildWeapon()
+	weaponPanel = Instance.new("TextButton")
+	weaponPanel.Name = "WeaponPanel"
+	weaponPanel.Text = ""
+	weaponPanel.AutoButtonColor = false
+	weaponPanel.Selectable = false -- gamepads switch with Y
+	weaponPanel.AnchorPoint = Vector2.new(1, 1)
+	weaponPanel.Size = UDim2.fromOffset(152, 54)
+	weaponPanel.BackgroundColor3 = Theme.PanelBottom
+	Components.corner(weaponPanel, 8)
+	Components.stroke(weaponPanel, 2, Theme.Trim)
+	weaponPanel.Parent = root
+	weaponPanel.Activated:Connect(Combat.nextWeapon)
+
+	weaponIcon = Components.label(weaponPanel, "", UDim2.fromOffset(32, 42), UDim2.fromOffset(3, 2), 24)
+	weaponName = Components.label(weaponPanel, "", UDim2.new(1, -40, 0, 18), UDim2.fromOffset(36, 4), 11)
+	weaponName.TextXAlignment = Enum.TextXAlignment.Left
+	weaponName.TextWrapped = false
+	weaponName.TextTruncate = Enum.TextTruncate.AtEnd
+	ammoLabel = Components.label(weaponPanel, "", UDim2.fromOffset(100, 20), UDim2.fromOffset(36, 23), 15)
+	ammoLabel.TextXAlignment = Enum.TextXAlignment.Left
+	ammoLabel.Font = Theme.Bold
+	jamLabel = Components.label(weaponPanel, "⚠ JAMMING", UDim2.new(1, 0, 0, 16), UDim2.fromOffset(0, -18), 13)
+	jamLabel.TextColor3 = Theme.Red
+	wearTrack = Components.box(weaponPanel, UDim2.new(1, -12, 0, 4), UDim2.new(0, 6, 1, -8), Theme.Well, 2)
+	wearFill = Components.box(wearTrack, UDim2.fromScale(1, 1), nil, Theme.Green, 2)
+
+	fire = Instance.new("TextButton")
+	fire.Name = "Fire"
+	fire.Text = ""
+	fire.AutoButtonColor = false
+	fire.Selectable = false
+	fire.AnchorPoint = Vector2.new(1, 1)
+	fire.Size = UDim2.fromOffset(FIRE, FIRE)
+	fire.BackgroundColor3 = Theme.Button.red.face
+	Components.corner(fire, FIRE / 2)
+	Components.stroke(fire, 3, Theme.Trim)
+	fire.Parent = root
+	Components.label(fire, "🎯\nFire", UDim2.fromScale(1, 1), nil, 16).Font = Theme.Bold
+	fire.InputBegan:Connect(function(input)
+		local kind = input.UserInputType
+		if not fireInput and (kind == Enum.UserInputType.Touch or kind == Enum.UserInputType.MouseButton1) then
+			fireInput = input
+			fire.BackgroundColor3 = Theme.Button.red.lip
+			Combat.setTrigger(true)
+		end
+	end)
+	local function ended(input: InputObject)
+		if input == fireInput then
+			fire.BackgroundColor3 = Theme.Button.red.face
+			releaseFire()
+		end
+	end
+	fire.InputEnded:Connect(ended)
+	-- A finger that slid off the button still ends here.
+	UserInputService.InputEnded:Connect(ended)
+
+	reload = Components.button(root, {
+		name = "Reload",
+		text = "🔄\nReload",
+		size = UDim2.fromOffset(RELOAD, RELOAD),
+		anchorPoint = Vector2.new(1, 1),
+		textSize = 11,
+		onClick = Combat.reload,
+	})
+
+	safeBadge = Components.box(root, UDim2.fromOffset(96, 24), UDim2.fromOffset(8, 144), Theme.PanelBottom, 8)
+	Components.stroke(safeBadge, 2, Theme.Green)
+	Components.label(safeBadge, "🛡 No PvP", UDim2.fromScale(1, 1), nil, 13)
+	safeBadge.Visible = false
+
+	stunLabel = Components.label(root, "💫 STUNNED", UDim2.fromOffset(150, 28), UDim2.new(0.5, -90, 0.5, 30), 22)
+	stunLabel.AnchorPoint = Vector2.new(0.5, 0.5)
+	stunLabel.Font = Theme.Title
+	stunLabel.TextColor3 = Theme.Yellow
+	stunLabel.Visible = false
+
+	-- Unscaled and over the whole screen, so it sits exactly where the aim ray goes.
+	local _, screen = Components.screen("HotzoneCrosshair", 40, Enum.ScreenInsets.None)
+	crosshair = Components.frame(screen, UDim2.fromOffset(18, 18))
+	crosshair.Name = "Crosshair"
+	crosshair.AnchorPoint = Vector2.new(0.5, 0.5)
+	crosshair.Visible = false
+	local function tick(x: number, y: number, width: number, height: number)
+		local mark = Components.box(crosshair, UDim2.fromOffset(width, height), UDim2.fromOffset(x, y), Theme.Text, 1)
+		Components.stroke(mark, 1)
+	end
+	tick(8, 0, 2, 6)
+	tick(8, 12, 2, 6)
+	tick(0, 8, 6, 2)
+	tick(12, 8, 6, 2)
+	tick(8, 8, 2, 2)
+end
+
+local function showWeapon()
+	local stack, weapon = Combat.held()
+	local run = State.run
+	local gun = weapon ~= nil and weapon.magazine ~= nil
+	reload.setEnabled(gun)
+	fire.BackgroundTransparency = if weapon then 0 else 0.5
+	wearTrack.Visible = stack ~= nil
+	if not stack or not run then
+		weaponIcon.Text = "✋"
+		weaponName.Text = "Unarmed"
+		ammoLabel.Text = ""
+		jamLabel.Visible = false
+		return
+	end
+	local item = Items[stack.id]
+	local wear = stack.dur or 100
+	weaponIcon.Text = Theme.icon(stack.id, item.category)
+	weaponName.Text = item.name
+	ammoLabel.Text = if gun then `{run.magazine} / {run.ammo}` else "Melee"
+	jamLabel.Visible = wear <= 0
+	wearFill.Size = UDim2.fromScale(math.clamp(wear / 100, 0, 1), 1)
+	wearFill.BackgroundColor3 = if wear < 25 then Theme.Red else Theme.Green
+	-- An empty bar still has to read as broken.
+	wearTrack.BackgroundColor3 = if wear < 25 then Theme.Button.red.lip else Theme.Well
+end
+
 local function buildControls(toggleInventory: () -> ())
 	touchPad = Components.frame(root, UDim2.fromOffset(110, 110), nil)
 	touchPad.AnchorPoint = Vector2.new(1, 1)
@@ -148,7 +294,7 @@ local function buildControls(toggleInventory: () -> ())
 		sprint.setColor(if on then "yellow" else "olive")
 	end)
 
-	hint = Components.label(root, "", UDim2.fromOffset(200, 48), UDim2.new(1, -8, 1, -8), 12)
+	hint = Components.label(root, "", UDim2.fromOffset(220, 52), UDim2.new(1, -8, 1, -8), 12)
 	hint.AnchorPoint = Vector2.new(1, 1)
 	hint.TextXAlignment = Enum.TextXAlignment.Right
 	hint.TextColor3 = Theme.Muted
@@ -160,14 +306,29 @@ local function layoutControls()
 	touchPad.Visible = touch
 	hint.Visible = not touch
 	hint.Text = if Components.usingGamepad()
-		then "L3 Run · ↑ Ping\n↓ Bolt · ← Bag"
-		else "Shift Run · G Ping\nB Bolt · Tab Bag"
+		then "R2 Fire · R1 Reload · Y Weapon\nL3 Run · ↑ Ping\n↓ Bolt · ← Bag"
+		else "LMB Fire · R Reload · Q Weapon\nShift Run · G Ping\nB Bolt · Tab Bag"
 
 	-- Stay above Roblox's jump button, which is larger on big screens.
 	local size = gui.AbsoluteSize
 	local jump = if math.min(size.X, size.Y) <= 500 then 100 else 220
 	local scale = (root:FindFirstChildOfClass("UIScale") :: UIScale).Scale
 	touchPad.Position = UDim2.new(1, -10, 1, -jump / scale)
+
+	-- Fire sits just left of the jump button, Reload above it, the weapon panel beside Reload.
+	local small = math.min(size.X, size.Y) <= 500
+	local right = (if small then 105 else 180) / scale
+	local bottom = (if small then 12 else 90) / scale
+	fire.Visible = touch
+	reload.root.Visible = touch
+	if not touch then
+		releaseFire()
+	end
+	fire.Position = UDim2.new(1, -right, 1, -bottom)
+	reload.root.Position = UDim2.new(1, -right - 21, 1, -bottom - FIRE - 8)
+	weaponPanel.Position = if touch
+		then UDim2.new(1, -right - 79, 1, -bottom - 86)
+		else UDim2.new(1, -8, 1, -64) -- above the key hints
 end
 
 local function showRun(run: Types.RunView)
@@ -224,6 +385,8 @@ local function showVitals(vitals: Types.Vitals)
 	zoneLabel.TextColor3 = Theme.Zone[vitals.zone]
 	maskLabel.Text = if vitals.filter then `😷 {Components.clock(vitals.filter)}` else "No mask"
 	maskLabel.TextColor3 = if vitals.filter and vitals.filter <= 0 then Theme.Red else Theme.Text
+	safeBadge.Visible = vitals.safe
+	stunLabel.Visible = vitals.stunned
 	countdown.Visible = vitals.extract ~= nil
 	if vitals.extract then
 		countdown.Text = `EXTRACTING {math.ceil(vitals.extract)}`
@@ -266,17 +429,23 @@ function Hud.start(toggleInventory: () -> ())
 	buildStatus(toggleInventory)
 	buildInstruments()
 	buildCentre()
+	buildWeapon()
 	buildControls(toggleInventory)
 
 	layoutControls()
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutControls)
 	UserInputService.LastInputTypeChanged:Connect(layoutControls)
 
+	State.changed("magazine", showWeapon)
 	State.changed("run", function(run: Types.RunView?)
 		gui.Enabled = run ~= nil
 		if run then
 			showRun(run)
+			showWeapon()
 		else
+			releaseFire()
+			safeBadge.Visible = false
+			stunLabel.Visible = false
 			countdown.Visible = false
 			radBar.set(0, "☢ 0%")
 		end
@@ -296,7 +465,25 @@ function Hud.start(toggleInventory: () -> ())
 	end)
 end
 
+-- The crosshair replaces the mouse icon while aiming is possible.
+local function showCrosshair()
+	local aiming = State.run ~= nil and not Inventory.isOpen() and not Loot.isOpen()
+	crosshair.Visible = aiming
+	if aiming then
+		local point = Combat.aimScreenPoint()
+		crosshair.Position = UDim2.fromOffset(point.X, point.Y)
+	end
+	local hide = aiming and not Combat.usesCentre()
+	if hide then
+		UserInputService.MouseIconEnabled = false
+	elseif cursorHidden then
+		UserInputService.MouseIconEnabled = true
+	end
+	cursorHidden = hide
+end
+
 function Hud.update(dt: number)
+	showCrosshair()
 	if not State.run then
 		return
 	end

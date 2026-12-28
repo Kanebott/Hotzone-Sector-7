@@ -5,13 +5,21 @@ local Shared = ReplicatedStorage.Shared
 local Items = require(Shared.Config.Items)
 local Progression = require(Shared.Config.Progression)
 local Inventory = require(Shared.Logic.Inventory)
+local Types = require(Shared.Types)
 local NetService = require(script.Parent.Parent.Services.NetService)
 local DataService = require(script.Parent.Parent.Services.DataService)
 local Runs = require(script.Parent.Runs)
 
 local FULL_HEALTH = 100
+local FULL_DURABILITY = 100
 
 local ConsumableService = {}
+
+-- The weapon in hand, if a repair would help.
+local function damaged(run: Runs.Run): Types.Stack?
+	local held = Runs.held(run)
+	return if held and (held.dur or FULL_DURABILITY) < FULL_DURABILITY then held else nil
+end
 
 function ConsumableService.start()
 	NetService.on("UseConsumable", function(player, uid: number)
@@ -46,6 +54,7 @@ function ConsumableService.start()
 			or (use.rad and run.rad > 0)
 			or (use.heal and humanoid.Health < humanoid.MaxHealth)
 			or (use.cureSickness and data.radSickness)
+			or (use.repair and damaged(run) ~= nil)
 		if not needed then
 			return false, "NotNeeded"
 		end
@@ -62,6 +71,10 @@ function ConsumableService.start()
 			end
 			if use.heal then
 				humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + use.heal)
+			end
+			local broken = damaged(run)
+			if use.repair and broken then
+				broken.dur = math.min(FULL_DURABILITY, (broken.dur or 0) + use.repair)
 			end
 			local worn = Inventory.ofCategory(run.items, "mask")
 			if use.refillFilter and worn then

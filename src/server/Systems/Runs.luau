@@ -5,9 +5,11 @@ local Shared = ReplicatedStorage.Shared
 local Game = require(Shared.Config.Game)
 local Zones = require(Shared.Config.Zones)
 local Items = require(Shared.Config.Items)
+local Weapons = require(Shared.Config.Weapons)
 local Inventory = require(Shared.Logic.Inventory)
 local Types = require(Shared.Types)
 local NetService = require(script.Parent.Parent.Services.NetService)
+local WeaponModels = require(script.Parent.WeaponModels)
 
 type Stack = Types.Stack
 
@@ -16,6 +18,8 @@ export type Channel = {
 	check: () -> boolean,
 	done: () -> (),
 }
+-- Rounds in a magazine. Free rookie rounds are counted apart, so unloading cannot turn them into real ones.
+export type Magazine = { own: number, bound: number }
 export type Run = {
 	player: Player,
 	startedAt: number,
@@ -38,6 +42,12 @@ export type Run = {
 	sprint: boolean,
 	channel: Channel?,
 	viewing: number?, -- container id
+	weapon: number?, -- uid of the weapon in hand
+	magazines: { [number]: Magazine },
+	nextAttack: number,
+	stunnedUntil: number,
+	nextStep: number, -- when the next footstep can be heard
+	kills: number,
 	cooldowns: { [string]: number },
 	lastHit: { cause: string, at: number }?,
 	root: BasePart,
@@ -79,18 +89,87 @@ function Runs.applySpeed(run: Run)
 	if run.rad >= Zones.SickAt then
 		speed *= Zones.SickSpeed
 	end
+	if Runs.stunned(run) then
+		speed = 0
+	end
 	if run.humanoid.WalkSpeed ~= speed then
 		run.humanoid.WalkSpeed = speed
 	end
 end
 
+function Runs.stunned(run: Run): boolean
+	return os.clock() < run.stunnedUntil
+end
+
+function Runs.held(run: Run): Stack?
+	return if run.weapon then (Inventory.find(run.items, run.weapon)) else nil
+end
+
+function Runs.equip(run: Run, uid: number?)
+	run.weapon = uid
+	local held = Runs.held(run)
+	if run.root.Parent then
+		WeaponModels.hold(run.root.Parent, if held then held.id else nil)
+	end
+end
+
+-- Moves rounds from the bag into the magazine of a weapon. Free rounds go first.
+function Runs.load(run: Run, weapon: Stack)
+	local size = Weapons.Types[weapon.id].magazine
+	if not size then
+		return
+	end
+	local magazine = run.magazines[weapon.uid] or { own = 0, bound = 0 }
+	run.magazines[weapon.uid] = magazine
+	for _, bound in { true, false } do
+		for _, stack in table.clone(run.items) do
+			local n = math.min(size - magazine.own - magazine.bound, stack.n)
+			if n > 0 and stack.id == "Ammo" and (stack.bound == true) == bound then
+				Inventory.take(run.items, stack.uid, n)
+				if bound then
+					magazine.bound += n
+				else
+					magazine.own += n
+				end
+			end
+		end
+	end
+end
+
+-- Puts the rounds of one weapon, or of all, back into the bag. Needed before a weapon leaves the player.
+function Runs.unload(run: Run, uid: number?)
+	for weapon, magazine in table.clone(run.magazines) do
+		if not uid or uid == weapon then
+			Inventory.add(run.items, run.nextUid, "Ammo", magazine.own)
+			Inventory.add(run.items, run.nextUid, "Ammo", magazine.bound, nil, true)
+			run.magazines[weapon] = nil
+		end
+	end
+end
+
+-- After items were removed: never keep a weapon in hand that is gone.
+function Runs.checkHeld(run: Run)
+	if not Runs.held(run) then
+		local other = Inventory.ofCategory(run.items, "weapon")
+		Runs.equip(run, if other then other.uid else nil)
+	end
+end
+
 function Runs.sync(run: Run)
+	local magazine = if run.weapon then run.magazines[run.weapon] else nil
+	local ammo = 0
+	for _, stack in run.items do
+		ammo += if stack.id == "Ammo" then stack.n else 0
+	end
 	local view: Types.RunView = {
 		items = run.items,
 		weight = Inventory.weight(run.items),
 		capacity = Inventory.capacity(run.items, run.baseKg),
 		pouchUid = run.pouchUid,
 		bolts = run.bolts,
+		weapon = run.weapon,
+		magazine = if magazine then magazine.own + magazine.bound else 0,
+		ammo = ammo,
 	}
 	NetService.send(run.player, "RunSync", view)
 end
@@ -105,8 +184,13 @@ function Runs.protection(run: Run, category: string): number
 	return if worn then Items[worn.id].protection or 0 else 0
 end
 
+-- Damage that armor protects against.
+function Runs.hurt(run: Run, amount: number, cause: string)
+	Runs.damage(run, amount * (1 - Runs.protection(run, "armor")), cause)
+end
+
 -- One timed action at a time: opening a container or using an item. It stops when `check` fails.
-function Runs.startChannel(run: Run, kind: "open" | "use", label: string, seconds: number, check: () -> boolean, done: () -> ())
+function Runs.startChannel(run: Run, kind: "open" | "use" | "reload", label: string, seconds: number, check: () -> boolean, done: () -> ())
 	run.channel = { endsAt = os.clock() + seconds, check = check, done = done }
 	NetService.send(run.player, "ChannelSync", { kind = kind, label = label, seconds = seconds } :: Types.ChannelView)
 end

@@ -15,6 +15,10 @@ local CAUSES: { [string]: string } = {
 	Fall = "Fatal fall",
 	TimeUp = "Time ran out",
 	Left = "You left the sector",
+	Stalker = "Killed by another stalker",
+	Blinder = "Mauled by a Blinder",
+	Burrower = "Ambushed by a Burrower",
+	PackHunter = "Hunted down by a pack",
 }
 
 local Debrief = {}
@@ -48,7 +52,9 @@ local function fill(result: Types.Debrief)
 
 	local lines = {
 		`Items saved: {#result.items} · Loot value: {result.lootValue} ₽`,
-		`+{result.xp} XP{if result.levelUps > 0 then ` · LEVEL UP x{result.levelUps}!` else ""}`,
+		`+{result.xp} XP{if result.levelUps > 0 then ` · LEVEL UP x{result.levelUps}!` else ""}{if result.kills > 0
+			then ` · Mutants killed: {result.kills}`
+			else ""}`,
 	}
 	if result.lostValue > 0 then
 		table.insert(lines, `Lost: {result.lostValue} ₽`)

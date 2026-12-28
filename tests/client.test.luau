@@ -14,6 +14,9 @@ local server = World.game:GetService("ServerScriptService").Server
 local Runs = run(server.Systems.Runs)
 local DataService = run(server.Services.DataService)
 local Inventory = run(World.game:GetService("ReplicatedStorage").Shared.Logic.Inventory)
+local MutantService = run(server.Systems.MutantService)
+local thinkForReal = MutantService.step
+MutantService.step = function() end
 World.advance(1)
 
 local player = World.join()
@@ -137,10 +140,72 @@ Check.that(text("Drop"), "the bag opens")
 preview("7-bag")
 press("🎒\nBag")
 
+-- Model sheet: every kind in a few poses, as plain numbers for tools/models.js
+if process.env.PREVIEW_DIR then
+	local poses = run(World.game:GetService("StarterPlayer").StarterPlayerScripts.Client.Models.MutantPoses)
+	local rigs = run(World.game:GetService("StarterPlayer").StarterPlayerScripts.Client.Models.MutantRigs)
+	local sheet = {}
+	local shots = {
+		{ "Blinder", "Idle", 1, 0, 0 }, { "Blinder", "Run", 1, 1, 1.2 }, { "Blinder", "Attack", 0.38, 0, 0 },
+		{ "Burrower", "Emerge", 1.2, 0, 0 }, { "Burrower", "Attack", 0.17, 0, 0 }, { "Burrower", "Idle", 1, 0, 0 },
+		{ "PackHunter", "Howl", 1, 0, 0 }, { "PackHunter", "Run", 1, 1, 1 }, { "PackHunter", "Attack", 0.4, 0, 0 },
+	}
+	for index, shot in shots do
+		local rig = rigs[shot[1]]
+		local pose, body = poses[shot[1]]({ state = shot[2], time = shot[3], speed = shot[4], phase = shot[5], clock = 1 })
+		local bones = {}
+		local root = CF.new(0, body.Y, 0) * CF.Angles(math.rad(body.X), 0, math.rad(body.Z))
+		for _, entry in rig.bones do
+			local turn = pose[entry.name] or V3.zero
+			bones[entry.name] = (if entry.bone.parent then bones[entry.bone.parent] else root)
+				* CF.new(entry.bone.at)
+				* CF.Angles(math.rad(turn.X), math.rad(turn.Y), math.rad(turn.Z))
+		end
+		local pieces = {}
+		for _, piece in rig.pieces do
+			local turn = piece.turn or V3.zero
+			local frame = bones[piece.bone]
+				* CF.new(piece.at)
+				* CF.Angles(math.rad(turn.X), math.rad(turn.Y), math.rad(turn.Z))
+			local size = if piece.shape == "Spike" then piece.size * V3.new(0.8, 1.25, 0.8) else piece.size
+			table.insert(pieces, {
+				frame = { frame:GetComponents() },
+				size = { size.X, size.Y, size.Z },
+				color = { piece.color.R, piece.color.G, piece.color.B },
+				glow = piece.glow or false,
+			})
+		end
+		sheet[index] = { title = `{shot[1]}: {shot[2]}`, pieces = pieces }
+	end
+	fs.writeFile(`{process.env.PREVIEW_DIR}/models.json`, require("@lune/serde").encode("json", sheet))
+end
+
+-- A fight, with the real mutants
+MutantService.step = function(dt)
+	thinkForReal(dt, 0)
+end
+local here = current.root.Position - V3.new(0, 3, 0)
+local camera = World.workspace.CurrentCamera
+camera.CFrame = CF.lookAt(here + V3.new(0, 8, 14), here + V3.new(0, 2, -20))
+MutantService.spawn("Blinder", here + V3.new(0, 0, -30), 2)
+MutantService.spawn("PackHunter", here + V3.new(12, 0, -34), 3)
+wait(1)
+local drawn = World.workspace.Mutants:GetChildren()
+Check.that(#drawn >= 5, `5 mutants are drawn, got {#drawn}`)
+local rounds = player.received.RunSync.magazine
+find("Fire").InputBegan.fire({ UserInputType = roblox.Enum.UserInputType.Touch })
+wait(0.3)
+find("Fire").InputEnded.fire({ UserInputType = roblox.Enum.UserInputType.Touch })
+Check.equal(player.received.MagazineSync and player.received.MagazineSync.magazine, rounds - 1, "the Fire button fires once")
+current.humanoid.Health = 64
+preview("8-fight")
+MutantService.clear()
+MutantService.step = function() end
+
 run(server.Systems.RunEnd).finish(current, "Extracted")
 wait(1)
 Check.that(text("EXTRACTED"), "the result screen shows")
-preview("8-result")
+preview("9-result")
 press("Continue")
 Check.that(find("StartRun"), "back in the hideout")
 wait(7)

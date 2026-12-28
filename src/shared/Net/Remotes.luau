@@ -19,6 +19,9 @@ local Remotes: { [string]: Remote } = {
 	UseConsumable = { class = "RemoteFunction", args = { "int" }, limit = { calls = 2, per = 1 } }, -- uid
 	PingGeiger = { class = "RemoteFunction", args = {}, limit = { calls = 5, per = 1 } },
 	ThrowBolt = { class = "RemoteFunction", args = { "vector3" }, limit = { calls = 2, per = 1 } }, -- aim direction
+	EquipWeapon = { class = "RemoteFunction", args = { "int" }, limit = { calls = 4, per = 1 } }, -- uid
+	Reload = { class = "RemoteFunction", args = {}, limit = { calls = 3, per = 1 } },
+	Attack = { class = "RemoteEvent", args = { "vector3" }, limit = { calls = 16, per = 1 } }, -- world point aimed at
 	SetSprint = { class = "RemoteEvent", args = { "boolean" }, limit = { calls = 8, per = 1 } },
 
 	-- server -> client (payload types in Types.luau)
@@ -30,6 +33,9 @@ local Remotes: { [string]: Remote } = {
 	ContainerSync = { class = "RemoteEvent" }, -- ContainerView? (nil = close the loot window)
 	GeigerPing = { class = "RemoteEvent" }, -- { PingZone }
 	AnomalySync = { class = "RemoteEvent" }, -- AnomalyView
+	MagazineSync = { class = "RemoteEvent" }, -- MagazineView, after every attack instead of a full RunSync
+	ShotFx = { class = "UnreliableRemoteEvent" }, -- Shot
+	MutantSync = { class = "UnreliableRemoteEvent" }, -- buffer, see MutantCodec, 10x per second
 	RunEnded = { class = "RemoteEvent" }, -- Debrief
 }
 

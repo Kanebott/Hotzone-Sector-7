@@ -1,0 +1,63 @@
+--!strict
+-- The three mutants and the director that spawns them. Distances are in metres, speeds in studs per second.
+export type Mutant = {
+	name: string,
+	health: number,
+	damage: number,
+	every: number, -- seconds between attacks
+	windup: number, -- seconds between the visible start of an attack and the hit
+	reach: number, -- studs
+	radius: number, -- studs, how easy it is to hit
+	height: number, -- studs from the ground to the middle of the body
+	walk: number,
+	run: number,
+	xp: number,
+	group: { min: number, max: number },
+	cost: number,
+	zones: { [string]: boolean },
+	notBefore: number, -- seconds into the run
+}
+
+local Types: { [string]: Mutant } = {
+	Blinder = {
+		name = "Blinder", health = 60, damage = 15, every = 1.3, windup = 0.45, reach = 6, radius = 2.2, height = 2.8,
+		walk = 5, run = 15, xp = 15, group = { min = 2, max = 4 }, cost = 1,
+		zones = { Green = true, Yellow = true }, notBefore = 0,
+	},
+	Burrower = {
+		name = "Burrower", health = 130, damage = 30, every = 6, windup = 1.4, reach = 9, radius = 3, height = 2.5,
+		walk = 9, run = 9, xp = 25, group = { min = 1, max = 1 }, cost = 2,
+		zones = { Yellow = true, Red = true }, notBefore = 0,
+	},
+	PackHunter = {
+		name = "Pack Hunter", health = 70, damage = 20, every = 1.1, windup = 0.35, reach = 6, radius = 2.2, height = 2.2,
+		walk = 7, run = 19, xp = 20, group = { min = 3, max = 5 }, cost = 1,
+		zones = { Red = true }, notBefore = 3 * 60,
+	},
+}
+
+return table.freeze({
+	Types = Types,
+	Order = { "Blinder", "Burrower", "PackHunter" }, -- index = id on the wire
+	States = { "Idle", "Walk", "Run", "Attack", "Howl", "Emerge", "Dead" },
+
+	Tick = 0.1,
+	ShowRange = 90, -- mutants farther away are not sent to a player
+	CorpseSeconds = 4,
+
+	Blinder = { touch = 5, search = 4, patrol = 30 }, -- touch in studs: closer than this it notices you without noise
+	Burrower = { sense = 25, surfaced = 4, stun = 2 },
+	PackHunter = { sight = 35, howl = 2.5, howlRange = 60, giveUp = 70, circle = 14, attackers = 2 },
+
+	Director = {
+		every = 8, -- seconds between decisions
+		base = 4,
+		perPlayer = 3,
+		perMinute = 0.8,
+		cap = 24,
+		calm = 20, -- no new spawns for this long after a mutant hurt someone
+		near = 20, -- never spawns closer to a player than this
+		far = 75, -- nor farther away than this
+		despawn = 110,
+	},
+})

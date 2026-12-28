@@ -35,8 +35,12 @@ local function showActions()
 	local unlocked = State.profile ~= nil and State.profile.pouch
 	local fits = item ~= nil and Progression.PouchCategories[item.category] == true
 
+	local weapon = item ~= nil and item.category == "weapon"
+	local inHand = stack ~= nil and run ~= nil and run.weapon == stack.uid
+
 	detail.Text = if item then item.name else "Select an item"
-	use.setEnabled(item ~= nil and item.use ~= nil)
+	use.setText(if weapon then "Equip" else "Use")
+	use.setEnabled(item ~= nil and (weapon and not inHand or item.use ~= nil))
 	drop.setEnabled(stack ~= nil)
 	pouch.setEnabled(inPouch or fits and unlocked)
 	pouch.setText(
@@ -59,10 +63,14 @@ local function refresh()
 			local note = if run.pouchUid == stack.uid
 				then "🔒 In pouch"
 				else Components.condition(stack) or string.format("%.1f kg", Items[stack.id].weight * stack.n)
+			if run.weapon == stack.uid then
+				note = `In hand · {note}`
+			end
 			local card = Components.card(grid, stack, note, function()
 				selected = stack.uid
 				showActions()
-				Components.focus(if Items[stack.id].use then use.face else drop.face)
+				local usable = Items[stack.id].use ~= nil or Items[stack.id].category == "weapon"
+				Components.focus(if usable then use.face else drop.face)
 			end)
 			card.LayoutOrder = index
 		end
@@ -124,7 +132,8 @@ function Inventory.start()
 		})
 	end
 	use = action("Use", "green", 1, function(stack)
-		if Components.request("UseConsumable", stack.uid) then
+		local remote = if Items[stack.id].category == "weapon" then "EquipWeapon" else "UseConsumable"
+		if Components.request(remote, stack.uid) then
 			Inventory.close()
 		end
 	end)

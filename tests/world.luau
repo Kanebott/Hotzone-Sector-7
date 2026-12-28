@@ -206,6 +206,9 @@ Meta.__newindex = function(self, key, value)
 		end
 		return
 	end
+	if key == "WorldCFrame" and self._class == "Attachment" then
+		p.WorldPosition = value.Position
+	end
 	if key == "Position" and self._class == "Part" then
 		p.CFrame = p.CFrame.Rotation + value
 		return
@@ -326,6 +329,10 @@ end
 function Methods.TakeDamage(self, amount)
 	self.Health = self.Health - amount
 end
+function Methods.Emit() end
+function Methods.ViewportPointToRay(self)
+	return { Origin = self.CFrame.Position, Direction = self.CFrame.LookVector }
+end
 function Methods.Play() end
 function Methods.Stop() end
 
@@ -352,8 +359,30 @@ workspace.CurrentCamera = new("Camera")
 rawset(workspace, "GetServerTimeNow", function()
 	return 1000 + now
 end)
-rawset(workspace, "Raycast", function()
-	return nil
+-- Tests may set World.raycast to put walls into the empty world.
+rawset(workspace, "Raycast", function(_, from, reach)
+	return World.raycast and World.raycast(from, reach)
+end)
+rawset(workspace, "BulkMoveTo", function(_, parts, frames)
+	for index, part in parts do
+		part.CFrame = frames[index]
+	end
+end)
+rawset(game:GetService("PathfindingService"), "CreatePath", function()
+	local path = { Status = roblox.Enum.PathStatus.NoPath }
+	function path.ComputeAsync(self, from, to)
+		task.wait(0.05)
+		self.points = World.path and World.path(from, to)
+		self.Status = if self.points then roblox.Enum.PathStatus.Success else roblox.Enum.PathStatus.NoPath
+	end
+	function path.GetWaypoints(self)
+		local list = {}
+		for index, point in self.points do
+			list[index] = { Position = point }
+		end
+		return list
+	end
+	return path
 end)
 World.workspace = workspace
 
@@ -395,6 +424,14 @@ local Players = game:GetService("Players")
 rawset(Players, "GetPlayers", function()
 	return Players:GetChildren()
 end)
+rawset(Players, "GetPlayerByUserId", function(_, id)
+	for _, player in Players:GetChildren() do
+		if player.UserId == id then
+			return player
+		end
+	end
+	return nil
+end)
 local lastUser = 0
 function World.join(userId)
 	lastUser += 1
@@ -415,6 +452,7 @@ function World.join(userId)
 		end
 		local character = new("Model", { Name = self.Name })
 		new("Part", { Name = "HumanoidRootPart", Parent = character })
+		new("Part", { Name = "RightHand", Parent = character })
 		new("Humanoid", { Parent = character })
 		character.Parent = workspace
 		self.Character = character
@@ -586,6 +624,14 @@ local function side(isServer)
 		IsStudio = function()
 			return true
 		end,
+		BindToRenderStep = function(_, _, _, fn)
+			table.insert(steppers, fn)
+		end,
+		PreSimulation = {
+			Connect = function(_, fn)
+				table.insert(steppers, fn)
+			end,
+		},
 		RenderStepped = {
 			Connect = function(_, fn)
 				table.insert(steppers, fn)

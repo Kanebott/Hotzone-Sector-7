@@ -185,6 +185,9 @@ function Effects.start()
 	end)
 
 	State.changed("anomaly", showAnomaly)
+	State.changed("rumble", function(seconds: number)
+		shake = math.max(shake, seconds)
+	end)
 
 	State.changed("run", function(run: Types.RunView?)
 		if run then

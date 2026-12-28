@@ -8,11 +8,23 @@ The server decides everything. The client shows state and sends requests.
 2. The player picks gear in the hideout. `RequestDeploy` moves it out of the stash into `data.run`, then spawns the character.
    The 15 minute clock starts with the first deployment. Others can join while at least 6 minutes are left.
 3. Four times a second each run is stepped: `MovementGuard`, `AnomalyService`, `RadiationService`, timed actions, `ExtractionService`.
+   Mutants think ten times a second in `MutantService`.
 4. `RunEnd` settles the run exactly once:
    - extracted: everything except free rookie gear goes to the stash, XP is paid
    - died, left the game, or out of time: gear drops as remains other players can loot; the secure pouch item is kept
    - server shutdown or crash: the gear that was taken in comes back, without loot
 5. When nobody is left inside, the block resets.
+
+## Combat and mutants
+
+- The client sends only the point it aims at (`Attack`). `CombatService` checks the weapon, timing, ammo, walls and PvP rules,
+  then rolls spread and damage. `Hit` does the geometry on plain positions.
+- Mutants are data on the server, not models. `MutantCodec` sends them to nearby players; the client draws pooled
+  models from `Models/MutantRigs` and animates them in `Models/MutantPoses`.
+- Everything audible goes through `NoiseService.emit(position, metres)`. Blinders follow only that; packs react to it too.
+- The director (`Logic/Director` and `direct()` in `MutantService`) decides how many mutants there are. Tuning: `Config/Mutants`.
+- Rookie ammo is `bound`. Magazines count free and real rounds apart, so free rounds never become real ones.
+- Weapon models (`WeaponModels`), creature bodies and all sounds are stand-ins made from built-in parts and files.
 
 ## Where things are
 
@@ -39,5 +51,5 @@ streaming, rendering or real DataStore in it, so those need a test in Studio.
 
 ## Not built yet
 
-Combat, PvP and mutants (blocks can already mark `MutantSpawns`), noise, contracts, crafting, artifact slots, durability loss,
+Final weapon and creature models, original sounds, squads, contracts, crafting, artifact slots,
 hideout upgrades, offline production, shop, parties.
