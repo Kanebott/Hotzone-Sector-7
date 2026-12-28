@@ -8,6 +8,7 @@ from mb import Piece
 from homes import H, BASE
 
 HALF = 566.
+PRE = 'North'
 WALL = 560.
 
 
@@ -155,7 +156,7 @@ def ground(boxes):
             continue
         a, b, c, d = X[i], X[i + 1], Y[j], Y[j + 1]
         t = int(((a + b) / 2 + HALF) // tile), int(((c + d) / 2 + HALF) // tile)
-        p = P.setdefault(t, Piece('Ground_%d_%d' % t))
+        p = P.setdefault(t, Piece(PRE + 'Ground_%d_%d' % t))
         m, z = k
         p.rect(m, a, c, b, d, z)
         p.solid(a, c, -4, b, d, z, m)
@@ -180,7 +181,7 @@ def ground(boxes):
                     # cell 5: soil at the lower edge, ragged towards the top; lower edge on the lawn side
                     ux, uy = -n[1] * al, n[0] * al
                     p.card('Decal', (x - n[0] * h * .9, y - n[1] * h * .9, z + .05 + .008 * (s % 3)), (ux * (1 if rng.random() < .5 else 1), uy, 0), (-n[0] * h, -n[1] * h, 0), 5, 4, nrm=(0, 0, 1), both=False)
-    p = P['Outside'] = Piece('Ground_Outside')               # what one sees over the wall, nobody gets there
+    p = P['Outside'] = Piece(PRE + 'Ground_Outside')               # what one sees over the wall, nobody gets there
     F = 960.
     for a, b, c, d in ((-F, -F, F, -HALF), (-F, HALF, F, F), (-F, -HALF, -HALF, HALF), (HALF, -HALF, F, HALF)):
         p.rect('Ground', a, b, c, d, .1)
@@ -309,7 +310,7 @@ def build(seed=1986):
 
 def puddles(spots):
     """shallow water in the hollows of the road, ragged outline"""
-    p, rng = Piece('Puddles'), np.random.default_rng(12)
+    p, rng = Piece(PRE + 'Puddles'), np.random.default_rng(12)
     for x, y, r in spots:
         with p.at(x, y, .05, float(rng.uniform(-25, 25))):
             w = r * float(rng.uniform(1.5, 2.3))
@@ -319,7 +320,7 @@ def puddles(spots):
 
 def markings():
     """worn paint: middle line, zebra crossings, parking bays"""
-    p = Piece('RoadPaint')
+    p = Piece(PRE + 'RoadPaint')
     for x in range(-540, 560, 26):
         if not 350 < x < 450:
             p.decal(8, (x, -400, .04), (0, .5, 0), (6, 0, 0))
@@ -430,7 +431,7 @@ def dress(put, box, mark, add, foot, rng):
             put(str(rng.choice(['GrassB', 'GrassA', 'Shrub'])), x, y, .13, U(0, 360), 'Plants')
     # ---- loot outside of the flats
     for t, x, y, z, r in (('AmmoBox', 488, -455, 0, 10), ('Crate', 494, -468, 0, 80), ('AmmoBox', 511, -379, 0, 40), ('Corpse', 462, -396, 0, 30), ('Crate', 505, 455, 0, 0), ('AmmoBox', 484, 500, 0, 60), ('MedCabinet', 129, -25.5, 0, 15) if 0 else ('Crate', 128, -22, 0, 15),
-                          ('Corpse', 108, -36, 0, 200), ('Toolbox', -471, 398, 0, 20), ('Toolbox', -435, 400, 0, 200), ('Crate', -397, 403, 0, 0), ('Toolbox', -399, 316, 0, 90), ('Crate', -349, 314, 0, 10), ('Corpse', -196, -394, 0, 100), ('Crate', 120, -310, .5, 0), ('Crate', 150, -312, .5, 80), ('Corpse', 108, -322, .5, 20),
+                          ('Corpse', 108, -36, 0, 200), ('Toolbox', -471, 398, 0, 20), ('Toolbox', -447, 400, 0, 200), ('Crate', -410, 403, 0, 0), ('Toolbox', -422, 316, 0, 90), ('Crate', -374, 314, 0, 10), ('Corpse', -196, -394, 0, 100), ('Crate', 120, -310, .5, 0), ('Crate', 150, -312, .5, 80), ('Corpse', 108, -322, .5, 20),
                           ('Toolbox', 184, 122, 0, 0), ('Crate', -100, -186, -19, 10), ('Corpse', -66, -212, -19, 70), ('AmmoBox', 200, -184, -19, 0), ('Toolbox', 176, -214, -19, 30), ('Corpse', 56, -204.6, -19, 90), ('Corpse', 70, 40, 0, 10)):
         box(t, x, y, z, r)
     # ---- markers: x, y, z = middle of the part
@@ -446,7 +447,7 @@ def dress(put, box, mark, add, foot, rng):
     for i, (x, y, t) in enumerate(((-460, -60, ''), (-480, 200, ''), (-200, 420, ''), (60, 440, ''), (480, 20, ''), (200, -80, ''), (-60, 20, ''), (-300, -400, ''), (150, -480, ''), (10, -200, ''), (0, 120, 'PackHunter'), (-250, -60, 'PackHunter'), (460, 250, 'PackHunter'), (150, 40, 'Burrower'), (-200, -500, 'Burrower'), (300, 350, 'Blinder'), (-400, 230, 'Blinder'), (0, -240, 'Blinder'))):
         mark('MutantSpawns', 'Mutant%d' % (i + 1), x, y, -18 if (x, y) == (10, -200) else 1, 4, 4, 1, 0, **({'Type': t} if t else {}))
     add(markings(), puddles([(-380, -412, 6), (-160, -386, 7), (90, -396, 5), (200, -384, 8), (340, -416, 7), (408, -260, 7), (392, 60, 6), (414, 300, 8), (-346, -180, 5), (-344, 100, 5), (20, 172, 5), (245, -160, 5), (-430, 360, 8), (-20, -278, 5), (-20, 318, 6)]))
-    put('RoadPaint', 0, 0, 0, 0, 'Ground'), put('Puddles', 0, 0, 0, 0, 'Ground')
+    put(PRE + 'RoadPaint', 0, 0, 0, 0, 'Ground'), put(PRE + 'Puddles', 0, 0, 0, 0, 'Ground')
 
 
 def topslab():

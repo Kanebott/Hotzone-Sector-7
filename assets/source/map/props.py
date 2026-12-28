@@ -649,6 +649,7 @@ def Garage(p, rng):
     p.box('Concrete', -6.2, -10.8, 9, 6.2, 10.2, 9.7, '', True)
     p.rect('Felt', -6.2, -10.8, 6.2, 10.2, 9.72)
     p.rect('Concrete', -5.5, -10, 5.5, 9.5, .05)
+    p.solid(-6.2, -10, -1, 6.2, 10, .05)
     for i in range(3):
         p.box('Wood', -5.4, 8.2, 2 + i * 2, 1, 9.4, 2.2 + i * 2)
         for k in range(3):
@@ -697,6 +698,7 @@ def Shop(p, rng):
         p.wall('y', s * 31.5, 1, -17.5, 17.5, 0, 14, (), *(('Brick:white', 'Stucco:cream') if s < 0 else ('Stucco:cream', 'Brick:white')))
     p.wall('x', 6, .8, -31, 31, 0, 13, [(-22, -17, 0, 8.5), (12, 17, 0, 8.5)], 'Tiles:mint', 'Stucco:white', 'Wood:white')
     p.wall('y', 4, .8, 6.4, 17.5, 0, 13, [(9, 13.5, 0, 8.5)], 'Stucco:white', 'Stucco:white', 'Wood:white')
+    p.solid(-32, -18.5, -1, 32, 18.5, .04, 'Tiles:sand')
     p.rect('Tiles:sand', -31, -17.5, 31, 6, .04), p.rect('Concrete', -31, 6, 31, 17.5, .04)
     p.box('Concrete', -33, -19.5, 14, 33, 19, 15, '', True), p.rect('Felt', -33, -19.5, 33, 19, 15.03)
     p.box('Concrete', -34, -28, 11.6, 34, -18.5, 12.4, 'Y', True)
@@ -1096,7 +1098,7 @@ def SewerStairs(p, rng):
     for i in range(n):
         z = z0 + dz * (i + 1)
         p.poly('Concrete', [(-5, i, z - dz), (5, i, z - dz), (5, i, z), (-5, i, z)], (0, -1, 0)), p.rect('Concrete', -5, i, 5, i + 1, z)
-    p.ramp(-5, 0, z0, 5, 32, 0, '+y')
+    p.ramp(-5, 0, z0, 5, 32, 0, '+y'), p.solid(-5, 0, z0 - 1, 5, 32, z0)
     for s in (-1, 1):
         m = ('-', 'Brick:white') if s < 0 else ('Brick:white', '-')
         p.wall('y', s * 5.5, 1, 0, 36, z0, 0, (), *m)
