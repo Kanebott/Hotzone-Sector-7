@@ -216,7 +216,7 @@ for index, id in ids do
 	end
 	MutantService.setup(markers)
 	local most, inside, visits = 0, 0, 0
-	for visit = 1, 6 do
+	for visit = 1, 12 do -- fewer visits make the average jump around
 		local marker = markers.Containers[math.random(#markers.Containers)]
 		me.root.CFrame = CF.new((if marker:IsA("Model") then marker.PrimaryPart else marker).Position + V3.new(0, 3, 0))
 		MutantService.clear()
