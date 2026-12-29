@@ -1,13 +1,13 @@
-"""python ids.py saved.rbxmx [more ...] [--csv pictures.csv ...] : reads the asset numbers of the imported meshes and pictures into ids.json.
-Saved models: Kane's .rbxm files from "Saved back", turned into .rbxmx with rojo. Pictures: any table with a name (HZ_Brick_C) and a number per line.
+"""python ids.py saved.rbxm [more ...] [--csv pictures.csv ...] : reads the asset numbers of the imported meshes and pictures into ids.json.
+Saved models: the .rbxm files from "Saved back". Pictures: any table with a name (HZ_Brick_C) and a number per line.
 Needs numpy (Blender's python has it)."""
 import csv
 import json
 import os
 import re
 import sys
-import xml.etree.ElementTree as ET
 import numpy as np
+import rbxm
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 F = os.path.join(HERE, 'ids.json')
@@ -22,30 +22,29 @@ def main(args):
     pics = args[args.index('--csv') + 1:] if '--csv' in args else []
     files = args[:args.index('--csv')] if '--csv' in args else args
     reg = json.load(open(os.path.join(HERE, 'meshes.json')))
-    vec = lambda e, k: np.array([float(e.find(t).text) for t in k])
     for f in files:
         found = {}
-        for it in ET.parse(f).iter('Item'):
-            if it.get('class') != 'MeshPart':
-                continue
-            p = {e.get('name'): e for e in it.find('Properties')}
-            name = re.sub(r'\.\d+$', '', p['Name'].text)
-            link = next((p[k] for k in ('MeshId', 'MeshContent') if k in p), None)
-            num = re.search(r'\d{6,}', ''.join(link.itertext()) if link is not None else '')
+        for q in rbxm.meshparts(f):
+            name, num = re.sub(r'\.\d+$', '', q['Name']), re.search(r'\d{6,}', q.get('MeshId', ''))
             if name not in reg or not num:
-                print('skipped', p['Name'].text)
+                print('skipped', q['Name'], q.get('MeshId'))
                 continue
-            cf = p['CFrame']
-            found[name] = (int(num.group()), vec(cf, 'XYZ'), vec(cf, ['R%d%d' % (a, b) for a in range(3) for b in range(3)]).reshape(3, 3), vec(p.get('InitialSize', p.get('size')), 'XYZ'))
+            found[name] = (int(num.group()), *q['CFrame'], q.get('InitialSize', q.get('size')))
         assert found, f
         file = reg[next(iter(found))]['file']
         miss = [n for n in reg if reg[n]['file'] == file and n not in found]
         A = np.array([place(reg[n]['i']) for n in found])
         B = np.array([found[n][1] for n in found])
         A, B = A - A.mean(0), B - B.mean(0)
-        k = np.linalg.norm(B) / np.linalg.norm(A)
-        err = {d: np.abs(A * d * k - B).max() for d in ((1, 1, 1), (-1, 1, -1))}     # did the importer turn everything half round?
+        if len(found) == 1:                                  # a single mesh cannot show which way the importer turned it: same as the other files
+            assert '_way' in ids, 'read a file with several meshes first'
+            n, q = next(iter(found.items()))
+            k, err = float(np.mean(q[3] / np.array(reg[n]['s']))), {tuple(ids['_way']): 0.}
+        else:
+            k = np.linalg.norm(B) / np.linalg.norm(A)
+            err = {d: np.abs(A * d * k - B).max() for d in ((1, 1, 1), (-1, 1, -1))}     # did the importer turn everything half round?
         W = min(err, key=err.get)
+        assert ids.setdefault('_way', list(W)) == list(W)
         turn = np.diag(W) @ next(iter(found.values()))[2]
         assert err[W] < 2 * k and np.allclose(turn, np.diag(np.diag(turn)), atol=.01), (err, turn)
         turn = [int(round(v)) for v in np.diag(turn)]
