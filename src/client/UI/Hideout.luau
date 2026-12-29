@@ -46,6 +46,7 @@ local gearGrid: ScrollingFrame
 local gearEmpty: TextLabel
 local blockLabel: TextLabel
 local statusLabel: TextLabel
+local closedLabel: TextLabel
 local rookieButton: Components.Button
 local weightBar: Components.Bar
 local deploy: Components.Button
@@ -112,17 +113,26 @@ local function showDeploy()
 	local waiting = Depot.waiting()
 	local view = State.gates and State.gates[gate]
 	blockLabel.Text = `📍 {Depot.maps(gate)}`
-	statusLabel.Text = `☢ {Danger.Levels[gate].name}\n{Depot.status(gate)}`
+	local closed = view ~= nil and view.info.status == "Closed"
+	local open = Depot.openGate()
+	statusLabel.Text = `☢ {Danger.Levels[gate].name}\n{if closed then "CLOSED" else (Depot.status(gate))}`
+	closedLabel.Text = if closed and open
+		then `This server plays one map at a time. Right now it is {Depot.maps(open)}, at gate {open}.`
+		else ""
 	local reason: string?
 	if not view then
 		reason = "Please wait"
 	elseif view.info.status ~= "Open" then
-		reason = if view.info.status == "Closed" then "No departure" elseif view.info.status == "Late" then "Too late" else "Preparing"
+		reason = if closed then "Closed" elseif view.info.status == "Late" then "Too late" else "Preparing"
 	end
 	if not reason and weight > capacity then
 		reason = "Too heavy"
 	end
-	if waiting == gate then
+	if closed and open then
+		deploy.setColor("yellow")
+		deploy.setEnabled(true)
+		deploy.setText(`Go to gate {open}`)
+	elseif waiting == gate then
 		deploy.setColor("red")
 		deploy.setEnabled(true)
 		deploy.setText("Cancel")
@@ -301,7 +311,7 @@ local function buildHeader()
 
 	Components.button(main, {
 		name = "CloseMenu",
-		text = "✕",
+		text = "X",
 		color = "red",
 		size = UDim2.fromOffset(48, 40),
 		position = UDim2.new(1, -48, 0, 0),
@@ -359,20 +369,22 @@ local function buildDeploy(page: Frame)
 		UDim2.new(0, 10, 0.5, 10)
 	)
 	local side = Components.panel(page, UDim2.new(0, 220, 1, -4), UDim2.new(1, -220, 0, 0))
-	blockLabel = Components.label(side, "", UDim2.new(1, -16, 0, 20), UDim2.fromOffset(8, 8), 15)
-	statusLabel = Components.label(side, "", UDim2.new(1, -16, 0, 32), UDim2.fromOffset(8, 30), 12)
+	blockLabel = Components.label(side, "", UDim2.new(1, -16, 0, 34), UDim2.fromOffset(8, 7), 14)
+	statusLabel = Components.label(side, "", UDim2.new(1, -16, 0, 30), UDim2.fromOffset(8, 42), 12)
+	closedLabel = Components.label(side, "", UDim2.new(1, -16, 0, 62), UDim2.fromOffset(8, 154), 12)
+	closedLabel.TextColor3 = Theme.Yellow
 	rookieButton = Components.button(side, {
 		name = "Rookie",
 		text = "",
 		size = UDim2.new(1, -16, 0, 48),
-		position = UDim2.fromOffset(8, 64),
+		position = UDim2.fromOffset(8, 75),
 		textSize = 13,
 		onClick = function()
 			rookie = not rookie
 			showDeploy()
 		end,
 	})
-	weightBar = Components.bar(side, UDim2.new(1, -16, 0, 22), UDim2.fromOffset(8, 118), Theme.Green)
+	weightBar = Components.bar(side, UDim2.new(1, -16, 0, 22), UDim2.fromOffset(8, 128), Theme.Green)
 	deploy = Components.button(side, {
 		name = "StartRun",
 		text = "DEPLOY",
@@ -381,6 +393,13 @@ local function buildDeploy(page: Frame)
 		position = UDim2.new(0, 8, 1, -64),
 		textSize = 20,
 		onClick = function()
+			local view = State.gates and State.gates[gate]
+			local open = Depot.openGate()
+			if view and view.info.status == "Closed" and open then
+				gate = open
+				showDeploy()
+				return
+			end
 			if Depot.waiting() == gate then
 				Net.event("LeaveGate"):FireServer()
 				return
@@ -506,6 +525,10 @@ function Hideout.open(name: string, atGate: number?)
 		return
 	end
 	gate = atGate or gate
+	local view = State.gates and State.gates[gate]
+	if not atGate and view and view.info.status == "Closed" then
+		gate = Depot.openGate() or gate
+	end
 	showTab(name)
 	showDeploy()
 	setShown(true)
@@ -534,16 +557,6 @@ function Hideout.start(onChange: () -> ())
 
 	State.changed("profile", showProfile)
 	State.changed("gates", function()
-		-- The first open gate, so that a new player finds one selected.
-		local views = State.gates
-		if views and not shown and views[gate].info.status == "Closed" then
-			for number, view in views do
-				if view.info.status ~= "Closed" then
-					gate = number
-					break
-				end
-			end
-		end
 		showDeploy()
 	end)
 	State.changed("squad", showSquad)

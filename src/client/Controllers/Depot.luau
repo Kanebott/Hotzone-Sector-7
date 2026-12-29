@@ -110,7 +110,7 @@ local function mapNames(gate: number): string
 		end
 	end
 	table.sort(names)
-	return table.concat(names, " · ")
+	return table.concat(names, " or ")
 end
 
 local function sound(part: Instance, id: number, volume: number, reach: number, loop: boolean): Sound?
@@ -198,6 +198,16 @@ local function build(lobby: Instance)
 	end
 end
 
+-- The first gate with a departure. nil only before the first news from the server.
+function Depot.openGate(): number?
+	for number, view in State.gates or {} do
+		if view.info.status ~= "Closed" then
+			return number
+		end
+	end
+	return nil
+end
+
 -- Status of a gate as one line, for the sign and the menu.
 function Depot.status(gate: number): (string, Color3)
 	local view = State.gates and State.gates[gate] :: Types.GateView?
@@ -208,7 +218,8 @@ function Depot.status(gate: number): (string, Color3)
 	if view.startsAt then
 		return `LEAVES IN {math.max(0, math.ceil(view.startsAt - now))} · {#view.waiting} waiting`, Theme.Yellow
 	elseif info.status == "Closed" then
-		return "NO DEPARTURE", Theme.Muted
+		local open = Depot.openGate()
+		return if open then `CLOSED · gate {open} is open now` else "CLOSED", Theme.Muted
 	elseif info.status == "Resetting" then
 		return "PREPARING...", Theme.Muted
 	end
@@ -268,6 +279,7 @@ local function step()
 	end
 	local profile = State.profile
 	if startTag then
+		startTag.Adornee = pads[Depot.openGate() or 1]
 		startTag.Enabled = State.place == "Lobby"
 			and profile ~= nil
 			and profile.stats.extractions + profile.stats.deaths == 0
