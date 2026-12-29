@@ -96,6 +96,9 @@ function LobbyHud.start(openMenu: (tab: string, gate: number?) -> (), menuIsOpen
 			openMenu("Deploy", (Depot.waiting()))
 		end
 	end
+	local function leaveGate()
+		Net.event("LeaveGate"):FireServer()
+	end
 	local root, screen = Components.screen("HotzoneLobby", 3)
 	gui = screen
 	money = Components.label(root, "", UDim2.fromOffset(240, 24), UDim2.fromOffset(12, 8), 17)
@@ -128,13 +131,11 @@ function LobbyHud.start(openMenu: (tab: string, gate: number?) -> (), menuIsOpen
 	bannerText = Components.label(body, "", UDim2.new(1, -108, 1, -8), UDim2.fromOffset(8, 4), 15)
 	Components.button(body, {
 		name = "LeaveGate",
-		text = "Cancel",
+		text = "Cancel" .. key("X"),
 		color = "red",
 		size = UDim2.fromOffset(88, 44),
 		position = UDim2.new(1, -96, 0, 8),
-		onClick = function()
-			Net.event("LeaveGate"):FireServer()
-		end,
+		onClick = leaveGate,
 	})
 
 	local card, cardRoot = Components.panel(root, UDim2.fromOffset(220, 92), UDim2.new(1, -8, 0.5, 0), Vector2.new(1, 0.5))
@@ -167,6 +168,8 @@ function LobbyHud.start(openMenu: (tab: string, gate: number?) -> (), menuIsOpen
 		local code = input.KeyCode
 		if code == Enum.KeyCode.M or code == Enum.KeyCode.DPadUp then
 			toggleMenu()
+		elseif code == Enum.KeyCode.X and Depot.waiting() then
+			leaveGate()
 		elseif os.clock() < inviteUntil and (code == Enum.KeyCode.Y or code == Enum.KeyCode.N) then
 			answer(code == Enum.KeyCode.Y)
 		end

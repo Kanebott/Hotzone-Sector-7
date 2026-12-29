@@ -250,7 +250,7 @@ Check.that(text("LOUD"), "the meter shows a loud noise")
 Check.that(text("They heard you!"), "and warns of the rush")
 
 -- First person: sprinting, ducking, aiming ------------------------------------------------------------------
-local State = run(World.game:GetService("StarterPlayer").StarterPlayerScripts.Client.Controllers.State)
+local State = clientState
 camera = World.workspace.CurrentCamera
 local ours = Runs.get(player)
 local body, legs = ours.root, ours.humanoid

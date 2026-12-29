@@ -103,7 +103,7 @@ local function standIn(id: string): { Placed }
 		part.Color = piece.color
 		prepare(part)
 		local turn = if piece.round then CFrame.Angles(0, math.pi / 2, 0) else CFrame.Angles(math.rad(piece.tilt or 0), 0, 0)
-		table.insert(list, { part = part, at = lift * CFrame.new(piece.at) * turn, group = "Body" })
+		table.insert(list, { part = part :: BasePart, at = lift * CFrame.new(piece.at) * turn, group = "Body" })
 	end
 	return list
 end

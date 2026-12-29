@@ -119,14 +119,24 @@ Check.near(walking[1].range, Noise.Walk * 3.57 * 1.25, 0.1, "steps carry as far 
 World.played = {}
 wait(3)
 Check.equal(#heard("Exhale"), 0, "a rested player is not heard breathing")
-State.set("stamina", 0)
-State.set("exhausted", true)
+-- Sprinting until nothing is left, then a rest.
+local Movement = client(scripts.Controllers.Movement)
+local ahead = World.workspace.CurrentCamera.CFrame.LookVector * V3.new(1, 0, 1)
+current.humanoid.MoveDirection, root.AssemblyLinearVelocity = ahead.Unit, ahead.Unit * 20
+Movement.sprint(true)
+wait(8.5)
+Check.equal(State.exhausted, true, "sprinting for 8.5 s empties the bar")
+Movement.sprint(false)
+current.humanoid.MoveDirection, root.AssemblyLinearVelocity = V3.zero, V3.zero
+World.played = {}
 wait(5)
 local tired = #heard("Exhale")
 Check.that(tired >= 3 and tired <= 6, `breaths out in 5 s when exhausted: {tired}`)
 Check.that(math.abs(#heard("Inhale") - tired) <= 1, "in and out take turns")
-State.set("stamina", 1)
-State.set("exhausted", false)
+wait(10)
+World.played = {}
+wait(3)
+Check.equal(#heard("Exhale"), 0, "after a rest the breathing stops")
 
 -- Doors
 local noises = {}

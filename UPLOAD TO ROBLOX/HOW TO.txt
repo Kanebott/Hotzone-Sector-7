@@ -18,7 +18,7 @@ A, B and E) MODELS
    For the four monsters also check: "Rig Type" is Custom (not R15 and not No Rig) and "Scale Unit" is Stud.
 4. Press Import and wait. HZ_28 and HZ_29 appear as many grey pieces in a grid. That is right, they are put together later.
    HZ_Weapons appears as 29 grey pieces. A monster appears as one model. Its colours are inside the file, there are no extra pictures.
-   If it appears grey, say so in the chat instead of saving it.
+   If a monster appears grey, say so in the chat instead of saving it.
 5. In the Explorer, right-click the new model, choose Save to File, and save it in the folder "Saved back" under the same name
    (HZ_28.rbxm, HZ_29.rbxm, HZ_Weapons.rbxm, HZM_BlindOne.rbxm and so on).
 6. Do the same with the other files, then delete the models from your place again.
