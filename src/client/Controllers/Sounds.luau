@@ -176,7 +176,8 @@ end
 
 local function heldWeapon(): Weapons.Weapon?
 	local run = State.run
-	for _, stack in if run then run.items else {} do
+	local items: { Types.Stack } = if run then run.items else {}
+	for _, stack in items do
 		if run and stack.uid == run.weapon then
 			return Weapons.Types[stack.id]
 		end
@@ -268,21 +269,22 @@ local function mutantState(mutant: Mutant, before: string)
 	if not voices[mutant.id] or voices[mutant.id].mutant ~= mutant then
 		voices[mutant.id] = { mutant = mutant, health = mutant.health, nextIdle = os.clock() + random:NextNumber(1, 6), nextHurt = 0 }
 	end
-	if before == "" and mutant.state ~= "Howl" and mutant.state ~= "Emerge" then
+	local state: string = mutant.state
+	if before == "" and not table.find({ "Howl", "Emerge" }, state) then
 		return -- just came into view
 	end
-	local ability = voice.abilities and voice.abilities[mutant.state]
+	local ability = voice.abilities and voice.abilities[state]
 	if ability then
-		Sfx.play(ability, { at = at, metres = if mutant.state == "Tired" then IDLE_METRES else FIGHT_METRES })
-	elseif mutant.state == "Attack" then
+		Sfx.play(ability, { at = at, metres = if state == "Tired" then IDLE_METRES else FIGHT_METRES })
+	elseif state == "Attack" then
 		Sfx.play(voice.attack, { at = at, metres = FIGHT_METRES })
-	elseif mutant.state == "Howl" then
+	elseif state == "Howl" then
 		Sfx.play("PackHowl", { at = at, metres = HOWL_METRES })
-	elseif mutant.state == "Emerge" then
+	elseif state == "Emerge" then
 		Sfx.play("BurrowRumble", { at = at, metres = FIGHT_METRES })
-	elseif mutant.state == "Dead" then
+	elseif state == "Dead" then
 		Sfx.play("MonsterDeath", { at = at, metres = FIGHT_METRES })
-	elseif mutant.state == "Run" and before ~= "Attack" and voice.alert then
+	elseif state == "Run" and before ~= "Attack" and voice.alert then
 		Sfx.play(voice.alert, { at = at, metres = FIGHT_METRES })
 	end
 end

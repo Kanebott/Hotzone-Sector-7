@@ -42,7 +42,7 @@ function Floors.add(name: string, cframe: CFrame, size: Vector3)
 		return
 	end
 	local floor: Floor =
-		{ cframe = cframe, x = size.X / 2, z = size.Z / 2, thick = size.Y / 2, surface = surface, detail = DETAIL[picture] == true }
+		{ cframe = cframe, x = size.X / 2, z = size.Z / 2, thick = size.Y / 2, surface = surface :: Surface, detail = DETAIL[picture] == true }
 	local right, look = cframe.RightVector, cframe.LookVector
 	local reachX = math.abs(right.X) * floor.x + math.abs(look.X) * floor.z
 	local reachZ = math.abs(right.Z) * floor.x + math.abs(look.Z) * floor.z
@@ -58,7 +58,8 @@ end
 -- The smallest floor under the feet: a rug before the parquet it lies on.
 function Floors.at(feet: Vector3): Surface?
 	local best: Floor?
-	for _, floor in cells[key(feet.X, feet.Z)] or {} do
+	local near: { Floor } = cells[key(feet.X, feet.Z)] or {}
+	for _, floor in near do
 		local at = floor.cframe:PointToObjectSpace(feet)
 		if math.abs(at.X) <= floor.x and math.abs(at.Z) <= floor.z and math.abs(at.Y) <= floor.thick + STEP then
 			if

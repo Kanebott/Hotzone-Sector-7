@@ -76,8 +76,9 @@ local function use(player: Player, door: Door)
 end
 
 function DoorService.setup(markers: BlockLoader.Markers)
-	for _, model in markers.Doors or {} do
-		local leaf = model:IsA("Model") and model.PrimaryPart
+	local models: { Instance } = markers.Doors or {}
+	for _, model in models do
+		local leaf = if model:IsA("Model") then model.PrimaryPart else nil
 		if not leaf then
 			continue
 		end
@@ -119,7 +120,8 @@ end
 
 -- The closed door that stands in the way at this point, if any.
 function DoorService.closedAt(position: Vector3): Door?
-	for _, door in cells[(position.X // CELL) * 4096 + position.Z // CELL] or {} do
+	local near: { Door } = cells[(position.X // CELL) * 4096 + position.Z // CELL] or {}
+	for _, door in near do
 		if not door.open and not door.moving and Box.distance(door.shut, door.leaf.Size, position) <= Doors.BurstReach then
 			return door
 		end

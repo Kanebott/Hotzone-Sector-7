@@ -9,7 +9,7 @@ local Config = require(ReplicatedStorage.Shared.Config.Sfx)
 local Regions = require(ReplicatedStorage.Shared.Config.SfxRegions)
 
 export type Options = {
-	at: (Instance | Vector3)?, -- a part, an attachment or a point; nil = inside the listener's head
+	at: any, -- Instance | Vector3 | nil: a part, an attachment or a point; nil = inside the listener's head
 	metres: number?, -- how far the action carries, as in Config/Noise: sets volume and range
 	volume: number?, -- on top of that
 	pitch: number?,
@@ -41,34 +41,38 @@ function Sfx.loudness(metres: number): number
 end
 
 local function home(): Folder
-	local folder = holder
-	if not folder then
-		folder = Instance.new("Folder")
-		folder.Name = "HotzoneSfx"
-		folder.Parent = SoundService
-		holder = folder
+	if holder then
+		return holder
 	end
-	return folder :: Folder
+	local folder = Instance.new("Folder")
+	folder.Name = "HotzoneSfx"
+	folder.Parent = SoundService
+	holder = folder
+	return folder
+end
+
+local function pointHolder(): Part
+	if points then
+		return points
+	end
+	local part = Instance.new("Part")
+	part.Name = "HotzoneSfxPoints"
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanQuery = false
+	part.CanTouch = false
+	part.Transparency = 1
+	part.Size = Vector3.one
+	part.CFrame = CFrame.new()
+	part.Parent = workspace
+	points = part
+	return part
 end
 
 local function pointAt(position: Vector3): Attachment
-	local part = points
-	if not part then
-		part = Instance.new("Part")
-		part.Name = "HotzoneSfxPoints"
-		part.Anchored = true
-		part.CanCollide = false
-		part.CanQuery = false
-		part.CanTouch = false
-		part.Transparency = 1
-		part.Size = Vector3.one
-		part.CFrame = CFrame.new()
-		part.Parent = workspace
-		points = part
-	end
 	local attachment = Instance.new("Attachment")
 	attachment.Position = position -- the part stands at the origin
-	attachment.Parent = part
+	attachment.Parent = pointHolder()
 	return attachment
 end
 

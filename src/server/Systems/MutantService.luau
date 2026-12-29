@@ -200,7 +200,7 @@ local function travel(mutant: Mutant, to: Vector3, speed: number, dt: number): b
 	end
 	-- Paths lead through closed doors: a hunting mutant breaks them open, a strolling one turns back.
 	local way = flat(path[1] - mutant.position)
-	local door = way.Magnitude > 0.1 and mutant.mode ~= "buried" and DoorService.closedAt(mutant.position + way.Unit * 1.5 + Vector3.new(0, 2, 0))
+	local door = if way.Magnitude > 0.1 then DoorService.closedAt(mutant.position + way.Unit * 1.5 + Vector3.new(0, 2, 0)) else nil
 	if door then
 		if speed > mutant.config.walk then
 			DoorService.burst(door)
