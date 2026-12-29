@@ -4,14 +4,14 @@
 export type Pictures = { top: number, under: number }
 
 local Blocks: { [string]: Pictures } = {
-	ResidentialNorth = { top = 0, under = 0 },
-	Hospital = { top = 0, under = 0 },
-	Factory = { top = 0, under = 0 },
-	School = { top = 0, under = 0 },
-	Station = { top = 0, under = 0 },
-	Market = { top = 0, under = 0 },
-	Military = { top = 0, under = 0 },
-	Sewers = { top = 0, under = 0 },
+	ResidentialNorth = { top = 75837723832802, under = 85854183041732 },
+	Hospital = { top = 89727645047299, under = 130103689440727 },
+	Factory = { top = 132640253640390, under = 76567153927781 },
+	School = { top = 129158149164804, under = 114861143431570 },
+	Station = { top = 88299493930348, under = 135305014972509 },
+	Market = { top = 71061895231324, under = 109196077825013 },
+	Military = { top = 100295543408307, under = 129384267524036 },
+	Sewers = { top = 136621320787370, under = 88499189977167 },
 }
 
 return table.freeze({
