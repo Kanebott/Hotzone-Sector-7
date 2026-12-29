@@ -3,9 +3,11 @@
 -- everybody sees, the client into its first person view. Until the modelled weapons are uploaded there are simple stand-ins:
 -- each piece has a size, an offset from the grip, a colour and optionally a cylinder along Z.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Attachments = require("../Config/Attachments")
+local AttachmentRigs = require("../Config/AttachmentRigs")
 local Rigs = require("../Config/WeaponRigs")
 
--- `group`: "Bolt" and "Magazine" move, "Body" does not.
+-- `group`: "Bolt" and "Magazine" move, "Body" does not. "Optic" is an attachment that the player looks through.
 export type Placed = { part: BasePart, at: CFrame, group: string }
 
 local METAL = Color3.fromRGB(58, 60, 62)
@@ -13,6 +15,7 @@ local DARK = Color3.fromRGB(34, 35, 37)
 local WOOD = Color3.fromRGB(104, 66, 38)
 local PAINT = Color3.fromRGB(140, 44, 34)
 
+type Mods = { [string]: string }
 type Piece = { size: Vector3, at: Vector3, color: Color3, wood: boolean?, round: boolean?, tilt: number? }
 local v = Vector3.new
 
@@ -108,9 +111,107 @@ local function standIn(id: string): { Placed }
 	return list
 end
 
-function WeaponParts.build(id: string): { Placed }
+local function base(id: string): { Placed }
 	local list = modelled(id)
 	return if #list > 0 then list else standIn(id)
+end
+
+-- The place of an attachment on a gun, and its size there.
+function WeaponParts.mount(gun: string, part: string): (CFrame?, number)
+	local mounts = AttachmentRigs.Mounts[gun]
+	local mount = mounts and (mounts[part] or mounts[Attachments.Types[part].slot])
+	if not mount then
+		return nil, 1
+	end
+	return CFrame.new(mount.at) * CFrame.Angles(0, 0, math.rad(mount.roll or 0)), mount.scale or 1
+end
+
+-- One point of an attachment on a gun: "eye", "tip" or "beam". Nil if none of the parts has it.
+function WeaponParts.point(gun: string, mods: Mods?, kind: string): Vector3?
+	for _, part in (mods or {}) :: Mods do
+		local points = AttachmentRigs.Points[part] :: any
+		local point: Vector3? = if points then points[kind] else nil
+		if point then
+			local at, scale = WeaponParts.mount(gun, part)
+			if at then
+				return at * (point * scale)
+			end
+		end
+	end
+	return nil
+end
+
+-- Where shots come out, with whatever is on the barrel.
+function WeaponParts.muzzle(gun: string, mods: Mods?): Vector3
+	return WeaponParts.point(gun, mods, "tip") or Rigs[gun].muzzle
+end
+
+-- One attachment by itself, round its own origin.
+function WeaponParts.attachment(id: string): Placed
+	local folder = ReplicatedStorage:FindFirstChild("Attachments")
+	local model = folder and folder:FindFirstChild(id)
+	if model and model:IsA("BasePart") then
+		local part = model:Clone()
+		prepare(part)
+		return { part = part, at = model.CFrame, group = "Body" }
+	end
+	local look = AttachmentRigs.StandIns[id]
+	local part = Instance.new("Part")
+	part.Name = id
+	part.Size = if look.round then Vector3.new(look.size.Z, look.size.Y, look.size.Y) else look.size
+	part.Shape = if look.round then Enum.PartType.Cylinder else Enum.PartType.Block
+	part.Material = Enum.Material.Metal
+	part.Color = look.color
+	prepare(part)
+	local turn = if look.round then CFrame.Angles(0, math.pi / 2, 0) else CFrame.identity
+	return { part = part :: BasePart, at = CFrame.new(look.at) * turn, group = "Body" }
+end
+
+function WeaponParts.build(id: string, mods: Mods?): { Placed }
+	local list = base(id)
+	for slot, name in (mods or {}) :: Mods do
+		local at, scale = WeaponParts.mount(id, name)
+		local longer = AttachmentRigs.Longer[id]
+		if slot == "Magazine" and longer then
+			for _, placed in table.clone(list) do
+				if placed.group == "Magazine" then
+					table.insert(list, { part = placed.part:Clone(), at = placed.at + longer, group = "Magazine" })
+				end
+			end
+		elseif at then
+			if slot == "Magazine" then
+				for index = #list, 1, -1 do
+					if list[index].group == "Magazine" then
+						list[index].part:Destroy()
+						table.remove(list, index)
+					end
+				end
+			end
+			local placed = WeaponParts.attachment(name)
+			placed.part.Size *= scale
+			placed.at = at * CFrame.new(placed.at.Position * scale) * placed.at.Rotation
+			placed.group = if slot == "Magazine" or slot == "Optic" then slot else "Body"
+			table.insert(list, placed)
+		end
+	end
+	return list
+end
+
+-- The beam of a flashlight; `at` looks along it, in the world.
+function WeaponParts.light(parent: BasePart, at: CFrame): SpotLight
+	local attachment = Instance.new("Attachment")
+	attachment.Name = "Beam"
+	attachment.Parent = parent
+	attachment.WorldCFrame = at
+	local light = Instance.new("SpotLight")
+	light.Face = Enum.NormalId.Front
+	light.Angle = 48
+	light.Range = 60
+	light.Brightness = 3
+	light.Color = Color3.fromRGB(255, 244, 222)
+	light.Shadows = true
+	light.Parent = attachment
+	return light
 end
 
 -- A gloved hand: "Pistol", "Stock" and "Fist" are right hands, "Support" and "Cup" left ones. Nil until they are uploaded.

@@ -1,5 +1,5 @@
 -- Runs the real client scripts together with the server and plays one run by pressing the real buttons.
--- With PREVIEW_DIR set, it also writes each screen as HTML (see render.luau).
+-- With PREVIEW_DIR set, it also writes each screen as HTML (see render.luau); PREVIEW_SIZE=1672x941 changes the screen.
 local fs = require("@lune/fs")
 local process = require("@lune/process")
 local roblox = require("@lune/roblox")
@@ -10,6 +10,10 @@ local render = require("./render")
 local V3, CF = roblox.Vector3, roblox.CFrame
 World.mount(process.args[1])
 World.flat = true
+if process.env.PREVIEW_SIZE then
+	local wide, high = process.env.PREVIEW_SIZE:match("(%d+)x(%d+)")
+	World.viewport = roblox.Vector2.new(tonumber(wide), tonumber(high))
+end
 local run = World.startServer()
 local server = World.game:GetService("ServerScriptService").Server
 local Runs = run(server.Systems.Runs)
@@ -111,14 +115,119 @@ press("StartRun")
 Check.that(text("^DEPLOY$") and not text("one map at a time"), "and its button leads to the open one")
 run(server.Systems.MatchService).want(nil)
 wait(1)
-press("Stash")
+press("PackBackpack")
+preview("2-backpack")
+Check.that(not find("StartRun") and find("TabINVENTORY"), "the backpack opens over the depot menu")
+press("OpenStash")
 preview("2-stash")
+local pistol = data.inventory.weapons[1].uid
+press(`Item{pistol}`)
+press("Pack")
+Check.that(table.find(data.loadout, pistol), "the stash packs into the backpack")
+press(`Item{pistol}`)
+preview("2-stash-packed")
+press("Pack")
+Check.that(not table.find(data.loadout, pistol), "and takes it out again")
+for _, stack in { data.inventory.weapons[1], data.inventory.armor[1], data.inventory.armor[2] } do
+	press(`Item{stack.uid}`)
+	press("Pack")
+end
+press("OpenBackpack")
+press(`Item{pistol}`)
+preview("2-backpack-packed")
+Check.that(find("PutBack"), "what is packed can be put back")
+press("TabQUESTS")
+preview("2-quests")
+press("TabSETTINGS")
+preview("2-settings")
+press("autoSort")
+press("AUDIO")
+press("volumeLess")
+preview("2-settings-audio")
+press("Reset")
+press("CloseMenu")
+Check.that(not find("TabSETTINGS"), "the menu closes")
+press("OpenDeploy")
+preview("1-deploy-packed")
 press("Trader")
 preview("3-trader")
 press("Buy1")
 Check.that(data.currencies.rubles < 1840, "the Buy button buys")
+Check.that(not find("ItemSuppressor") and not text("Suppressor"), "weapon parts are not sold at the trader")
 press("Squad")
 preview("3-squad")
+-- The weapon workbench: pack a gun, walk up, buy a part, fit it, craft another
+DataService.store(data, { { uid = 0, id = "AssaultRifle", n = 1, dur = 90 }, { uid = 0, id = "ScrapMetal", n = 6 }, { uid = 0, id = "Toolset", n = 1 } })
+data.currencies.rubles = 2000
+local packedBefore = data.loadout
+data.loadout = {}
+DataService.sync(player)
+local prompts = World.game:GetService("ProximityPromptService")
+local function useBench()
+	local marker = World.workspace.Lobby.Markers.Arsenal:GetChildren()[1]
+	prompts.PromptTriggered.fire(marker:FindFirstChildOfClass("ProximityPrompt"), player)
+	wait(0.3)
+end
+press("CloseMenu")
+useBench()
+Check.that(text("NO GUNS IN YOUR BACKPACK"), "without a gun in the backpack the bench says what to do")
+preview("bench-0-empty")
+press("OpenStash")
+Check.that(find("OpenBackpack") and not text("WEAPON WORKBENCH"), "and leads to the stash")
+local ownRifle
+for _, stack in DataService.stash(data) do
+	if stack.id == "AssaultRifle" then
+		ownRifle = stack.uid
+	end
+end
+press(`Item{ownRifle}`)
+press("Pack")
+press("CloseMenu")
+useBench()
+Check.that(text("1 GUN IN YOUR BACKPACK"), "the packed gun shows")
+Check.that(World.workspace:FindFirstChild("HotzoneBenchGun"), "and lies in the stand")
+preview("bench-1-gun")
+press("SlotMUZZLE")
+Check.that(text("MUZZLE PARTS THAT FIT"), "a slot lists what fits")
+press("TileSuppressor")
+Check.that(text("80 M  >  35 M"), "with what it changes")
+preview("bench-2-buy")
+press("MainAction")
+Check.equal(data.currencies.rubles, 1620, "the part is bought")
+press("MainAction")
+local function mods()
+	for _, stack in DataService.stash(data) do
+		if stack.uid == ownRifle then
+			return stack.mods or {}
+		end
+	end
+	return {}
+end
+Check.equal(mods().Muzzle, "Suppressor", "and fitted")
+preview("bench-3-fitted")
+press("MainAction")
+Check.equal(mods().Muzzle, nil, "and taken off again")
+press("MainAction")
+press("SlotOPTIC")
+press("RemoveAll")
+Check.equal(mods().Muzzle, nil, "or everything at once")
+press("TabCraft")
+Check.that(text("NEEDS BLUEPRINT"), "locked parts say why")
+press("TileOilCan")
+press("MainAction")
+Check.equal(#data.crafting, 1, "crafting starts")
+preview("bench-4-craft")
+data.crafting[1].doneAt = 0
+DataService.sync(player)
+wait(1)
+press("ClaimAll")
+Check.equal(#data.crafting, 0, "and the finished part is claimed")
+press("CloseWorkbench")
+Check.that(not World.workspace:FindFirstChild("HotzoneBenchGun") and find("OpenDeploy"), "back in the hub")
+data.loadout = packedBefore
+DataService.sync(player)
+press("OpenDeploy")
+
 press("Deploy")
 press("StartRun")
 Check.that(not find("StartRun") and text("leaves in"), "the menu closes and the countdown shows")
@@ -167,7 +276,9 @@ local before = #current.items
 press("Take all")
 Check.that(#current.items ~= before or current.viewing, "Take all takes loot")
 press("🎒\nBag")
-Check.that(text("Drop"), "the bag opens")
+Check.that(find("TabINVENTORY"), "the bag opens")
+press(`Item{current.items[1].uid}`)
+Check.that(find("Drop"), "and an item can be dropped")
 preview("7-bag")
 press("🎒\nBag")
 

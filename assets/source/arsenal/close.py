@@ -50,30 +50,30 @@ def made(k, M=Matrix()):
     return group(k.name, list(k.finish().values()), M)
 
 
+def mount(name, m):
+    q = parts.MOUNT[name].get(m) or parts.MOUNT[name][parts.ALL[m][1]]
+    x, y, z, k, roll = (*q, *(1, 0)[len(q) - 3:])
+    return Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(roll), 4, 'X') @ Matrix.Scale(k, 4)
+
+
 def fitted(name, mods, M):
     """a gun with its attachments"""
-    skip = ('Magazine',) if any(parts.ALL[m][1] == 'Magazine' for m in mods) else ()
-    gun(name, M, skip)
+    longer = [m for m in mods if parts.ALL[m][1] == 'Magazine']
+    own = longer and isinstance(parts.MOUNT[name]['Magazine'], list)
+    gun(name, M, ('Magazine',) if longer and not own else ())
+    if own:
+        gun(name, M @ Matrix.Translation(parts.MOUNT[name]['Magazine']), ('Body', 'Bolt'))
     for m in mods:
-        f, slot, _ = parts.ALL[m]
-        made(f(), M @ Matrix.Translation(parts.MOUNT[name].get(m) or parts.MOUNT[name][slot]))
+        if m not in longer or not own:
+            made(parts.ALL[m][0](), M @ mount(name, m))
 
 
 def rack(M):
     """the guns and tools on the punched wall; M = the bench frame"""
-    G = [(100, 545, 'Carbine'), (-790, 600, 'MachinePistol'), (130, 960, 'Shotgun'), (-1000, 1000, 'LightMachineGun'), (100, 1270, 'BoltRifle'), (-1000, 1330, 'AssaultRifle'), (100, 1560, 'DoubleBarrel'), (-1000, 1600, 'Carbine'),
-         (-1750, 640, 'Revolver'), (-2250, 640, 'ServicePistol'), (1250, 1330, 'BoltRifle'), (1250, 1600, 'AssaultRifle')]
-    for s, L in ((-2250, ('Shotgun', 'BoltRifle', 'DoubleBarrel')), (2450, ('AssaultRifle', 'Carbine', 'LightMachineGun', 'Shotgun')), (-3400, ('BoltRifle', 'Shotgun', 'Carbine'))):
-        G += [(s, 1000 + 290 * i, n) for i, n in enumerate(L)]
-    for x, z, n in G:
-        W = M @ Matrix.Translation((x, 1010, z)) @ FLIP
-        gun(n, W)
-    k = kit.Kit('Hooks')
-    for x, z, n in G:
-        for q in ((-120, 60) if n in ('Revolver', 'ServicePistol') else (-330, 110)):
-            k.wire([(x + q, 1048, z + 2), (x + q, 985, z + 2), (x + q, 978, z + 14)], 4, 'red', n=8)
-    made(k, M)
-    made(bench.tools(), M @ Matrix.Translation((760, 1040, 1000)))
+    for x, z, n in bench.RACK:
+        gun(n, M @ Matrix.Translation((x, 1010, z)) @ FLIP)
+    made(bench.hooks(), M)
+    made(bench.tools(), M @ Matrix.Translation(bench.TOOLS))
 
 
 def area(at, to, size, power, col):
@@ -126,6 +126,6 @@ if __name__ == '__main__':
     a = sys.argv[1:] + [''] * 6
     scene_(a[1], [m for m in a[2].split(',') if m])
     cpu(int(a[5] or 24))
-    cam((-60, -960, 660), (-60, 420, 262), 32, (int(a[3] or 836), int(a[4] or 470)), ex=.3, shift=-.20)
+    cam((-454, -982, 607), (-454, 390, 201), 31.2, (int(a[3] or 836), int(a[4] or 470)), ex=.3)      # EYE and TARGET of UI/Workbench.luau
     bpy.context.scene.render.filepath = os.path.abspath(a[0])
     bpy.ops.render.render(write_still=True)

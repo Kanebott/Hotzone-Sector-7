@@ -1,0 +1,120 @@
+-- The weapon workbench against the real server scripts: packing, fitting, buying, crafting, and taking the gun into a run.
+local process = require("@lune/process")
+local roblox = require("@lune/roblox")
+local Check = require("./check")
+local World = require("./world")
+
+World.mount(process.args[1])
+World.flat = true
+local run = World.startServer()
+local server = World.game:GetService("ServerScriptService").Server
+local Shared = World.game:GetService("ReplicatedStorage").Shared
+local DataService = run(server.Services.DataService)
+local Runs = run(server.Systems.Runs)
+local RunEnd = run(server.Systems.RunEnd)
+local LootService = run(server.Systems.LootService)
+run(server.Systems.MutantService).step = function() end
+local Attachments = run(Shared.Logic.Attachments)
+World.advance(1)
+
+local request = World.request
+local player = World.join()
+World.enter(player)
+World.advance(1.5)
+request(player, "ClientReady")
+local data = DataService.get(player)
+data.progression.level = 6
+data.currencies.rubles = 1000
+DataService.store(data, {
+	{ uid = 0, id = "AssaultRifle", n = 1, dur = 90 },
+	{ uid = 0, id = "ServicePistol", n = 1, dur = 90 },
+	{ uid = 0, id = "Knife", n = 1, dur = 90 },
+	{ uid = 0, id = "Ammo", n = 60 },
+	{ uid = 0, id = "ScrapMetal", n = 10 },
+	{ uid = 0, id = "Toolset", n = 1 },
+})
+local function stack(id)
+	for _, found in DataService.stash(data) do
+		if found.id == id then
+			return found
+		end
+	end
+	return nil
+end
+local function ask(...)
+	World.advance(1)
+	return request(player, ...)
+end
+local function refused(code, text, ...)
+	local ok, got = ask(...)
+	Check.that(not ok and got == code, `{text}: expected {code}, got {ok} {got}`)
+end
+local rifle = stack("AssaultRifle").uid
+
+-- Packing
+refused("NotOwned", "only own things can be packed", "SetLoadout", 9999, true)
+Check.that(ask("SetLoadout", rifle, true), "the rifle goes into the backpack")
+Check.that(ask("SetLoadout", stack("ServicePistol").uid, true), "the pistol too")
+refused("TooMany", "but no third weapon", "SetLoadout", stack("Knife").uid, true)
+Check.equal(#player.received.ProfileSync.loadout, 2, "the client hears about it")
+
+-- Buying and fitting
+Check.that(ask("BuyItem", "Suppressor", 1), "a suppressor is bought")
+Check.equal(data.currencies.rubles, 620, "for 380 rubles")
+Check.that(ask("BuyItem", "OilCan", 1), "and an oil can")
+Check.that(ask("SetLoadout", rifle, false), "back into the stash")
+refused("NotPacked", "the bench only takes packed guns", "FitPart", rifle, stack("OilCan").uid)
+ask("SetLoadout", rifle, true)
+Check.that(ask("FitPart", rifle, stack("OilCan").uid), "the oil can goes on")
+Check.that(not stack("OilCan"), "and is not in the stash any more")
+Check.that(ask("FitPart", rifle, stack("Suppressor").uid), "the suppressor takes its place")
+Check.that(stack("OilCan") and not stack("Suppressor"), "nothing is lost or doubled")
+refused("DoesNotFit", "scrap is no part", "FitPart", rifle, stack("ScrapMetal").uid)
+refused("NotNeeded", "nothing to remove from the stock", "RemovePart", rifle, "Stock")
+
+-- A full stash never swallows a part
+local tabs = data.progression.stashTabs
+data.progression.stashTabs = 0
+refused("StashFull", "no room for the part", "RemovePart", rifle, "All")
+data.progression.stashTabs = tabs
+Check.equal(stack("AssaultRifle").mods.Muzzle, "Suppressor", "so it stays on the gun")
+
+-- Crafting
+refused("NoBlueprint", "a scope needs its blueprint", "CraftPart", "Scope")
+Check.that(ask("CraftPart", "OilCan") and ask("CraftPart", "Wrap"), "two parts go into the queue")
+Check.equal(stack("ScrapMetal").n, 5, "the scrap is used")
+Check.that(stack("Toolset"), "the tools are not")
+Check.that(data.crafting[2].doneAt - data.crafting[1].doneAt == 90, "one after the other")
+refused("NotReady", "not finished yet", "ClaimParts")
+data.crafting[1].doneAt = 0
+local cans = stack("OilCan").n
+Check.that(ask("ClaimParts"), "the finished one can be taken")
+Check.equal(stack("OilCan").n, cans + 1, "and is in the stash")
+Check.equal(#data.crafting, 1, "the other one goes on")
+ask("CraftPart", "OilCan")
+ask("CraftPart", "StockPad")
+refused("NoMaterials", "no scrap left", "CraftPart", "OilCan")
+
+-- The gun in a run
+Check.that(ask("JoinGate", 1, { rookie = true, items = { { uid = rifle, n = 1 }, { uid = stack("Ammo").uid, n = 60 } } }), "waiting at the gate")
+World.advance(18)
+local current = Runs.get(player)
+Check.that(current, "the run starts")
+Check.equal(#data.loadout, 1, "what was taken along is not packed any more")
+local held = Runs.held(current)
+Check.that(held and held.id == "AssaultRifle" and held.mods.Muzzle == "Suppressor", "the gun has its suppressor")
+Check.equal(Attachments.weapon(held).noise, 35, "and is quiet")
+refused("InRun", "no workbench in the block", "FitPart", held.uid, 1)
+ask("Attack", current.root.Position + roblox.Vector3.new(0, 0, -50))
+World.advance(0.1)
+Check.equal(player.received.ShotFx.noise, 35, "everybody hears a quiet shot")
+LootService.spawn("Bag", current.root.Position, { held })
+RunEnd.finish(current, "Extracted")
+World.advance(1)
+Check.equal(stack("AssaultRifle").mods.Muzzle, "Suppressor", "it comes home with the gun")
+Check.equal(select(2, ask("InviteSquad", 1)) ~= nil, true, "the server still answers")
+
+for _, err in World.errors do
+	Check.that(false, err)
+end
+Check.finish("arsenal")

@@ -40,6 +40,11 @@ local ERRORS: { [string]: string } = {
 	CrateEmpty = "The crate is empty. Come back tomorrow",
 	HasSquad = "This player already has a squad",
 	SquadFull = "The squad is full",
+	DoesNotFit = "That part does not fit this gun",
+	NotPacked = "Put the gun in your backpack first",
+	NoBlueprint = "You need the blueprint first",
+	QueueFull = "The crafting queue is full",
+	NoMaterials = "You are missing materials",
 	InviteGone = "This invitation is no longer valid",
 }
 
@@ -87,6 +92,7 @@ function Components.key(name: string): string
 end
 
 local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui") :: PlayerGui
+Components.playerGui = playerGui
 
 -- A ScreenGui with a root frame that is scaled up on large screens. 667x375 is scale 1.
 function Components.screen(name: string, order: number, insets: Enum.ScreenInsets?): (Frame, ScreenGui)
@@ -119,7 +125,9 @@ end
 
 function Components.corner(object: GuiObject, radius: number?)
 	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, radius or 10)
+	-- Flat military look: corners stay nearly square. Big radii are kept for round things.
+	local round = radius or 10
+	corner.CornerRadius = UDim.new(0, if round > 16 then round else math.min(round, 2))
 	corner.Parent = object
 end
 

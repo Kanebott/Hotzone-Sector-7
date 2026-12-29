@@ -1,7 +1,7 @@
 --!strict
--- Every item in the game. `price` = the trader sells it; `value` = what selling it pays.
+-- Every item in the game. `price` = the trader (or the workbench) sells it; `value` = what selling it pays.
 export type Category =
-	"weapon" | "armor" | "mask" | "backpack" | "ammo" | "medicine" | "radaway" | "filter" | "tool" | "valuable" | "blueprint" | "artifact"
+	"weapon" | "armor" | "mask" | "backpack" | "ammo" | "medicine" | "radaway" | "filter" | "tool" | "valuable" | "blueprint" | "artifact" | "attachment"
 export type Rarity = "Common" | "Uncommon" | "Rare" | "Legendary"
 export type Use = {
 	seconds: number,
@@ -76,6 +76,26 @@ local Items: { [string]: Item } = {
 
 	BlueprintRadAway = { name = "Blueprint: Rad-Away", category = "blueprint", rarity = "Rare", weight = 0.1, value = 250, stack = 1, unlocks = "RadAway" },
 	BlueprintRepairKit = { name = "Blueprint: Repair Kit", category = "blueprint", rarity = "Rare", weight = 0.1, value = 250, stack = 1, unlocks = "RepairKit" },
+	BlueprintAngledGrip = { name = "Blueprint: Angled Grip", category = "blueprint", rarity = "Rare", weight = 0.1, value = 250, stack = 1, unlocks = "AngledGrip" },
+	BlueprintLaser = { name = "Blueprint: Laser Pointer", category = "blueprint", rarity = "Rare", weight = 0.1, value = 250, stack = 1, unlocks = "Laser" },
+	BlueprintLongMagazine = { name = "Blueprint: Extended Magazine", category = "blueprint", rarity = "Rare", weight = 0.1, value = 250, stack = 1, unlocks = "LongMagazine" },
+	BlueprintRedDot = { name = "Blueprint: Red Dot Sight", category = "blueprint", rarity = "Rare", weight = 0.1, value = 250, stack = 1, unlocks = "RedDot" },
+	BlueprintSuppressor = { name = "Blueprint: Suppressor", category = "blueprint", rarity = "Rare", weight = 0.1, value = 250, stack = 1, unlocks = "Suppressor" },
+	BlueprintScope = { name = "Blueprint: Marksman Scope 4x", category = "blueprint", rarity = "Rare", weight = 0.1, value = 250, stack = 1, unlocks = "Scope" },
+
+	-- attachments (what they do and how they are made is in Attachments); sold at the workbench only
+	OilCan = { name = "Oil-Can Suppressor", category = "attachment", rarity = "Common", weight = 0.8, value = 24, price = 60, stack = 5 },
+	StockPad = { name = "Recoil Pad", category = "attachment", rarity = "Common", weight = 0.3, value = 20, price = 50, stack = 5 },
+	Wrap = { name = "Cord and Tape Wrap", category = "attachment", rarity = "Common", weight = 0.2, value = 18, price = 45, stack = 5 },
+	Flashlight = { name = "Flashlight", category = "attachment", rarity = "Uncommon", weight = 0.2, value = 50, price = 120, stack = 5 },
+	Brake = { name = "Muzzle Brake", category = "attachment", rarity = "Uncommon", weight = 0.2, value = 60, price = 150, stack = 5 },
+	VerticalGrip = { name = "Vertical Grip", category = "attachment", rarity = "Uncommon", weight = 0.2, value = 65, price = 160, stack = 5 },
+	AngledGrip = { name = "Angled Grip", category = "attachment", rarity = "Uncommon", weight = 0.2, value = 75, price = 190, stack = 5 },
+	Laser = { name = "Laser Pointer", category = "attachment", rarity = "Rare", weight = 0.2, value = 130, price = 320, stack = 5 },
+	LongMagazine = { name = "Extended Magazine", category = "attachment", rarity = "Rare", weight = 0.6, value = 140, price = 340, stack = 5 },
+	RedDot = { name = "Red Dot Sight", category = "attachment", rarity = "Rare", weight = 0.3, value = 145, price = 360, stack = 5 },
+	Suppressor = { name = "Suppressor", category = "attachment", rarity = "Rare", weight = 0.5, value = 155, price = 380, stack = 5 },
+	Scope = { name = "Marksman Scope 4x", category = "attachment", rarity = "Rare", weight = 0.6, value = 190, price = 470, stack = 5 },
 
 	-- artifacts (bonuses switch on with the artifact slots)
 	EmberCore = { name = "Ember Core", category = "artifact", rarity = "Legendary", weight = 2, value = 1400, stack = 1 },

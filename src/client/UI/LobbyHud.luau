@@ -18,7 +18,7 @@ local FADE_SECONDS = 0.8
 local FADE = TweenInfo.new(FADE_SECONDS)
 
 local TAB_KEYS: { [Enum.KeyCode]: string } = {
-	[Enum.KeyCode.I] = "Stash",
+	[Enum.KeyCode.K] = "Stash",
 	[Enum.KeyCode.T] = "Trader",
 	[Enum.KeyCode.P] = "Squad",
 }
@@ -36,6 +36,7 @@ local curtain: Frame
 local curtainGui: ScreenGui
 local curtainText: TextLabel
 local isMenuOpen: () -> boolean
+local isPageOpen: () -> boolean
 local inviteUntil = 0
 local elapsed = 0
 
@@ -47,7 +48,7 @@ end
 
 local function refresh()
 	local profile = State.profile
-	gui.Enabled = State.place == "Lobby" and profile ~= nil and not isMenuOpen()
+	gui.Enabled = State.place == "Lobby" and profile ~= nil and not isMenuOpen() and not isPageOpen()
 	if not gui.Enabled or not profile then
 		return
 	end
@@ -94,8 +95,25 @@ local function key(name: string): string
 	return if UserInputService.KeyboardEnabled then " " .. Components.key(name) else ""
 end
 
-function LobbyHud.start(openMenu: (tab: string, gate: number?) -> (), menuIsOpen: () -> boolean, closeMenu: () -> ())
+function LobbyHud.start(
+	openMenu: (tab: string, gate: number?) -> (),
+	menuIsOpen: () -> boolean,
+	closeMenu: () -> (),
+	openPage: (page: string) -> (),
+	pageIsOpen: () -> boolean,
+	closePage: () -> ()
+)
 	isMenuOpen = menuIsOpen
+	isPageOpen = pageIsOpen
+	-- The backpack and the stash are pages of the full-screen menu.
+	local function show(tab: string)
+		if tab == "Stash" or tab == "Backpack" then
+			closeMenu()
+			openPage(if tab == "Stash" then "stash" else "inventory")
+		else
+			openMenu(tab)
+		end
+	end
 	local function toggleMenu()
 		if menuIsOpen() then
 			closeMenu()
@@ -113,10 +131,10 @@ function LobbyHud.start(openMenu: (tab: string, gate: number?) -> (), menuIsOpen
 	crate = Components.label(root, "", UDim2.fromOffset(240, 20), UDim2.fromOffset(12, 32), 14)
 	crate.TextXAlignment = Enum.TextXAlignment.Left
 
-	local bar = Components.frame(root, UDim2.fromOffset(436, 52), UDim2.new(0.5, 0, 1, -8))
+	local bar = Components.frame(root, UDim2.fromOffset(548, 52), UDim2.new(0.5, 0, 1, -8))
 	bar.AnchorPoint = Vector2.new(0.5, 1)
 	local x = 0
-	local tabs: { { any } } = { { "Deploy", "DEPLOY", 136, "green", "M" }, { "Stash", "Stash", 96, "olive", "I" }, { "Trader", "Trader", 96, "olive", "T" }, { "Squad", "Squad", 96, "olive", "P" } }
+	local tabs: { { any } } = { { "Deploy", "DEPLOY", 136, "green", "M" }, { "Backpack", "Backpack", 108, "olive", "I" }, { "Stash", "Stash", 96, "olive", "K" }, { "Trader", "Trader", 96, "olive", "T" }, { "Squad", "Squad", 96, "olive", "P" } }
 	for _, entry in tabs do
 		local tab, label, width, color = entry[1] :: string, entry[2] :: string, entry[3] :: number, entry[4] :: string
 		Components.button(bar, {
@@ -127,7 +145,11 @@ function LobbyHud.start(openMenu: (tab: string, gate: number?) -> (), menuIsOpen
 			position = UDim2.fromOffset(x, 0),
 			textSize = if tab == "Deploy" then 20 else 15,
 			onClick = function()
-				openMenu(tab, if tab == "Deploy" then Depot.waiting() else nil)
+				if tab == "Deploy" then
+					openMenu(tab, (Depot.waiting()))
+				else
+					show(tab)
+				end
 			end,
 		})
 		x += width + 4
@@ -175,14 +197,21 @@ function LobbyHud.start(openMenu: (tab: string, gate: number?) -> (), menuIsOpen
 	curtainText = Components.label(curtain, "", UDim2.fromScale(1, 1), nil, 24)
 
 	UserInputService.InputBegan:Connect(function(input, processed)
-		if processed or State.place ~= "Lobby" or UserInputService:GetFocusedTextBox() then
+		if (processed and input.KeyCode ~= Enum.KeyCode.Tab) or State.place ~= "Lobby" or UserInputService:GetFocusedTextBox() then
 			return
 		end
 		local code = input.KeyCode
-		if code == Enum.KeyCode.M or code == Enum.KeyCode.DPadUp then
+		if pageIsOpen() then
+			-- The page on top takes the keys; the bag key closes it again.
+			if code == Enum.KeyCode.I or code == Enum.KeyCode.Tab then
+				closePage()
+			end
+		elseif code == Enum.KeyCode.M or code == Enum.KeyCode.DPadUp then
 			toggleMenu()
+		elseif code == Enum.KeyCode.I or code == Enum.KeyCode.Tab or code == Enum.KeyCode.DPadLeft then
+			show("Backpack")
 		elseif TAB_KEYS[code] then
-			openMenu(TAB_KEYS[code])
+			show(TAB_KEYS[code])
 		elseif code == Enum.KeyCode.X and Depot.waiting() then
 			leaveGate()
 		elseif os.clock() < inviteUntil and (code == Enum.KeyCode.Y or code == Enum.KeyCode.N) then

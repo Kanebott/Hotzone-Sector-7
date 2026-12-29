@@ -167,4 +167,62 @@ for id, item in Items do
 	Check.that(item.category ~= "weapon" or Weapons.Types[id], `{id} can fight`)
 end
 
+-- attachments
+local Parts = require("../src/shared/Config/Attachments")
+local Attachments = require("../src/shared/Logic/Attachments")
+Check.equal(#Parts.Order, 12, "twelve attachments")
+for id, part in Parts.Types do
+	local item = Items[id]
+	Check.that(item and item.category == "attachment" and item.price, `{id} is an item that can be bought`)
+	Check.that(table.find(Parts.Slots, part.slot) and table.find(Parts.Order, id), `{id} has a slot and a place in the list`)
+	local material = 0
+	for _, need in part.needs do
+		material += if need.kept then 0 else Items[need.id].value * need.n
+	end
+	Check.that(material > item.value, `{id} cannot be crafted and sold for profit`)
+	local learned = false
+	for _, other in Items do
+		learned = learned or other.unlocks == id
+	end
+	Check.equal(learned, part.blueprint == true, `{id}: blueprint`)
+	local used = false
+	for gun in Parts.Guns do
+		used = used or Attachments.fits(gun, id)
+	end
+	Check.that(used, `{id} fits something`)
+end
+for gun, list in Parts.Guns do
+	Check.that(Items[gun].category == "weapon", `{gun} is a weapon`)
+	for _, id in list do
+		local weapon = Attachments.compute(gun, { [Parts.Types[id].slot] = id })
+		Check.that(weapon.damage > 0 and weapon.noise > 0 and weapon.magazine % 1 == 0, `{gun} works with {id}`)
+	end
+end
+local quiet = Attachments.compute("AssaultRifle", { Muzzle = "Suppressor", Magazine = "LongMagazine" })
+Check.equal(quiet.noise, 35, "a suppressed rifle is heard from 35 m")
+Check.equal(quiet.magazine, 45, "45 rounds in the long magazine")
+local rack: { any } = {}
+Inventory.add(rack, nextUid, "AssaultRifle", 1, 80)
+Inventory.add(rack, nextUid, "Suppressor", 1)
+Inventory.add(rack, nextUid, "OilCan", 2)
+Inventory.add(rack, nextUid, "ScrapMetal", 4)
+local rifle, clean = rack[1], Inventory.copy({ rack[1] })
+Check.that(Attachments.fit(rack, rifle.uid, rack[3].uid, nextUid) and rifle.mods.Muzzle == "OilCan", "a part goes on")
+Check.near(Inventory.weight({ rifle }), 4.8, 1e-6, "and weighs something")
+Check.equal(clean[1].mods, nil, "copies made before stay as they were")
+Check.that(Attachments.fit(rack, rifle.uid, rack[2].uid, nextUid) and rifle.mods.Muzzle == "Suppressor", "another takes its place")
+Check.equal(Attachments.owned(rack, "OilCan"), 2, "and the old one comes back")
+Check.equal(select(2, Attachments.fit(rack, rifle.uid, rack[3].uid, nextUid)), "DoesNotFit", "scrap is not a part")
+local moved = {}
+local out = Inventory.take(rack, rifle.uid, 1)
+Inventory.add(moved, nextUid, out.id, out.n, out.dur, out.bound, out.mods)
+Check.equal(moved[1].mods.Muzzle, "Suppressor", "parts travel with the gun")
+Check.that(Attachments.remove(moved, moved[1].uid, nil, nextUid) and moved[1].mods == nil and #moved == 2, "everything comes off again")
+Check.equal(Attachments.clean("DoubleBarrel", { Muzzle = "Suppressor", Stock = "StockPad", Optic = "Gone" }).Muzzle, nil, "old saves are cleaned")
+Check.that(not Attachments.pay(rack, "OilCan"), "no crafting without the tools")
+Inventory.add(rack, nextUid, "Toolset", 1)
+Check.that(Attachments.pay(rack, "OilCan"), "crafting with everything there")
+Check.that(Attachments.owned(rack, "ScrapMetal") == 1 and Attachments.owned(rack, "Toolset") == 1, "uses the scrap and keeps the tools")
+Check.that(not Guard.args({ "int", "slot" }, 1, "Nose") and Guard.args({ "int", "slot" }, 1, "All"), "slots are checked")
+
 Check.finish("logic")

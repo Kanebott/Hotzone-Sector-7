@@ -6,9 +6,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Game = require(ReplicatedStorage.Shared.Config.Game)
+local Attachments = require(ReplicatedStorage.Shared.Config.Attachments)
 local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
 local Spring = require(ReplicatedStorage.Shared.Logic.Spring)
 local Components = require("../UI/Components")
+local Settings = require("./Settings")
 local State = require("./State")
 
 type Gait = "Walk" | "Sprint" | "Crouch"
@@ -67,6 +69,7 @@ local function kick(weapon: Weapons.Weapon)
 	local strength = math.rad(math.clamp(weapon.damage * (weapon.pellets or 1) / 34, 0.35, 3))
 		* (if State.aim then 0.75 else 1)
 		* (if State.crouch then 0.85 else 1)
+		* (weapon.kick or 1)
 	-- 2.36 / 2.1: how fast to push so that the spring peaks at the wanted angle
 	pitchKick.speed += strength * 2.36 * math.sqrt(pitchKick.stiffness)
 	yawKick.speed += strength * (math.random() - 0.5) * 2.1 * math.sqrt(yawKick.stiffness)
@@ -117,6 +120,9 @@ local function look(dt: number)
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	local root = State.root()
+	if State.bench then
+		return
+	end
 	if not camera or not humanoid or not root or dt <= 0 then
 		return
 	end
@@ -171,9 +177,11 @@ local function look(dt: number)
 		local turn = CFrame.fromEulerAnglesYXZ(newPitch, cleanYaw + offsetYaw, 0)
 		camera.CFrame = turn * CFrame.new(side, 0, 0) * CFrame.Angles(0, 0, math.rad(roll)) + frame.Position + Vector3.new(0, up, 0)
 	end
-	local _, weapon = State.held()
-	local aimed = if weapon and weapon.class == "Pistol" then PISTOL_FOV else AIM_FOV
-	local open = FOV + (SPRINT_FOV - FOV) * motion.sprint
+	local stack, weapon = State.held()
+	local optic = if stack and stack.mods then stack.mods.Optic else nil
+	local zoom = if optic then Attachments.Types[optic].zoom else nil
+	local aimed = if zoom then zoom elseif weapon and weapon.class == "Pistol" then PISTOL_FOV else AIM_FOV
+	local open = Settings.fov + (SPRINT_FOV - FOV) * motion.sprint
 	camera.FieldOfView = open + (aimed - open) * motion.aim
 end
 

@@ -26,6 +26,7 @@ type Sign = { title: TextLabel, maps: TextLabel, status: TextLabel }
 local Depot = {}
 
 local openMenu: (tab: string, gate: number?) -> ()
+local openBench: () -> ()
 local signs: { [number]: Sign } = {}
 local pads: { [number]: BasePart } = {}
 local standing: number?
@@ -370,8 +371,8 @@ function Depot.update(dt: number)
 	end
 end
 
-function Depot.start(open: (tab: string, gate: number?) -> ())
-	openMenu = open
+function Depot.start(open: (tab: string, gate: number?) -> (), bench: () -> ())
+	openMenu, openBench = open, bench
 	local function arrive()
 		settled = os.clock() + SETTLE
 		walkedOff = false
@@ -395,6 +396,8 @@ function Depot.start(open: (tab: string, gate: number?) -> ())
 			openMenu("Trader")
 		elseif what == "Lockers" then
 			openMenu("Stash")
+		elseif what == "Arsenal" then
+			openBench()
 		elseif what == "Medic" then
 			treat()
 		end

@@ -201,3 +201,18 @@ def tools():
         k.wire([(x + s * 5, -50), (x + s * 24, -100), (x + s * 20, -190)], 8, 'red', y=Y), k.side([(x, -52), (x + s * 13, -40, 3), (x + s * 9, 0, 3), (x, 14)], 12, 'park', y=Y, bevel=2)
     k.pin(x, -44, 12, Y - 9, Y + 9, 'steel')
     return k
+
+
+# guns on the punched wall behind the bench: x, z in the bench frame, gun
+RACK = [(100, 545, 'Carbine'), (-790, 600, 'MachinePistol'), (130, 960, 'Shotgun'), (-1000, 1000, 'LightMachineGun'), (100, 1270, 'BoltRifle'), (-1000, 1330, 'AssaultRifle'), (100, 1560, 'DoubleBarrel'), (-1000, 1600, 'Carbine'),
+        (-1750, 640, 'Revolver'), (-2250, 640, 'ServicePistol'), (1250, 1330, 'BoltRifle'), (1250, 1600, 'AssaultRifle'), (-2250, 1150, 'Shotgun'), (2450, 1150, 'Carbine')]
+TOOLS = (760, 1040, 1000)
+
+
+def hooks():
+    """the pegs that hold the guns of RACK"""
+    k = Kit('Hooks')
+    for x, z, n in RACK:
+        for q in ((-120, 60) if n in ('Revolver', 'ServicePistol') else (-330, 110)):
+            k.wire([(x + q, 1048, z + 2), (x + q, 985, z + 2), (x + q, 978, z + 14)], 4, 'red', n=8)
+    return k

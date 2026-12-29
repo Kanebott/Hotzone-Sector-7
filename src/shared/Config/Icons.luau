@@ -1,0 +1,30 @@
+--!strict
+-- Menu pictures. After uploading the three images in "UPLOAD TO ROBLOX/Menu pictures", put their asset ids here.
+-- While an id is 0 the menus show names instead of pictures.
+local Rects = require("./IconRects")
+
+local ASSETS: { [string]: number } = {
+	items = 0, -- HZ_Menu_Items.png
+	weapons = 0, -- HZ_Menu_Weapons.png
+	art = 0, -- HZ_Menu_Art.png
+}
+
+export type Icon = { image: string, offset: Vector2, size: Vector2 }
+
+local Icons = {}
+Icons.Assets = ASSETS
+
+function Icons.get(key: string): Icon?
+	-- Every blueprint looks the same.
+	local rect = (Rects :: any)[if key:match("^Blueprint") then "Blueprint" else key]
+	if not rect or ASSETS[rect[1]] == 0 then
+		return nil
+	end
+	return {
+		image = `rbxassetid://{ASSETS[rect[1]]}`,
+		offset = Vector2.new(rect[2], rect[3]),
+		size = Vector2.new(rect[4], rect[5]),
+	}
+end
+
+return Icons
