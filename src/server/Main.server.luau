@@ -70,12 +70,11 @@ if hasLobby then
 end
 
 if Role == "Combined" then
-	-- One block at a time: only the gate that leads to it is open.
+	-- One block at a time: the first player at a gate decides which one.
 	GateService.start({
-		view = function(gate): Types.GateInfo
-			local number, info = MatchService.gate()
-			return if gate == number then info else { status = "Closed", inside = 0 }
-		end,
+		view = MatchService.gateInfo,
+		want = MatchService.want,
+		isReady = MatchService.isLoaded,
 		depart = function(gate, party)
 			for _, passenger in party do
 				task.spawn(function()

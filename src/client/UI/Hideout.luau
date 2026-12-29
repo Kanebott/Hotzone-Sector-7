@@ -117,7 +117,7 @@ local function showDeploy()
 	local open = Depot.openGate()
 	statusLabel.Text = `☢ {Danger.Levels[gate].name}\n{if closed then "CLOSED" else (Depot.status(gate))}`
 	closedLabel.Text = if closed and open
-		then `This server plays one map at a time. Right now it is {Depot.maps(open)}, at gate {open}.`
+		then `This server plays one map at a time. Gate {open} is in use: {Depot.maps(open)}.`
 		else ""
 	local reason: string?
 	if not view then

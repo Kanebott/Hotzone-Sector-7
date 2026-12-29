@@ -32,6 +32,7 @@ local RunEnd = require(script.Parent.RunEnd)
 local Runs = require(script.Parent.Runs)
 
 local SPAWN_CANDIDATES = 4
+local SWAP_DELAY = 1
 local SQUAD_SPREAD = 5 -- studs between squad mates who start together
 local SQUAD_SECONDS = 60 -- how long a squad's starting point waits for its members
 
@@ -39,6 +40,9 @@ local MatchService = {}
 
 local status: "Ready" | "Active" | "Resetting" = "Resetting"
 local block = ""
+local loadedGate = 1 -- the gate that leads to the loaded block
+local wanted: number? -- the gate where players wait for a departure
+local swapping = false
 local endsAt: number?
 local extractions: { Types.ExtractionView } = {}
 local spawns: { BasePart } = {}
@@ -76,6 +80,8 @@ end
 local function loadBlock(gate: number?)
 	local name, markers = BlockLoader.load(gate)
 	block = name
+	local config = Blocks.Pool[name]
+	loadedGate = gate or (if config then config.danger else 1)
 	table.clear(squadSpawns)
 	spawns = (markers.PlayerSpawns or {}) :: any
 	RadiationService.setup(markers) -- first, because loot depends on the zones
@@ -89,6 +95,12 @@ local function loadBlock(gate: number?)
 	broadcast()
 end
 
+local function clearBlock()
+	LootService.clear()
+	DoorService.clear()
+	BlockLoader.unload()
+end
+
 local function reset()
 	status = "Resetting"
 	broadcast()
@@ -97,10 +109,35 @@ local function reset()
 	if single then
 		return -- everybody goes home and the server closes
 	end
-	LootService.clear()
-	DoorService.clear()
-	BlockLoader.unload()
+	clearBlock()
 	loadBlock()
+end
+
+-- Loads the block for the gate that is wanted, if it is not there yet. Only while nobody is inside.
+local function swap()
+	swapping = true
+	while true do
+		task.wait(SWAP_DELAY) -- a player who only tries out the gates does not load a map each time
+		local gate = wanted
+		if not gate or gate == loadedGate or status ~= "Ready" then
+			break
+		end
+		status = "Resetting"
+		broadcast()
+		local ok, err = pcall(function()
+			MutantService.clear()
+			clearBlock()
+			task.wait() -- lets the old block go before the new one comes
+			loadBlock(gate)
+		end)
+		if not ok then
+			warn(`[Match] map for gate {gate} failed: {err}`)
+			clearBlock()
+			loadBlock()
+			break
+		end
+	end
+	swapping = false
 end
 
 -- Of a few random edge spawns, the one farthest from other players. Squad mates share one.
@@ -329,16 +366,41 @@ function MatchService.isInRun(player: Player): boolean
 	return Runs.all()[player] ~= nil
 end
 
--- What the gate for this block shows.
+-- What the gate of the loaded block shows.
 function MatchService.gate(): (number, Types.GateInfo)
-	local config = Blocks.Pool[block]
-	return if config then config.danger else 1,
+	return loadedGate,
 		{
 			status = if status == "Resetting" then "Resetting" elseif canDeploy() then "Open" else "Late",
 			block = block,
 			inside = Runs.count(),
 			endsAt = endsAt,
 		}
+end
+
+-- Lobby and runs on one server. During a run only its gate is open. Otherwise every gate is, until somebody waits at
+-- one: the block is then loaded for that gate, so the others close.
+function MatchService.gateInfo(gate: number): Types.GateInfo
+	local _, info = MatchService.gate()
+	if status == "Active" then
+		return if gate == loadedGate then info else { status = "Closed", inside = 0 }
+	elseif wanted and gate ~= wanted then
+		return { status = "Closed", inside = 0 }
+	elseif status == "Resetting" and not swapping then
+		return { status = "Resetting", inside = 0 }
+	end
+	return { status = "Open", block = if status == "Ready" and gate == loadedGate then block else nil, inside = 0 }
+end
+
+-- Somebody waits at this gate, or nobody waits any more (nil).
+function MatchService.want(gate: number?)
+	wanted = gate
+	if gate and not swapping and status == "Ready" and gate ~= loadedGate then
+		task.spawn(swap)
+	end
+end
+
+function MatchService.isLoaded(gate: number): boolean
+	return status ~= "Resetting" and loadedGate == gate
 end
 
 -- Run servers: loads a block for the first player who arrives.

@@ -52,7 +52,8 @@ local function refresh()
 	banner.Visible = number ~= nil
 	if number and view and view.startsAt then
 		local left = math.max(0, math.ceil(view.startsAt - workspace:GetServerTimeNow()))
-		bannerText.Text = `{Gates.List[number].icon} {Gates.List[number].leaves} in {left}\n{#view.waiting} waiting`
+		local line = if left > 0 then `{Gates.List[number].leaves} in {left}` else "Loading the map..."
+		bannerText.Text = `{Gates.List[number].icon} {line}\n{#view.waiting} waiting`
 	end
 end
 

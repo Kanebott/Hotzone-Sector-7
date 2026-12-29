@@ -215,7 +215,9 @@ function Depot.status(gate: number): (string, Color3)
 		return "...", Theme.Muted
 	end
 	local info, now = view.info, workspace:GetServerTimeNow()
-	if view.startsAt then
+	if view.startsAt and view.startsAt <= now then
+		return `LOADING MAP · {#view.waiting} waiting`, Theme.Yellow
+	elseif view.startsAt then
 		return `LEAVES IN {math.max(0, math.ceil(view.startsAt - now))} · {#view.waiting} waiting`, Theme.Yellow
 	elseif info.status == "Closed" then
 		local open = Depot.openGate()

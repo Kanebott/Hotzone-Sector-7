@@ -18,8 +18,9 @@ The attribute `Place` on a player is `Lobby`, `Sector`, or empty while the chara
 Keys: M opens the menu, X leaves a gate, Y and N answer a squad invite.
 
 ## One server or many
-While `Config/Places` holds zeros, and always in Studio, lobby and run share one server (`Role` = `Combined`). Then only the gate of
-the loaded map is open. With both place ids set, every group travels to a run server of its own and all four gates are open.
+While `Config/Places` holds zeros, and always in Studio, lobby and run share one server (`Role` = `Combined`). One map is loaded at a
+time. While nobody is in a run every gate is open; the first player who waits at one decides, and its map loads during the countdown
+(`MatchService.want`). The other gates stay closed until nobody waits or plays any more. A slow map holds the departure for up to 30 s. With both place ids set, every group travels to a run server of its own and all four gates are open.
 
 1. A gate's countdown ends. The lobby server saves each player, blocks their stash, and writes a ticket (gate, chosen gear, squad) to MemoryStore.
 2. It teleports the group to a reserved server, or to a run of that danger level that still has room and at least 6.5 minutes left.

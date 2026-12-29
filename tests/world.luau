@@ -949,6 +949,7 @@ local function side(isServer)
 end
 
 World.side = side
+World.wait = task.wait
 function World.startServer()
 	local run = side(true)
 	World.serverRun = run

@@ -15,6 +15,8 @@ local LobbyService = require(script.Parent.LobbyService)
 export type Passenger = { player: Player, request: any }
 export type Backend = {
 	view: (gate: number) -> Types.GateInfo,
+	want: ((gate: number?) -> ())?, -- the first player waits at a gate, or the last one left (nil)
+	isReady: ((gate: number) -> boolean)?, -- false holds the departure back
 	depart: (gate: number, party: { Passenger }) -> (), -- may yield
 }
 type Gate = { party: { Passenger }, startsAt: number?, leaving: boolean }
@@ -23,6 +25,7 @@ local GateService = {}
 
 local backend: Backend
 local gates: { Gate } = {}
+local MAX_HOLD = 30 -- seconds a departure waits for its map
 local sent = ""
 
 local function find(player: Player): (number?, number?)
@@ -81,6 +84,9 @@ function GateService.remove(player: Player)
 		table.remove(gate.party, index)
 		if #gate.party == 0 then
 			gate.startsAt = nil
+			if backend.want then
+				backend.want(nil)
+			end
 		end
 		GateService.refresh()
 	end
@@ -96,13 +102,6 @@ local function join(player: Player, number: number, request: any): (boolean, str
 	if gate.leaving or before and gates[before].leaving then
 		return false, "Busy"
 	end
-	local info = backend.view(number)
-	if info.status ~= "Open" then
-		return false, "GateClosed"
-	end
-	if info.inside + #gate.party >= Game.MaxPlayers then
-		return false, "GateFull"
-	end
 	local stash = DataService.stash(data)
 	if #stash > DataService.stashSlots(data) then
 		return false, "StashFull"
@@ -114,8 +113,32 @@ local function join(player: Player, number: number, request: any): (boolean, str
 	if not gear then
 		return false, problem
 	end
-	GateService.remove(player)
-	table.insert(gate.party, { player = player, request = request })
+	-- Somebody who waits alone keeps the other gates closed, but not for themselves.
+	if before and before ~= number and #gates[before].party == 1 then
+		GateService.remove(player)
+	end
+	local info = backend.view(number)
+	if info.status ~= "Open" then
+		return false, "GateClosed"
+	end
+	local others = #gate.party - (if before == number then 1 else 0)
+	if info.inside + others >= Game.MaxPlayers then
+		return false, "GateFull"
+	end
+	local first = #gate.party == 0
+	if before == number then
+		for _, passenger in gate.party do
+			if passenger.player == player then
+				passenger.request = request
+			end
+		end
+	else
+		GateService.remove(player)
+		table.insert(gate.party, { player = player, request = request })
+	end
+	if first and backend.want then
+		backend.want(number)
+	end
 	gate.startsAt = gate.startsAt or workspace:GetServerTimeNow() + Gates.Countdown
 	if LobbyService.distanceToGate(player, number) > 0 then
 		LobbyService.moveToGate(player, number)
@@ -140,6 +163,9 @@ local function depart(number: number, gate: Gate)
 	gate.party = {}
 	gate.startsAt = nil
 	gate.leaving = false
+	if backend.want then
+		backend.want(nil)
+	end
 	GateService.refresh()
 end
 
@@ -163,7 +189,15 @@ local function step()
 			end
 		end
 		if gate.startsAt and now >= gate.startsAt then
-			task.spawn(depart, number, gate)
+			local isReady = backend.isReady
+			if not isReady or isReady(number) then
+				task.spawn(depart, number, gate)
+			elseif now > gate.startsAt + MAX_HOLD then
+				for _, passenger in table.clone(gate.party) do
+					NetService.send(passenger.player, "Notice", "DepartureFailed")
+					GateService.remove(passenger.player)
+				end
+			end
 		end
 	end
 	GateService.refresh()

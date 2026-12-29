@@ -46,13 +46,91 @@ Check.that((a.Character.HumanoidRootPart.Position - V3.new(0, 0, 4000)).Magnitud
 Check.equal(gate(a, 1).info.status, "Open", "the gate of the loaded map is open")
 Check.equal(gate(a, 1).info.block, "Placeholder", "and says which map it is")
 for number = 2, 4 do
-	Check.equal(gate(a, number).info.status, "Closed", `gate {number} is closed`)
-	World.advance(1)
-	Check.equal(select(2, request(a, "JoinGate", number, ROOKIE)), "GateClosed", `nobody leaves through gate {number}`)
+	Check.equal(gate(a, number).info.status, "Open", `gate {number} is open too`)
+	Check.equal(gate(a, number).info.block, nil, "its map is not decided yet")
 end
 World.advance(2)
 Check.equal(select(2, request(a, "JoinGate", 9, ROOKIE)), "NotReady", "there is no gate 9")
 Check.equal(select(2, request(a, "JoinGate", 1, { rookie = true, items = { { uid = 999, n = 1 } } })), "NotOwned", "gear must be owned")
+
+-- One map, four gates -------------------------------------------------------------------------------------
+local BlockLoader = run(server.Systems.BlockLoader)
+local MatchService = run(server.Systems.MatchService)
+local realLoad, loads, slow = BlockLoader.load, {}, 0
+BlockLoader.load = function(number)
+	table.insert(loads, number or 0)
+	if slow > 0 then
+		World.wait(slow)
+	end
+	return realLoad(number)
+end
+World.advance(2)
+-- Two players at two gates in the same moment
+Check.that(request(a, "JoinGate", 3, ROOKIE), "a waits at gate 3")
+Check.equal(select(2, request(b, "JoinGate", 2, ROOKIE)), "GateClosed", "b is too late for gate 2")
+Check.equal(gate(b, 1).info.status, "Closed", "gate 1 closes as well")
+Check.that(request(c, "JoinGate", 3, ROOKIE), "c joins a")
+World.advance(4)
+Check.equal(table.concat(loads, " "), "3", "the map for gate 3 loads once")
+Check.equal(gate(b, 3).info.status, "Open", "gate 3 stays open meanwhile")
+Check.equal(#gate(b, 3).waiting, 2, "and nobody is thrown out")
+Check.equal(select(2, request(c, "JoinGate", 2, ROOKIE)), "GateClosed", "c cannot take the server to gate 2")
+Check.equal(#gate(b, 3).waiting, 2, "and keeps the place at gate 3")
+request(c, "LeaveGate")
+World.advance(1)
+Check.that(request(a, "JoinGate", 2, ROOKIE), "alone, a may change the gate")
+World.advance(4)
+Check.equal(table.concat(loads, " "), "3 2", "then the map changes too")
+request(a, "LeaveGate")
+World.advance(1)
+Check.equal(gate(b, 4).info.status, "Open", "with nobody waiting all gates are open again")
+
+-- Changing one's mind quickly
+loads = {}
+for _, number in { 4, 3, 4, 1 } do
+	request(a, "JoinGate", number, ROOKIE)
+	World.advance(0.6)
+end
+World.advance(5)
+Check.equal(loads[#loads], 1, "the last choice counts")
+Check.that(#loads <= 2, `not every choice loads a map, got {#loads}`)
+request(a, "LeaveGate")
+World.advance(2)
+
+-- A map that takes longer than the countdown
+loads, slow = {}, 20
+request(a, "JoinGate", 4, ROOKIE)
+World.advance(17)
+Check.that(not Runs.get(a) and #gate(a, 4).waiting == 1, "the departure waits for the map")
+World.advance(7)
+Check.that(Runs.get(a), "and happens when it is there")
+Check.equal((MatchService.gate()), 4, "at gate 4")
+Check.equal(gate(b, 1).info.status, "Closed", "during a run the other gates are closed")
+Check.equal(select(2, request(b, "JoinGate", 1, ROOKIE)), "GateClosed", "also for the others")
+slow = 0
+RunEnd.finish(Runs.get(a), "Extracted")
+World.advance(1)
+Check.equal(gate(b, 1).info.status, "Resetting", "after the run the map is cleared")
+World.advance(8)
+for number = 1, 4 do
+	Check.equal(gate(b, number).info.status, "Open", `then gate {number} is open`)
+end
+
+-- A map that never comes
+loads, slow = {}, 200
+local other = (MatchService.gate()) % 4 + 1
+request(a, "JoinGate", other, ROOKIE)
+World.advance(48)
+Check.equal(a.received.Notice, "DepartureFailed", "nobody waits for ever")
+Check.equal(#gate(a, other).waiting, 0, "the pad is free again")
+slow = 0
+World.advance(160)
+-- The tests below use gate 1.
+request(a, "JoinGate", 1, ROOKIE)
+World.advance(4)
+request(a, "LeaveGate")
+World.advance(2)
+a.received.Notice, b.received.Notice = nil, nil
 
 -- Countdown -----------------------------------------------------------------------------------------------
 World.advance(2)
