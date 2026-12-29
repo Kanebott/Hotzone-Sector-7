@@ -15,7 +15,7 @@ type Gait = "Walk" | "Sprint" | "Crouch"
 -- `step`: studs from one footfall to the next. up/side in studs, the rest in degrees.
 type Bob = { step: number, up: number, side: number, pitch: number, yaw: number, roll: number }
 
-local BOB: { [Gait]: Bob } = {
+local BOB: { [string]: Bob } = {
 	Walk = { step = 7, up = 0.055, side = 0.05, pitch = 0.22, yaw = 0.12, roll = 0.3 },
 	Sprint = { step = 7.4, up = 0.12, side = 0.1, pitch = 0.6, yaw = 0.4, roll = 0.9 },
 	Crouch = { step = 4.2, up = 0.04, side = 0.06, pitch = 0.18, yaw = 0.1, roll = 0.45 },
@@ -73,7 +73,12 @@ local function kick(weapon: Weapons.Weapon)
 end
 
 local function gait(speed: number): Gait
-	return if State.crouch then "Crouch" elseif speed > (Game.WalkSpeed + Game.SprintSpeed) / 2 then "Sprint" else "Walk"
+	if State.crouch then
+		return "Crouch"
+	elseif speed > (Game.WalkSpeed + Game.SprintSpeed) / 2 then
+		return "Sprint"
+	end
+	return "Walk"
 end
 
 local function feet(humanoid: Humanoid, root: BasePart, dt: number): number

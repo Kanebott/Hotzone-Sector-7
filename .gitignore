@@ -6,3 +6,5 @@ sourcemap.json
 
 # copies of assets/source/map/out/tex, only for the upload
 UPLOAD TO ROBLOX/Pictures/
+
+__pycache__/

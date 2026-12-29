@@ -194,7 +194,7 @@ local function show(dt: number)
 	drawn = math.min(1, drawn + dt / DRAW_SECONDS)
 	local since = now - lastShot
 	local channel = State.channel
-	local busy = channel ~= nil and channel.kind ~= "reload" or Components.menuOpen()
+	local busy = channel ~= nil and (channel.kind :: string) ~= "reload" or Components.menuOpen()
 	lowered = Spring.ease(lowered, if busy then 1 else 0, 9, dt)
 
 	-- From the hip to the eye. Everything that moves the weapon is calmer up there.

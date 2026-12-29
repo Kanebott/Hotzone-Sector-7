@@ -15,7 +15,7 @@ Players walk through an old factory hall between runs. It has four gates, one pe
 | Menu: Deploy, Stash, Trader, Squad | `client/UI/Hideout` |
 
 The attribute `Place` on a player is `Lobby`, `Sector`, or empty while the character loads.
-Keys: M opens the menu, Y and N answer a squad invite.
+Keys: M opens the menu, X leaves a gate, Y and N answer a squad invite.
 
 ## One server or many
 While `Config/Places` holds zeros, and always in Studio, lobby and run share one server (`Role` = `Combined`). Then only the gate of
