@@ -1,0 +1,193 @@
+-- The depot against the real server scripts: gates, countdown, Relief Crate, squads.
+local process = require("@lune/process")
+local roblox = require("@lune/roblox")
+local Check = require("./check")
+local World = require("./world")
+
+local V3, CF = roblox.Vector3, roblox.CFrame
+World.mount(process.args[1])
+World.flat = true
+local run = World.startServer()
+local server = World.game:GetService("ServerScriptService").Server
+local Shared = World.game:GetService("ReplicatedStorage").Shared
+local DataService = run(server.Services.DataService)
+local Runs = run(server.Systems.Runs)
+local RunEnd = run(server.Systems.RunEnd)
+local CombatService = run(server.Systems.CombatService)
+run(server.Systems.MutantService).step = function() end
+local Crate = run(Shared.Config.Crate)
+local Items = run(Shared.Config.Items)
+local Relief = run(Shared.Logic.Relief)
+World.advance(1)
+
+local request = World.request
+local ROOKIE = { rookie = true, items = {} }
+local function join()
+	local player = World.join()
+	World.enter(player)
+	World.advance(1.5)
+	request(player, "ClientReady")
+	return player
+end
+local function place(player)
+	return player:GetAttribute("Place")
+end
+local function gate(player, number)
+	return player.received.GateSync[number]
+end
+local lobby = World.workspace.Lobby
+local pads = lobby.Markers.Gates
+
+-- Arriving ------------------------------------------------------------------------------------------------
+local a, b, c = join(), join(), join()
+Check.equal(place(a), "Lobby", "players arrive in the depot")
+Check.that((a.Character.HumanoidRootPart.Position - V3.new(0, 0, 4000)).Magnitude < 100, "which stands far from the block")
+Check.equal(gate(a, 1).info.status, "Open", "the gate of the loaded map is open")
+Check.equal(gate(a, 1).info.block, "Placeholder", "and says which map it is")
+for number = 2, 4 do
+	Check.equal(gate(a, number).info.status, "Closed", `gate {number} is closed`)
+	World.advance(1)
+	Check.equal(select(2, request(a, "JoinGate", number, ROOKIE)), "GateClosed", `nobody leaves through gate {number}`)
+end
+World.advance(2)
+Check.equal(select(2, request(a, "JoinGate", 9, ROOKIE)), "NotReady", "there is no gate 9")
+Check.equal(select(2, request(a, "JoinGate", 1, { rookie = true, items = { { uid = 999, n = 1 } } })), "NotOwned", "gear must be owned")
+
+-- Countdown -----------------------------------------------------------------------------------------------
+World.advance(2)
+Check.that(request(a, "JoinGate", 1, ROOKIE), "a waits at gate 1")
+Check.that((a.Character.HumanoidRootPart.Position - pads["1"].Position).Magnitude < 12, "and stands on its pad")
+Check.equal(gate(b, 1).waiting[1], a.UserId, "everybody sees who waits")
+World.advance(5)
+Check.that(request(b, "JoinGate", 1, ROOKIE), "b joins")
+World.advance(1)
+b.Character.HumanoidRootPart.CFrame = CF.new(V3.new(0, 3, 4000))
+World.advance(1)
+Check.equal(#gate(a, 1).waiting, 1, "walking away cancels")
+Check.equal(b.received.Notice, "LeftGate", "and says so")
+World.advance(5)
+Check.that(not Runs.get(a), "not yet")
+World.advance(6)
+Check.that(Runs.get(a), "a is in the block after 15 seconds")
+Check.equal(place(a), "Sector", "a is in the sector")
+Check.equal(place(b), "Lobby", "b is still in the depot")
+Check.equal(gate(b, 1).info.inside, 1, "the sign counts a")
+Check.equal(#gate(b, 1).waiting, 0, "the pad is empty")
+Check.equal(select(2, request(a, "JoinGate", 1, ROOKIE)), "NotReady", "no second departure during a run")
+request(b, "JoinGate", 1, ROOKIE)
+request(b, "LeaveGate")
+World.advance(0.5)
+Check.equal(gate(b, 1).startsAt, nil, "Cancel stops the countdown")
+
+-- Coming back ---------------------------------------------------------------------------------------------
+RunEnd.finish(Runs.get(a), "Extracted")
+World.advance(1.5)
+Check.equal(place(a), "Lobby", "a is back")
+Check.that((a.Character.HumanoidRootPart.Position - pads["1"].Position).Magnitude < 12, "at the gate they left through")
+World.advance(10)
+request(a, "JoinGate", 1, ROOKIE)
+World.advance(17)
+Runs.get(a).humanoid.Health = 0
+World.advance(5)
+Check.equal(place(a), "Lobby", "the dead come back too")
+local nearest = math.huge
+for _, bed in lobby.Markers.Beds:GetChildren() do
+	nearest = math.min(nearest, (a.Character.HumanoidRootPart.Position - bed.Position).Magnitude)
+end
+Check.that(nearest < 6, "on a bed of the medic")
+a.Character:Destroy()
+World.advance(3)
+Check.that(a.Character and a.Character.Parent, "a lost character is replaced")
+
+-- Relief Crate --------------------------------------------------------------------------------------------
+local prompt = lobby.Markers.Crate.Crate.OpenCrate
+local before = #DataService.stash(DataService.get(b))
+prompt.Triggered.fire(b)
+World.advance(0.2)
+Check.that(#DataService.stash(DataService.get(b)) > before, "the crate gives something")
+Check.equal(c.received.CrateOpened.userId, b.UserId, "everybody sees it")
+Check.that(b.received.ProfileSync.crateAt > os.time(), "the timer runs")
+before = #DataService.stash(DataService.get(b))
+prompt.Triggered.fire(b)
+World.advance(0.2)
+Check.equal(#DataService.stash(DataService.get(b)), before, "once a day")
+Check.equal(b.received.Notice, "CrateEmpty", "and says so")
+local full = DataService.get(c)
+for _ = 1, DataService.stashSlots(full) do
+	DataService.store(full, { { uid = 0, id = "Knife", n = 1 } })
+end
+prompt.Triggered.fire(c)
+World.advance(0.2)
+Check.equal(c.received.Notice, "StashFull", "a full stash keeps the crate shut")
+Check.equal(full.daily.lastClaimDay, 0, "and the day is not used up")
+DataService.setStash(full, {})
+
+local total, seen = 0, {}
+for _, prize in Crate.Prizes do
+	total += prize.chance
+	for _, set in prize.sets do
+		for _, item in set do
+			Check.that(Items[item.id], `{item.id} exists`)
+		end
+	end
+end
+Check.equal(total, 100, "the chances add up to 100")
+local rolls = 40000
+for _ = 1, rolls do
+	local id = Relief.roll(math.random)[1].id
+	seen[id] = (seen[id] or 0) + 1
+end
+Check.near(seen.RadAway / rolls, 0.6, 0.02, "60 % medicine")
+Check.near((seen.BackpackT3 + seen.MaskT3) / rolls, 0.02, 0.005, "2 % legendary")
+Check.equal(Relief.readyAt(10, 10 * 86400 + 5), 11 * 86400, "opens again at midnight UTC")
+Check.equal(Relief.readyAt(9, 10 * 86400 + 5), 0, "a new day")
+
+-- Squads --------------------------------------------------------------------------------------------------
+local d = join()
+local function squad(player)
+	return player:GetAttribute("Squad")
+end
+Check.equal(select(2, request(a, "InviteSquad", a.UserId)), "NotReady", "nobody invites themselves")
+Check.that(request(a, "InviteSquad", b.UserId), "a invites b")
+Check.that(request(b, "AnswerSquad", true), "b accepts")
+Check.that(squad(a) and squad(a) == squad(b), "a and b are a squad")
+World.advance(5)
+request(a, "InviteSquad", c.UserId)
+Check.that(request(c, "AnswerSquad", true), "c is the third")
+World.advance(5)
+Check.equal(select(2, request(a, "InviteSquad", d.UserId)), "SquadFull", "three is the limit")
+Check.equal(select(2, request(d, "InviteSquad", a.UserId)), "HasSquad", "a is taken")
+Check.that(request(c, "LeaveSquad"), "c leaves")
+Check.equal(squad(c), nil, "c is alone")
+Check.that(request(d, "AnswerSquad", true), "an answer without an invitation")
+Check.equal(squad(d), nil, "does nothing")
+
+for _, player in { a, b, c } do
+	Check.that(request(player, "JoinGate", 1, ROOKIE), "all go together")
+end
+World.advance(18)
+local runA, runB, runC = Runs.get(a), Runs.get(b), Runs.get(c)
+Check.that(runA and runB and runC, "all three are inside")
+Check.that((runA.root.Position - runB.root.Position).Magnitude < 12, "mates start next to each other")
+World.advance(60)
+local function shoot(from, at)
+	from.root.CFrame = CF.new(V3.new(0, 3, 230))
+	at.root.CFrame = CF.new(V3.new(0, 3, 224))
+	from.rad, at.rad, at.humanoid.Health = 0, 0, 100
+	request(from.player, "Attack", at.root.Position)
+	World.advance(0.05)
+	return 100 - at.humanoid.Health
+end
+Check.that(not CombatService.isSafe(runA), "spawn protection is over")
+Check.equal(shoot(runA, runB), 0, "no damage between mates")
+World.advance(3)
+Check.that(shoot(runA, runC) > 0, "damage to others")
+
+World.leave(b)
+World.advance(1)
+Check.equal(squad(a), nil, "a squad of one is no squad")
+
+for _, err in World.errors do
+	Check.that(false, err)
+end
+Check.finish("lobby")

@@ -162,7 +162,9 @@ function LobbyService.start()
 				local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 				local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 				if not root or not humanoid or humanoid.Health <= 0 or root.Position.Y < AT.Y - FALLEN then
-					task.spawn(LobbyService.spawn, player)
+					task.spawn(function()
+						LobbyService.spawn(player)
+					end)
 				end
 			end
 		end

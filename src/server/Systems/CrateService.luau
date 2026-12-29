@@ -21,7 +21,9 @@ function CrateService.open(player: Player): (boolean, string?)
 	if Relief.readyAt(data.daily.lastClaimDay, now) > 0 then
 		return false, "CrateEmpty"
 	end
-	local prize = Relief.roll(math.random)
+	local prize = Relief.roll(function()
+		return math.random()
+	end)
 	local stash = Inventory.copy(DataService.stash(data))
 	for _, item in prize do
 		Inventory.add(stash, DataService.uids(data), item.id, item.n)

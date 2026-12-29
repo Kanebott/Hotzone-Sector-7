@@ -293,8 +293,15 @@ end
 function Methods.GetAttribute(self, name)
 	return self._attributes[name]
 end
+function Methods.GetAttributeChangedSignal(self, name)
+	return self:GetPropertyChangedSignal(`@{name}`)
+end
 function Methods.SetAttribute(self, name, value)
+	local before = self._attributes[name]
 	self._attributes[name] = value
+	if before ~= value and self._changed[`@{name}`] then
+		self._changed[`@{name}`].fire()
+	end
 end
 function Methods.GetAttributes(self)
 	return table.clone(self._attributes)
@@ -635,7 +642,7 @@ function World.deploy(player, request)
 end
 
 -- ProfileStore stand-in: keeps saves as JSON, which also proves that the data can be saved ------------------
-World.saves = {}
+World.saves = World.saves or {}
 World.locks = {}
 local ProfileStub = {}
 function ProfileStub.SetConstant() end
@@ -672,6 +679,7 @@ local function mount(node, parent)
 	for _, file in node.filePaths or {} do
 		if file:match("%.luau$") then
 			rawset(instance, "_file", file)
+			rawset(instance, "_source", fs.readFile(file)) -- now: reading later would leave the virtual clock
 		end
 	end
 	for _, child in node.children or {} do
@@ -900,7 +908,7 @@ local function side(isServer)
 		end
 		if cache[module] == nil then
 			local file = assert(module._file, `{module.Name} has no source`)
-			local chunk = luau.load(fs.readFile(file), { debugName = file, environment = env(module) })
+			local chunk = luau.load(module._source, { debugName = file, environment = env(module) })
 			local result = chunk()
 			cache[module] = if result == nil then false else result
 		end

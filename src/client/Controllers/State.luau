@@ -17,6 +17,13 @@ local State = {
 	vitals = nil :: Types.Vitals?,
 	channel = nil :: Types.ChannelView?,
 	container = nil :: Types.ContainerView?,
+	gates = nil :: { Types.GateView }?,
+	place = nil :: string?, -- "Lobby", "Sector", nil while loading
+	travel = nil :: string?, -- on the way to another server
+	crate = nil :: Types.CrateView?,
+	invite = nil :: { name: string, seconds: number }?,
+	squad = nil :: string?,
+	gateHeat = 0, -- Geiger level in the lobby, 0..1
 	debrief = nil :: Types.Debrief?,
 	ping = nil :: { Types.PingZone }?,
 	anomaly = nil :: Types.AnomalyView?,
@@ -78,6 +85,10 @@ function State.start()
 	receive("VitalsSync", "vitals")
 	receive("ChannelSync", "channel")
 	receive("ContainerSync", "container")
+	receive("GateSync", "gates")
+	receive("CrateOpened", "crate")
+	receive("SquadInvite", "invite")
+	receive("Travel", "travel")
 	receive("RunEnded", "debrief")
 	receive("GeigerPing", "ping")
 	receive("AnomalySync", "anomaly")
@@ -105,6 +116,14 @@ function State.start()
 		end
 		State.set("magazine", view)
 	end)
+
+	local function place()
+		State.set("place", player:GetAttribute("Place"))
+	end
+	player:GetAttributeChangedSignal("Place"):Connect(place)
+	if player:GetAttribute("Place") then
+		place()
+	end
 
 	player.CharacterAdded:Connect(watchCharacter)
 	if player.Character then
