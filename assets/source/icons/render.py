@@ -506,17 +506,18 @@ JOBS={
 }
 for k in ['EmberCore','SparkShard','ShadowStone','LifeVein','IronHeart','SilentBlade']: JOBS[k]=(lambda k=k:artifact(k))
 ANGLE={'Helmet':(35,10),'Magazine':(15,8),'PocketKnife':(8,8),'Flare':(10,8),'OldBanknotes':(20,42),'Cloth':(25,30),'Bandage':(35,20),'Can':(15,12),'MRE':(18,8),'Balaclava':(28,5),'MaskT1':(30,5),'MaskT2':(32,4),'MaskT3':(30,4),'Ammo':(28,24)}
-want=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else list(JOBS)+WEAPONS
-for name in want:
-    reset(); random.seed(hash(name)%1000 if False else 7)
-    if name in WEAPONS:
-        weapon(name); tall=name in ('Knife','Crowbar','Axe')
-        if tall:
-            for o in [o for o in bpy.context.scene.objects if o.type=='MESH']: o.matrix_world=Matrix.Rotation(math.radians(70),4,'X')@o.matrix_world
-        shoot(name,1024,420,az=-90,el=0,margin=0.03,samples=48)
-    else:
-        JOBS[name]()
-        az,el=ANGLE.get(name,(25,16))
-        big=name=='Balaclava' or name.startswith('Mask')
-        shoot(name,768 if big else 384,768 if big else 384,az=az,el=el,samples=96 if big else 48)
-    print('DONE',name,flush=True)
+if __name__=='__main__':
+    want=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else list(JOBS)+WEAPONS
+    for name in want:
+        reset(); random.seed(hash(name)%1000 if False else 7)
+        if name in WEAPONS:
+            weapon(name); tall=name in ('Knife','Crowbar','Axe')
+            if tall:
+                for o in [o for o in bpy.context.scene.objects if o.type=='MESH']: o.matrix_world=Matrix.Rotation(math.radians(70),4,'X')@o.matrix_world
+            shoot(name,1024,420,az=-90,el=0,margin=0.03,samples=48)
+        else:
+            JOBS[name]()
+            az,el=ANGLE.get(name,(25,16))
+            big=name=='Balaclava' or name.startswith('Mask')
+            shoot(name,768 if big else 384,768 if big else 384,az=az,el=el,samples=96 if big else 48)
+        print('DONE',name,flush=True)
