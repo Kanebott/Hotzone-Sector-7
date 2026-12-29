@@ -64,7 +64,10 @@ def main(out, view, w=836, h=470, n=12):
         o.matrix_world = M
 
     print("hall", time.time() - T0, flush=True)
-    for rows in (layout.TRADERS, layout.KITS, layout.ITEMS, layout.GUNS):
+    if os.environ.get('HZ_GAME'):                            # what place.py writes, from the baked meshes
+        import game
+        game.build()
+    for rows in () if os.environ.get('HZ_GAME') else (layout.TRADERS, layout.KITS, layout.ITEMS, layout.GUNS):
         for q, x, y, z, r, s, R in rows:
             inst(q.lower() if rows is layout.TRADERS else q, M4(x, y, z, r) @ Matrix(R.tolist()).to_4x4() @ Matrix.Scale(s, 4))
     for q, x, y, z, r, k in layout.PROPS:
