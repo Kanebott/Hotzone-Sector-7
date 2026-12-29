@@ -87,7 +87,7 @@ export type MatchView = {
 export type Vitals = {
 	rad: number,
 	zone: "Green" | "Yellow" | "Red",
-	heat: number, -- 0..1, drives the Geiger clicks
+	heat: number, -- 0..1, how near and strong the radiation around is
 	needle: Vector3?, -- horizontal direction to the strongest source within range
 	filter: number?, -- seconds left, nil without a mask
 	extract: number?, -- seconds left on the extraction timer, nil outside a point

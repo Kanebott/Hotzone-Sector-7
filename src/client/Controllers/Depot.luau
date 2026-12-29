@@ -19,7 +19,6 @@ local State = require("./State")
 local EVERY = 0.25
 local SETTLE = 1.5 -- seconds after arriving before a gate pad reacts, so nobody lands in a menu
 local LID_ANGLE = math.rad(-72)
-local GEIGER_RANGE = 34
 
 type Sign = { title: TextLabel, maps: TextLabel, status: TextLabel }
 
@@ -254,16 +253,15 @@ function Depot.waiting(): (number?, Types.GateView?)
 	return nil, nil
 end
 
-local function onPad(position: Vector3): (number?, number)
-	local found, heat = nil, 0
+local function onPad(position: Vector3): number?
+	local found: number? = nil
 	for number, pad in pads do
 		local offset = pad.CFrame:PointToObjectSpace(position)
 		if math.abs(offset.X) < pad.Size.X / 2 and math.abs(offset.Z) < pad.Size.Z / 2 and math.abs(offset.Y) < 8 then
 			found = number
 		end
-		heat = math.max(heat, (1 - offset.Magnitude / GEIGER_RANGE) * number / #Gates.List * 0.5)
 	end
-	return found, heat
+	return found
 end
 
 local function step()
@@ -290,12 +288,10 @@ local function step()
 			and profile.stats.extractions + profile.stats.deaths == 0
 	end
 	local root = State.root()
-	State.gateHeat = 0
 	if not root or State.place ~= "Lobby" then
 		return
 	end
-	local pad, heat = onPad(root.Position)
-	State.gateHeat = heat
+	local pad = onPad(root.Position)
 	-- Two looks in a row, so the news that the player already waits here arrives first.
 	if pad and pad == standing and walkedOff then
 		walkedOff = false
