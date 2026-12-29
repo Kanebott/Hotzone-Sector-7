@@ -5,7 +5,7 @@ import math
 import numpy as np
 import homes
 from mb import Piece
-from facade import OUT, U, ashlar, block, cells, cornice, door, frame, lamp, ledge, pane, plate, quoins, shade, surround, window, BAND, broken
+from facade import OUT, U, ashlar, block, cells, cornice, door, frame, hole_edges, lamp, ledge, pane, plate, quoins, shade, surround, window, BAND, broken
 
 H, GF, DEEP = 12., 2., 26.
 WIDE = dict(R=32., S=14., E=32., O=32.)
@@ -96,18 +96,20 @@ def corridor(p, S, x0, x1, rng, ops=((), ())):
     """walls towards the rooms on both sides, floor, lamps, a pipe"""
     for s, o in zip((-1, 1), ops):
         two_tone(p, 'x', s * 4, .8, x0, x1, o, S['cor'], S['top'], S['rooms'][0], 'Wood:white', -s)
-    p.rect(S['floor'], x0, -4, x1, 4, .03)
+    p.rect(S['floor'], x0, -4.4, x1, 4.4, .03)               # reaches through the doorways to the floors of the rooms
     p.tube('Rust:white', [(x0, 3.2, 10.2), (x1, 3.2, 10.2)], .22, 6, False)
     for _ in range(2):
         p.decal(int(rng.choice([14, 4, 3, 9])), (rng.uniform(x0 + 3, x1 - 3), rng.uniform(-2, 2), .06), (2.6, 0, 0), (0, 2.6, 0))
 
 
-def slab(p, w, hole=False):
+def slab(p, w, hole=False, side=None):
     for a, b, c, d in ((-w, -26, w, 26),) if not hole else ((-w, -26, -7, 26), (7, -26, w, 26), (-7, -11, 7, 26)):
         if c - a > .01:
             p.rect('Stucco:white', a, b, c, d, -1, -1), p.solid(a, b, -1, c, d, 0)
     if hole:
         p.poly('Concrete', [(-7, -11, -1), (7, -11, -1), (7, -11, 0), (-7, -11, 0)], (0, -1, 0))
+        if side:
+            hole_edges(p, side, -25.5, -11)
 
 
 def room_doors(p, S, rng, s, xs):
@@ -122,12 +124,12 @@ def module(name, kind, style, n, first=False, joint=0):
     S, rng = STYLE[style], np.random.default_rng(300 + n * 17 + sum(map(ord, kind + style)) + first + 5 * joint)
     p = Piece(name)
     w = WIDE[kind] / 2
-    slab(p, w, kind == 'S')
+    slab(p, w, kind == 'S', None if first else S['cor'])
     R = S['rooms']
     if kind == 'S':
         a, b = R[n % len(R)], S['rf'][1]
         with p.at(0, -4, 0):
-            homes.stairs(p, dict(stair=S['cor'].split(':')[1]))
+            homes.stairs(p, dict(stair=S['cor'].split(':')[1]), to=-2.3)
             if first:                                        # below the first flight: closed store
                 p.wall('x', -11, .6, -6.6, 6.6, 0, 5.2, (), 'Stucco:dark', S['cor']) if 0 else None
                 p.rect(S['floor'], -6.6, -21.5, 6.6, -7, .03)
@@ -151,9 +153,10 @@ def module(name, kind, style, n, first=False, joint=0):
         for s in (-1, 1):
             p.wall('y', s * 7, .8, -26, -4, 0, 11, (), *((R[0], S['cor']) if s < 0 else (S['cor'], R[0])))
             p.wall('y', s * 7, .8, 4, 26, 0, 11, (), *((R[0], a) if s < 0 else (a, R[0])))
+            p.ends(S['cor'], *((-7, -4, -6.6, -3.6) if s < 0 else (6.6, -4, 7, -3.6)), 0, 11, 'XY' if s < 0 else 'xY')
         two_tone(p, 'x', 4, .8, -7, 7, [(-2.2, 2.2, 0, 8)], S['cor'], S['top'], a, 'Wood:white', -1)
         room_doors(p, S, rng, 1, (-2.2,))
-        p.rect(S['floor'], -7, -6.3, 7, 4, .03), p.rect(b, -6.6, 4.4, 6.6, 25.5, .03)
+        p.rect(S['floor'], -7, -6.3, 7, 4.4, .03), p.rect(b, -6.6, 4.4, 6.6, 25.5, .03)
         with back(p):
             face(p, S, -7, 7, rng, a, first, n)
         light(p, 0, -1, n % 3 == 0)
@@ -179,7 +182,7 @@ def module(name, kind, style, n, first=False, joint=0):
     doors = {s: [(-9.4, -5, 0, 8), (5, 9.4, 0, 8)] for s in (-1, 1)}
     if ent:
         corridor(p, S, -16, 16, rng, ([(-15.6, 15.6, 0, 9.6)], doors[1]))
-        p.rect(S['floor'], -15.6, -25.5, 15.6, -4, .03)
+        p.rect(S['floor'], -15.6, -25.5, 15.6, -4.4, .03)
         for x in (-9, 9):
             p.box('Concrete', x - .9, -15, 0, x + .9, -13.2, 11, 'zZ', True)
         # reception
@@ -196,7 +199,7 @@ def module(name, kind, style, n, first=False, joint=0):
         if s == joint:                                       # way through to the next wing between two narrow rooms
             for x in (-4, 4):
                 p.wall('y', x, .8, *sorted((s * 4, s * 26)), 0, 11, [tuple(sorted((s * 12, s * 16.4))) + (0, 8)], *((R[1], S['cor']) if x < 0 else (S['cor'], R[1])), 'Wood:white')
-            p.rect(S['floor'], -4, *sorted((s * 4, s * 26.5))[:1], 4, sorted((s * 4, s * 26.5))[1], .03)
+            p.rect(S['floor'], -4, *sorted((s * 4.4, s * 26.5))[:1], 4, sorted((s * 4.4, s * 26.5))[1], .03)
         else:
             p.wall('y', 0, .6, *sorted((s * 4, s * 26)), 0, 11, (), R[n % len(R)], R[(n + 1) % len(R)])
             room_doors(p, S, rng, s, (-9.4, 5))
@@ -278,12 +281,12 @@ def roof(name, kind, style):
     """flat roof of a module; the stairwell comes out in a small house"""
     S, rng = STYLE[style], np.random.default_rng(len(name) * 5)
     p, w = Piece(name), WIDE[kind] / 2
-    slab(p, w, kind == 'S')
+    slab(p, w, kind == 'S', S['cor'])
     wall = S['skin'][0]
     if kind == 'S':
         p.rect('Felt', -7, -5, 7, 26, .05)
         with p.at(0, -4, 0):
-            homes.stairs(p, dict(stair=S['cor'].split(':')[1]), False)
+            homes.stairs(p, dict(stair=S['cor'].split(':')[1]), False, -1.)
             p.wall('x', -2, .8, -7, 7, 0, 9, [(-5.2, -.8, 0, 7.8)], S['cor'], wall, 'Concrete')
             p.wall('x', -22, 1, -7, 7, -1, 9, [(-2.6, 2.6, 3.2, 7.4)], S['back'], S['cor'], 'Concrete')
             if S['kind'] == 'panel':
@@ -292,9 +295,10 @@ def roof(name, kind, style):
                 window(p, 5.2, 4.2, rng, S['frame'], split=.5, vent=False)
             for s in (-1, 1):
                 p.wall('y', s * 7, .8, -22, -2, 0, 9, (), *((wall, S['cor']) if s < 0 else (S['cor'], wall)))
+                p.ends(wall, *((-7.4, -2, -7, -1.6) if s < 0 else (7, -2, 7.4, -1.6)), 0, 9, 'xY' if s < 0 else 'XY')
             with p.at(-5.1, -2, 0):
                 door(p, 4.2, 7.6, 'Rust:wine', 115, 'Rust:steel')
-            block(p, 'Concrete', -8, 8, 9, 9.8, -1.2, -24.2, .15, U(rng)), p.solid(-8, -23, 9, 8, -1.2, 9.8), p.rect('Felt', -7.9, -24.1, 7.9, -1.2, 9.83)
+            block(p, 'Concrete', -8, 8, 9, 9.8, -1.2, -24.2, .15, U(rng), back=True), p.solid(-8, -23, 9, 8, -1.2, 9.8), p.rect('Felt', -7.9, -24.1, 7.9, -1.2, 9.83)
     else:
         p.rect('Felt', -w, -26, w, 26, .05)
         for x in (-9, 9):
@@ -308,7 +312,7 @@ def roof(name, kind, style):
             continue
         with (back(p) if r else p.at(0, -4, 0)):
             if S['kind'] == 'stone':
-                p.wall('x', -22, 1, -w, w, -1, 3.4, (), S['back'], 'Concrete'), cornice(p, -w, w, OUT, -1, rng, False)
+                p.wall('x', -22, 1, -w, w, -1, 3.4, (), S['back'], 'Concrete', 'Concrete', top=True), cornice(p, -w, w, OUT, -1, rng, False)
             else:
                 p.wall('x', -22, 1, -w, w, -1, 2.6, (), S['back'], 'Concrete')
                 if S['kind'] == 'panel':
@@ -317,7 +321,7 @@ def roof(name, kind, style):
                         plate(p, -w + 2 * w * i / k, -w + 2 * w * (i + 1) / k, -1, 2.6, (), 'Panel:grey', rng)
                 else:
                     ledge(p, 'Stone' if S['kind'] == 'brick' else 'Concrete', -w, w, [(.3, .4), (.5, .8), (.9, 1.0), (.9, 1.5), (.3, 1.6)], OUT, 0, U(rng), False)
-                block(p, 'Concrete', -w, w, 2.6, 3.1, -21.3, -23.6, .1, U(rng), skip='lr'), p.box('Rust:zinc', -w, -23.7, 3.05, w, -21.2, 3.2, 'z')
+                block(p, 'Concrete', -w, w, 2.6, 3.1, -21.3, -23.6, .1, U(rng), skip='lr', back=True), p.box('Rust:zinc', -w, -23.7, 3.05, w, -21.2, 3.2, 'z')
     return p
 
 
@@ -352,7 +356,7 @@ def end(name, style, n, side, way=0):
                 plate(p, a, b, z - 1, z + 2.6, (), 'Panel:grey', rng, -1.0, back=-.4)
         for q in (-27, 27):                                  # closed corner strip
             p.box('Concrete' if S['kind'] in ('panel', 'plain') else 'Stone', q - .45, -.95, -GF, q + .45, .7, z + 2.6, 'zZ')
-        block(p, 'Concrete', -27.2, 27.2, z + 2.6, z + 3.1, .7, -1.2, .1, U(rng)), p.box('Rust:zinc', -27.2, -1.3, z + 3.05, 27.2, .8, z + 3.2, 'z')
+        block(p, 'Concrete', -27.2, 27.2, z + 2.6, z + 3.1, .7, -1.2, .1, U(rng), back=True), p.box('Rust:zinc', -27.2, -1.3, z + 3.05, 27.2, .8, z + 3.2, 'z')
         m = 'Stone' if S['kind'] in ('brick', 'stone') else 'Concrete'
         for i in range(10):
             block(p, m, -27.2 + i * 5.44, -21.76 + i * 5.44, -GF - .3, -.6, .2, -1.3, .1, U(rng))

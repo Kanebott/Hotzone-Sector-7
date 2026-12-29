@@ -1,4 +1,5 @@
 HOTZONE: SECTOR 7 - UPLOADS
 
-The one list of everything still to upload or import is UPLOAD CHECKLIST.txt, next to this file.
-Other HOW TO files in the sub folders explain single parts and may list things that are already done.
+Everything has been uploaded. Nothing is waiting.
+The saved models are in "Saved back", and the picture numbers are in the .csv files next to them.
+Other HOW TO files in the sub folders are kept as notes and may list things that are already done.
