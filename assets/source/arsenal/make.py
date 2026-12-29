@@ -34,7 +34,11 @@ def main(name, size=2048):
     print({o.name: len(o.data.polygons) for o in objs}, round(time.time() - t), flush=True)
     kit.unwrap(objs, .003)
     print('unwrapped', round(time.time() - t), flush=True)
+    for i, o in enumerate(objs):                             # apart, or they darken each other
+        o.location.x = i * 5000
     kit.bake(name, objs, OUT, int(size), 12)
+    for o in objs:
+        o.location.x = 0
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(H, 'baked', name + '.blend'), compress=True)
     print('baked', round(time.time() - t), flush=True)
 

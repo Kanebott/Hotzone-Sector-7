@@ -1,4 +1,4 @@
-"""python ids.py HZ_TradingPost.rbxm post.csv : reads the asset numbers of the imported meshes and pictures into ids.json. Run with Blender's python (numpy)."""
+"""python ids.py HZ_TradingPost.rbxm uploads.csv : reads the asset numbers of the imported meshes and pictures into ids.json. Run with Blender's python (numpy)."""
 import csv
 import json
 import os
