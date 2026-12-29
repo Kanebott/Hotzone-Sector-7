@@ -1,4 +1,4 @@
-"""blender -b --factory-startup --python export.py -- : baked weapons (HZ_OUT/*.blend) to the game.
+"""blender -b --factory-startup --python export.py -- : baked weapons (HZ_OUT/*.blend) to the game. HZ_OUT=<full path>/baked uses the committed ones.
 1. UPLOAD TO ROBLOX/Models/HZ_Weapons.glb for the import in Studio, and Pictures/HZ_<Weapon>_*.jpg
 2. src/shared/Config/WeaponRigs.luau: where muzzle, sights and hands are, in studs from the grip
 3. assets/weapons/Weapons.rbxm: the parts with their numbers from ids.json (written by ids.py); empty until the upload"""
@@ -75,7 +75,8 @@ def main():
     os.makedirs(pics, exist_ok=True)
     for name in [*MAKE, 'Hands']:
         for ch in 'CNRM':
-            shutil.copy2('%s/HZ_%s_%s.jpg' % (OUT, name, ch), pics)
+            if os.path.exists('%s/HZ_%s_%s.jpg' % (OUT, name, ch)):   # not there when run from baked/: nothing new to copy
+                shutil.copy2('%s/HZ_%s_%s.jpg' % (OUT, name, ch), pics)
     # points
     bpy.ops.wm.read_factory_settings(use_empty=True)
     for name, fn in MAKE.items():
