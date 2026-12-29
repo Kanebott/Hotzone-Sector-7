@@ -188,6 +188,34 @@ for _, kind in kinds.Order do
 		end
 	end
 end
+-- The imported skin has every bone of the skeleton, and each one goes where the pose wants it.
+local models = client(scripts.Models.MutantModels)
+local rigs = client(scripts.Models.MutantRigs)
+for _, kind in kinds.Order do
+	local figure = models.build(kind)
+	Check.equal(#figure.joints, #rigs[kind].bones, `{kind}: bones of the import`)
+	for _, state in kinds.States do
+		local turns, body, grounded = poses[kind]({ state = state, time = 0.4, speed = 1, phase = 1.3, clock = 2 })
+		solve(kind, turns, body, grounded, if state == "Dead" then 1 else 0, figure.frames, figure.turns)
+		models.bend(figure)
+		local worst, where = 0, nil
+		local function walk(parent, frame)
+			for _, child in parent:GetChildren() do
+				if child.ClassName == "Bone" then
+					local at = frame * child.CFrame * (child.Transform or CF.new())
+					local goal = figure.frames[child.Name]
+					local off = if goal then (at.Position - goal.Position).Magnitude else 0
+					if off > worst then
+						worst, where = off, child.Name
+					end
+					walk(child, at)
+				end
+			end
+		end
+		walk(figure.parts[1], figure.offsets[1])
+		Check.that(worst < 0.05, `{kind} {state}: bone {where} is {worst} studs from its place`)
+	end
+end
 -- Here they hold each state instead of thinking, so nobody gets hurt and nothing replaces the state.
 local think = MutantService.step
 MutantService.clear()

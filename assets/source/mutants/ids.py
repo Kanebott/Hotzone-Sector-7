@@ -57,7 +57,7 @@ def convert(nodes, rig):
     X = Xml()
     link = lambda n, i: '<Content name="%s"><url>rbxassetid://%d</url></Content>' % (n, i)
     X.open('MeshPart', kind, CF(np.zeros(3), np.eye(3)) + V3('size', size) + V3('InitialSize', size) + link('MeshId', mesh) + Bo('HasSkinnedMesh', True) + Bo('Anchored', True) + Bo('CanCollide', False)
-           + Bo('CanQuery', False) + Bo('CanTouch', False) + T('CollisionFidelity', 2) + T('RenderFidelity', 0) + T('Material', 272) + C8((1, 1, 1)), Middle=tuple(rig['middle']), Turn=float(turn))
+           + Bo('CanQuery', False) + Bo('CanTouch', False) + T('CollisionFidelity', 2) + T('RenderFidelity', 0) + T('Material', 272) + C8((1, 1, 1)), Middle=list(rig['middle']), Turn=float(turn))
     X.item('SurfaceAppearance', 'Look', T('AlphaMode', 0) + C3('Color', (1, 1, 1)) + ''.join(link(k, i) for k, i in maps.items() if i))
 
     def write(q):

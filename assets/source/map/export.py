@@ -153,6 +153,8 @@ def attrs(d):
             out += b'\x02' + struct.pack('<I', len(v)) + v.encode()
         elif isinstance(v, tuple):
             out += b'\x0f' + struct.pack('<fff', *v)
+        elif isinstance(v, list):                            # a Vector3; a tuple is a Color3
+            out += b'\x11' + struct.pack('<fff', *v)
         else:
             out += b'\x06' + struct.pack('<d', v)
     return '<BinaryString name="AttributesSerialize">%s</BinaryString>' % base64.b64encode(out).decode()

@@ -107,6 +107,7 @@ local U2 = roblox.UDim2
 
 local BASE = {
 	Part = "BasePart",
+	MeshPart = "BasePart",
 	Frame = "GuiObject",
 	CanvasGroup = "GuiObject",
 	TextLabel = "GuiObject",
@@ -169,7 +170,7 @@ Meta.__index = function(self, key)
 	end
 	if key == "ClassName" then
 		return self._class
-	elseif key == "Position" and self._class == "Part" then
+	elseif key == "Position" and (self._class == "Part" or self._class == "MeshPart") then
 		return self._p.CFrame.Position
 	elseif SIGNALS[key] then
 		self._signals[key] = self._signals[key] or signal()
@@ -209,7 +210,7 @@ Meta.__newindex = function(self, key, value)
 	if key == "WorldCFrame" and self._class == "Attachment" then
 		p.WorldPosition = value.Position
 	end
-	if key == "Position" and self._class == "Part" then
+	if key == "Position" and (self._class == "Part" or self._class == "MeshPart") then
 		p.CFrame = p.CFrame.Rotation + value
 		return
 	end
@@ -704,6 +705,31 @@ function World.mount(sourcemapPath)
 		end
 	end
 	rawset(game, "ReplicatedStorage", services.ReplicatedStorage)
+	-- The imported mutants and weapons with their real bones, places and attributes; the sourcemap has only names.
+	local function copy(source, parent)
+		local made = new(source.ClassName, { Name = source.Name })
+		made._attributes = source:GetAttributes()
+		if source.ClassName == "MeshPart" or source.ClassName == "Bone" then
+			made.CFrame = source.CFrame
+		end
+		if source.ClassName == "MeshPart" then
+			made.Size = source.Size
+		end
+		for _, child in source:GetChildren() do
+			copy(child, made)
+		end
+		made.Parent = parent
+	end
+	local function replace(folder, stub, file)
+		stub.Parent = nil
+		copy(roblox.deserializeModel(fs.readFile(file))[1], folder)
+	end
+	local shared = services.ReplicatedStorage
+	local mutants = shared:FindFirstChild("Mutants")
+	for _, stub in if mutants then mutants:GetChildren() else {} do
+		replace(mutants, stub, `assets/mutants/{stub.Name}.rbxmx`)
+	end
+	replace(shared, shared:FindFirstChild("Weapons"), "assets/weapons/Weapons.rbxm")
 end
 
 -- Real blocks --------------------------------------------------------------------------------------------

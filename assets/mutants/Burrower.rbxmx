@@ -1,0 +1,38 @@
+<roblox version="4">
+<Item class="MeshPart" referent="R1"><Properties><string name="Name">Burrower</string><CoordinateFrame name="CFrame"><X>0</X><Y>0</Y><Z>0</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame><Vector3 name="size"><X>5.39671</X><Y>3.64812</Y><Z>7.0058</Z></Vector3><Vector3 name="InitialSize"><X>5.39671</X><Y>3.64812</Y><Z>7.0058</Z></Vector3><Content name="MeshId"><url>rbxassetid://72753572589609</url></Content><bool name="HasSkinnedMesh">true</bool><bool name="Anchored">true</bool><bool name="CanCollide">false</bool><bool name="CanQuery">false</bool><bool name="CanTouch">false</bool><token name="CollisionFidelity">2</token><token name="RenderFidelity">0</token><token name="Material">272</token><Color3uint8 name="Color3uint8">4294967295</Color3uint8><BinaryString name="AttributesSerialize">AgAAAAYAAABNaWRkbGURF7dRungL7D/pty89BAAAAFR1cm4GAAAAAACAZkA=</BinaryString></Properties>
+<Item class="SurfaceAppearance" referent="R2"><Properties><string name="Name">Look</string><token name="AlphaMode">0</token><Color3 name="Color"><R>1</R><G>1</G><B>1</B></Color3><Content name="ColorMap"><url>rbxassetid://126584195411189</url></Content><Content name="NormalMap"><url>rbxassetid://98200891587750</url></Content><Content name="RoughnessMap"><url>rbxassetid://123350290098692</url></Content><Content name="MetalnessMap"><url>rbxassetid://126947365310091</url></Content></Properties>
+</Item>
+<Item class="Bone" referent="R3"><Properties><string name="Name">Root</string><CoordinateFrame name="CFrame"><X>-0.000804186</X><Y>-1.84406</Y><Z>0.042865</Z><R00>1</R00><R01>0</R01><R02>1.748456e-07</R02><R10>0</R10><R11>1</R11><R12>-0</R12><R20>-1.748456e-07</R20><R21>0</R21><R22>1</R22></CoordinateFrame></Properties>
+<Item class="Bone" referent="R4"><Properties><string name="Name">body</string><CoordinateFrame name="CFrame"><X>7.86642e-08</X><Y>1.75</Y><Z>-0.9</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame></Properties>
+<Item class="Bone" referent="R5"><Properties><string name="Name">chest</string><CoordinateFrame name="CFrame"><X>-1.09243e-07</X><Y>0.1</Y><Z>1.25</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame></Properties>
+<Item class="Bone" referent="R6"><Properties><string name="Name">head</string><CoordinateFrame name="CFrame"><X>-1.13678e-07</X><Y>-0.0500001</Y><Z>1.3</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame></Properties>
+<Item class="Bone" referent="R7"><Properties><string name="Name">jaw</string><CoordinateFrame name="CFrame"><X>-2.6202e-08</X><Y>-0.35</Y><Z>0.3</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame></Properties>
+</Item>
+</Item>
+<Item class="Bone" referent="R8"><Properties><string name="Name">armR</string><CoordinateFrame name="CFrame"><X>-1.15</X><Y>-0.1</Y><Z>0.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame></Properties>
+<Item class="Bone" referent="R9"><Properties><string name="Name">foreR</string><CoordinateFrame name="CFrame"><X>-0.85</X><Y>-0.3</Y><Z>0.0999998</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame></Properties>
+<Item class="Bone" referent="R10"><Properties><string name="Name">clawR</string><CoordinateFrame name="CFrame"><X>-0.2</X><Y>-0.6</Y><Z>0.9</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame></Properties>
+</Item>
+</Item>
+</Item>
+<Item class="Bone" referent="R11"><Properties><string name="Name">armL</string><CoordinateFrame name="CFrame"><X>1.15</X><Y>-0.1</Y><Z>0.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame></Properties>
+<Item class="Bone" referent="R12"><Properties><string name="Name">foreL</string><CoordinateFrame name="CFrame"><X>0.85</X><Y>-0.3</Y><Z>0.1</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame></Properties>
+<Item class="Bone" referent="R13"><Properties><string name="Name">clawL</string><CoordinateFrame name="CFrame"><X>0.2</X><Y>-0.6</Y><Z>0.9</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame></Properties>
+</Item>
+</Item>
+</Item>
+</Item>
+<Item class="Bone" referent="R14"><Properties><string name="Name">legR</string><CoordinateFrame name="CFrame"><X>-0.85</X><Y>-0.45</Y><Z>-0.65</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame></Properties>
+<Item class="Bone" referent="R15"><Properties><string name="Name">footR</string><CoordinateFrame name="CFrame"><X>-0.35</X><Y>-0.85</Y><Z>0.2</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame></Properties>
+</Item>
+</Item>
+<Item class="Bone" referent="R16"><Properties><string name="Name">legL</string><CoordinateFrame name="CFrame"><X>0.85</X><Y>-0.45</Y><Z>-0.65</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame></Properties>
+<Item class="Bone" referent="R17"><Properties><string name="Name">footL</string><CoordinateFrame name="CFrame"><X>0.35</X><Y>-0.85</Y><Z>0.2</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame></Properties>
+</Item>
+</Item>
+<Item class="Bone" referent="R18"><Properties><string name="Name">tail</string><CoordinateFrame name="CFrame"><X>1.26808e-07</X><Y>-0.4</Y><Z>-1.45</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame></Properties>
+</Item>
+</Item>
+</Item>
+</Item>
+</roblox>
