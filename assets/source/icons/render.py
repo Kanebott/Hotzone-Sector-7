@@ -1,5 +1,7 @@
 """python render.py [-- Name ...] : renders the inventory icons with bpy (pip install bpy). Output: HZ_OUT or ./out."""
 import bpy, bmesh, math, sys, os, random
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import face
 from mathutils import Vector, Matrix, noise
 ROOT=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','..'))
 OUT=os.environ.get('HZ_OUT',os.path.join(ROOT,'assets','source','icons','out')); REPO=os.path.join(ROOT,'UPLOAD TO ROBLOX')
@@ -201,42 +203,6 @@ def headset():
         cyl(m.steel,0.07,0.6,(sx*1.02,0,0.3))
     tube(m.black,[(-1.15,-0.25,-0.4),(-0.9,-0.8,-0.75),(-0.3,-0.95,-0.8)],0.035)
     sph(m.black,0.12,(-0.3,-0.95,-0.8),(1.4,1,1))
-
-def balaclava():
-    m=M()
-    sph(m.olive2,0.85,(0,0,0.25),(0.92,0.98,1.12))
-    cyl(m.olive2,0.56,0.9,(0,0.08,-0.62),bev=0.15)
-    box(m.black,(1.05,0.3,0.36),(0,-0.72,0.34),bev=0.14)
-    box(m.glass,(0.95,0.14,0.27),(0,-0.86,0.34),bev=0.1)
-    sph(m.khaki,0.62,(0,-0.3,-0.18),(1.1,1.0,0.72))
-    for i in range(3): tube(m.olive,[(-0.6,-0.55-i*0.02,-0.35-i*0.2),(0,-0.88+i*0.1,-0.42-i*0.2),(0.6,-0.55,-0.35-i*0.2)],0.05)
-
-def gasmask(tier):
-    m=M()
-    if tier==1:
-        sph(m.cloth,0.95,(0,0,0),(1.05,0.62,0.78))
-        for i in range(-1,2): tube(m.white,[(-0.85,-0.35,i*0.28),(0,-0.62,i*0.3),(0.85,-0.35,i*0.28)],0.025)
-        cyl(m.black,0.22,0.2,(0,-0.62,-0.05),(math.pi/2,0,0),0.04)
-        for sx in (-1,1): tube(m.black,[(sx*0.9,0,0.35),(sx*1.3,0.4,0.2),(sx*1.0,0.6,-0.4),(sx*0.8,0,-0.4)],0.045)
-        return
-    base=m.rubber if tier==2 else m.olive2
-    sph(base,0.95,(0,0,0),(0.95,0.75,1.1))
-    if tier==2:
-        for sx in (-1,1):
-            tor(m.steel,0.29,0.07,(sx*0.38,-0.68,0.3),(math.pi/2,0,sx*0.25))
-            cyl(m.glass,0.29,0.08,(sx*0.38,-0.69,0.3),(math.pi/2,0,sx*0.25))
-    else:
-        tor(m.steel,0.62,0.07,(0,-0.66,0.28),(math.pi/2,0,0),(1.15,1,0.62))
-        sph(m.glass,0.62,(0,-0.45,0.28),(1.1,0.55,0.6))
-    cyl(m.black,0.33,0.3,(0,-0.78,-0.45),(math.radians(72),0,0),0.06)
-    cyl(m.olive,0.4,0.28,(0,-1.02,-0.54),(math.radians(72),0,0),0.05)
-    for k in range(3): tor(m.steel,0.405,0.018,(0,-0.96-k*0.07,-0.52-k*0.023),(math.radians(72),0,0))
-    if tier==3:
-        for sx in (-1,1):
-            cyl(m.gun,0.27,0.3,(sx*0.72,-0.6,-0.35),(math.radians(75),0,sx*0.7),0.05)
-    for sx in (-1,1):
-        box(m.black,(0.16,0.7,0.1),(sx*0.92,0.2,0.3),bev=0.03)
-        box(m.black,(0.16,0.7,0.1),(sx*0.86,0.2,-0.3),bev=0.03)
 
 def cross(m,x,y,z,s,mm):
     box(mm,(s,0.05,s*0.34),(x,y,z),bev=0.015); box(mm,(s*0.34,0.052,s),(x,y,z),bev=0.015)
@@ -530,16 +496,16 @@ def weapon(name):
 
 JOBS={
  'VestLight':lambda:vest(False),'VestHeavy':lambda:vest(True),
- 'MaskT1':lambda:gasmask(1),'MaskT2':lambda:gasmask(2),'MaskT3':lambda:gasmask(3),
+ 'MaskT1':face.mask1,'MaskT2':face.mask2,'MaskT3':face.mask3,
  'BackpackSmall':lambda:backpack(0),'BackpackT1':lambda:backpack(1),'BackpackT2':lambda:backpack(2),'BackpackT3':lambda:backpack(3),
- 'Helmet':helmet,'Headset':headset,'Balaclava':balaclava,
+ 'Helmet':helmet,'Headset':headset,'Balaclava':face.balaclava,
  'Medkit':medkit,'DoctorsKit':lambda:medkit(True),'Can':can,'Bandage':bandage,'Magazine':magazine,'Ammo':ammobox,'MRE':mre,
  'Grenade':grenade,'Flare':flare,'PocketKnife':knife,'RadAway':radaway,'Filter':filt,'ScrapMetal':scrap,'Toolset':toolset,'RepairKit':repairkit,
  'OldBanknotes':banknotes,'SilverWatch':watch,'SealedDossier':dossier,'GoldIcon':goldicon,'Blueprint':blueprint,
  'Cloth':cloth,'Splint':splint,'Painkiller':painkiller,
 }
 for k in ['EmberCore','SparkShard','ShadowStone','LifeVein','IronHeart','SilentBlade']: JOBS[k]=(lambda k=k:artifact(k))
-ANGLE={'Helmet':(35,10),'Magazine':(15,8),'PocketKnife':(8,8),'Flare':(10,8),'OldBanknotes':(20,42),'Cloth':(25,30),'Bandage':(35,20),'Can':(15,12),'MRE':(18,8),'Balaclava':(30,6),'MaskT1':(28,8),'MaskT2':(28,6),'MaskT3':(28,6),'Ammo':(28,24)}
+ANGLE={'Helmet':(35,10),'Magazine':(15,8),'PocketKnife':(8,8),'Flare':(10,8),'OldBanknotes':(20,42),'Cloth':(25,30),'Bandage':(35,20),'Can':(15,12),'MRE':(18,8),'Balaclava':(28,5),'MaskT1':(30,5),'MaskT2':(32,4),'MaskT3':(30,4),'Ammo':(28,24)}
 want=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else list(JOBS)+WEAPONS
 for name in want:
     reset(); random.seed(hash(name)%1000 if False else 7)
@@ -551,5 +517,6 @@ for name in want:
     else:
         JOBS[name]()
         az,el=ANGLE.get(name,(25,16))
-        shoot(name,384,384,az=az,el=el)
+        big=name=='Balaclava' or name.startswith('Mask')
+        shoot(name,768 if big else 384,768 if big else 384,az=az,el=el,samples=96 if big else 48)
     print('DONE',name,flush=True)
