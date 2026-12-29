@@ -5,6 +5,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local Attachments = require(ReplicatedStorage.Shared.Config.Attachments)
 local Rigs = require(ReplicatedStorage.Shared.Config.WeaponRigs)
 local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
 local Spring = require(ReplicatedStorage.Shared.Logic.Spring)
@@ -60,6 +61,9 @@ local Viewmodel = {}
 
 local model: Model?
 local shownId: string?
+local shownMods: { [string]: string }?
+local optics: { BasePart } = {} -- gone while the eye is behind them, see Sights
+local tip = Vector3.zero
 local pieces: { Piece } = {}
 local list: { BasePart } = {}
 local frames: { CFrame } = {}
@@ -73,6 +77,9 @@ local retreat = 0
 local reloadStart, reloadSeconds = 0, 0
 local lagX, lagY = Spring.new(2.6, 0.7), Spring.new(2.6, 0.7)
 local back, lift, twist = Spring.new(5, 0.6), Spring.new(4.5, 0.6), Spring.new(4, 0.5)
+
+local LASER_REACH = 220
+local laser: Part? -- the red point on whatever is ahead
 
 local params = RaycastParams.new()
 params.FilterType = Enum.RaycastFilterType.Exclude
@@ -88,7 +95,8 @@ local function clear()
 		model:Destroy()
 		model = nil
 	end
-	shownId = nil
+	shownId, shownMods = nil, nil
+	table.clear(optics)
 	table.clear(pieces)
 	table.clear(list)
 end
@@ -100,13 +108,28 @@ local function add(placed: WeaponParts.Placed, at: CFrame, group: string, parent
 	table.insert(list, placed.part)
 end
 
-local function build(id: string)
+local function sameMods(a: { [string]: string }?, b: { [string]: string }?): boolean
+	if a == b then
+		return true
+	end
+	for _, slot in Attachments.Slots do
+		if (if a then a[slot] else nil) ~= (if b then b[slot] else nil) then
+			return false
+		end
+	end
+	return true
+end
+
+local function build(id: string, mods: { [string]: string }?)
 	clear()
 	local rig = Rigs[id]
 	local new = Instance.new("Model")
 	new.Name = "HotzoneViewmodel"
-	for _, placed in WeaponParts.build(id) do
+	for _, placed in WeaponParts.build(id, mods) do
 		add(placed, placed.at, placed.group, new)
+		if placed.group == "Optic" then
+			table.insert(optics, placed.part)
+		end
 	end
 	local right = WeaponParts.hand(rig.grip)
 	if right then
@@ -118,9 +141,24 @@ local function build(id: string)
 	end
 	new.Parent = workspace.CurrentCamera
 	model = new
-	shownId = id
+	shownId, shownMods = id, mods
+	tip = WeaponParts.muzzle(id, mods)
+	local beam = WeaponParts.point(id, mods, "beam")
+	if beam and mods and mods.Tactical == "Flashlight" then
+		-- Its own part, because only parts can be moved with the others.
+		local holder = Instance.new("Part")
+		holder.Name = "Lamp"
+		holder.Size = Vector3.new(0.05, 0.05, 0.05)
+		holder.Transparency = 1
+		holder.CanCollide, holder.CanQuery, holder.CanTouch = false, false, false
+		add({ part = holder, at = CFrame.new(beam), group = "Body" }, CFrame.new(beam), "Body", new)
+		WeaponParts.light(holder, holder.CFrame)
+	end
 	aimed = nil
-	if rig.sight and rig.front and rig.grip ~= "Fist" then
+	local eye = WeaponParts.point(id, mods, "eye")
+	if eye then
+		aimed = CFrame.new(-eye.X, -eye.Y, -EYE_TO_GRIP[stance(rig)])
+	elseif rig.sight and rig.front and rig.grip ~= "Fist" then
 		aimed = CFrame.new(0, 0, rig.sight.Z - EYE_TO_GRIP[stance(rig)]) * CFrame.lookAt(rig.sight, rig.front):Inverse()
 	end
 	drawn, drum = 0, 0
@@ -134,7 +172,7 @@ local function shoot(weapon: Weapons.Weapon)
 	end
 	local power = math.clamp(weapon.damage * (weapon.pellets or 1) / 40, 0.45, 2)
 	local steady = if State.aim then 0.45 else 1
-	back.speed += 2.6 * power * steady
+	back.speed += 2.6 * power * steady * (weapon.kick or 1)
 	lift.speed += 1.5 * power * steady
 	twist.speed += (math.random() - 0.5) * 2.4 * power * steady
 	local action = shownId and ACTIONS[shownId]
@@ -185,8 +223,8 @@ local function show(dt: number)
 		end
 		return
 	end
-	if shownId ~= stack.id or not model or model.Parent ~= camera then
-		build(stack.id)
+	if shownId ~= stack.id or not sameMods(shownMods, stack.mods) or not model or model.Parent ~= camera then
+		build(stack.id, stack.mods)
 	end
 	local now = os.clock()
 	local rig = Rigs[stack.id]
@@ -205,6 +243,9 @@ local function show(dt: number)
 		hold = hold:Lerp(aimed, eased)
 	end
 	local calm = 1 - 0.88 * eased
+	for _, part in optics do
+		part.LocalTransparencyModifier = if eased > Attachments.LookThrough then 1 else 0
+	end
 
 	lagX.target = math.clamp(motion.turn.X * LAG, -MOST_LAG, MOST_LAG)
 	lagY.target = math.clamp(motion.turn.Y * LAG, -MOST_LAG, MOST_LAG)
@@ -223,7 +264,7 @@ local function show(dt: number)
 		* CFrame.Angles(Spring.step(lift, dt), 0, Spring.step(twist, dt))
 
 	-- The muzzle does not go through walls.
-	local reach = -(hold.Position.Z + rig.muzzle.Z) + 0.2
+	local reach = -(hold.Position.Z + tip.Z) + 0.2
 	local free = reach
 	if kind ~= "Fist" then
 		params.FilterDescendantsInstances = { character :: any, camera }
@@ -282,9 +323,43 @@ local function show(dt: number)
 	workspace:BulkMoveTo(list, frames, Enum.BulkMoveMode.FireCFrameChanged)
 end
 
+local function point(on: boolean)
+	local character = player.Character
+	local camera = workspace.CurrentCamera
+	local hit: RaycastResult?
+	if on and character then
+		params.FilterDescendantsInstances = { character :: any, camera }
+		hit = workspace:Raycast(camera.CFrame.Position, camera.CFrame.LookVector * LASER_REACH, params)
+	end
+	local dot = laser
+	if not hit then
+		if dot then
+			dot.Transparency = 1
+		end
+		return
+	end
+	if not dot or dot.Parent ~= camera then
+		local new = Instance.new("Part")
+		new.Name = "HotzoneLaser"
+		new.Shape = Enum.PartType.Ball
+		new.Material = Enum.Material.Neon
+		new.Color = Color3.fromRGB(255, 30, 24)
+		new.Anchored = true
+		new.CastShadow = false
+		new.CanCollide, new.CanQuery, new.CanTouch = false, false, false
+		new.Parent = camera
+		laser, dot = new, new
+	end
+	local shown = dot :: Part
+	-- Grows with the distance, so it stays a point that can be seen.
+	shown.Size = Vector3.one * math.clamp(hit.Distance * 0.004, 0.06, 0.5)
+	shown.Transparency = 0
+	shown.CFrame = CFrame.new(hit.Position)
+end
+
 -- Where the own shots come out, in the world.
 function Viewmodel.muzzle(): Vector3?
-	return if shownId then grip * Rigs[shownId].muzzle else nil
+	return if shownId then grip * tip else nil
 end
 
 function Viewmodel.start()
@@ -295,7 +370,10 @@ function Viewmodel.start()
 		end
 	end)
 	-- After the first person camera of the same frame.
-	RunService:BindToRenderStep("HotzoneViewmodel", Enum.RenderPriority.Camera.Value + 2, show)
+	RunService:BindToRenderStep("HotzoneViewmodel", Enum.RenderPriority.Camera.Value + 2, function(dt)
+		show(dt)
+		point(model ~= nil and shownMods ~= nil and shownMods.Tactical == "Laser" and lowered < 0.5)
+	end)
 end
 
 return Viewmodel

@@ -52,10 +52,10 @@ def flat(p, side, v, rng, first, bay):
                     p.box('Rust:white', x - 2.1 + i * .7, y - .25, .7, x - 1.6 + i * .7, y + .25, 3, 'z')
 
 
-def stairs(p, v, up=True):
+def stairs(p, v, up=True, to=-2.):
     """from the landing at 0 (y -7) over the half landing at 6 (y -17) to 12"""
     S = 'Stucco:' + v['stair']
-    p.rect('Concrete', -6.6, -7, 6.6, -2.3, .03)
+    p.rect('Concrete', -6.6, -7, 6.6, to, .03)               # as far as the floors of the flats, also in the doorways
     if not up:
         return
     for x0, x1, y0, dy, z0 in ((.3, 6.6, -7, -1, 0), (-6.6, -.3, -17, 1, 6)):
@@ -65,8 +65,13 @@ def stairs(p, v, up=True):
             p.rect('Concrete', x0, min(a, b), x1, max(a, b), z)
         e = y0 + dy * 10
         p.poly('Stucco:white', [(x0, y0, z0 - 1.1), (x1, y0, z0 - 1.1), (x1, e, z0 + 4.9), (x0, e, z0 + 4.9)], (0, dy * .5, -1))
+        for y, z, q in ((y0, z0 - 1.1, -dy), (e, z0 + 4.9, dy)):      # both ends of the flight, seen under the landings
+            p.poly('Stucco:white', [(x0, y, z), (x1, y, z), (x1, y, z + 1.1), (x0, y, z + 1.1)], (0, q, 0))
         for x, n in ((x0, -1), (x1, 1)):
             if abs(x) < 1:
+                for i in range(10):                          # ends of the steps
+                    a, z = y0 + dy * i, z0 + .6 * i
+                    p.poly('Concrete', [(x, a, z), (x, a, z + .6), (x, a + dy, z + .6)], (n, 0, 0))
                 p.poly('Concrete', [(x, y0, z0 - 1.1), (x, y0, z0), (x, e, z0 + 6), (x, e, z0 + 4.9)], (n, 0, 0))
         p.ramp(x0 - .3, min(y0, e), z0, x1, max(y0, e), z0 + 6, '-y' if dy < 0 else '+y')
         # rail beside the well
@@ -89,7 +94,7 @@ def variant(n, style):
 def storey(name, style, n, first=False):
     """one storey of a section as a piece; first = ground floor with lobby and entrance"""
     p, v, rng = Piece(name), variant(n, style), np.random.default_rng(7 + n * 13 + first)
-    slab(p)
+    slab(p, None if first else 'Stucco:' + v['stair'])
     for s in (-1, 1):
         flat(p, s, v, rng, first, style == 'brick' and not first)
         q = 'Paper:' + v['paper'][0 if s < 0 else 1]

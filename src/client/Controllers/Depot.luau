@@ -26,6 +26,8 @@ type Sign = { title: TextLabel, maps: TextLabel, status: TextLabel }
 local Depot = {}
 
 local openMenu: (tab: string, gate: number?) -> ()
+local openBench: () -> ()
+local openPost: (counter: "Sell" | "Buy") -> ()
 local signs: { [number]: Sign } = {}
 local pads: { [number]: BasePart } = {}
 local standing: number?
@@ -322,7 +324,7 @@ local function treat()
 			return
 		end
 	end
-	Components.toast(`The medic needs a Doctor's Kit ({Items.DoctorsKit.price} ₽ at the trader)`, Theme.Yellow)
+	Components.toast(`The medic needs a Doctor's Kit ({Items.DoctorsKit.price} ₽ from Anvil at the trading post)`, Theme.Yellow)
 end
 
 local function showPrize(view: Types.CrateView)
@@ -370,8 +372,8 @@ function Depot.update(dt: number)
 	end
 end
 
-function Depot.start(open: (tab: string, gate: number?) -> ())
-	openMenu = open
+function Depot.start(open: (tab: string, gate: number?) -> (), bench: () -> (), post: (counter: "Sell" | "Buy") -> ())
+	openMenu, openBench, openPost = open, bench, post
 	local function arrive()
 		settled = os.clock() + SETTLE
 		walkedOff = false
@@ -391,10 +393,12 @@ function Depot.start(open: (tab: string, gate: number?) -> ())
 	end)
 	ProximityPromptService.PromptTriggered:Connect(function(prompt: ProximityPrompt)
 		local what = prompt:GetAttribute("Opens")
-		if what == "Trader" then
-			openMenu("Trader")
+		if what == "Sell" or what == "Buy" then
+			openPost(what)
 		elseif what == "Lockers" then
 			openMenu("Stash")
+		elseif what == "Arsenal" then
+			openBench()
 		elseif what == "Medic" then
 			treat()
 		end

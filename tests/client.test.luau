@@ -1,5 +1,5 @@
 -- Runs the real client scripts together with the server and plays one run by pressing the real buttons.
--- With PREVIEW_DIR set, it also writes each screen as HTML (see render.luau).
+-- With PREVIEW_DIR set, it also writes each screen as HTML (see render.luau); PREVIEW_SIZE=1672x941 changes the screen.
 local fs = require("@lune/fs")
 local process = require("@lune/process")
 local roblox = require("@lune/roblox")
@@ -10,6 +10,10 @@ local render = require("./render")
 local V3, CF = roblox.Vector3, roblox.CFrame
 World.mount(process.args[1])
 World.flat = true
+if process.env.PREVIEW_SIZE then
+	local wide, high = process.env.PREVIEW_SIZE:match("(%d+)x(%d+)")
+	World.viewport = roblox.Vector2.new(tonumber(wide), tonumber(high))
+end
 local run = World.startServer()
 local server = World.game:GetService("ServerScriptService").Server
 local Runs = run(server.Systems.Runs)
@@ -111,14 +115,192 @@ press("StartRun")
 Check.that(text("^DEPLOY$") and not text("one map at a time"), "and its button leads to the open one")
 run(server.Systems.MatchService).want(nil)
 wait(1)
-press("Stash")
+press("PackBackpack")
+preview("2-backpack")
+Check.that(not find("StartRun") and find("TabINVENTORY"), "the backpack opens over the depot menu")
+press("OpenStash")
 preview("2-stash")
-press("Trader")
-preview("3-trader")
-press("Buy1")
-Check.that(data.currencies.rubles < 1840, "the Buy button buys")
+local pistol = data.inventory.weapons[1].uid
+press(`Item{pistol}`)
+press("Pack")
+Check.that(table.find(data.loadout, pistol), "the stash packs into the backpack")
+press(`Item{pistol}`)
+preview("2-stash-packed")
+press("Pack")
+Check.that(not table.find(data.loadout, pistol), "and takes it out again")
+for _, stack in { data.inventory.weapons[1], data.inventory.armor[1], data.inventory.armor[2] } do
+	press(`Item{stack.uid}`)
+	press("Pack")
+end
+press("OpenBackpack")
+press(`Item{pistol}`)
+preview("2-backpack-packed")
+Check.that(find("PutBack"), "what is packed can be put back")
+press("TabQUESTS")
+preview("2-quests")
+press("TabSETTINGS")
+preview("2-settings")
+press("autoSort")
+press("AUDIO")
+press("volumeLess")
+preview("2-settings-audio")
+press("Reset")
+press("CloseMenu")
+Check.that(not find("TabSETTINGS"), "the menu closes")
+press("OpenDeploy")
+preview("1-deploy-packed")
+Check.that(not find("Trader") and not find("OpenTrader"), "there is no trader in the menu, only in the depot")
 press("Squad")
 preview("3-squad")
+-- The trading post: Magpie buys only what is carried, Anvil sells equipment
+local prompts = World.game:GetService("ProximityPromptService")
+local function useMarker(kind)
+	local marker = World.workspace.Lobby.Markers[kind]:GetChildren()[1]
+	prompts.PromptTriggered.fire(marker:FindFirstChildOfClass("ProximityPrompt"), player)
+	wait(0.3)
+end
+local function holdToSell(seconds)
+	find("HoldToSell").MouseButton1Down.fire()
+	for _ = 1, seconds * 60 do
+		World.frame()
+	end
+	local button = find("HoldToSell")
+	if button then
+		button.MouseButton1Up.fire()
+	end
+	wait(0.3)
+end
+local function owned(id)
+	for _, stack in DataService.stash(data) do
+		if stack.id == id then
+			return stack
+		end
+	end
+	return nil
+end
+press("CloseMenu")
+local packedForRun = data.loadout
+data.loadout = {}
+DataService.sync(player)
+useMarker("Sell")
+Check.that(text("YOUR BACKPACK IS EMPTY"), "with an empty backpack Magpie sends the player to the lockers")
+Check.that(not find("HoldToSell") and not find(`Tile{owned("SilverWatch").uid}`), "and nothing from the stash can be sold")
+preview("post-0-empty")
+press("ClosePost")
+data.loadout = { owned("SilverWatch").uid, owned("RadAway").uid, owned("ShadowStone").uid }
+DataService.sync(player)
+local before, watch, radaway = data.currencies.rubles, owned("SilverWatch").uid, owned("RadAway").uid
+useMarker("Sell")
+Check.that(not find(`Tile{owned("Medkit").uid}`), "only the backpack shows")
+press(`Tile{watch}`)
+press(`Tile{radaway}`)
+press(`Tile{owned("ShadowStone").uid}`)
+press(`Less{radaway}`)
+Check.that(text("1 rare item is on the tray"), "rare things get a warning")
+Check.equal(text("^%+ "), "+ 1,635 ₽", "the tray adds up")
+Check.that(client(scripts.UI.Post.Post).camera(), "the camera looks over the counter")
+preview("post-1-sell")
+press(`Remove{owned("ShadowStone").uid}`)
+holdToSell(0.4)
+Check.equal(data.currencies.rubles, before, "a short press sells nothing")
+holdToSell(1.2)
+Check.equal(data.currencies.rubles, before + 335, "holding the button sells the tray")
+Check.that(not owned("SilverWatch") and owned("ShadowStone"), "and only the tray")
+Check.equal(owned("RadAway").n, 1, "what was taken back stays")
+press("ClosePost")
+useMarker("Buy")
+Check.that(find("TileBoltRifle") and not find("TileSuppressor"), "Anvil sells equipment, but no weapon parts")
+press("TabMEDS")
+Check.that(not find("TileBoltRifle") and find("TileMedkit"), "the tabs sort the goods")
+press("TabALL")
+press("TileAmmo")
+press("TileAmmo")
+press("TileBandage")
+Check.equal(text("^%- "), "- 210 ₽", "the order adds up")
+preview("post-2-buy")
+before = data.currencies.rubles
+press("BuyOrder")
+Check.equal(data.currencies.rubles, before - 210, "the order is paid at once")
+Check.that(owned("Bandage"), "and lies in the stash")
+press("TileDoctorsKit")
+press("TileDoctorsKit")
+press("TileDoctorsKit")
+Check.that(text("NOT ENOUGH MONEY"), "too much is refused before it is sent")
+press("Clear")
+press("ClosePost")
+Check.that(find("OpenDeploy") and not find("OpenTrader"), "back in the hub, where no other trader button exists")
+data.loadout = packedForRun
+DataService.sync(player)
+press("OpenDeploy")
+-- The weapon workbench: pack a gun, walk up, buy a part, fit it, craft another
+DataService.store(data, { { uid = 0, id = "AssaultRifle", n = 1, dur = 90 }, { uid = 0, id = "ScrapMetal", n = 6 }, { uid = 0, id = "Toolset", n = 1 } })
+data.currencies.rubles = 2000
+local packedBefore = data.loadout
+data.loadout = {}
+DataService.sync(player)
+local function useBench()
+	useMarker("Arsenal")
+end
+press("CloseMenu")
+useBench()
+Check.that(text("NO GUNS IN YOUR BACKPACK"), "without a gun in the backpack the bench says what to do")
+preview("bench-0-empty")
+press("OpenStash")
+Check.that(find("OpenBackpack") and not text("WEAPON WORKBENCH"), "and leads to the stash")
+local ownRifle
+for _, stack in DataService.stash(data) do
+	if stack.id == "AssaultRifle" then
+		ownRifle = stack.uid
+	end
+end
+press(`Item{ownRifle}`)
+press("Pack")
+press("CloseMenu")
+useBench()
+Check.that(text("1 GUN IN YOUR BACKPACK"), "the packed gun shows")
+Check.that(World.workspace:FindFirstChild("HotzoneBenchGun"), "and lies in the stand")
+preview("bench-1-gun")
+press("SlotMUZZLE")
+Check.that(text("MUZZLE PARTS THAT FIT"), "a slot lists what fits")
+press("TileSuppressor")
+Check.that(text("80 M  >  35 M"), "with what it changes")
+preview("bench-2-buy")
+press("MainAction")
+Check.equal(data.currencies.rubles, 1620, "the part is bought")
+press("MainAction")
+local function mods()
+	for _, stack in DataService.stash(data) do
+		if stack.uid == ownRifle then
+			return stack.mods or {}
+		end
+	end
+	return {}
+end
+Check.equal(mods().Muzzle, "Suppressor", "and fitted")
+preview("bench-3-fitted")
+press("MainAction")
+Check.equal(mods().Muzzle, nil, "and taken off again")
+press("MainAction")
+press("SlotOPTIC")
+press("RemoveAll")
+Check.equal(mods().Muzzle, nil, "or everything at once")
+press("TabCraft")
+Check.that(text("NEEDS BLUEPRINT"), "locked parts say why")
+press("TileOilCan")
+press("MainAction")
+Check.equal(#data.crafting, 1, "crafting starts")
+preview("bench-4-craft")
+data.crafting[1].doneAt = 0
+DataService.sync(player)
+wait(1)
+press("ClaimAll")
+Check.equal(#data.crafting, 0, "and the finished part is claimed")
+press("CloseWorkbench")
+Check.that(not World.workspace:FindFirstChild("HotzoneBenchGun") and find("OpenDeploy"), "back in the hub")
+data.loadout = packedBefore
+DataService.sync(player)
+press("OpenDeploy")
+
 press("Deploy")
 press("StartRun")
 Check.that(not find("StartRun") and text("leaves in"), "the menu closes and the countdown shows")
@@ -153,9 +335,26 @@ while (current.root.Position - goal).Magnitude > 0.1 and steps < 400 do
 	current.rad = 57
 	current.humanoid.Health = 82
 end
-press("📡\nPing")
+press("Ping")
 wait(0.5)
 preview("4-hud")
+-- The minimap and the full map
+Check.that(find("Minimap"), "the minimap is on the HUD")
+press(if find("OpenMapButton") then "OpenMapButton" else "OpenMap") -- on a phone the map itself is the button
+Check.that(find("MapView") and text("LOOT POINT") and text("EXTRACT"), "the button opens the full map")
+preview("4-map")
+local intel = clientState.match.intel
+Check.that(intel and #intel.loot > 0, "the server says where the loot is")
+press("Pickloot")
+Check.that(text("Containers") and text("SET MARKER"), "a loot point shows what is there")
+press("SetMarker")
+Check.that(text("REMOVE MARKER") and find("Waypoint"), "a marker can be set")
+press("Showloot")
+Check.that(not find("Pickloot"), "the legend hides loot points")
+press("Showloot")
+-- Under the menu's tab bar, the bar's X closes the map.
+press(if find("CloseMap") then "CloseMap" else "CloseMenu")
+Check.that(not find("MapView"), "Close shuts the map")
 crate.PrimaryPart.ProximityPrompt.Triggered.fire(player)
 wait(1)
 World.game:GetService("ReplicatedStorage").Shared.Remotes.StealthSync:FireClient(player, { noise = 40, alert = 0.7, rush = true })
@@ -166,10 +365,12 @@ preview("6-loot")
 local before = #current.items
 press("Take all")
 Check.that(#current.items ~= before or current.viewing, "Take all takes loot")
-press("🎒\nBag")
-Check.that(text("Drop"), "the bag opens")
+press("Bag")
+Check.that(find("TabINVENTORY"), "the bag opens")
+press(`Item{current.items[1].uid}`)
+Check.that(find("Drop"), "and an item can be dropped")
 preview("7-bag")
-press("🎒\nBag")
+press("Bag")
 
 -- A fight, with the real mutants
 MutantService.step = function(dt)
@@ -312,7 +513,7 @@ State.changed("step", function(footfall)
 end)
 live(1)
 Check.equal(steps, 0, "standing still makes no steps")
-press("🏃\nRun")
+press("Run")
 legs.MoveDirection, body.AssemblyLinearVelocity = V3.new(0, 0, -1), V3.new(0, 0, -20)
 live(2)
 Check.equal(ours.sprint, true, "the server hears about the sprint")
@@ -323,30 +524,30 @@ Check.near(camera.CFrame.LookVector.Z, -1, 0.01, "head motion does not turn the 
 live(7)
 Check.equal(ours.sprint, false, "out of breath: no more sprinting")
 Check.that(text("OUT OF BREATH"), "and the bar says so")
-press("🏃\nRun")
+press("Run")
 legs.MoveDirection, body.AssemblyLinearVelocity = V3.zero, V3.zero
 live(14)
 Check.near(State.stamina, 1, 0.01, "standing still brings it back")
-press("🔻\nDuck")
+press("Duck")
 live(1)
 Check.equal(ours.crouch, true, "the Duck button ducks")
 Check.near(legs.HipHeight, 0.8, 0.01, "the eyes are lower")
 World.raycast = function(from, reach)
 	return if reach.Y > 0 then { Position = from + reach * 0.5 } else nil
 end
-press("🔻\nDuck")
+press("Duck")
 live(1)
 Check.equal(ours.crouch, true, "no standing up under a low ceiling")
 World.raycast = nil
 live(1)
 Check.equal(ours.crouch, false, "but as soon as there is room")
 Check.near(legs.HipHeight, 2, 0.01, "at full height")
-press("🔭\nAim")
+press("Aim")
 live(1)
 Check.equal(ours.aim, true, "the Aim button aims")
 Check.that(camera.FieldOfView < 60, "and zooms in")
 Check.that(not find("Crosshair"), "the sights replace the crosshair")
-press("🔭\nAim")
+press("Aim")
 live(1)
 Check.equal(ours.aim, false, "and stops")
 
@@ -369,4 +570,29 @@ Check.equal(State.shake, 0, "for a moment")
 for _, err in World.errors do
 	Check.that(false, err)
 end
+-- the map: places on the full-map picture as Blender drew them, loot grouped by place, lairs only in radiation
+local MapIntel = run(World.game:GetService("ReplicatedStorage").Shared.Logic.MapIntel)
+local camera = {
+	tilt = 34,
+	distance = 2380,
+	target = V3.new(0, 0, 60),
+	focal = 58 / 36 * 1672,
+	width = 1672,
+	height = 941,
+}
+for _, mark in
+	{
+		{ V3.new(-230, 0, 330), 558, 741 },
+		{ V3.new(524, 7, -172), 1399.7, 259.4 },
+		{ V3.new(0, 18, -62), 836, 347.4 },
+		{ V3.new(-372, 56, -260), 437.2, 152.5 },
+		{ V3.new(400, 20, 330), 1323, 729.4 },
+	}
+do
+	local u, v = MapIntel.project(camera, mark[1])
+	Check.near(u, mark[2], 1, "map picture, across")
+	Check.near(v, mark[3], 1, "map picture, down")
+end
+Check.equal(MapIntel.title("House3North"), "House 3 North", "place names read well")
+Check.equal(MapIntel.title("DepartmentStore"), "Department Store", "place names have spaces")
 Check.finish("client")

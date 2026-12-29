@@ -1,8 +1,16 @@
 """Depot 7, the lobby: an old factory hall with four gates. build() like a block; export.block(B, 'Depot7', folder='lobby').
 Front (spawn) at y = -48, gates in the back wall at y = 48. Gate n leads to the maps of danger level n (src/shared/Config/Gates.luau)."""
+import importlib.util
 import math
+import os
+import sys
 import numpy as np
+sys.path += [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', q) for q in ('arsenal', 'post')]
+import bay as bay_
 import civic, homes, interior, market, mil, rail, under  # noqa: they register their props
+import layout as layout_
+import post as post_
+import props
 import works
 from block_north import text
 from blockkit import Site
@@ -261,62 +269,6 @@ def person(name, coat, hood, pack, pose):
     return p
 
 
-def rifle(p, x, y, z, long=1.):
-    """hangs on a wall that faces -y, muzzle up"""
-    with p.at(x, y, z):
-        p.box('Wood:brown', -.16, -.12, 0, .16, .06, 1.1), p.box('Wood:brown', -.12, -.12, 1.1, .1, .06, 1.7), p.box('Rust:dark', -.13, -.14, 1.6, .13, .08, 2.6)
-        p.box('Wood:brown', -.11, -.13, 2.6, .11, .07, 3.4), p.tube('Rust:dark', [(0, -.03, 2.6), (0, -.03, 3.5 + 1.1 * long)], .055, 7), p.box('Rust:dark', .13, -.1, 1.85, .34, .04, 2.35)
-        p.box('Rust:dark', -.03, -.1, 3.4 + long, .03, .02, 3.62 + long), p.tube('Rust:steel', [(.1, -.14, 2.4), (.32, -.18, 2.38)], .04, 5)
-
-
-def counter():
-    """trader's counter: plank bar with steel top, goods on it, weapon wall behind, tarpaulin over it. Customers stand at -y"""
-    p, rng = Piece('DepotCounter'), np.random.default_rng(9)
-    for i in range(18):
-        x = -8 + i * .89
-        p.box(('Wood', 'Wood:old', 'Wood:brown')[int(rng.integers(3))], x, -1.1 - U(rng, 0, .06), .2, x + .85, -.95, 3.3, 'zY')
-    p.box('Rust:dark', -8, -.95, 0, 8, .9, 3.2, 'z'), p.box('Rust:steel', -8.3, -1.4, 3.3, 8.3, 1.2, 3.55), p.box('Rust:yellow', -8.32, -1.42, 3.36, 8.32, -1.39, 3.48, 'Y'), p.solid(-8.3, -1.4, 0, 8.3, 1.2, 3.55, 'Wood')
-    for x in (-6.8, -5.6, -4.4):                         # ammunition boxes, one open
-        p.box('Rust:olive', x, -.9, 3.55, x + 1.0, .1, 4.25, 'z'), p.box('Rust:dark', x - .03, -.93, 4.12, x + 1.03, .13, 4.2), p.tube('Rust:steel', [(x + .25, -.4, 4.25), (x + .3, -.4, 4.42), (x + .7, -.4, 4.42), (x + .75, -.4, 4.25)], .04, 4, False)
-    for i in range(14):                                  # loose rounds
-        with p.at(-2.9 + U(rng, 0, 1.2), -.8 + U(rng, 0, .9), 3.6, U(rng, 0, 360), tilt=90):
-            p.lathe('Rust:yellow', [(.045, 0), (.045, .26), (.02, .36), (.001, .38)], 6)
-    p.box('Paper:sand', -.9, -.8, 3.55, .9, .4, 3.62, 'z'), p.box('Rust:dark', 1.6, -.7, 3.55, 3.0, .5, 3.7, 'z'), p.box('Rust:steel', 1.75, -.55, 3.7, 2.85, .35, 4.5, 'z'), p.box('Rust:dark', 1.9, -.6, 4.05, 2.7, -.55, 4.4, 'Y')          # ledger, till
-    for i in range(3):                                   # medicine
-        with p.at(4 + i * .55, -.3 - .25 * (i % 2), 3.55):
-            p.lathe('Stucco:white', [(.2, 0), (.2, .5), (.1, .6)], 10), p.lathe('Rust:red', [(.12, .58), (.12, .78), (.001, .78)], 10)
-    p.box('Stucco:green', 5.8, -.9, 3.55, 7.4, .5, 4.0, 'z'), p.box('Rust:olive', 5.9, -.8, 4.0, 7.3, .4, 4.3, 'z')              # folded vests
-    # weapon wall
-    p.box('Wood:old', -8, 6.6, 0, 8, 6.9, 10.4, 'z', col=True), p.box('Rust:dark', -8, 6.45, 4.2, 8, 6.6, 4.5), p.box('Rust:dark', -8, 6.45, 7.2, 8, 6.6, 7.4)
-    for i in range(7):
-        rifle(p, -6.9 + i * 1.15, 6.42, 4.5, (1., .6, 1.2, .8)[i % 4])
-    for z in (3.4, 5.6, 7.8):                            # shelves with goods
-        p.box('Wood', 1.4, 5.3, z, 7.8, 6.6, z + .18)
-        x = 1.6
-        while x < 7:
-            w, h = U(rng, .6, 1.3), U(rng, .6, 1.6)
-            p.box(('Rust:olive', 'Paper:sand', 'Stucco:green', 'Wood', 'Rust:wine')[int(rng.integers(5))], x, 5.5, z + .18, x + w, 6.4, z + .18 + h, 'z')
-            x += w + U(rng, .08, .3)
-    # posts and tarpaulin
-    for x in (-8.2, 8.2):
-        for y, z in ((-1.8, 9.2), (6.7, 11)):
-            p.tube('Rust:steel', [(x, y, 0), (x, y, z)], .16, 6, False)
-    N = 8
-    top = lambda i, j: (-8.6 + 17.2 * i / N, -2.6 + 9.7 * j / 4, 9.0 + 2.1 * j / 4 - .5 * math.sin(math.pi * i / N) * math.sin(math.pi * j / 4) - .22 * (i % 2))
-    for i in range(N):
-        for j in range(4):
-            q = [top(i, j), top(i + 1, j), top(i + 1, j + 1), top(i, j + 1)]
-            for up in (1, -1):
-                p.poly('Stucco:green', [(a, b, c + .03 * up) for a, b, c in q], (0, 0, up))
-        a, b = top(i, 0), top(i + 1, 0)
-        p.poly('Stucco:green', [a, b, (b[0], b[1] - .1, b[2] - .9), (a[0], a[1] - .1, a[2] - .9)], (0, -1, 0)), p.poly('Stucco:green', [a, b, (b[0], b[1] - .1, b[2] - .9), (a[0], a[1] - .1, a[2] - .9)], (0, 1, 0))
-    for x in (-5, 0, 5):                                 # work lights
-        p.tube('Rust:dark', [(x, 2.4, 9.6), (x, 2.4, 8.3)], .04, 4, False)
-        with p.at(x, 2.4, 8.3):
-            p.lathe('Rust:dark', [(.7, -.45), (.2, 0), (.001, .1)], 12), p.lathe('Glow', [(.001, -.55), (.22, -.4), (.18, -.1)], 10)
-    return p
-
-
 def generator():
     p = Piece('DepotGenerator')
     p.box('Rust:dark', -4, -1.9, 0, 4, 1.9, .5, 'z'), p.box('Rust:yellow', -3.8, -1.7, .5, .6, 1.7, 3.6, 'z'), p.box('Rust:yellow', -3.9, -1.8, 3.6, .7, 1.8, 3.8), p.solid(-4, -1.9, 0, 4, 1.9, 3.8)
@@ -361,12 +313,79 @@ def board():
     return p
 
 
+def _bay(x, y, z=0.):
+    """from the frame of the arsenal bay into the hall"""
+    a = math.radians(bay_.AT[2])
+    return bay_.AT[0] + math.cos(a) * x - math.sin(a) * y, bay_.AT[1] + math.sin(a) * x + math.cos(a) * y, z + .24
+
+
+ARSENAL_LAMPS = [(*_bay(x, y, 11.1), (1., .82, .58), 1.6, 20) for x in (-9, 0, 9) for y in (-5.2, -13.5)] + [(*_bay(x, -2.6, 10.6), (1., .88, .70), 1.1, 12) for x in (-8, 0, 8)] + [(*_bay(-3., -1.6, 5.4), (1., .62, .30), .9, 7)]
+
+
+def arsenal(S):
+    """the bay where guns are customised, next to the lockers; the bench itself comes from assets/source/arsenal/place.py"""
+    S.add(*[f() for f in bay_.PIECES])
+    for n, x, y, r in bay_.PUTS:
+        S.put(n, *_bay(x, y), bay_.AT[2] + r)
+    S.mark('Arsenal', 'Bench', *_bay(0, -5.2, 3.2), 3, 9, 4)
+    S.mark('ArsenalGun', 'Grip', *_bay(-.0714, -2.358, 4.307), .2, .2, .2)      # where a gun lies in the stand; it points along -Z
+
+
+def _post(x, y, z=0.):
+    """from the frame of the trading post into the hall"""
+    a = math.radians(post_.AT[2])
+    return post_.AT[0] + math.cos(a) * x - math.sin(a) * y, post_.AT[1] + math.sin(a) * x + math.cos(a) * y, z + .24
+
+
+WARM, COOL = (1., .62, .30), (.76, .90, 1.)
+POST_LAMPS = [(*_post(*q[:3]), *q[3:]) for q in ((-7.3, -11.6, 10.2, (1., .76, .50), 1.6, 19), (-7.4, -3., 10.6, WARM, 1., 15), (-13., -7.6, 5.2, (1., .52, .20), .8, 7), (6.6, -11.6, 10.2, (1., .90, .76), 1.6, 19), (4., -3., 10.6, COOL, .8, 13), (10.8, -3., 10.6, COOL, .8, 13), (-7.3, -18.6, 10.4, WARM, .9, 15), (7.3, -18.6, 10.4, WARM, .9, 15))]
+POST_DARK = ('PostShell', 'PostBulbs', 'PostSignSell', 'PostSignBuy')      # they shine, POST_LAMPS light the place
+
+
+def smaller(source, k):
+    """a piece of the map at another size"""
+    q, p = props.ALL[source](), Piece('Post%s%d' % (source, round(k * 100)))
+    p.faces = {m: [(P * k, U, N) for P, U, N in F] for m, F in q.faces.items()}
+    p.col = [(*(v * k for v in c[:6]), *c[6:]) for c in q.col]
+    return p
+
+
+def trading_post(S):
+    """Magpie buys what players carry, Anvil sells equipment; the two, their goods and the guns come from assets/source/post/place.py"""
+    S.add(*[f() for f in post_.PIECES])
+    for n, x, y, z, r in post_.PUTS:
+        S.put(n, *_post(x, y, z - .24), post_.AT[2] + r)
+    for n, x, y, z, r, k in layout_.PROPS + [('Drums', -17.2, -17.5, 0, 0, .9), ('Sandbags', 18.4, -18.6, 0, 0, .7)]:
+        p = smaller(n, k)
+        if p.name not in S.P:
+            S.add(p)
+        S.put(p.name, *_post(x, y, z - .24), post_.AT[2] + r)
+    for n, x in (('Sell', -7.3), ('Buy', 7.3)):
+        S.mark(n, 'Counter', *_post(x, -10.6, 3.2), 2, 10, 4)
+        for k, q in zip(('Eye', 'Aim'), layout_.VIEWS[n]):
+            S.mark(n + 'View', k, *_post(q[0], q[1], q[2] - .24), .2, .2, .2)
+
+
+def _from(folder):
+    """place.py of a folder; two of them have that name"""
+    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', folder, 'place.py')
+    s = importlib.util.spec_from_file_location(folder + '_place', f)
+    m = importlib.util.module_from_spec(s)
+    s.loader.exec_module(m)
+    return m
+
+
+def furnish(X):
+    _from('arsenal').write(X, _bay(0, 0), bay_.AT[2])
+    _from('post').write(X)
+
+
 def build():
     S = Site('Depot', 7, whole=('Hall', 'CrateLid', 'Outside'))
     P = S.put
     S.add(*[bay(v) for v in range(2)], *[works.hall_end(s, False) for s in (-1, 1)], shell(), *gates(), *yards(), *crate())
-    S.add(person('DepotTrader', 'Stucco:green', 'Stucco:dark', 'Rust:olive', (70, 35)), person('DepotMedic', 'Stucco:white', 'Stucco:white', 'Rust:wine', (55, 55)))
-    S.add(generator(), radio(), hang_lamp(), board(), counter())
+    S.add(person('DepotMedic', 'Stucco:white', 'Stucco:white', 'Rust:wine', (55, 55)))
+    S.add(generator(), radio(), hang_lamp(), board())
     for i in range(7):
         P('DepotBay%d' % (i % 2), -72 + 24 * i, 0, g='Hall')
     for s, n in ((-1, 'HallEndL'), (1, 'HallEndR')):
@@ -394,23 +413,21 @@ def build():
     P('DepotRadio', -14, -9, S.P['Table'].faces and max(f[0][:, 2].max() for F in S.P['Table'].faces.values() for f in F), 160)
     P('Bench', 24, -14), P('Suitcases', 31, -13), P('Pallets', 34, 8), P('Barrier', 40, 26, 0, 90), P('Barrier', -40, 26, 0, 86), P('Sandbags', 0, 30)
     P('CraneBridge', 60, 0, g='Hall')
-    # left: trader and medic
-    P('DepotCounter', -70, 14, 0, 90), P('DepotTrader', -73.2, 13, 0, 90)
-    P('AmmoBox', -64, 24, 0, 60), P('Crate', -65, 28, 0, 20), P('Crate', -65, 28, 2.6, 35)
-    S.sign('DepotSignTrader', ['TRADER'], 11, 2.4, 'Rust:wine', 'Rust:cream', size=1.5), P('DepotSignTrader', -67.5, 14, 9.6, 90)
-    S.mark('Trader', 'Trader', -67, 14, 3, 6, 10, 5)
+    # left: trading post and medic
+    trading_post(S)
     for i, y in enumerate((-10, -18, -26)):
         P('WardBed', -77, y, 0, 90), S.mark('Beds', 'Bed', -69.5, y + 1, .5, 3, 3, 1, -90)
     P('IVStand', -74, -14), P('MedShelf', -81, -4, 0, 90), P('Screen', -70, -4.4), P('Desk', -70, -33, 0, 180), P('DepotMedic', -70, -36.2, 0, 180)
     S.sign('DepotSignMedic', ['MEDIC'], 10, 2.4, 'Rust:white', 'Rust:red', size=1.5), P('DepotSignMedic', -82.4, -18, 8.6, 90)
     S.mark('Medic', 'Medic', -70, -33, 3, 6, 4, 5)
-    # right: lockers, work bench, notice board, generator
+    # right: lockers, notice board, arsenal; generator at the back wall
     for y in (4, 10.2, 16.4, 22.6):
         P('Lockers', 80.5, y, 0, -90)
     S.sign('DepotSignLockers', ['LOCKERS'], 14, 2.6, 'Rust:teal', 'Rust:white', size=1.6), P('DepotSignLockers', 81.8, 13.5, 8.4, -90)
     S.mark('Lockers', 'Lockers', 78, 13.3, 3, 4, 22, 5)
-    P('WorkBench', 78, -8, 0, -90), P('Toolbox', 72, -13, 0, 40), P('DepotBoard', 82.4, -24, 0, -90), P('DepotGenerator', 74, -40, 0, 0), P('Drums', 62, -42)
-    S.sign('DepotSignBoard', ['NOTICES'], 9, 1.8, 'Rust:dark', 'Rust:yellow', size=1.1), P('DepotSignBoard', 82.0, -24, 9.6, -90)
+    P('DepotBoard', 82.4, -7.5, 0, -90), P('DepotGenerator', 44, -42, 0, 0), P('Drums', 54, -44)
+    arsenal(S)
+    S.sign('DepotSignBoard', ['NOTICES'], 9, 1.8, 'Rust:dark', 'Rust:yellow', size=1.1), P('DepotSignBoard', 82.0, -7.5, 9.6, -90)
     for q in [(-66, 14, 15), (-72, -18, 15), (70, 14, 15), (70, -18, 15), (0, 2, 17), (-24, -10, 16), (24, -12, 16), (-40, 28, 17), (0, 30, 17), (40, 28, 17)]:
         P('DepotLamp', *q, g='Hall')
     for i in range(8):
@@ -421,8 +438,8 @@ def build():
     for x in (-84, -41, 41, 84):
         S.mark('Walls', 'Wall', x, 55, 10, 1, 13, 24)
     S.mark('Walls', 'Wall', -20, 55.6, 10, 40, 1, 24)
-    for k, x, y, z in (('Generator', 74, -40, 2), ('Stove', -24, -8, 2), ('Radio', -14, -9, 3), ('Drip', 20, 66, 5), ('Wind', -60, 66, 8), ('Wind', 60, 66, 8)):
+    for k, x, y, z in (('Generator', 44, -42, 2), ('Stove', -24, -8, 2), ('Radio', -14, -9, 3), ('Drip', 20, 66, 5), ('Wind', -60, 66, 8), ('Wind', 60, 66, 8)):
         S.mark('Sound' + k, k, x, y, z, 1, 1, 1)
-    return dict(P=S.P, puts=S.puts, marks=S.marks, foot=[], whole=S.whole, site=S, reach=dict(DepotLamp=34, DepotCounter=16, DepotGenerator=7, DepotRadio=6, Campfire=20, DepotMetro=24), tint=dict(DepotMetro=GLOW[1], **{'DepotGate%d' % (i + 1): c for i, c in enumerate(GLOW)}),
-                lamps=[(-20, 58, 12, GLOW[1], 2.2, 34), (20, 58, 8, GLOW[2], 2, 30), (20, 88, 8, GLOW[2], 1.6, 34), (60, 53, 12, GLOW[3], 1.6, 26), (-60, 53, 12, GLOW[0], 1.6, 28)],
+    return dict(P=S.P, puts=S.puts, marks=S.marks, foot=[], whole=S.whole, site=S, reach=dict(DepotLamp=34, DepotGenerator=7, DepotRadio=6, Campfire=20, DepotMetro=24), tint=dict(DepotMetro=GLOW[1], **{'DepotGate%d' % (i + 1): c for i, c in enumerate(GLOW)}),
+                extra=furnish, dark=POST_DARK, lamps=ARSENAL_LAMPS + POST_LAMPS + [(-20, 58, 12, GLOW[1], 2.2, 34), (20, 58, 8, GLOW[2], 2, 30), (20, 88, 8, GLOW[2], 1.6, 34), (60, 53, 12, GLOW[3], 1.6, 26), (-60, 53, 12, GLOW[0], 1.6, 28)],
                 lighting=dict(ClockTime=17.35, GeographicLatitude=48., Brightness=2.2, Ambient=(.20, .18, .18), OutdoorAmbient=(.36, .32, .32), ColorShift_Top=(1., .80, .56), EnvironmentDiffuseScale=.55, EnvironmentSpecularScale=1., ExposureCompensation=.15, ShadowSoftness=.2))

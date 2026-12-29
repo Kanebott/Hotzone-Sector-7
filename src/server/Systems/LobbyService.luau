@@ -156,7 +156,9 @@ function LobbyService.start()
 	-- Always loaded, so nobody waits for the hall. Clients count the parts to know when it is complete.
 	model.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
 	model.Parent = workspace
-	prompt("Trader", "Trade", "Trader")
+	prompt("Sell", "Sell what you carry", "Magpie")
+	prompt("Buy", "Buy equipment", "Anvil")
+	prompt("Arsenal", "Customise the guns you carry", "Weapon Workbench")
 	prompt("Medic", "Get treated", "Medic")
 	prompt("Lockers", "Open stash", "Lockers")
 	prompt("Crate", "Open", "Relief Crate", 0.5)

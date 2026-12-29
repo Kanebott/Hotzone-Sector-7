@@ -1,11 +1,32 @@
 --!strict
 -- Checks values that come from a client. Anything unexpected is rejected, never repaired.
 local Items = require("../Config/Items")
+local Attachments = require("../Config/Attachments")
 
 local MAX_LOADOUT = 40
+local MAX_ORDER = 40
 
 local function isInt(value: any): boolean
 	return type(value) == "number" and value == value and value % 1 == 0 and value >= 0 and value <= 2 ^ 31
+end
+
+-- A plain list whose entries all pass.
+local function isList(value: any, most: number, passes: (any) -> boolean): boolean
+	if type(value) ~= "table" then
+		return false
+	end
+	local count = 0
+	for key, entry in value do
+		count += 1
+		if count > most or type(key) ~= "number" or type(entry) ~= "table" or not isInt(entry.n) or entry.n < 1 or not passes(entry) then
+			return false
+		end
+	end
+	return count == #value
+end
+
+local function hasUid(entry: any): boolean
+	return isInt(entry.uid)
 end
 
 local Guard = {}
@@ -18,6 +39,13 @@ local checks: { [string]: (any) -> boolean } = {
 	id = function(value)
 		return type(value) == "string" and Items[value] ~= nil
 	end,
+	-- a slot of a gun, or "All"
+	slot = function(value)
+		return value == "All" or table.find(Attachments.Slots, value) ~= nil
+	end,
+	part = function(value)
+		return type(value) == "string" and Attachments.Types[value] ~= nil
+	end,
 	vector3 = function(value)
 		if typeof(value) ~= "Vector3" then
 			return false
@@ -27,20 +55,17 @@ local checks: { [string]: (any) -> boolean } = {
 	end,
 	-- { rookie: boolean, items: { { uid: int, n: int } } }
 	loadout = function(value)
-		if type(value) ~= "table" or type(value.rookie) ~= "boolean" or type(value.items) ~= "table" then
-			return false
-		end
-		local count = 0
-		for key, entry in value.items do
-			count += 1
-			if count > MAX_LOADOUT or type(key) ~= "number" or type(entry) ~= "table" then
-				return false
-			end
-			if not isInt(entry.uid) or not isInt(entry.n) or entry.n < 1 then
-				return false
-			end
-		end
-		return count == #value.items
+		return type(value) == "table" and type(value.rookie) == "boolean" and isList(value.items, MAX_LOADOUT, hasUid)
+	end,
+	-- { { uid: int, n: int } }
+	tray = function(value)
+		return isList(value, MAX_LOADOUT, hasUid)
+	end,
+	-- { { id: string, n: int } }
+	order = function(value)
+		return isList(value, MAX_ORDER, function(entry)
+			return type(entry.id) == "string" and Items[entry.id] ~= nil
+		end)
 	end,
 }
 

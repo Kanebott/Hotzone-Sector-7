@@ -123,6 +123,9 @@ ROADS = dict(
 HOLES = [(-93.5, -172, -82.5, -138), (186.5, -262, 197.5, -228)]      # canal stairs
 
 
+LIDS = [(-93.5, -172, -82.5, -164), (186.5, -236, 197.5, -228)]      # part of a hole between the chamber below and the stair house: lawn again
+
+
 def ground(boxes):
     """street, pavement and lawn cut into tiles; pavement .5 high with kerbs, ragged grass along every hard edge"""
     tile = 142.
@@ -182,6 +185,10 @@ def ground(boxes):
                     # cell 5: soil at the lower edge, ragged towards the top; lower edge on the lawn side
                     ux, uy = -n[1] * al, n[0] * al
                     p.card('Decal', (x - n[0] * h * .9, y - n[1] * h * .9, z + .05 + .008 * (s % 3)), (ux * (1 if rng.random() < .5 else 1), uy, 0), (-n[0] * h, -n[1] * h, 0), 5, 4, nrm=(0, 0, 1), both=False)
+    for a, b, c, d in LIDS:                                  # after the tiles, so that nothing else changes
+        t = int(((a + c) / 2 + HALF) // tile), int(((b + d) / 2 + HALF) // tile)
+        p = P.setdefault(t, Piece(PRE + 'Ground_%d_%d' % t))
+        p.rect('Ground', a, b, c, d, .12), p.solid(a, b, -4, c, d, .12, 'Ground')
     p = P['Outside'] = Piece(PRE + 'Ground_Outside')               # what one sees over the wall, nobody gets there
     F = 960.
     for a, b, c, d in ((-F, -F, F, -HALF), (-F, HALF, F, F), (-F, -HALF, -HALF, HALF), (HALF, -HALF, F, HALF)):
@@ -453,7 +460,7 @@ def dress(put, box, mark, add, foot, rng):
 
 def topslab():
     p = Piece('TopSlab')
-    homes.slab(p)
+    homes.slab(p, 'Stucco:white')
     for a, b, c, d in ((-28, -22, -7, 22), (7, -22, 28, 22), (-7, -7, 7, 22)):
         p.rect('Concrete', a, b, c, d, .02)
     for a, b, h in ((-28, -22, 7), (-21, -12, 3), (8, 15, 5), (22, 28, 2)):

@@ -43,8 +43,15 @@ return function(): Model
 		marker("Beds", "Bed", Vector3.new(4, 1, 4), CFrame.new(-70, 0.5, 6 + index * 5))
 	end
 	marker("Crate", "Crate", Vector3.new(9, 6, 6), CFrame.new(0, 3, -4))
-	marker("Trader", "Trader", Vector3.new(4, 5, 8), CFrame.new(-66, 3, -14))
+	marker("Sell", "Counter", Vector3.new(4, 4, 8), CFrame.new(-70, 3, -7))
+	marker("SellView", "Eye", Vector3.one * 0.2, CFrame.new(-68, 6, -7))
+	marker("SellView", "Aim", Vector3.one * 0.2, CFrame.new(-77, 5, -7))
+	marker("Buy", "Counter", Vector3.new(4, 4, 8), CFrame.new(-70, 3, -21))
+	marker("BuyView", "Eye", Vector3.one * 0.2, CFrame.new(-68, 6, -21))
+	marker("BuyView", "Aim", Vector3.one * 0.2, CFrame.new(-77, 5, -21))
 	marker("Medic", "Medic", Vector3.new(4, 5, 4), CFrame.new(-68, 3, 18))
 	marker("Lockers", "Lockers", Vector3.new(4, 5, 20), CFrame.new(76, 3, -13))
+	marker("Arsenal", "Bench", Vector3.new(4, 4, 9), CFrame.new(76, 3, 32))
+	marker("ArsenalGun", "Grip", Vector3.new(0.2, 0.2, 0.2), CFrame.new(79.6, 4.5, 32))
 	return model
 end

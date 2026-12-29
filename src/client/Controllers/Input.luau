@@ -9,7 +9,12 @@ local FirstPerson = require("./FirstPerson")
 local Movement = require("./Movement")
 local State = require("./State")
 
-export type Windows = { toggleInventory: () -> (), back: () -> (), quickItem: (slot: number) -> () }
+export type Windows = {
+	toggleInventory: () -> (),
+	toggleMap: () -> (),
+	back: () -> (),
+	quickItem: (slot: number) -> (),
+}
 
 local SLOTS: { [Enum.KeyCode]: number } = {
 	[Enum.KeyCode.One] = 1,
@@ -71,6 +76,8 @@ function Input.start(windows: Windows)
 			Movement.toggleSprint()
 		elseif key == Enum.KeyCode.Tab or not taken and (key == Enum.KeyCode.I or key == Enum.KeyCode.DPadLeft) then
 			windows.toggleInventory()
+		elseif not taken and (key == Enum.KeyCode.M or key == Enum.KeyCode.DPadRight) then
+			windows.toggleMap()
 		elseif not taken and (key == Enum.KeyCode.G or key == Enum.KeyCode.DPadUp) then
 			Input.ping()
 		elseif not taken and (key == Enum.KeyCode.B or key == Enum.KeyCode.DPadDown) then

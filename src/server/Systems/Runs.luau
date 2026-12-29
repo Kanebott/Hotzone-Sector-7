@@ -6,6 +6,7 @@ local Game = require(Shared.Config.Game)
 local Zones = require(Shared.Config.Zones)
 local Items = require(Shared.Config.Items)
 local Weapons = require(Shared.Config.Weapons)
+local Attachments = require(Shared.Logic.Attachments)
 local Inventory = require(Shared.Logic.Inventory)
 local Types = require(Shared.Types)
 local NetService = require(script.Parent.Parent.Services.NetService)
@@ -118,13 +119,13 @@ function Runs.equip(run: Run, uid: number?)
 	run.weapon = uid
 	local held = Runs.held(run)
 	if run.root.Parent then
-		WeaponModels.hold(run.root.Parent, if held then held.id else nil)
+		WeaponModels.hold(run.root.Parent, if held then held.id else nil, if held then held.mods else nil)
 	end
 end
 
 -- Moves rounds from the bag into the magazine of a weapon. Free rounds go first.
 function Runs.load(run: Run, weapon: Stack)
-	local size = Weapons.Types[weapon.id].magazine
+	local size = (Attachments.weapon(weapon) :: Weapons.Weapon).magazine
 	if not size then
 		return
 	end

@@ -13,7 +13,7 @@ from block_north import HALF, WALL, text
 
 class Site:
     def __init__(s, pre, seed, whole=()):
-        s.pre, s.rng, s.P, s.puts, s.marks, s.foot, s.holes, s.solid, s.whole = pre, np.random.default_rng(seed), {}, [], [], [], [], [], set(whole)
+        s.pre, s.rng, s.P, s.puts, s.marks, s.foot, s.holes, s.lids, s.solid, s.whole = pre, np.random.default_rng(seed), {}, [], [], [], [], [], [], set(whole)
         s.asphalt, s.walk, s.paint, s.wet, s.loot = [], [], [], [], 0
         s.U = lambda a, b: float(s.rng.uniform(a, b))
 
@@ -140,6 +140,7 @@ class Site:
         s.put('SewerRoom', x, y, 0, 0, 'Canal'), s.put('SewerRoom', e, y, 0, 180, 'Canal')
         s.put('SewerStairs', x, y + 28, 0, 0, 'Canal'), s.put('SewerStairs', e, y - 28, 0, 180, 'Canal')
         s.holes += [(x - 5.5, y + 28, x + 5.5, y + 62), (e - 5.5, y - 62, e + 5.5, y - 28)]
+        s.lids += [(x - 5.5, y + 28, x + 5.5, y + 36), (e - 5.5, y - 36, e + 5.5, y - 28)]
         s.sign('SignSewer', ['CANAL ACCESS'], 8, 1.4)
         s.put('SignSewer', x, y + 64.1, 8.5, 180, 'Canal'), s.put('SignSewer', e, y - 64.1, 8.5, 0, 'Canal')
         s.solid += [(x, y + 48, 20), (e, y - 48, 20)]
@@ -278,12 +279,12 @@ class Site:
         return dict(P=s.P, puts=s.puts, marks=s.marks, foot=s.foot, whole=s.whole, site=s)
 
     def ground(s, foot):
-        keep = north.ROADS, north.HOLES, north.PRE, north.OUTER
+        keep = north.ROADS, north.HOLES, north.LIDS, north.PRE, north.OUTER
         F, out = 960., []
         for a, b, c, d in s.asphalt:
             out += [(a, -F, c, -HALF)] * (b <= -HALF) + [(a, HALF, c, F)] * (d >= HALF) + [(-F, b, -HALF, d)] * (a <= -HALF) + [(HALF, b, F, d)] * (c >= HALF)
-        north.ROADS, north.HOLES, north.PRE, north.OUTER = dict(asphalt=s.asphalt, walk=s.walk), s.holes, s.pre, out
+        north.ROADS, north.HOLES, north.LIDS, north.PRE, north.OUTER = dict(asphalt=s.asphalt, walk=s.walk), s.holes, s.lids, s.pre, out
         try:
             return north.ground(foot)
         finally:
-            north.ROADS, north.HOLES, north.PRE, north.OUTER = keep
+            north.ROADS, north.HOLES, north.LIDS, north.PRE, north.OUTER = keep

@@ -12,14 +12,14 @@ local Types = require(ReplicatedStorage.Shared.Types)
 local Depot = require("../Controllers/Depot")
 local State = require("../Controllers/State")
 local Components = require("./Components")
+local HudPanel = require("./HudPanel")
 local Theme = require("./Theme")
 
 local FADE_SECONDS = 0.8
 local FADE = TweenInfo.new(FADE_SECONDS)
 
 local TAB_KEYS: { [Enum.KeyCode]: string } = {
-	[Enum.KeyCode.I] = "Stash",
-	[Enum.KeyCode.T] = "Trader",
+	[Enum.KeyCode.K] = "Stash",
 	[Enum.KeyCode.P] = "Squad",
 }
 
@@ -36,22 +36,23 @@ local curtain: Frame
 local curtainGui: ScreenGui
 local curtainText: TextLabel
 local isMenuOpen: () -> boolean
+local isPageOpen: () -> boolean
 local inviteUntil = 0
 local elapsed = 0
 
 local function showCrate(profile: Types.ProfileView)
 	local left = profile.crateAt - os.time()
-	crate.Text = if left <= 0 then "🎁 Relief Crate is ready" else `🎁 Crate in {left // 3600}h {left % 3600 // 60}m`
+	crate.Text = if left <= 0 then "Relief Crate is ready" else `Crate in {left // 3600}h {left % 3600 // 60}m`
 	crate.TextColor3 = if left <= 0 then Theme.Green else Theme.Muted
 end
 
 local function refresh()
 	local profile = State.profile
-	gui.Enabled = State.place == "Lobby" and profile ~= nil and not isMenuOpen()
+	gui.Enabled = State.place == "Lobby" and profile ~= nil and not isMenuOpen() and not isPageOpen()
 	if not gui.Enabled or not profile then
 		return
 	end
-	money.Text = `💰 {profile.rubles} ₽   ·   Level {profile.level}`
+	money.Text = `{profile.rubles} ₽   ·   Level {profile.level}`
 	showCrate(profile)
 	invite.Visible = os.clock() < inviteUntil
 	local number, view = Depot.waiting()
@@ -59,7 +60,7 @@ local function refresh()
 	if number and view and view.startsAt then
 		local left = math.max(0, math.ceil(view.startsAt - workspace:GetServerTimeNow()))
 		local line = if left > 0 then `{Gates.List[number].leaves} in {left}` else "Loading the map..."
-		bannerText.Text = `{Gates.List[number].icon} {line}\n{#view.waiting} waiting`
+		bannerText.Text = `{line}\n{#view.waiting} waiting`
 	end
 end
 
@@ -94,8 +95,25 @@ local function key(name: string): string
 	return if UserInputService.KeyboardEnabled then " " .. Components.key(name) else ""
 end
 
-function LobbyHud.start(openMenu: (tab: string, gate: number?) -> (), menuIsOpen: () -> boolean, closeMenu: () -> ())
+function LobbyHud.start(
+	openMenu: (tab: string, gate: number?) -> (),
+	menuIsOpen: () -> boolean,
+	closeMenu: () -> (),
+	openPage: (page: string) -> (),
+	pageIsOpen: () -> boolean,
+	closePage: () -> ()
+)
 	isMenuOpen = menuIsOpen
+	isPageOpen = pageIsOpen
+	-- The backpack and the stash are pages of the full-screen menu.
+	local function show(tab: string)
+		if tab == "Stash" or tab == "Backpack" then
+			closeMenu()
+			openPage(if tab == "Stash" then "stash" else "inventory")
+		else
+			openMenu(tab)
+		end
+	end
 	local function toggleMenu()
 		if menuIsOpen() then
 			closeMenu()
@@ -108,15 +126,19 @@ function LobbyHud.start(openMenu: (tab: string, gate: number?) -> (), menuIsOpen
 	end
 	local root, screen = Components.screen("HotzoneLobby", 3)
 	gui = screen
-	money = Components.label(root, "", UDim2.fromOffset(240, 24), UDim2.fromOffset(12, 8), 17)
+	local purse = Components.panel(root, UDim2.fromOffset(250, 54), UDim2.fromOffset(8, 4))
+	local moneyIcon = HudPanel.icon(purse, "Money", UDim2.fromOffset(24, 22), UDim2.fromOffset(6, 5))
+	local crateIcon = HudPanel.icon(purse, "Crate", UDim2.fromOffset(24, 22), UDim2.fromOffset(6, 28))
+	local indent = if moneyIcon and crateIcon then 36 else 12
+	money = Components.label(purse, "", UDim2.fromOffset(240 - indent, 24), UDim2.fromOffset(indent, 4), 17)
 	money.TextXAlignment = Enum.TextXAlignment.Left
-	crate = Components.label(root, "", UDim2.fromOffset(240, 20), UDim2.fromOffset(12, 32), 14)
+	crate = Components.label(purse, "", UDim2.fromOffset(240 - indent, 20), UDim2.fromOffset(indent, 30), 14)
 	crate.TextXAlignment = Enum.TextXAlignment.Left
 
-	local bar = Components.frame(root, UDim2.fromOffset(436, 52), UDim2.new(0.5, 0, 1, -8))
+	local bar = Components.frame(root, UDim2.fromOffset(448, 52), UDim2.new(0.5, 0, 1, -8))
 	bar.AnchorPoint = Vector2.new(0.5, 1)
 	local x = 0
-	local tabs: { { any } } = { { "Deploy", "DEPLOY", 136, "green", "M" }, { "Stash", "Stash", 96, "olive", "I" }, { "Trader", "Trader", 96, "olive", "T" }, { "Squad", "Squad", 96, "olive", "P" } }
+	local tabs: { { any } } = { { "Deploy", "DEPLOY", 136, "green", "M" }, { "Backpack", "Backpack", 108, "olive", "I" }, { "Stash", "Stash", 96, "olive", "K" }, { "Squad", "Squad", 96, "olive", "P" } }
 	for _, entry in tabs do
 		local tab, label, width, color = entry[1] :: string, entry[2] :: string, entry[3] :: number, entry[4] :: string
 		Components.button(bar, {
@@ -127,7 +149,11 @@ function LobbyHud.start(openMenu: (tab: string, gate: number?) -> (), menuIsOpen
 			position = UDim2.fromOffset(x, 0),
 			textSize = if tab == "Deploy" then 20 else 15,
 			onClick = function()
-				openMenu(tab, if tab == "Deploy" then Depot.waiting() else nil)
+				if tab == "Deploy" then
+					openMenu(tab, (Depot.waiting()))
+				else
+					show(tab)
+				end
 			end,
 		})
 		x += width + 4
@@ -175,14 +201,21 @@ function LobbyHud.start(openMenu: (tab: string, gate: number?) -> (), menuIsOpen
 	curtainText = Components.label(curtain, "", UDim2.fromScale(1, 1), nil, 24)
 
 	UserInputService.InputBegan:Connect(function(input, processed)
-		if processed or State.place ~= "Lobby" or UserInputService:GetFocusedTextBox() then
+		if (processed and input.KeyCode ~= Enum.KeyCode.Tab) or State.place ~= "Lobby" or UserInputService:GetFocusedTextBox() then
 			return
 		end
 		local code = input.KeyCode
-		if code == Enum.KeyCode.M or code == Enum.KeyCode.DPadUp then
+		if pageIsOpen() then
+			-- The page on top takes the keys; the bag key closes it again.
+			if code == Enum.KeyCode.I or code == Enum.KeyCode.Tab then
+				closePage()
+			end
+		elseif code == Enum.KeyCode.M or code == Enum.KeyCode.DPadUp then
 			toggleMenu()
+		elseif code == Enum.KeyCode.I or code == Enum.KeyCode.Tab or code == Enum.KeyCode.DPadLeft then
+			show("Backpack")
 		elseif TAB_KEYS[code] then
-			openMenu(TAB_KEYS[code])
+			show(TAB_KEYS[code])
 		elseif code == Enum.KeyCode.X and Depot.waiting() then
 			leaveGate()
 		elseif os.clock() < inviteUntil and (code == Enum.KeyCode.Y or code == Enum.KeyCode.N) then

@@ -8,6 +8,7 @@ local SoundService = game:GetService("SoundService")
 local Config = require(ReplicatedStorage.Shared.Config.Sfx)
 local Containers = require(ReplicatedStorage.Shared.Config.Containers)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
+local Attachments = require(ReplicatedStorage.Shared.Logic.Attachments)
 local Noise = require(ReplicatedStorage.Shared.Config.Noise)
 local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
 local Types = require(ReplicatedStorage.Shared.Types)
@@ -179,7 +180,7 @@ local function heldWeapon(): Weapons.Weapon?
 	local items: { Types.Stack } = if run then run.items else {}
 	for _, stack in items do
 		if run and stack.uid == run.weapon then
-			return Weapons.Types[stack.id]
+			return Attachments.weapon(stack)
 		end
 	end
 	return nil

@@ -1,0 +1,13 @@
+const fs=require('fs'),S=require('./spec.js'),{chromium}=require('playwright');
+const F=w=>fs.readFileSync(`node_modules/@fontsource/roboto-condensed/files/roboto-condensed-latin-${w}-normal.woff2`).toString('base64');
+const b64=f=>fs.existsSync(f)?`data:image/${f.endsWith('png')?'png':'jpeg'};base64,`+fs.readFileSync(f).toString('base64'):'';
+const icon=(n,c)=>fs.readFileSync(`node_modules/lucide-static/icons/${n}.svg`,'utf8').replace(/<!--.*?-->/s,'').replace(/currentColor/g,c).replace(/class="[^"]*"/,'').replace('width="24"','width="100%"').replace('height="24"','height="100%"');
+const h=o=>{const p=`position:absolute;left:${o.x}px;top:${o.y}px;`;
+ if(o.k=='g')return `<div style="${p}width:${o.w}px;height:${o.h}px"><div style="position:absolute;inset:0;box-sizing:border-box;background:${o.fill=='none'?'transparent':o.fill};opacity:${o.op||1};${o.st?`border:${o.sw}px solid ${o.st}`:''}"></div>${o.c.map(h).join('')}</div>`;
+ if(o.k=='t')return `<div style="${p}width:${o.w}px;font-weight:${o.wt};font-size:${o.size}px;line-height:1.2;color:${o.col};text-align:${o.al.toLowerCase()};letter-spacing:${o.ls/100}em;${o.h?'':'white-space:nowrap'}">${o.s.replace(/>/g,'&gt;')}</div>`;
+ if(o.k=='i')return `<img src="${b64('/tmp/w/th/'+o.src+'.png')}" style="${p}width:${o.w}px;height:${o.h}px;object-fit:contain;opacity:${o.op||1}">`;
+ if(o.k=='s')return `<div style="${p}width:${o.w}px;height:${o.h}px">${icon(o.icon,o.col)}</div>`;
+ if(o.k=='p')return `<svg style="${p};opacity:${o.op}" width="${o.w}" height="${o.h}"><path d="M5 0h7l-5 14h-7z" fill="${o.col}"/></svg>`};
+(async()=>{const b=await chromium.launch(),want=process.argv[2];for(const [i,s] of S.entries()){if(want&&!want.includes(i+1))continue;const g=await b.newPage({viewport:{width:1672,height:941}});
+ await g.setContent(`<style>${[500,600,700].map(w=>`@font-face{font-family:RC;font-weight:${w};src:url(data:font/woff2;base64,${F(w)})}`).join('')}body{margin:0;background:#0B0C0C;font-family:RC;overflow:hidden}</style><img src="${b64('/tmp/w/'+s.bg+'.jpg')}" style="position:absolute;width:1672px;height:941px;object-fit:cover">${s.ops.map(h).join('')}`);
+ await g.evaluate(()=>document.fonts.ready);await g.screenshot({path:`/tmp/w/ui_${i+1}.png`});await g.close()}await b.close()})();

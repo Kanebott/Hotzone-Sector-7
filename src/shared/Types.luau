@@ -1,7 +1,10 @@
 --!strict
 -- A stack of items. `uid` is unique inside one inventory; `dur` is durability (or filter seconds for masks).
 -- `bound` marks free rookie gear: it can be used but never leaves the run, so it cannot be farmed.
-export type Stack = { uid: number, id: string, n: number, dur: number?, bound: boolean? }
+-- `mods` are the attachments on a weapon, by slot. Never change that table in place, copies of a stack may share it.
+export type Stack = { uid: number, id: string, n: number, dur: number?, bound: boolean?, mods: { [string]: string }? }
+-- An attachment in the works. `doneAt` is Unix time; they are made one after the other.
+export type CraftJob = { id: string, doneAt: number }
 
 export type ProfileData = {
 	version: number,
@@ -16,6 +19,8 @@ export type ProfileData = {
 		stashTabs: number,
 		hideoutLevel: number,
 	},
+	loadout: { number }, -- uids in the stash that are packed for the next run
+	crafting: { CraftJob },
 	radSickness: boolean,
 	run: { id: string, items: { Stack } }?, -- gear taken into a run that has not ended yet
 	daily: { lastClaimDay: number, streak: number },
@@ -40,6 +45,10 @@ export type ProfileView = {
 	radSickness: boolean,
 	blueprints: { [string]: boolean },
 	stats: { extractions: number, deaths: number },
+	loadout: { number }, -- stash uids that are packed for the next run
+	crafting: { CraftJob },
+	craftSlots: number, -- places of the crafting queue that can be used
+	time: number, -- Unix time of the server when this was sent
 	crateAt: number, -- Unix time at which the Relief Crate opens again, 0 = now
 }
 export type GateInfo = {
@@ -61,6 +70,11 @@ export type RunView = {
 	ammo: number, -- rounds in the bag
 }
 export type ExtractionView = { id: number, kind: string, position: Vector3, size: Vector3 }
+-- A named place of the block and its radiation in this run.
+export type MapArea = { name: string, cframe: CFrame, size: Vector3, level: "Green" | "Yellow" | "Red" }
+export type MapLoot = { name: string, position: Vector3, count: number, area: number? } -- area: index into areas
+export type MapDanger = { position: Vector3, level: "Yellow" | "Red" }
+export type MapIntel = { areas: { MapArea }, loot: { MapLoot }, danger: { MapDanger } }
 export type MatchView = {
 	status: "Ready" | "Active" | "Resetting", -- Ready: block loaded, the clock starts with the first deployment
 	block: string,
@@ -68,6 +82,7 @@ export type MatchView = {
 	canDeploy: boolean,
 	alive: number,
 	extractions: { ExtractionView },
+	intel: MapIntel?,
 }
 export type Vitals = {
 	rad: number,
@@ -95,6 +110,7 @@ export type DoorView = { model: Model?, open: boolean, swing: number, seconds: n
 export type Shot = {
 	shooter: number, -- UserId
 	weapon: string,
+	noise: number?, -- metres, if attachments change it
 	to: { Vector3 },
 	hits: { "flesh" | "wall" | "none" },
 	jam: boolean?,
