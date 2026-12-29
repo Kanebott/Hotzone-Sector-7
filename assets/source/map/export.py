@@ -84,11 +84,36 @@ def write_glb(path, M):
         f.write(struct.pack('<4sII', b'glTF', 2, 28 + len(j) + len(blob)) + struct.pack('<I4s', len(j), b'JSON') + j + struct.pack('<I4s', len(blob), b'BIN\0') + blob)
 
 
+def base_name(name):
+    return re.sub(r'_v\d+$', '', name)
+
+
 def live(reg, name):
     """an uploaded mesh never changes: when a piece does, its mesh gets a new name and the old one points to it"""
     while 'next' in reg.get(name, ()):
         name = reg[name]['next']
     return name
+
+
+# buildings that stand on their own, whose walls end in the open
+CLOSED = ('Garage', 'Substation', 'Shop', 'Magazine', 'MessHall', 'Gym', 'GuardHouse', 'SwimmingPool', 'MarketEnd', 'BoilerHouse', 'HallEndLG', 'HallEndRG', 'Church', 'SewerStairs')
+DEEP = {'SwimmingPool'}                                      # pieces with a floor below the street: no base under them
+
+
+def finish(B):
+    """last steps for every block: closed wall ends, doors, a dark base under the buildings"""
+    for n in CLOSED:
+        if n in B['P'] and not getattr(B['P'][n], 'closed', False):
+            B['P'][n].closed = bool(B['P'][n].close())
+    doors(B)
+    # The ground is left out below buildings. Cracks between floor and wall would show the sky, so there is a base just under the floors...
+    deep = [q for q in B['puts'] if q[0] in DEEP]
+    B['base'] = [(a, b, c, d, -.5, -.1) for a, b, c, d in B['foot'] if not any(a - 1 < q[1] < c + 1 and b - 1 < q[2] < d + 1 for q in deep)]
+    # ... and one below the tunnels and halls under the street
+    for q in B['puts']:
+        if q[5] == 'Canal' and q[0] in ('SewerRoom', 'SewerTunnel') or q[0].startswith(('Node_', 'Tunnel')) or (q[0] == 'SewerTunnel'):
+            w = 34 if q[0] == 'SewerRoom' else 14.5
+            B['base'].append((q[1] - w, q[2] - w, q[1] + w, q[2] + w, -21.4, -21))
 
 
 def doors(B):
@@ -227,7 +252,7 @@ def rojo():
 
 def block(B, bid, ids=None, folder='blocks'):
     ids = load('ids.json') if ids is None else ids
-    reg = load('meshes.json')
+    reg, two = load('meshes.json'), set(load('double.json') or ())
     turn = np.diag(ids.get('_turn', [1, 1, 1])).astype(float)
     P, X = B['P'], Xml()
     M = {}                                                   # prepared pieces
@@ -257,7 +282,7 @@ def block(B, bid, ids=None, folder='blocks'):
         for key, name, c, s in q['V']:
             pic, _, tint = key.partition(':')
             X.open('MeshPart', key.replace(':', ' '), CF(o + R @ c, R @ turn) + V3('size', np.maximum(s, .05)) + V3('InitialSize', np.maximum(s, .05)) + '<Content name="MeshId"><url>rbxassetid://%d</url></Content>' % ids[name] + Bo('Anchored', True) + Bo('CanCollide', False)
-                   + Bo('CanQuery', False) + Bo('CanTouch', False) + T('CollisionFidelity', 2) + T('RenderFidelity', 0) + T('Material', 288 if pic == 'Glow' else 272) + C8(LOOK['Glow'][1] if pic == 'Glow' else (1, 1, 1)) + Bo('CastShadow', pic not in ('Decal', 'Puddle', 'Glass', 'Glow')))
+                   + Bo('CanQuery', False) + Bo('CanTouch', False) + (Bo('DoubleSided', True) if mesh_name(n, key) in two else '') + T('CollisionFidelity', 2) + T('RenderFidelity', 0) + T('Material', 288 if pic == 'Glow' else 272) + C8(LOOK['Glow'][1] if pic == 'Glow' else (1, 1, 1)) + Bo('CastShadow', pic not in ('Decal', 'Puddle', 'Glass', 'Glow')))
             if pic != 'Glow':
                 maps = ''.join('<Content name="%s"><url>rbxassetid://%d</url></Content>' % (k, ids['HZ_%s_%s' % (pic, v)]) for k, v in (('ColorMap', 'C'), ('NormalMap', 'N'), ('RoughnessMap', 'R')) if 'HZ_%s_%s' % (pic, v) in ids)
                 X.item('SurfaceAppearance', 'Look', T('AlphaMode', 1 if pic in CLEAR else 0) + C3('Color', TINT[tint] if tint else (1, 1, 1)) + maps)
@@ -318,6 +343,11 @@ def block(B, bid, ids=None, folder='blocks'):
         X.close()
     if B.get('extra'):                                       # things that come from other exporters
         B['extra'](X)
+    if B.get('base'):
+        X.open('Model', 'Base')
+        for a, b, c, d, z, t in B['base']:
+            X.item('Part', 'Base', part(((a + c) / 2, (z + t) / 2, -(b + d) / 2), ry(0), (c - a, t - z, d - b), 1360, (.16, .14, .11), 0., False, False))
+        X.close()
     X.close()
     # markers
     X.open('Folder', 'Markers')
@@ -337,6 +367,8 @@ def block(B, bid, ids=None, folder='blocks'):
         hit = body(*q[:5], whole=True)
         X.out[at] = '<Item class="Model" referent="%s"><Properties><string name="Name">%s%d</string><Ref name="PrimaryPart">%s</Ref>%s%s</Properties>' % (ref, q[0], i + 1, hit, T('ModelStreamingMode', 1), attrs(dict(Type=q[0])))
         X.close()
+    for t, x, y, z, sx, sy, sz, rot in B.get('furniture', ()):
+        X.item('Part', t, part((x, z, -y), ry(rot), (sx, sz, sy), 272, (1, .8, .3), 1., False, False), Type=t)
     X.close()
     X.open('Folder', 'Doors')
     for i, (n, x, y, z, rot, _, swing, kind, w, h) in enumerate(q for q in B['puts'] if q[5] == 'Doors'):
