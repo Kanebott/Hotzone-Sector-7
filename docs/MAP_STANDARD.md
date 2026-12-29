@@ -37,6 +37,7 @@ The files are in `UPLOAD TO ROBLOX`, see `HOW TO.txt` there. When the ids are ba
 | HZ_20 to HZ_22 | Market Square |
 | HZ_23 to HZ_25 | Military Camp |
 | HZ_26 to HZ_27 | Sewers |
+| HZ_28 | Lobby (Depot 7), see LOBBY.md |
 
 Blocks share pieces, so all files are needed for all blocks to look right.
 

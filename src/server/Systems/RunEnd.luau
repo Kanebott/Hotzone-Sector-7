@@ -22,6 +22,9 @@ local RECENT_HIT = 5
 
 local RunEnd = {}
 
+-- Called after every run, once the character is gone. Set by Main.
+RunEnd.closed = nil :: ((player: Player, died: boolean) -> ())?
+
 -- Blueprints are learned on extraction; one that is already known is paid out instead.
 local function keep(player: Player, data: Types.ProfileData, items: { Stack }): { Stack }
 	local kept, stored = {}, {}
@@ -43,7 +46,7 @@ local function keep(player: Player, data: Types.ProfileData, items: { Stack }): 
 	return kept
 end
 
-local function close(run: Runs.Run, bodySeconds: number)
+local function close(run: Runs.Run, bodySeconds: number, died: boolean)
 	run.open = false
 	Runs.set(run.player, nil)
 	NetService.send(run.player, "ChannelSync", nil)
@@ -55,6 +58,10 @@ local function close(run: Runs.Run, bodySeconds: number)
 		end)
 	end
 	NetService.send(run.player, "RunSync", nil)
+	local closed = RunEnd.closed
+	if closed then
+		task.delay(bodySeconds, closed, run.player, died)
+	end
 end
 
 function RunEnd.finish(run: Runs.Run, outcome: "Extracted" | "Died", cause: string?)
@@ -123,7 +130,7 @@ function RunEnd.finish(run: Runs.Run, outcome: "Extracted" | "Died", cause: stri
 		seconds = seconds,
 		sickness = data.radSickness,
 	} :: Types.Debrief)
-	close(run, if extracted then 0 else BODY_SECONDS)
+	close(run, if extracted then 0 else BODY_SECONDS, not extracted)
 	DataService.sync(player)
 	DataService.saveNow(player)
 end
@@ -138,7 +145,7 @@ function RunEnd.refund(run: Runs.Run)
 		DataService.store(data, data.run.items)
 		data.run = nil
 	end
-	close(run, 0)
+	close(run, 0, false)
 	DataService.sync(run.player)
 end
 

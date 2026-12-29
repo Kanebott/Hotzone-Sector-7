@@ -1,6 +1,5 @@
 --!strict
 -- Picks a block, puts it into the world and reads its markers. The rules are in docs/BLOCKS.md.
-local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 local Shared = ReplicatedStorage.Shared
@@ -12,14 +11,14 @@ export type Markers = { [string]: { Instance } }
 local BlockLoader = {}
 
 local current: Model?
-local lightingObjects: { Instance } = {}
-local lightingBefore: { [string]: any } = {}
+local look: Instance? -- the light of the block, for the clients of the players inside
 
-local function pick(source: Instance): Instance
+-- With a gate only maps of its danger level, if there are any.
+local function pick(source: Instance, gate: number?): Instance
 	local options, total = {}, 0
 	for _, child in source:GetChildren() do
 		local config = Blocks.Pool[child.Name]
-		if config and config.weight > 0 then
+		if config and config.weight > 0 and (not gate or config.danger == gate) then
 			table.insert(options, { child = child, weight = config.weight })
 			total += config.weight
 		end
@@ -31,7 +30,7 @@ local function pick(source: Instance): Instance
 			return option.child
 		end
 	end
-	return source:FindFirstChild(Blocks.Fallback) :: Instance
+	return if gate then pick(source) else source:FindFirstChild(Blocks.Fallback) :: Instance
 end
 
 local function build(source: Instance): Model
@@ -41,44 +40,20 @@ local function build(source: Instance): Model
 	return model
 end
 
-local function applyLighting(block: Model)
-	local folder = block:FindFirstChild("Lighting")
-	if not folder then
-		return
-	end
-	for name, value in folder:GetAttributes() do
-		local ok = pcall(function()
-			lightingBefore[name] = (Lighting :: any)[name];
-			(Lighting :: any)[name] = value
-		end)
-		if not ok then
-			warn(`[Block] Lighting has no property {name}, or the value has the wrong type`)
-		end
-	end
-	for _, object in folder:GetChildren() do
-		table.insert(lightingObjects, object)
-		object.Parent = Lighting
-	end
-end
-
 function BlockLoader.unload()
 	if current then
 		current:Destroy()
 		current = nil
 	end
-	for _, object in lightingObjects do
-		object:Destroy()
+	if look then
+		look:Destroy()
+		look = nil
 	end
-	for name, value in lightingBefore do
-		(Lighting :: any)[name] = value
-	end
-	table.clear(lightingObjects)
-	table.clear(lightingBefore)
 end
 
-function BlockLoader.load(): (string, Markers)
+function BlockLoader.load(gate: number?): (string, Markers)
 	local source = ServerStorage:FindFirstChild("Blocks") :: Instance
-	local choice = pick(source)
+	local choice = pick(source, gate)
 	local ok, block = pcall(build, choice)
 	if not ok then
 		warn(`[Block] {choice.Name} failed to load: {block}`)
@@ -101,7 +76,11 @@ function BlockLoader.load(): (string, Markers)
 			end
 		end
 	end
-	applyLighting(block)
+	look = block:FindFirstChild("Lighting")
+	if look then
+		look.Name = "LookBlock"
+		look.Parent = ReplicatedStorage
+	end
 	block.Parent = workspace
 	current = block
 	return block.Name, markers

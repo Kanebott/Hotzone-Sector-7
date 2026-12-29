@@ -1,13 +1,17 @@
 --!strict
--- The full screen between runs: deploy, stash and trader.
+-- The menu of the depot: deploy, stash, trader and squad. Opened by the buttons on screen, a gate or a counter.
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Blocks = require(ReplicatedStorage.Shared.Config.Blocks)
-local Game = require(ReplicatedStorage.Shared.Config.Game)
+local Danger = require(ReplicatedStorage.Shared.Config.Danger)
+local Gates = require(ReplicatedStorage.Shared.Config.Gates)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
+local Squads = require(ReplicatedStorage.Shared.Config.Squads)
+local Net = require(ReplicatedStorage.Shared.Net)
 local Inventory = require(ReplicatedStorage.Shared.Logic.Inventory)
 local Loadout = require(ReplicatedStorage.Shared.Logic.Loadout)
 local Types = require(ReplicatedStorage.Shared.Types)
+local Depot = require("../Controllers/Depot")
 local State = require("../Controllers/State")
 local Components = require("./Components")
 local Theme = require("./Theme")
@@ -22,12 +26,13 @@ local GEAR: { [string]: boolean } = {
 	radaway = true,
 	filter = true,
 }
-local TABS = { "Deploy", "Stash", "Trader" }
+local TABS = { "Deploy", "Stash", "Trader", "Squad" }
 
 local Hideout = {}
 
 local content: ScreenGui
 local backdrop: ScreenGui
+local changed: () -> ()
 local loading: TextLabel
 local main: Frame
 local rubles: TextLabel
@@ -36,6 +41,7 @@ local xpBar: Components.Bar
 local sickness: Frame
 local tabs: { [string]: { button: Components.Button, page: Frame } } = {}
 
+local gateButtons: { Components.Button } = {}
 local gearGrid: ScrollingFrame
 local gearEmpty: TextLabel
 local blockLabel: TextLabel
@@ -51,7 +57,13 @@ local sellAll: Components.Button
 
 local traderGrid: ScrollingFrame
 
+local squadTitle: TextLabel
+local squadGrid: ScrollingFrame
+local squadLeave: Components.Button
+
 local tab = "Deploy"
+local gate = 1
+local shown = false
 local rookie = true
 local picked: { [number]: number? } = {} -- stash uid -> count
 local selling: number?
@@ -81,7 +93,6 @@ local function showDeploy()
 	if not profile then
 		return
 	end
-	local match = State.match
 	local gear = preview(picked) or {}
 	local weight = Inventory.weight(gear)
 	local capacity = Inventory.capacity(gear, profile.capacityKg)
@@ -93,36 +104,33 @@ local function showDeploy()
 	rookieButton.setText(`Free rookie kit: {if rookie then "ON" else "OFF"}`)
 	rookieButton.setColor(if rookie then "yellow" else "olive")
 
-	local endsAt = match and match.endsAt
-	local remaining: number? = if endsAt then endsAt - workspace:GetServerTimeNow() else nil
+	for number, button in gateButtons do
+		local status = Depot.status(number)
+		button.setText(`{Gates.List[number].icon} {number}  {Gates.List[number].name}\n{status:match("^[^·]+")}`)
+		button.setColor(if number == gate then "yellow" else "olive")
+	end
+	local waiting = Depot.waiting()
+	local view = State.gates and State.gates[gate]
+	blockLabel.Text = `📍 {Depot.maps(gate)}`
+	statusLabel.Text = `☢ {Danger.Levels[gate].name}\n{Depot.status(gate)}`
 	local reason: string?
-	if not match then
-		blockLabel.Text = "Sector: unknown"
-		statusLabel.Text = "Contacting command..."
+	if not view then
 		reason = "Please wait"
-	else
-		local block = Blocks.Pool[match.block]
-		blockLabel.Text = `📍 {if block then block.name else match.block}`
-		statusLabel.Text = if match.status == "Resetting"
-			then "Sector is resetting"
-			elseif match.status == "Active" and remaining then
-				`Run active · {Components.clock(remaining)} left · {match.alive} alive`
-			else "Ready for deployment"
-		if not match.canDeploy then
-			reason = if match.status == "Resetting"
-				then "Resetting"
-				elseif match.alive >= Game.MaxPlayers then "Run is full"
-				elseif remaining and remaining < Game.MinTimeToDeploy then
-					`Next run in {Components.clock(remaining)}`
-				elseif remaining then `Wait {Components.clock(remaining)}`
-				else "Unavailable"
-		end
+	elseif view.info.status ~= "Open" then
+		reason = if view.info.status == "Closed" then "No departure" elseif view.info.status == "Late" then "Too late" else "Preparing"
 	end
 	if not reason and weight > capacity then
 		reason = "Too heavy"
 	end
-	deploy.setEnabled(reason == nil and not deploying)
-	deploy.setText(if deploying then "Deploying..." else reason or "DEPLOY")
+	if waiting == gate then
+		deploy.setColor("red")
+		deploy.setEnabled(true)
+		deploy.setText("Cancel")
+	else
+		deploy.setColor("green")
+		deploy.setEnabled(reason == nil and not deploying)
+		deploy.setText(if deploying then "Please wait" else reason or "DEPLOY")
+	end
 end
 
 local function pick(uid: number, delta: number)
@@ -269,8 +277,13 @@ local function showProfile()
 	showDeploy()
 end
 
+local showSquad: () -> ()
+
 local function showTab(name: string)
 	tab = name
+	if name == "Squad" then
+		showSquad()
+	end
 	for key, entry in tabs do
 		entry.page.Visible = key == name
 		entry.button.setColor(if key == name then "yellow" else "olive")
@@ -283,8 +296,18 @@ local function buildHeader()
 	title.TextColor3 = Theme.Yellow
 	title.TextXAlignment = Enum.TextXAlignment.Left
 	rubles = Components.label(main, "", UDim2.fromOffset(160, 36), UDim2.fromOffset(172, 0), 18)
-	level = Components.label(main, "", UDim2.fromOffset(80, 36), UDim2.new(1, -250, 0, 0), 15)
-	xpBar = Components.bar(main, UDim2.fromOffset(164, 22), UDim2.new(1, -166, 0, 7), Theme.Button.yellow.face)
+	level = Components.label(main, "", UDim2.fromOffset(80, 36), UDim2.new(1, -278, 0, 0), 15)
+	xpBar = Components.bar(main, UDim2.fromOffset(140, 22), UDim2.new(1, -194, 0, 7), Theme.Button.yellow.face)
+
+	Components.button(main, {
+		name = "CloseMenu",
+		text = "✕",
+		color = "red",
+		size = UDim2.fromOffset(48, 40),
+		position = UDim2.new(1, -48, 0, 0),
+		textSize = 20,
+		onClick = Hideout.close,
+	})
 
 	for index, name in TABS do
 		local button = Components.button(main, {
@@ -299,14 +322,14 @@ local function buildHeader()
 		tabs[name] = { button = button, page = page }
 	end
 
-	sickness = Components.frame(main, UDim2.new(1, -300, 0, 48), UDim2.fromOffset(300, 40))
-	local note = Components.label(sickness, "☣ Radiation sickness: less max health", UDim2.new(1, -168, 1, 0), nil, 13)
+	sickness = Components.frame(main, UDim2.new(1, -396, 0, 48), UDim2.fromOffset(396, 42))
+	local note = Components.label(sickness, "☣ Radiation sickness", UDim2.new(1, -138, 1, 0), nil, 13)
 	note.TextColor3 = Theme.Red
 	Components.button(sickness, {
 		text = "Treat (Doctor's Kit)",
 		color = "red",
-		size = UDim2.new(0, 160, 1, 0),
-		position = UDim2.new(1, -162, 0, 0),
+		size = UDim2.new(0, 130, 1, 0),
+		position = UDim2.new(1, -132, 0, 0),
 		textSize = 13,
 		onClick = function()
 			Components.request("TreatSickness")
@@ -315,12 +338,25 @@ local function buildHeader()
 end
 
 local function buildDeploy(page: Frame)
-	gearGrid = Components.grid(page, UDim2.new(1, -228, 1, 0), nil, Vector2.new(108, 140))
+	for number in Gates.List do
+		gateButtons[number] = Components.button(page, {
+			name = `Gate{number}`,
+			text = "",
+			size = UDim2.new(0.25, -61, 0, 54),
+			position = UDim2.new((number - 1) * 0.25, (number - 1) * -57, 0, 0),
+			textSize = 12,
+			onClick = function()
+				gate = number
+				showDeploy()
+			end,
+		})
+	end
+	gearGrid = Components.grid(page, UDim2.new(1, -228, 1, -60), UDim2.fromOffset(0, 60), Vector2.new(108, 140))
 	gearEmpty = Components.label(
 		page,
 		"No gear in your stash. Take the free rookie kit.",
 		UDim2.new(1, -248, 0, 40),
-		UDim2.new(0, 10, 0.5, -20)
+		UDim2.new(0, 10, 0.5, 10)
 	)
 	local side = Components.panel(page, UDim2.new(0, 220, 1, -4), UDim2.new(1, -220, 0, 0))
 	blockLabel = Components.label(side, "", UDim2.new(1, -16, 0, 20), UDim2.fromOffset(8, 8), 15)
@@ -345,12 +381,17 @@ local function buildDeploy(page: Frame)
 		position = UDim2.new(0, 8, 1, -64),
 		textSize = 20,
 		onClick = function()
+			if Depot.waiting() == gate then
+				Net.event("LeaveGate"):FireServer()
+				return
+			end
 			deploying = true
 			showDeploy()
-			if Components.request("RequestDeploy", request(picked)) then
-				picked = {}
-			end
+			local joined = Components.request("JoinGate", gate, request(picked))
 			deploying = false
+			if joined then
+				Hideout.close()
+			end
 			showDeploy()
 		end,
 	})
@@ -388,13 +429,90 @@ local function buildStash(page: Frame)
 	})
 end
 
-function Hideout.focus()
-	if content.Enabled then
-		Components.focus(deploy.face)
-	end
+function showSquad()
+	local me = Players.LocalPlayer
+	local squad = me:GetAttribute("Squad")
+	local mates = 0
+	Components.rebuild(squadGrid, function()
+		for _, player in Players:GetPlayers() do
+			if player == me then
+				continue
+			end
+			local own = squad ~= nil and player:GetAttribute("Squad") == squad
+			mates += if own then 1 else 0
+			local card = Components.box(squadGrid, UDim2.new(), nil, Theme.PanelBottom)
+			card.Name = player.Name
+			card.LayoutOrder = if own then 0 else 1
+			Components.stroke(card, 2, if own then Theme.Green else Theme.Trim)
+			Components.label(card, player.DisplayName, UDim2.new(1, -112, 1, 0), UDim2.fromOffset(6, 0), 14)
+			local button = Components.button(card, {
+				name = "Invite",
+				text = if own then "In squad" else "Invite",
+				color = "green",
+				size = UDim2.fromOffset(96, 48),
+				position = UDim2.new(1, -102, 0.5, -24),
+				onClick = function()
+					if Components.request("InviteSquad", player.UserId) then
+						Components.toast(`{player.DisplayName} was invited`, Theme.Green)
+					end
+				end,
+			})
+			button.setEnabled(not own)
+		end
+	end)
+	squadTitle.Text = if squad
+		then `Your squad: {mates + 1} of {Squads.Size}. Wait at the same gate to start together.`
+		else `Invite up to {Squads.Size - 1} players in this depot. Squads start together and cannot hurt each other.`
+	squadLeave.setEnabled(squad ~= nil)
 end
 
-function Hideout.start()
+local function buildSquad(page: Frame)
+	squadTitle = Components.label(page, "", UDim2.new(1, -170, 0, 48), nil, 13)
+	squadLeave = Components.button(page, {
+		name = "LeaveSquad",
+		text = "Leave squad",
+		color = "red",
+		size = UDim2.fromOffset(160, 48),
+		position = UDim2.new(1, -160, 0, 0),
+		onClick = function()
+			Components.request("LeaveSquad")
+		end,
+	})
+	squadGrid = Components.grid(page, UDim2.new(1, 0, 1, -56), UDim2.fromOffset(0, 54), Vector2.new(290, 60))
+end
+
+local function setShown(on: boolean)
+	shown = on
+	content.Enabled = on
+	backdrop.Enabled = on
+	if on then
+		Components.focus(if tab == "Deploy" then deploy.face else tabs[tab].button.face)
+	else
+		Components.unfocus(main)
+	end
+	changed()
+end
+
+function Hideout.isOpen(): boolean
+	return shown
+end
+
+function Hideout.close()
+	setShown(false)
+end
+
+function Hideout.open(name: string, atGate: number?)
+	if State.place ~= "Lobby" or State.travel then
+		return
+	end
+	gate = atGate or gate
+	showTab(name)
+	showDeploy()
+	setShown(true)
+end
+
+function Hideout.start(onChange: () -> ())
+	changed = onChange
 	local backRoot, back = Components.screen("HotzoneHideoutBack", 3, Enum.ScreenInsets.None)
 	backdrop = back
 	local fill = Components.frame(backRoot, UDim2.fromScale(1, 1))
@@ -409,22 +527,30 @@ function Hideout.start()
 	buildHeader()
 	buildDeploy(tabs.Deploy.page)
 	buildStash(tabs.Stash.page)
+	buildSquad(tabs.Squad.page)
 	traderGrid = Components.grid(tabs.Trader.page, UDim2.fromScale(1, 1), nil, Vector2.new(120, 140))
 	showTab(tab)
 	showProfile()
 
 	State.changed("profile", showProfile)
-	State.changed("match", showDeploy)
-	State.changed("run", function(run)
-		local hidden = run ~= nil
-		content.Enabled = not hidden
-		backdrop.Enabled = not hidden
-		if hidden then
-			Components.unfocus(main)
-		else
-			Hideout.focus()
+	State.changed("gates", function()
+		-- The first open gate, so that a new player finds one selected.
+		local views = State.gates
+		if views and not shown and views[gate].info.status == "Closed" then
+			for number, view in views do
+				if view.info.status ~= "Closed" then
+					gate = number
+					break
+				end
+			end
 		end
+		showDeploy()
 	end)
+	State.changed("squad", showSquad)
+	State.changed("place", Hideout.close)
+	State.changed("travel", Hideout.close)
+	content.Enabled = false
+	backdrop.Enabled = false
 end
 
 -- Keeps the countdown on the deploy button moving.

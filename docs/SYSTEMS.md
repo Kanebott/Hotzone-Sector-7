@@ -5,7 +5,8 @@ The server decides everything. The client shows state and sends requests.
 ## A run
 
 1. `MatchService` loads a block (`BlockLoader`) and sets it up: rad zones, then loot, anomalies, extraction points.
-2. The player picks gear in the hideout. `RequestDeploy` moves it out of the stash into `data.run`, then spawns the character.
+2. The player walks through the depot (docs/LOBBY.md) and picks gear in its menu. `JoinGate` puts them at a gate. When the countdown ends,
+   `MatchService.deploy` moves the gear out of the stash into `data.run` and spawns the character.
    The 15 minute clock starts with the first deployment. Others can join while at least 6 minutes are left.
 3. Four times a second each run is stepped: `MovementGuard`, `AnomalyService`, `RadiationService`, timed actions, `ExtractionService`.
    Mutants think ten times a second in `MutantService`.
@@ -70,5 +71,5 @@ streaming, rendering or real DataStore in it, so those need a test in Studio.
 
 ## Not built yet
 
-Final weapon and creature models, squads, contracts, crafting, artifact slots,
-hideout upgrades, offline production, shop, parties.
+Final weapon and creature models, contracts, crafting, artifact slots,
+hideout upgrades, offline production, shop.

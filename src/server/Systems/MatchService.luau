@@ -4,6 +4,7 @@
 -- so a player in the hideout almost never has to wait.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
+local Blocks = require(Shared.Config.Blocks)
 local Game = require(Shared.Config.Game)
 local Zones = require(Shared.Config.Zones)
 local Weapons = require(Shared.Config.Weapons)
@@ -16,12 +17,14 @@ local Types = require(Shared.Types)
 local NetService = require(script.Parent.Parent.Services.NetService)
 local DataService = require(script.Parent.Parent.Services.DataService)
 local Analytics = require(script.Parent.Parent.Services.Analytics)
+local SquadService = require(script.Parent.Parent.Services.SquadService)
 local AnomalyService = require(script.Parent.AnomalyService)
 local CombatService = require(script.Parent.CombatService)
 local MutantService = require(script.Parent.MutantService)
 local BlockLoader = require(script.Parent.BlockLoader)
 local DoorService = require(script.Parent.DoorService)
 local ExtractionService = require(script.Parent.ExtractionService)
+local LobbyService = require(script.Parent.LobbyService)
 local LootService = require(script.Parent.LootService)
 local MovementGuard = require(script.Parent.MovementGuard)
 local RadiationService = require(script.Parent.RadiationService)
@@ -29,6 +32,8 @@ local RunEnd = require(script.Parent.RunEnd)
 local Runs = require(script.Parent.Runs)
 
 local SPAWN_CANDIDATES = 4
+local SQUAD_SPREAD = 5 -- studs between squad mates who start together
+local SQUAD_SECONDS = 60 -- how long a squad's starting point waits for its members
 
 local MatchService = {}
 
@@ -38,6 +43,8 @@ local endsAt: number?
 local extractions: { Types.ExtractionView } = {}
 local spawns: { BasePart } = {}
 local shownCanDeploy = false
+local single = false -- a run server: one run, no next block
+local squadSpawns: { [string]: { spawn: BasePart, at: number, used: number } } = {}
 
 local function canDeploy(): boolean
 	if status == "Active" then
@@ -66,9 +73,10 @@ function MatchService.sync(player: Player)
 	NetService.send(player, "MatchSync", view())
 end
 
-local function loadBlock()
-	local name, markers = BlockLoader.load()
+local function loadBlock(gate: number?)
+	local name, markers = BlockLoader.load(gate)
 	block = name
+	table.clear(squadSpawns)
 	spawns = (markers.PlayerSpawns or {}) :: any
 	RadiationService.setup(markers) -- first, because loot depends on the zones
 	LootService.setup(markers)
@@ -86,14 +94,23 @@ local function reset()
 	broadcast()
 	MutantService.clear()
 	task.wait(Game.ResetPause)
+	if single then
+		return -- everybody goes home and the server closes
+	end
 	LootService.clear()
 	DoorService.clear()
 	BlockLoader.unload()
 	loadBlock()
 end
 
--- Of a few random edge spawns, the one farthest from other players.
-local function pickSpawn(): CFrame
+-- Of a few random edge spawns, the one farthest from other players. Squad mates share one.
+local function pickSpawn(squad: string?): CFrame
+	local shared = squad and squadSpawns[squad]
+	if shared and os.clock() - shared.at < SQUAD_SECONDS then
+		shared.used += 1
+		local side = if shared.used % 2 == 0 then -1 else 1
+		return shared.spawn.CFrame * CFrame.new(side * SQUAD_SPREAD, shared.spawn.Size.Y / 2 + 3.5, 0)
+	end
 	local best: BasePart?
 	local bestDistance = -1
 	for _ = 1, SPAWN_CANDIDATES do
@@ -109,19 +126,23 @@ local function pickSpawn(): CFrame
 		end
 	end
 	local spawn = best :: BasePart
+	if squad then
+		squadSpawns[squad] = { spawn = spawn, at = os.clock(), used = 0 }
+	end
 	return spawn.CFrame + Vector3.new(0, spawn.Size.Y / 2 + 3.5, 0)
 end
 
 -- Yields. Returns false if the player left or the character did not load.
 local function spawnCharacter(run: Runs.Run, health: number): boolean
 	local player = run.player
-	local at = pickSpawn()
+	local at = pickSpawn(run.squad)
 	pcall(function()
 		player:RequestStreamAroundAsync(at.Position, 5)
 	end)
 	if not run.open then
 		return false
 	end
+	LobbyService.takeOut(player)
 	player:LoadCharacterAsync()
 	local character = player.Character
 	local root = character and character:WaitForChild("HumanoidRootPart", 10)
@@ -146,7 +167,8 @@ local function spawnCharacter(run: Runs.Run, health: number): boolean
 	return true
 end
 
-local function deploy(player: Player, request: any): (boolean, string?)
+-- Yields until the player stands in the block. Takes the gear out of the stash.
+function MatchService.deploy(player: Player, request: any): (boolean, string?)
 	local data = DataService.get(player)
 	if not data or not canDeploy() then
 		return false, "NotReady"
@@ -169,6 +191,7 @@ local function deploy(player: Player, request: any): (boolean, string?)
 
 	local run: Runs.Run = {
 		player = player,
+		squad = SquadService.id(player),
 		startedAt = os.clock(),
 		open = true,
 		spawned = false,
@@ -282,7 +305,7 @@ local function step(dt: number)
 		end
 	end
 	ExtractionService.signal()
-	if Runs.count() == 0 then
+	if Runs.count() == 0 and not (single and canDeploy()) then
 		reset()
 	elseif shownCanDeploy ~= canDeploy() then
 		broadcast()
@@ -306,8 +329,28 @@ function MatchService.isInRun(player: Player): boolean
 	return Runs.all()[player] ~= nil
 end
 
-function MatchService.start()
-	NetService.on("RequestDeploy", deploy)
+-- What the gate for this block shows.
+function MatchService.gate(): (number, Types.GateInfo)
+	local config = Blocks.Pool[block]
+	return if config then config.danger else 1,
+		{
+			status = if status == "Resetting" then "Resetting" elseif canDeploy() then "Open" else "Late",
+			block = block,
+			inside = Runs.count(),
+			endsAt = endsAt,
+		}
+end
+
+-- Run servers: loads a block for the first player who arrives.
+function MatchService.open(gate: number)
+	if block == "" then
+		loadBlock(gate)
+	end
+end
+
+-- With `oneRun` the block is loaded by MatchService.open, and there is no second one.
+function MatchService.start(oneRun: boolean)
+	single = oneRun
 	NetService.on("SetSprint", function(player, sprint: boolean)
 		local run = Runs.get(player)
 		if run then
@@ -321,7 +364,9 @@ function MatchService.start()
 		end
 	end)
 
-	loadBlock()
+	if not single then
+		loadBlock()
+	end
 	task.spawn(function()
 		while true do
 			local dt = task.wait(Mutants.Tick)

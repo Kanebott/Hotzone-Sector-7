@@ -33,7 +33,6 @@ local LootService = run(server.Systems.LootService)
 local RadiationService = run(server.Systems.RadiationService)
 local worth = {}
 local Extraction = run(shared.Config.Extraction)
-local Lighting = World.game:GetService("Lighting")
 World.advance(1)
 
 -- The pool ------------------------------------------------------------------------------------------------
@@ -107,7 +106,7 @@ for index, id in ids do
 		markers[folder.Name] = folder:GetChildren()
 	end
 	local atmospheres = 0
-	for _, child in Lighting:GetChildren() do
+	for _, child in World.game:GetService("ReplicatedStorage").LookBlock:GetChildren() do
 		atmospheres += if child.ClassName == "Atmosphere" then 1 else 0
 	end
 	Check.equal(atmospheres, 1, `{id}: one Atmosphere`)
