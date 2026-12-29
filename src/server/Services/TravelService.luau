@@ -16,7 +16,7 @@ local DataService = require(script.Parent.DataService)
 local NetService = require(script.Parent.NetService)
 local SquadService = require(script.Parent.SquadService)
 
-export type Ticket = { gate: number, request: any, squad: string? }
+export type Ticket = { gate: number, request: any, squad: string?, from: number }
 type Entry = { inside: number, endsAt: number, block: string? }
 type Passenger = { player: Player, request: any }
 
@@ -137,7 +137,12 @@ function TravelService.depart(gate: number, party: { Passenger })
 	local id = best(gate, #party) or HttpService:GenerateGUID(false)
 	local players = {}
 	for _, passenger in party do
-		local ticket: Ticket = { gate = gate, request = passenger.request, squad = SquadService.id(passenger.player) }
+		local ticket: Ticket = {
+			gate = gate,
+			request = passenger.request,
+			squad = SquadService.id(passenger.player),
+			from = game.PlaceId, -- the way back leads here, also when the start place is not Places.Lobby
+		}
 		local ok = try("ticket", function()
 			return tickets():SetAsync(`{id}/{passenger.player.UserId}`, ticket, TICKET_SECONDS)
 		end)
@@ -213,13 +218,13 @@ function TravelService.ticket(player: Player): Ticket?
 	return ticket
 end
 
-function TravelService.sendHome(player: Player, gate: number?, died: boolean?)
+function TravelService.sendHome(player: Player, place: number?, gate: number?, died: boolean?)
 	if DataService.isTravelling(player) or player.Parent ~= Players then
 		return
 	end
 	local options = Instance.new("TeleportOptions")
 	options:SetTeleportData({ gate = gate, died = died == true })
-	send(Places.Lobby, { player }, options, "Depot 7")
+	send(place or Places.Lobby, { player }, options, "Depot 7")
 end
 
 -- Tells the lobbies about this run. `view` returns nil once nobody may join any more.

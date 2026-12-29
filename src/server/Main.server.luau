@@ -30,7 +30,7 @@ local hasLobby, hasRun = Role ~= "Run", Role ~= "Lobby"
 workspace:SetAttribute("Role", Role)
 
 local ready: { [Player]: boolean } = {}
-local came: { [Player]: { gate: number, died: boolean } } = {} -- run servers: how a player's run went
+local came: { [Player]: { gate: number, from: number, died: boolean } } = {} -- run servers: how a player's run went
 
 -- The client asks for a sync once its listeners exist; data may finish loading before or after that.
 NetService.on("ClientReady", function(player)
@@ -95,7 +95,7 @@ else
 	local function home(player: Player)
 		local how = came[player]
 		if how and not MatchService.isInRun(player) then
-			TravelService.sendHome(player, how.gate, how.died)
+			TravelService.sendHome(player, how.from, how.gate, how.died)
 		end
 	end
 	RunEnd.closed = function(player, died)
@@ -122,7 +122,7 @@ local function arrive(player: Player)
 		TravelService.sendHome(player)
 		return
 	end
-	came[player] = { gate = ticket.gate, died = false }
+	came[player] = { gate = ticket.gate, from = ticket.from, died = false }
 	SquadService.set(player, ticket.squad)
 	MatchService.open(ticket.gate)
 	local waited = 0
@@ -132,7 +132,7 @@ local function arrive(player: Player)
 	local ok, code = MatchService.deploy(player, ticket.request)
 	if not ok and player.Parent == Players then
 		NetService.send(player, "Notice", code)
-		TravelService.sendHome(player, ticket.gate)
+		TravelService.sendHome(player, ticket.from, ticket.gate)
 	end
 end
 
