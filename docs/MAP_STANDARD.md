@@ -42,3 +42,6 @@ Blocks share pieces, so all files are needed for all blocks to look right.
 
 ## Not tested yet
 Nothing has been opened in Roblox or on a phone. Draw calls and frame rate on an iPhone SE 2 or Galaxy A32 are unknown.
+
+## Minimap pictures
+`topview.py` renders a block from above, and its tunnels as a second picture: `blender -b --factory-startup --python topview.py -- block_station Station <folder> -9`. The 16 pictures are in `UPLOAD TO ROBLOX/Minimap`. After the upload, `ids.py --csv <table>` writes the numbers into `src/shared/Config/MapPictures.luau`. Render a block again when its buildings or streets move.
