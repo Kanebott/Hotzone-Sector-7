@@ -57,7 +57,7 @@ def lamp(p, x, y, z, m):
 def shell():
     p, rng = Piece('DepotShell'), np.random.default_rng(3)
     hi = [(x - 7, x + 7, 25, 30) for x in GX]
-    p.wall('x', 48, 1.6, -X, X, 0, 31.5, OPEN + hi, 'Stucco:cream', 'Brick:white', 'Concrete')
+    p.wall('x', 48, 1.6, -X, X, 0, works.EAVE + .1, OPEN + hi, 'Stucco:cream', 'Brick:white', 'Concrete')
     for x in GX:
         with p.at(x, 48, 25):
             steel_window(p, 14, 5, rng, .8, 2.3)
@@ -146,11 +146,12 @@ def gates():
             lamp(p, u + s * (.75 if not r else 1.9), -1.9, (d + 1.5) if not r else 14.6, 'Rust:dark')
         # sign board: the game writes on it (Markers/Signs)
         w, z = 9.6, 18.2
-        p.box('Rust:dark', -w, -2.2, z, w, -1.7, z + 5.2), p.box(m, -w - .35, -2.35, z - .35, w + .35, -1.6, z, ''), p.box(m, -w - .35, -2.35, z + 5.2, w + .35, -1.6, z + 5.55, '')
-        p.box(m, -w - .35, -2.35, z, -w, -1.6, z + 5.2, 'zZ'), p.box(m, w, -2.35, z, w + .35, -1.6, z + 5.2, 'zZ')
-        for s in (-6, 6):
-            p.tube('Rust:steel', [(s, -1.7, z + 5.2), (s, 0, z + 7.4)], .12, 5, False)
-            p.tube('Rust:steel', [(s, -2, z + 5.4), (s, -3.6, z + 6.4), (s, -4, z + 6.1)], .1, 5, False), p.box('Rust:dark', s - .8, -4.3, z + 5.8, s + .8, -3.6, z + 6.15)
+        with p.at(0, -3.4):                              # in front of the crane rail, which would hide it
+            p.box('Rust:dark', -w, -2.2, z, w, -1.7, z + 5.2), p.box(m, -w - .35, -2.35, z - .35, w + .35, -1.6, z, ''), p.box(m, -w - .35, -2.35, z + 5.2, w + .35, -1.6, z + 5.55, '')
+            p.box(m, -w - .35, -2.35, z, -w, -1.6, z + 5.2, 'zZ'), p.box(m, w, -2.35, z, w + .35, -1.6, z + 5.2, 'zZ')
+            for s in (-6, 6):
+                p.tube('Rust:steel', [(s, -1.7, z + 5.2), (s, 1.2, z + 5.2)], .12, 5, False)
+                p.tube('Rust:steel', [(s, -2, z + 5.4), (s, -3.6, z + 6.4), (s, -4, z + 6.1)], .1, 5, False), p.box('Rust:dark', s - .8, -4.3, z + 5.8, s + .8, -3.6, z + 6.15)
         # pad on the floor
         for x0, x1, y0, y1 in ((-8.4, 8.4, -15.2, -14.5), (-8.4, 8.4, -3.9, -3.5), (-8.4, -7.7, -14.5, -3.9), (7.7, 8.4, -14.5, -3.9)):
             p.rect(m, x0, y0, x1, y1, .05)
@@ -374,7 +375,7 @@ def build():
     for i, x in enumerate(GX):
         P('DepotGate%d' % (i + 1), x, 48, g='Hall')
         S.mark('Gates', str(i + 1), x, 38.8, .5, 15.4, 10.6, 1)
-        S.mark('Signs', str(i + 1), x, 45.7, 20.8, 18.8, .1, 5, 180)
+        S.mark('Signs', str(i + 1), x, 42.3, 20.8, 18.8, .1, 5, 180)
     for n in ('DepotYard', 'DepotMetro', 'DepotTunnelEnd'):
         P(n, 0, 0, g='Outside')
     O = lambda *a: P(*a, g='Outside')
