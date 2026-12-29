@@ -8,10 +8,20 @@ local UserInputService = game:GetService("UserInputService")
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Types = require(ReplicatedStorage.Shared.Types)
+local HudPanel = require("./HudPanel")
+local Tactical = require("./TacticalTheme")
 local Theme = require("./Theme")
 
-local LIP = 4
 local PRESS = TweenInfo.new(0.06)
+
+-- The colour names of the buttons, as accents of the cut-corner panels.
+local ACCENTS: { [string]: Color3 } = {
+	green = Tactical.Green,
+	yellow = Tactical.Orange,
+	red = Tactical.Red,
+	olive = Tactical.Bright,
+	grey = Tactical.Line,
+}
 
 local ERRORS: { [string]: string } = {
 	NotOwned = "You don't have that item",
@@ -66,7 +76,7 @@ export type ButtonProps = {
 	textSize: number?,
 	onClick: (() -> ())?,
 }
-export type Bar = { root: Frame, set: (alpha: number, text: string, color: Color3?) -> () }
+export type Bar = { root: Frame, track: Frame, set: (alpha: number, text: string, color: Color3?) -> () }
 
 local Components = {}
 
@@ -174,25 +184,13 @@ function Components.label(parent: Instance, text: string, size: UDim2, position:
 	return label
 end
 
--- Gradient body with outline, hazard trim and a hard drop shadow. Returns the body and its root.
+-- A cut-corner panel. The body is where the contents go.
 function Components.panel(parent: Instance, size: UDim2, position: UDim2?, anchor: Vector2?): (Frame, Frame)
 	local root = Components.frame(parent, size, position)
 	root.AnchorPoint = anchor or Vector2.zero
-
-	local shadow = Components.box(root, UDim2.fromScale(1, 1), UDim2.fromOffset(0, 5), Color3.new(), 12)
-	shadow.BackgroundTransparency = 0.5
-
-	local body = Components.box(root, UDim2.fromScale(1, 1), nil, Color3.new(1, 1, 1), 12)
+	local body = Components.frame(root, UDim2.fromScale(1, 1))
 	body.Active = true
-	local gradient = Instance.new("UIGradient")
-	gradient.Rotation = 90
-	gradient.Color = ColorSequence.new(Theme.PanelTop, Theme.PanelBottom)
-	gradient.Parent = body
-	Components.stroke(body, 3)
-
-	local trim = Components.frame(body, UDim2.new(1, -8, 1, -8), UDim2.fromOffset(4, 4))
-	Components.corner(trim, 9)
-	Components.stroke(trim, 1.5, Theme.Trim)
+	HudPanel.new(body, 11, Tactical.Hazard)
 	return body, root
 end
 
@@ -202,41 +200,35 @@ function Components.button(parent: Instance, props: ButtonProps): Button
 	root.AnchorPoint = props.anchorPoint or Vector2.zero
 	root.LayoutOrder = props.layoutOrder or 0
 
-	local lip = Components.box(root, UDim2.fromScale(1, 1), nil, Color3.new(), 9)
-	Components.stroke(lip, 2.5)
-
 	local face = Instance.new("TextButton")
 	face.Name = "Face"
 	face.AutoButtonColor = false
 	face.Text = ""
-	face.Size = UDim2.new(1, 0, 1, -LIP)
-	Components.corner(face, 9)
-	Components.stroke(face, 2)
+	face.BackgroundTransparency = 1
+	face.Size = UDim2.fromScale(1, 1)
 	face.Parent = root
+	local panel = HudPanel.new(face, 7, Tactical.Bright)
 
-	local shine = Components.box(face, UDim2.new(1, -8, 0.3, 0), UDim2.fromOffset(4, 3), Color3.new(1, 1, 1), 6)
-	shine.BackgroundTransparency = 0.85
-
-	local label = Components.label(face, props.text, UDim2.new(1, -6, 1, 0), UDim2.fromOffset(3, 0), props.textSize)
-	label.Font = Theme.Bold
+	local label = Components.label(face, props.text, UDim2.new(1, -8, 1, 0), UDim2.fromOffset(4, 0), props.textSize)
+	label.FontFace = Tactical.Bold
 
 	local color = props.color or "olive"
-	local enabled = true
+	local enabled, held = true, false
 	local function paint()
-		local recipe = Theme.Button[if enabled then color else "grey"]
-		face.BackgroundColor3 = recipe.face
-		lip.BackgroundColor3 = recipe.lip
+		local accent = ACCENTS[if enabled then color else "grey"]
+		local strength = if held then 0.6 elseif color == "yellow" then 0.42 elseif color == "olive" then 0.2 else 0.3
+		panel.paint(accent, if enabled then strength else 0.08)
 		label.TextColor3 = if enabled then Theme.Text else Theme.Muted
 	end
 	paint()
 
 	local function press(down: boolean)
-		TweenService:Create(face, PRESS, { Position = UDim2.fromOffset(0, if down then LIP else 0) }):Play()
+		held = down and enabled
+		paint()
+		TweenService:Create(face, PRESS, { Position = UDim2.fromOffset(0, if held then 2 else 0) }):Play()
 	end
 	face.MouseButton1Down:Connect(function()
-		if enabled then
-			press(true)
-		end
+		press(true)
 	end)
 	face.MouseButton1Up:Connect(function()
 		press(false)
@@ -269,13 +261,17 @@ function Components.button(parent: Instance, props: ButtonProps): Button
 end
 
 function Components.bar(parent: Instance, size: UDim2, position: UDim2?, color: Color3): Bar
-	local track = Components.box(parent, size, position, Theme.Well, 6)
-	Components.stroke(track, 2)
-	local fill = Components.box(track, UDim2.fromScale(0, 1), nil, color, 6)
-	local label = Components.label(track, "", UDim2.fromScale(1, 1), nil, 13)
+	local root = Components.frame(parent, size, position)
+	HudPanel.new(root, 5, Tactical.Bright)
+	local track = Components.box(root, UDim2.new(1, -8, 1, -6), UDim2.fromOffset(4, 3), Tactical.Bg, 0)
+	track.BackgroundTransparency = 0.3
+	local fill = Components.box(track, UDim2.fromScale(0, 1), nil, color, 0)
+	local label = Components.label(root, "", UDim2.fromScale(1, 1), nil, 13)
+	label.FontFace = Tactical.Bold
 	label.ZIndex = 3
 	return {
-		root = track,
+		root = root,
+		track = track,
 		set = function(alpha, text, newColor)
 			alpha = math.clamp(alpha, 0, 1)
 			fill.Size = UDim2.fromScale(alpha, 1)
@@ -427,10 +423,10 @@ function Components.toast(text: string, color: Color3?)
 	if existing then
 		return
 	end
-	local toast = Components.box(parent, UDim2.new(1, 0, 0, 32), nil, Theme.PanelBottom, 8)
+	local toast = Components.frame(parent, UDim2.new(1, 0, 0, 32))
 	toast.Name = text
 	toast.LayoutOrder = math.floor(os.clock() * 100)
-	Components.stroke(toast, 2, color or Theme.Trim)
+	HudPanel.new(toast, 8, color or Tactical.Bright)
 	Components.label(toast, text, UDim2.fromScale(1, 1))
 	task.delay(2.5, toast.Destroy, toast)
 end

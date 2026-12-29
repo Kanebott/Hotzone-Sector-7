@@ -1,0 +1,5 @@
+TOUCH HUD PICTURES (3 files)
+1. Upload HZ_Hud_PanelFill.png, HZ_Hud_PanelLines.png and HZ_Hud_Icons.png with the Asset Manager (bulk import).
+2. Send the three asset ids back with their file names. Use the IMAGE id, not the decal id.
+PanelFill and PanelLines are plain white on purpose: the game colours them. PanelFill looks empty on a white page.
+Until the ids are in, the buttons are plain square frames with their names.

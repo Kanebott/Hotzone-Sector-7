@@ -85,7 +85,7 @@ render = function(object, index, parent)
 
 	-- The menu atlases, when the preview is run with their folder (ids 1, 2 and 3 stand for the three of them).
 	local atlas = process.env.ATLAS_DIR
-	if object.ClassName == "ImageLabel" and atlas then
+	if object.ClassName == "ImageLabel" and atlas and (tonumber(object.Image:match("%d+")) or 0) <= 3 then
 		local file = `{atlas}/HZ_Menu_{({ "Items", "Weapons", "Art" })[tonumber(object.Image:match("%d+"))]}.png`
 		local offset, size = object.ImageRectOffset, object.ImageRectSize
 		local sx, sy = object.Size.X.Offset / size.X, object.Size.Y.Offset / size.Y
@@ -95,6 +95,32 @@ render = function(object, index, parent)
 			add(`background:{css(tint)};-webkit-mask:{sheet}`)
 		else
 			add(`background:{sheet}`)
+		end
+	end
+
+	local inner_icon = ""
+	-- The HUD pictures, when run with their folder: ids 4, 5 and 6 are PanelFill, PanelLines and Icons.
+	local hud = process.env.HUD_DIR
+	if object.ClassName == "ImageLabel" and hud then
+		local id = tonumber(object.Image:match("%d+"))
+		if id == 4 or id == 5 then
+			local file = `{hud}/HZ_Hud_Panel{if id == 4 then "Fill" else "Lines"}.png`
+			local tint = if object.ImageColor3 then css(object.ImageColor3) else "white"
+			local fade = object:FindFirstChildOfClass("UIGradient")
+			local alpha = 1 - (object.ImageTransparency or 0)
+			if fade and fade.Transparency then
+				alpha = 1 - (fade.Transparency.Keypoints[1].Value + fade.Transparency.Keypoints[2].Value) / 2
+			end
+			add(`opacity:{alpha};background:{tint};-webkit-mask-box-image:url('file://{file}') 108 / {108 * object.SliceScale}px stretch`)
+		elseif id == 6 then
+			local offset = object.ImageRectOffset
+			local width, height = object.Parent.Size, object.Size
+			-- The picture fills a button (a face, then the button that has the size) or the Fire button itself.
+			local holder = if width.X.Offset > 0 then object.Parent else object.Parent.Parent
+			local wide = if height.X.Scale == 0 then height.X.Offset else holder.Size.X.Offset * height.X.Scale + height.X.Offset
+			local tall = if height.Y.Scale == 0 then height.Y.Offset else holder.Size.Y.Offset * height.Y.Scale + height.Y.Offset
+			local box = math.min(wide, tall)
+			inner_icon = `<div style="position:absolute;left:50%;top:50%;width:{box}px;height:{box}px;margin:{-box / 2}px;opacity:{1 - (object.ImageTransparency or 0)};background:url('file://{hud}/HZ_Hud_Icons.png') {-offset.X / 204 * box}px {-offset.Y / 204 * box}px / {5 * box}px {4 * box}px"></div>`
 		end
 	end
 
@@ -111,7 +137,7 @@ render = function(object, index, parent)
 		-- PREVIEW_ART: a folder with <ItemId>.png for things the game draws in 3D
 		text = `<img src="{process.env.PREVIEW_ART or "."}/{object.Name}.png" style="width:100%;height:100%;object-fit:contain">`
 	end
-	local inner = children(object)
+	local inner = inner_icon .. children(object)
 	local ownList = object:FindFirstChildOfClass("UIListLayout")
 	local ownGrid = object:FindFirstChildOfClass("UIGridLayout")
 	if ownList or ownGrid then

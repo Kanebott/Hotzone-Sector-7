@@ -12,6 +12,7 @@ local Types = require(ReplicatedStorage.Shared.Types)
 local Depot = require("../Controllers/Depot")
 local State = require("../Controllers/State")
 local Components = require("./Components")
+local HudPanel = require("./HudPanel")
 local Theme = require("./Theme")
 
 local FADE_SECONDS = 0.8
@@ -41,7 +42,7 @@ local elapsed = 0
 
 local function showCrate(profile: Types.ProfileView)
 	local left = profile.crateAt - os.time()
-	crate.Text = if left <= 0 then "🎁 Relief Crate is ready" else `🎁 Crate in {left // 3600}h {left % 3600 // 60}m`
+	crate.Text = if left <= 0 then "Relief Crate is ready" else `Crate in {left // 3600}h {left % 3600 // 60}m`
 	crate.TextColor3 = if left <= 0 then Theme.Green else Theme.Muted
 end
 
@@ -51,7 +52,7 @@ local function refresh()
 	if not gui.Enabled or not profile then
 		return
 	end
-	money.Text = `💰 {profile.rubles} ₽   ·   Level {profile.level}`
+	money.Text = `{profile.rubles} ₽   ·   Level {profile.level}`
 	showCrate(profile)
 	invite.Visible = os.clock() < inviteUntil
 	local number, view = Depot.waiting()
@@ -59,7 +60,7 @@ local function refresh()
 	if number and view and view.startsAt then
 		local left = math.max(0, math.ceil(view.startsAt - workspace:GetServerTimeNow()))
 		local line = if left > 0 then `{Gates.List[number].leaves} in {left}` else "Loading the map..."
-		bannerText.Text = `{Gates.List[number].icon} {line}\n{#view.waiting} waiting`
+		bannerText.Text = `{line}\n{#view.waiting} waiting`
 	end
 end
 
@@ -125,9 +126,13 @@ function LobbyHud.start(
 	end
 	local root, screen = Components.screen("HotzoneLobby", 3)
 	gui = screen
-	money = Components.label(root, "", UDim2.fromOffset(240, 24), UDim2.fromOffset(12, 8), 17)
+	local purse = Components.panel(root, UDim2.fromOffset(250, 54), UDim2.fromOffset(8, 4))
+	local moneyIcon = HudPanel.icon(purse, "Money", UDim2.fromOffset(24, 22), UDim2.fromOffset(6, 5))
+	local crateIcon = HudPanel.icon(purse, "Crate", UDim2.fromOffset(24, 22), UDim2.fromOffset(6, 28))
+	local indent = if moneyIcon and crateIcon then 36 else 12
+	money = Components.label(purse, "", UDim2.fromOffset(240 - indent, 24), UDim2.fromOffset(indent, 4), 17)
 	money.TextXAlignment = Enum.TextXAlignment.Left
-	crate = Components.label(root, "", UDim2.fromOffset(240, 20), UDim2.fromOffset(12, 32), 14)
+	crate = Components.label(purse, "", UDim2.fromOffset(240 - indent, 20), UDim2.fromOffset(indent, 30), 14)
 	crate.TextXAlignment = Enum.TextXAlignment.Left
 
 	local bar = Components.frame(root, UDim2.fromOffset(448, 52), UDim2.new(0.5, 0, 1, -8))
