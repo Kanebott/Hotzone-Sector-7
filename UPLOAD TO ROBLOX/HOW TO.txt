@@ -7,7 +7,7 @@ THE LIST
 [ ] B  15 pictures     folder "Arsenal pictures"
 [ ] C  2 model files   Models\HZ_32.glb  (trading post), Models\HZ_TradingPost.glb  (the two traders and their goods)
 [ ] D  16 pictures     folder "Trading post pictures"
-The list is complete, so you can do everything in one go.
+You can do A to D in one go. The menu pictures come later as their own list.
 
 A and C) MODELS
 1. Open any place in Roblox Studio, signed in to the account (or group) that owns the game.
