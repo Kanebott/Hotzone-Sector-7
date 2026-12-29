@@ -30,7 +30,7 @@ The server decides everything. The client shows state and sends requests.
 
 | Path | What |
 |---|---|
-| `src/shared/Config` | every number: zones, items, containers, anomalies, extraction, levels, blocks |
+| `src/shared/Config` | every number: zones, items, containers, anomalies, extraction, levels, blocks, danger (loot per map difficulty) |
 | `src/shared/Logic` | pure rules without Roblox services: loot rolls, radiation, inventory, loadout, input checks |
 | `src/shared/Net/Remotes.luau` | every remote with its argument checks and rate limit |
 | `src/shared/Types.luau` | saved data and all payloads |
@@ -47,6 +47,7 @@ a changed one needs a new `VERSION` and a migration.
 `tools/check.sh` runs the type check, the rules, the block validator, whole runs against the real server scripts,
 one run through the real client, and the build. `tests/world.luau` stands in for the engine: there is no physics,
 streaming, rendering or real DataStore in it, so those need a test in Studio.
+`SHOW_LOOT=1 tools/check.sh logic` (or `maps`) prints the loot odds and the average value per map.
 `PREVIEW_DIR=/some/folder tools/check.sh client` writes every screen as HTML.
 
 ## Not built yet

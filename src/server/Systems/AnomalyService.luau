@@ -5,6 +5,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Game = require(Shared.Config.Game)
 local Anomalies = require(Shared.Config.Anomalies)
+local Blocks = require(Shared.Config.Blocks)
+local Danger = require(Shared.Config.Danger)
 local Noise = require(Shared.Config.Noise)
 local Loot = require(Shared.Logic.Loot)
 local Types = require(Shared.Types)
@@ -59,7 +61,7 @@ function AnomalyService.setup(markers: BlockLoader.Markers)
 				artifact = nil,
 				nextHit = {},
 			}
-			if math.random() < Anomalies.ArtifactChance then
+			if math.random() < Danger.Levels[Blocks.dangerOf(spot)].artifact then
 				anomaly.artifact =
 					LootService.spawn("Artifact", spot.Position, { { uid = 0, id = Loot.artifact(math.random), n = 1 } })
 				showArtifact(anomaly, false)

@@ -1,9 +1,10 @@
 --!strict
--- Containers: filled once per run from the zone they stand in, opened with a timed prompt, emptied item by item.
+-- Containers: filled once per run from the zone they stand in and the danger of the map, opened with a timed prompt, emptied item by item.
 -- Dropped bags, dead players and anomaly artifacts are containers too.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Game = require(Shared.Config.Game)
+local Blocks = require(Shared.Config.Blocks)
 local Containers = require(Shared.Config.Containers)
 local Noise = require(Shared.Config.Noise)
 local Loot = require(Shared.Logic.Loot)
@@ -131,7 +132,7 @@ function LootService.setup(markers: BlockLoader.Markers)
 		local config = Containers.Types[type]
 		if part and part:IsA("BasePart") and config then
 			local items: { Stack } = {}
-			for _, roll in Loot.container(type, RadiationService.levelAt(part.Position), math.random) do
+			for _, roll in Loot.container(type, RadiationService.levelAt(part.Position), Blocks.dangerOf(part), math.random) do
 				Inventory.add(items, nextUid, roll.id, roll.n)
 			end
 			register(part, type, config.name, config.seconds, items, false)

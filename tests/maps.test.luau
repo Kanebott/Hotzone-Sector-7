@@ -27,6 +27,11 @@ local ExtractionService = run(server.Systems.ExtractionService)
 local NoiseService = run(server.Systems.NoiseService)
 local AnomalyService = run(server.Systems.AnomalyService)
 local Mutants = run(shared.Config.Mutants)
+local Items = run(shared.Config.Items)
+local Loot = run(shared.Logic.Loot)
+local LootService = run(server.Systems.LootService)
+local RadiationService = run(server.Systems.RadiationService)
+local worth = {}
 local Extraction = run(shared.Config.Extraction)
 local Lighting = World.game:GetService("Lighting")
 World.advance(1)
@@ -116,6 +121,30 @@ for index, id in ids do
 		Check.that(floor(spot.Position, 0, 6), `{id}: {spot.Name} floats close to the floor`)
 	end
 
+	-- What the real containers of this map are worth, over many runs.
+	local rolled, count, runs = 0, 0, 100
+	local container = Loot.container
+	Loot.container = function(type, level, danger, random)
+		Check.equal(danger, Blocks.Pool[id].danger, `{id}: loot knows the danger of the map`)
+		local rolls = container(type, level, danger, random)
+		count += 1
+		for _, roll in rolls do
+			rolled += Items[roll.id].value * roll.n
+		end
+		return rolls
+	end
+	for _ = 1, runs do
+		RadiationService.setup(markers)
+		LootService.setup(markers)
+	end
+	Loot.container = container
+	local danger = Blocks.Pool[id].danger
+	worth[danger] = worth[danger] or {}
+	worth[danger][id] = rolled / count
+	if process.env.SHOW_LOOT then
+		print(string.format("%s (%d): %d containers, %.0f rubles each, %.0f in the whole map", id, danger, count / runs, rolled / count, rolled / runs))
+	end
+
 	-- Every kind at every spawn point, with a player in sight who keeps moving and makes noise.
 	Check.that(World.request(player, "RequestDeploy", { rookie = true, items = {} }), `{id}: deploy`)
 	local me = Runs.get(player)
@@ -186,6 +215,13 @@ for index, id in ids do
 		end
 		Check.equal(Runs.get(player), nil, `{id}: {exit.Name} lets the player out`)
 		World.advance(30)
+	end
+end
+for danger = 2, 4 do
+	for id, value in worth[danger] do
+		for easier, before in worth[danger - 1] do
+			Check.that(value > before, `{id} pays more per container ({value}) than {easier} ({before})`)
+		end
 	end
 end
 Check.equal(#World.errors, 0, `no script errors {World.errors[1] or ""}`)
