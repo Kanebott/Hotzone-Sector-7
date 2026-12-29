@@ -92,6 +92,7 @@ function Components.key(name: string): string
 end
 
 local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui") :: PlayerGui
+Components.playerGui = playerGui
 
 -- A ScreenGui with a root frame that is scaled up on large screens. 667x375 is scale 1.
 function Components.screen(name: string, order: number, insets: Enum.ScreenInsets?): (Frame, ScreenGui)

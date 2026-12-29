@@ -27,6 +27,7 @@ local Hud = require("./UI/Hud")
 local Inventory = require("./UI/Inventory")
 local LobbyHud = require("./UI/LobbyHud")
 local Loot = require("./UI/Loot")
+local Workbench = require("./UI/Workbench")
 local Sights = require("./UI/Sights")
 local NoiseMeter = require("./UI/NoiseMeter")
 
@@ -58,16 +59,32 @@ Sights.start()
 Loot.start()
 Inventory.start()
 Look.start()
-Depot.start(Hideout.open)
+-- One window at a time.
+local function openMenu(tab: string, gate: number?)
+	Workbench.close()
+	Hideout.open(tab, gate)
+end
+Depot.start(openMenu, function()
+	Hideout.close()
+	Workbench.open()
+end)
 Hideout.start(LobbyHud.refresh)
-LobbyHud.start(Hideout.open, Hideout.isOpen, Hideout.close)
+Workbench.start(LobbyHud.refresh, function()
+	Hideout.open("Stash")
+end)
+LobbyHud.start(openMenu, function()
+	return Hideout.isOpen() or Workbench.isOpen()
+end, function()
+	Workbench.close()
+	Hideout.close()
+end)
 Debrief.start(function()
 	-- On a run server the way back is a journey; elsewhere the player is already in the depot.
 	if workspace:GetAttribute("Role") == "Run" then
 		Net.event("ReturnToLobby"):FireServer()
 	end
 end)
-for _, isOpen in { Hideout.isOpen, Inventory.isOpen, Loot.isOpen, Debrief.isOpen } do
+for _, isOpen in { Hideout.isOpen, Workbench.isOpen, Inventory.isOpen, Loot.isOpen, Debrief.isOpen } do
 	Components.menu(isOpen)
 end
 Net.event("Notice").OnClientEvent:Connect(Components.refuse)
@@ -84,6 +101,15 @@ Input.start({
 })
 State.start()
 
+-- The bench has a camera of its own, set after the camera script of the engine.
+RunService:BindToRenderStep("HotzoneBench", Enum.RenderPriority.Camera.Value + 3, function()
+	local at = Workbench.camera()
+	if at then
+		local camera = workspace.CurrentCamera
+		camera.CFrame, camera.FieldOfView = at, Workbench.FieldOfView
+	end
+end)
+
 RunService.RenderStepped:Connect(function(dt)
 	Geiger.update(dt)
 	Effects.update(dt)
@@ -98,6 +124,7 @@ RunService.RenderStepped:Connect(function(dt)
 	Sights.update()
 	Loot.update()
 	Hideout.update(dt)
+	Workbench.update(dt)
 	Depot.update(dt)
 	LobbyHud.update(dt)
 	Mates.update(dt)

@@ -117,8 +117,76 @@ press("Trader")
 preview("3-trader")
 press("Buy1")
 Check.that(data.currencies.rubles < 1840, "the Buy button buys")
+Check.that(not find("ItemSuppressor") and not text("Suppressor"), "weapon parts are not sold at the trader")
 press("Squad")
 preview("3-squad")
+-- The weapon workbench: pack a gun, walk up, buy a part, fit it, craft another
+DataService.store(data, { { uid = 0, id = "AssaultRifle", n = 1, dur = 90 }, { uid = 0, id = "ScrapMetal", n = 6 }, { uid = 0, id = "Toolset", n = 1 } })
+data.currencies.rubles = 2000
+DataService.sync(player)
+local prompts = World.game:GetService("ProximityPromptService")
+local function useBench()
+	local marker = World.workspace.Lobby.Markers.Arsenal:GetChildren()[1]
+	prompts.PromptTriggered.fire(marker:FindFirstChildOfClass("ProximityPrompt"), player)
+	wait(0.3)
+end
+press("CloseMenu")
+useBench()
+Check.that(text("NO GUNS IN YOUR BACKPACK"), "without a gun in the backpack the bench says what to do")
+preview("bench-0-empty")
+press("OpenStash")
+Check.that(find("SellOne") and not text("WEAPON WORKBENCH"), "and leads to the stash")
+press("CloseMenu")
+local ownRifle
+for _, stack in DataService.stash(data) do
+	if stack.id == "AssaultRifle" then
+		ownRifle = stack.uid
+	end
+end
+World.request(player, "SetLoadout", ownRifle, true)
+useBench()
+Check.that(text("1 GUN IN YOUR BACKPACK"), "the packed gun shows")
+Check.that(World.workspace:FindFirstChild("HotzoneBenchGun"), "and lies in the stand")
+preview("bench-1-gun")
+press("SlotMUZZLE")
+Check.that(text("MUZZLE PARTS THAT FIT"), "a slot lists what fits")
+press("TileSuppressor")
+Check.that(text("80 M  >  35 M"), "with what it changes")
+preview("bench-2-buy")
+press("MainAction")
+Check.equal(data.currencies.rubles, 1620, "the part is bought")
+press("MainAction")
+local function mods()
+	for _, stack in DataService.stash(data) do
+		if stack.uid == ownRifle then
+			return stack.mods or {}
+		end
+	end
+	return {}
+end
+Check.equal(mods().Muzzle, "Suppressor", "and fitted")
+preview("bench-3-fitted")
+press("MainAction")
+Check.equal(mods().Muzzle, nil, "and taken off again")
+press("MainAction")
+press("SlotOPTIC")
+press("RemoveAll")
+Check.equal(mods().Muzzle, nil, "or everything at once")
+press("TabCraft")
+Check.that(text("NEEDS BLUEPRINT"), "locked parts say why")
+press("TileOilCan")
+press("MainAction")
+Check.equal(#data.crafting, 1, "crafting starts")
+preview("bench-4-craft")
+data.crafting[1].doneAt = 0
+DataService.sync(player)
+wait(1)
+press("ClaimAll")
+Check.equal(#data.crafting, 0, "and the finished part is claimed")
+press("CloseWorkbench")
+Check.that(not World.workspace:FindFirstChild("HotzoneBenchGun") and find("OpenDeploy"), "back in the hub")
+press("OpenDeploy")
+
 press("Deploy")
 press("StartRun")
 Check.that(not find("StartRun") and text("leaves in"), "the menu closes and the countdown shows")

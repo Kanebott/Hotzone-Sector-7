@@ -157,6 +157,7 @@ function LobbyService.start()
 	model.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
 	model.Parent = workspace
 	prompt("Trader", "Trade", "Trader")
+	prompt("Arsenal", "Customise the guns you carry", "Weapon Workbench")
 	prompt("Medic", "Get treated", "Medic")
 	prompt("Lockers", "Open stash", "Lockers")
 	prompt("Crate", "Open", "Relief Crate", 0.5)

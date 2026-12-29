@@ -36,6 +36,7 @@ local State = {
 	sprint = false,
 	wantSprint = false,
 	crouch = false,
+	bench = false, -- at the weapon workbench, which has its own camera
 	aim = false, -- down the sights
 	freeMouse = false, -- the player let go of the mouse without opening a window
 	shake = 0, -- 0..1, set by Effects; the first person camera shakes with it
