@@ -1,14 +1,19 @@
 --!strict
--- What a player can do between runs: sell, buy, cure radiation sickness.
+-- What a player can do between runs: sell, buy, pack, customise and craft at the workbench, cure radiation sickness.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Items = require(Shared.Config.Items)
+local Attachments = require(Shared.Logic.Attachments)
+local AttachmentConfig = require(Shared.Config.Attachments)
 local Inventory = require(Shared.Logic.Inventory)
+local Limits = require(Shared.Config.Game).PackLimits
+local Types = require(Shared.Types)
 local DataService = require(script.Parent.DataService)
 local EconomyService = require(script.Parent.EconomyService)
 local NetService = require(script.Parent.NetService)
 
 local MAX_BUY = 60
+local MAX_PACKED = 40
 
 local HideoutService = {}
 
@@ -40,7 +45,7 @@ function HideoutService.start(isInRun: (Player) -> boolean)
 			return false, "NotOwned"
 		end
 		DataService.setStash(data, stash)
-		EconomyService.change(player, Items[sold.id].value * n, "Shop", sold.id)
+		EconomyService.change(player, Inventory.worth(sold) * n, "Shop", sold.id)
 		return true
 	end)
 
@@ -56,6 +61,111 @@ function HideoutService.start(isInRun: (Player) -> boolean)
 		end
 		if not EconomyService.change(player, -price * n, "Shop", id) then
 			return false, "NoMoney"
+		end
+		DataService.setStash(data, stash)
+		return true
+	end)
+
+	-- Packs something for the next run. It stays in the stash until the departure, so nothing can get lost.
+	on("SetLoadout", function(_, data, uid: number, packed: boolean)
+		local at = table.find(data.loadout, uid)
+		if not packed then
+			if at then
+				table.remove(data.loadout, at)
+			end
+			return true
+		end
+		local stash = DataService.stash(data)
+		local stack = Inventory.find(stash, uid)
+		if not stack then
+			return false, "NotOwned"
+		elseif at then
+			return true
+		elseif #data.loadout >= MAX_PACKED then
+			return false, "TooMany"
+		end
+		local category = Items[stack.id].category
+		local limit = Limits[category]
+		if limit then
+			local count = 0
+			for _, other in data.loadout do
+				local found = Inventory.find(stash, other)
+				count += if found and Items[found.id].category == category then 1 else 0
+			end
+			if count >= limit then
+				return false, "TooMany"
+			end
+		end
+		table.insert(data.loadout, uid)
+		return true
+	end)
+
+	-- The workbench only works on guns the player has packed.
+	local function bench(data: any, gun: number, change: (stash: { Types.Stack }) -> (boolean, string?)): (boolean, string?)
+		if not table.find(data.loadout, gun) then
+			return false, "NotPacked"
+		end
+		local stash = Inventory.copy(DataService.stash(data))
+		local before = #stash
+		local ok, code = change(stash)
+		if not ok then
+			return false, code
+		end
+		if #stash > before and #stash > DataService.stashSlots(data) then
+			return false, "StashFull"
+		end
+		DataService.setStash(data, stash)
+		return true
+	end
+
+	on("FitPart", function(_, data, gun: number, part: number)
+		return bench(data, gun, function(stash)
+			return Attachments.fit(stash, gun, part, DataService.uids(data))
+		end)
+	end)
+
+	on("RemovePart", function(_, data, gun: number, slot: string)
+		return bench(data, gun, function(stash)
+			return Attachments.remove(stash, gun, if slot == "All" then nil else slot, DataService.uids(data))
+		end)
+	end)
+
+	on("CraftPart", function(_, data, id: string)
+		local part = AttachmentConfig.Types[id]
+		if part.blueprint and not data.progression.blueprints[id] then
+			return false, "NoBlueprint"
+		end
+		if #data.crafting >= Attachments.queueOpen(data.progression.hideoutLevel) then
+			return false, "QueueFull"
+		end
+		local stash = Inventory.copy(DataService.stash(data))
+		if not Attachments.pay(stash, id) then
+			return false, "NoMaterials"
+		end
+		DataService.setStash(data, stash)
+		local last = data.crafting[#data.crafting]
+		local start = if last then math.max(os.time(), last.doneAt) else os.time()
+		table.insert(data.crafting, { id = id, doneAt = start + part.seconds })
+		return true
+	end)
+
+	on("ClaimParts", function(_, data)
+		local stash = Inventory.copy(DataService.stash(data))
+		local slots = DataService.stashSlots(data)
+		local claimed, full = 0, false
+		while data.crafting[1] and data.crafting[1].doneAt <= os.time() do
+			local try = Inventory.copy(stash)
+			Inventory.add(try, DataService.uids(data), data.crafting[1].id, 1)
+			if #try > #stash and #try > slots then
+				full = true
+				break
+			end
+			stash = try
+			claimed += 1
+			table.remove(data.crafting, 1)
+		end
+		if claimed == 0 then
+			return false, if full then "StashFull" else "NotReady"
 		end
 		DataService.setStash(data, stash)
 		return true

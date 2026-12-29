@@ -9,7 +9,7 @@ local LEAN = math.rad(-35) -- a hand weapon leans forward in the raised hand
 
 local WeaponModels = {}
 
-function WeaponModels.hold(character: Instance, id: string?)
+function WeaponModels.hold(character: Instance, id: string?, mods: { [string]: string }?)
 	local old = character:FindFirstChild(NAME)
 	if old then
 		old:Destroy()

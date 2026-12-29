@@ -4,6 +4,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
+local Attachments = require(ReplicatedStorage.Shared.Logic.Attachments)
 local Stacks = require(ReplicatedStorage.Shared.Logic.Inventory)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Types = require(ReplicatedStorage.Shared.Types)
@@ -74,7 +75,7 @@ function State.held(): (Types.Stack?, Weapons.Weapon?)
 	if not stack then
 		return nil, nil
 	end
-	return stack, Weapons.Types[stack.id]
+	return stack, Attachments.weapon(stack)
 end
 
 local healthConnections: { RBXScriptConnection } = {}

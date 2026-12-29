@@ -235,7 +235,7 @@ end
 local function fillTrader(profile: Types.ProfileView)
 	local ids = {}
 	for id, item in Items do
-		if item.price then
+		if item.price and item.category ~= "attachment" then -- those are sold at the workbench
 			table.insert(ids, id)
 		end
 	end

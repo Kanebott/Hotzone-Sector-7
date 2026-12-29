@@ -13,15 +13,27 @@ function Inventory.weight(stacks: { Stack }): number
 	local total = 0
 	for _, stack in stacks do
 		total += Items[stack.id].weight * stack.n
+		for _, part in (stack.mods or {}) :: { [string]: string } do
+			total += Items[part].weight
+		end
 	end
 	return total
+end
+
+-- What the trader pays for one of a stack, with the attachments on it.
+function Inventory.worth(stack: Stack): number
+	local worth = Items[stack.id].value
+	for _, part in (stack.mods or {}) :: { [string]: string } do
+		worth += Items[part].value
+	end
+	return worth
 end
 
 function Inventory.value(stacks: { Stack }): number
 	local total = 0
 	for _, stack in stacks do
 		if not stack.bound then
-			total += Items[stack.id].value * stack.n
+			total += Inventory.worth(stack) * stack.n
 		end
 	end
 	return total
@@ -46,7 +58,15 @@ function Inventory.ofCategory(stacks: { Stack }, category: string): Stack?
 end
 
 -- Adds n of an item, filling matching stacks first. Items with durability never merge.
-function Inventory.add(stacks: { Stack }, nextUid: NextUid, id: string, n: number, dur: number?, bound: boolean?)
+function Inventory.add(
+	stacks: { Stack },
+	nextUid: NextUid,
+	id: string,
+	n: number,
+	dur: number?,
+	bound: boolean?,
+	mods: { [string]: string }?
+)
 	local item = Items[id]
 	if item.stack > 1 then
 		for _, stack in stacks do
@@ -62,7 +82,7 @@ function Inventory.add(stacks: { Stack }, nextUid: NextUid, id: string, n: numbe
 	end
 	while n > 0 do
 		local moved = math.min(n, item.stack)
-		table.insert(stacks, { uid = nextUid(), id = id, n = moved, dur = dur or item.durability, bound = bound })
+		table.insert(stacks, { uid = nextUid(), id = id, n = moved, dur = dur or item.durability, bound = bound, mods = mods })
 		n -= moved
 	end
 end
@@ -77,7 +97,7 @@ function Inventory.take(stacks: { Stack }, uid: number, n: number): Stack?
 	if stack.n == 0 then
 		table.remove(stacks, index :: number)
 	end
-	return { uid = uid, id = stack.id, n = n, dur = stack.dur, bound = stack.bound }
+	return { uid = uid, id = stack.id, n = n, dur = stack.dur, bound = stack.bound, mods = stack.mods }
 end
 
 function Inventory.capacity(stacks: { Stack }, baseKg: number): number
@@ -86,9 +106,9 @@ function Inventory.capacity(stacks: { Stack }, baseKg: number): number
 end
 
 -- How many of a stack fit below the hard cap.
-function Inventory.fits(stacks: { Stack }, baseKg: number, id: string, n: number): number
+function Inventory.fits(stacks: { Stack }, baseKg: number, stack: Stack): number
 	local room = Inventory.capacity(stacks, baseKg) * Game.HardCapFactor - Inventory.weight(stacks)
-	return math.clamp(math.floor(room / Items[id].weight + 1e-6), 0, n)
+	return math.clamp(math.floor(room / (Inventory.weight({ stack }) / stack.n) + 1e-6), 0, stack.n)
 end
 
 function Inventory.copy(stacks: { Stack }): { Stack }

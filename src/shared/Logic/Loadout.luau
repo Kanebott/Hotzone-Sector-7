@@ -8,7 +8,7 @@ local Types = require("../Types")
 type Stack = Types.Stack
 export type Request = { rookie: boolean, items: { { uid: number, n: number } } }
 
-local LIMITS: { [string]: number } = { weapon = 2, armor = 1, mask = 1, backpack = 1 }
+local LIMITS = Game.PackLimits
 
 return function(stash: { Stack }, request: Request, baseKg: number, nextUid: () -> number): ({ Stack }?, { Stack }?, string?)
 	local left = Inventory.copy(stash)
@@ -25,7 +25,7 @@ return function(stash: { Stack }, request: Request, baseKg: number, nextUid: () 
 		if perCategory[category] > (LIMITS[category] or math.huge) then
 			return nil, nil, "TooMany"
 		end
-		Inventory.add(gear, nextUid, taken.id, taken.n, taken.dur)
+		Inventory.add(gear, nextUid, taken.id, taken.n, taken.dur, nil, taken.mods)
 	end
 
 	if request.rookie then
