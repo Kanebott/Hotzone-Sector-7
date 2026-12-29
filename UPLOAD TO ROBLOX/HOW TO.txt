@@ -20,5 +20,4 @@ C) Write "done" in the chat, and which files you did. Claude does the rest and g
 D) NEW FOR THE LOBBY (December 29)
 9. Model file: only Models\HZ_28.glb is new. Do steps 1 to 5 with it and save it as "Saved back\HZ_28.rbxm".
    No new pictures are needed.
-10. Sounds: upload the 7 files in the folder "Sounds" (Asset Manager, bulk import, audio). Do not rename them.
-    Send the 7 ids in the chat, one per line, for example "HZ_Radio 123456789".
+10. Sounds: upload all 14 files in the folder "Sounds". The steps and what to send back are in "Sounds\HOW TO.txt".
