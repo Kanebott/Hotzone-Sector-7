@@ -7,6 +7,7 @@ local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Progression = require(ReplicatedStorage.Shared.Config.Progression)
 local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
 local Stacks = require(ReplicatedStorage.Shared.Logic.Inventory)
+local MapIntel = require(ReplicatedStorage.Shared.Logic.MapIntel)
 local Types = require(ReplicatedStorage.Shared.Types)
 local State = require("../../Controllers/State")
 local Components = require("../Components")
@@ -152,7 +153,7 @@ local function footer(canvas: Instance, worn: { [string]: Types.Stack }, items: 
 			totals[stack.id] = (totals[stack.id] or 0) + stack.n
 		end
 	end
-	local shown = { worn.primary or false, worn.holster or false }
+	local shown: { Types.Stack | false } = { worn.primary or false, worn.holster or false }
 	for index = 1, 3 do
 		local stack = quick[index]
 		if stack then
@@ -165,7 +166,7 @@ local function footer(canvas: Instance, worn: { [string]: Types.Stack }, items: 
 	end
 	for index = 1, 5 do
 		local stack = shown[index]
-		local slot = Parts.slot(bar, 8 + (index - 1) * 98, 8, 94, 124, stack or nil)
+		local slot = Parts.slot(bar, 8 + (index - 1) * 98, 8, 94, 124, (stack or nil) :: any)
 		Kit.text(slot, 8, 4, tostring(index), 20, Theme.Muted)
 	end
 
@@ -183,7 +184,9 @@ local function footer(canvas: Instance, worn: { [string]: Types.Stack }, items: 
 		left.Text = if match and match.endsAt then Components.clock(match.endsAt - workspace:GetServerTimeNow()) else "--:--"
 		local root = State.root()
 		local nearest: number?
-		for _, point in if match then match.extractions else {} do
+		-- The same door the minimap points to.
+		local points: { Types.ExitSign } = if match and root then MapIntel.guide(match.extractions, match.entrances, root.Position) else {}
+		for _, point in points do
 			local distance = if root then (point.position - root.Position).Magnitude else nil
 			if distance and (not nearest or distance < nearest) then
 				nearest = distance

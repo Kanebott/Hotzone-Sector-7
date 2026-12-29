@@ -159,7 +159,7 @@ local function contents(container: Types.ContainerView, run: Types.RunView?)
 	for index = 1, places do
 		local stack = container.items[index]
 		local x = (index - 1) % 4 * CELL
-		local slot = Parts.slot(shelves, x, (index - 1) // 4 * CELL, CELL, CELL, stack, nil, pickLoot)
+		local slot = Parts.slot(shelves, x, (index - 1) // 4 * CELL, CELL, CELL, stack, nil, pickLoot) :: GuiObject
 		if stack then
 			local uid = stack.uid
 			slot.Name = `Loot{uid}`

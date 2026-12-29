@@ -52,7 +52,7 @@ function Settings.set(key: string, value: any)
 end
 
 function Settings.reset()
-	for key, value in DEFAULTS do
+	for key, value in DEFAULTS :: { [string]: any } do
 		if type(value) ~= "function" then
 			Settings.set(key, value)
 		end

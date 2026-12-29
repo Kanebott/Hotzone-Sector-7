@@ -33,6 +33,7 @@ local LootService = run(server.Systems.LootService)
 local RadiationService = run(server.Systems.RadiationService)
 local Containers = run(shared.Config.Containers)
 local worth, small = {}, {}
+local furnished = false
 local Extraction = run(shared.Config.Extraction)
 World.advance(1)
 
@@ -150,6 +151,7 @@ for index, id in ids do
 	worth[danger][id] = rolled / count
 	small[danger] = small[danger] or {}
 	small[danger][id] = found / pieces
+	furnished = furnished or pieces > 0
 	if process.env.SHOW_LOOT then
 		print(string.format("%s (%d): %d containers, %.0f rubles each, %d pieces of furniture, %.0f rubles each, %.0f in the whole map", id, danger, count / runs, rolled / count, pieces / runs, found / pieces, (rolled + found) / runs))
 	end
@@ -269,11 +271,17 @@ for index, id in ids do
 		World.advance(30)
 	end
 end
+-- As soon as one map has furniture, all of them need it.
+if not furnished then
+	print("maps: NOT CHECKED: loot in furniture. The blocks have none; export them again.")
+end
 for danger = 2, 4 do
 	for id, value in worth[danger] do
 		for easier, before in worth[danger - 1] do
 			Check.that(value > before, `{id} pays more per container ({value}) than {easier} ({before})`)
-			Check.that(small[danger][id] > small[danger - 1][easier], `{id} pays more per piece of furniture than {easier}`)
+			if furnished then
+				Check.that(small[danger][id] > small[danger - 1][easier], `{id} pays more per piece of furniture than {easier}`)
+			end
 		end
 	end
 end

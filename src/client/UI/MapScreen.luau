@@ -47,8 +47,8 @@ local clock: TextLabel? -- of the menu's tab bar
 local view: Frame
 local backdrop: ImageLabel
 local underneath: ImageLabel
-local layers: { [Kind]: Frame } = {}
-local shown: { [Kind]: boolean } = { loot = true, danger = true, rad = true, exit = true }
+local layers: { [string]: Frame } = {}
+local shown: { [string]: boolean } = { loot = true, danger = true, rad = true, exit = true }
 local labels: { TextLabel } = {}
 local holders: { UIScale } = {}
 local you: Frame
@@ -75,7 +75,7 @@ function MapScreen.waypoint(): Vector3?
 end
 
 function MapScreen.isOpen(): boolean
-	return gui ~= nil and gui.Enabled
+	return if gui then gui.Enabled else false
 end
 
 local function below(): boolean
@@ -170,7 +170,7 @@ showDetails = function()
 	if picked.kind ~= "exit" then
 		MapUi.frame(details, 18, 316, 308, 2, Tactical.Line)
 		MapUi.text(details, "LOOT ODDS", 18, 328, 200, 20, Tactical.Green)
-		local odds = Zones.Levels[level].loot
+		local odds = (Zones.Levels :: any)[level].loot
 		local row = 0
 		for _, rarity in RARITIES do
 			local weight = odds[rarity.name]
@@ -285,7 +285,8 @@ local function draw()
 	end
 	-- A red place carries one name: the count of its containers joins the name of its radiation marker.
 	local counts: { [number]: number } = {}
-	for _, loot in if intel then intel.loot else {} :: { Types.MapLoot } do
+	local spots: { Types.MapLoot } = if intel then intel.loot else {}
+	for _, loot in spots do
 		if loot.area then
 			counts[loot.area] = loot.count
 		end

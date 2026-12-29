@@ -15,7 +15,7 @@ echo "types: ok"
 # Side by side; the output of each test stays together.
 pids=()
 for test in logic blocks run maps fight client lobby travel sound doors arsenal bench; do
-	(one "$test" > "$map.$test.txt" 2>&1; code=$?; cat "$map.$test.txt"; exit $code) &
+	(code=0; one "$test" > "$map.$test.txt" 2>&1 || code=$?; cat "$map.$test.txt"; exit $code) &
 	pids+=($!)
 done
 for pid in "${pids[@]}"; do wait "$pid"; done

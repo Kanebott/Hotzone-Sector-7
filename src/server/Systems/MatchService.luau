@@ -85,7 +85,8 @@ end
 
 local function positions(list: { Instance }?): { Vector3 }
 	local found: { Vector3 } = {}
-	for _, marker in list or {} do
+	local markers: { Instance } = list or {}
+	for _, marker in markers do
 		if marker:IsA("BasePart") then
 			table.insert(found, marker.Position)
 		elseif marker:IsA("Model") then
