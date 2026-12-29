@@ -81,6 +81,11 @@ function Components.menuOpen(): boolean
 	return false
 end
 
+-- Keys are shown on the buttons, because first person locks the mouse. Empty without a keyboard.
+function Components.key(name: string): string
+	return if UserInputService.KeyboardEnabled then `[{name}]` else ""
+end
+
 local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui") :: PlayerGui
 
 -- A ScreenGui with a root frame that is scaled up on large screens. 667x375 is scale 1.

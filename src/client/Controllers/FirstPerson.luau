@@ -26,6 +26,7 @@ local BREATH = 0.1 -- degrees at rest
 local PANT = 0.55 -- degrees more when out of breath
 local HAND_SWAY = 0.22 -- degrees while aiming
 local LAND_FROM = 14 -- studs per second
+local SHAKE = 1.6 -- degrees at the height of a hit
 local FOV, SPRINT_FOV, AIM_FOV, PISTOL_FOV = 70, 77, 52, 58
 local CLIMB = 0.18 -- share of the recoil that stays until the player pulls down
 local STEEPEST = math.rad(80)
@@ -145,6 +146,11 @@ local function look(dt: number)
 	pitch += (math.sin(clock * 1.13) + 0.5 * math.sin(clock * 2.71 + 1)) * shake
 	yaw += (math.sin(clock * 0.83 + 2) + 0.5 * math.sin(clock * 2.17)) * shake
 
+	local hit = SHAKE * State.shake * State.shake
+	pitch += (math.sin(clock * 61) + 0.6 * math.sin(clock * 97 + 1)) * hit * 0.6
+	yaw += (math.sin(clock * 53 + 2) + 0.6 * math.sin(clock * 89)) * hit * 0.6
+	roll += math.sin(clock * 47) * hit
+
 	local offsetPitch = math.rad(pitch) + Spring.step(pitchKick, dt)
 	local offsetYaw = math.rad(yaw) + Spring.step(yawKick, dt)
 
@@ -173,7 +179,16 @@ end
 
 -- First person locks the mouse. A visible modal button is Roblox's way to let go of it while a window is open.
 function FirstPerson.update()
-	mouse.Visible = Components.menuOpen()
+	local menu = Components.menuOpen()
+	if menu then
+		State.freeMouse = false -- closing the window gives the look back
+	end
+	mouse.Visible = menu or State.freeMouse
+end
+
+-- For whoever wants to click the buttons on the screen.
+function FirstPerson.toggleMouse()
+	State.freeMouse = not State.freeMouse and not Components.menuOpen()
 end
 
 function FirstPerson.start()
@@ -190,6 +205,9 @@ function FirstPerson.start()
 	mouse.Parent = gui
 
 	State.changed("shot", kick)
+	State.changed("place", function()
+		State.freeMouse = false
+	end)
 	RunService:BindToRenderStep("HotzoneFirstPerson", Enum.RenderPriority.Camera.Value + 1, look)
 end
 

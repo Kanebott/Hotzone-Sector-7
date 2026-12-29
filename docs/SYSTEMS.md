@@ -46,6 +46,9 @@ The server decides everything. The client shows state and sends requests.
 - `Controllers/FirstPerson` moves the camera: steps, breath, landing, leaning, recoil. Shots always go through the middle of the picture.
 - `State.changed`: "step" (one per footfall), "land" (fall speed), "crouch", "aim", "exhausted", "shot".
 - First person locks the mouse. A new window has to be added to the `Components.menu` list in `Main`, which frees it while the window is open.
+  V frees it without a window (`State.freeMouse`). Every button on the screen shows its key (`Components.key`), in the depot M, I, T, P, X, Y and N.
+- A hit shakes the view through `State.shake`, a rotation in `FirstPerson`. Do not use `Humanoid.CameraOffset`: it takes the eyes out of the head.
+- `Controllers/BodyCheck` runs only in Studio. For four seconds after a hit it looks for bodies that should not be there and prints `[BodyCheck]`.
 - `Controllers/Viewmodel` holds all poses. `assets/source/weapons/view.py` renders them without Studio.
 - Weapons: `guns.py` (shapes), `make.py` (build and bake), `look_hands.py -- bake` (gloves), `export.py` (model file, pictures, `Config/WeaponRigs`,
   `Weapons.rbxm`). After an upload: `ids.py`, then `export.py` again.

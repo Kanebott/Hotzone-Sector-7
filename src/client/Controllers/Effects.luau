@@ -20,7 +20,6 @@ local HAZE: { [string]: number } = { Yellow = 0.4, Red = 1 }
 
 local Effects = {}
 
-local random = Random.new()
 local blur: BlurEffect
 local grade: ColorCorrectionEffect
 local vignette: { Frame } = {}
@@ -206,18 +205,11 @@ function Effects.start()
 end
 
 function Effects.update(dt: number)
-	local health = State.health
-	if health then
-		if shake > 0 then
-			shake = math.max(0, shake - dt)
-			local reach = 0.6 * shake / SHAKE_SECONDS
-			health.humanoid.CameraOffset =
-				Vector3.new(random:NextNumber(-reach, reach), random:NextNumber(-reach, reach), 0)
-		elseif health.humanoid.CameraOffset ~= Vector3.zero then
-			health.humanoid.CameraOffset = Vector3.zero
-		end
-	end
+	-- Only a number: the first person camera turns with it. Moving the eyes would take them out of the head.
+	shake = math.max(0, shake - dt)
+	State.shake = math.min(1, shake / SHAKE_SECONDS)
 
+	local health = State.health
 	local vitals = State.vitals
 	local root = State.root()
 	local pull = vitals and vitals.pull

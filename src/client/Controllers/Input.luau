@@ -5,6 +5,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Components = require("../UI/Components")
 local Combat = require("./Combat")
+local FirstPerson = require("./FirstPerson")
 local Movement = require("./Movement")
 local State = require("./State")
 
@@ -33,10 +34,16 @@ end
 
 function Input.start(windows: Windows)
 	UserInputService.InputBegan:Connect(function(input, processed)
-		if not State.run or UserInputService:GetFocusedTextBox() then
+		if UserInputService:GetFocusedTextBox() then
 			return
 		end
 		local key = input.KeyCode
+		if key == Enum.KeyCode.V and not processed then
+			FirstPerson.toggleMouse() -- in the depot too
+			return
+		elseif not State.run then
+			return
+		end
 		-- With a GUI selection the D-pad moves it instead of triggering actions.
 		local taken = processed
 			or GuiService.SelectedObject ~= nil and input.UserInputType == Enum.UserInputType.Gamepad1
@@ -69,7 +76,7 @@ function Input.start(windows: Windows)
 		elseif not taken and (key == Enum.KeyCode.B or key == Enum.KeyCode.DPadDown) then
 			Input.throwBolt()
 		elseif
-			not processed and input.UserInputType == Enum.UserInputType.MouseButton1
+			not processed and not State.freeMouse and input.UserInputType == Enum.UserInputType.MouseButton1
 			or not taken and key == Enum.KeyCode.ButtonR2
 		then
 			Combat.setTrigger(true)

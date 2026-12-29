@@ -36,6 +36,8 @@ local State = {
 	wantSprint = false,
 	crouch = false,
 	aim = false, -- down the sights
+	freeMouse = false, -- the player let go of the mouse without opening a window
+	shake = 0, -- 0..1, set by Effects; the first person camera shakes with it
 	stamina = 1,
 	exhausted = false,
 }

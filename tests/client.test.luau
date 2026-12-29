@@ -350,6 +350,22 @@ press("🔭\nAim")
 live(1)
 Check.equal(ours.aim, false, "and stops")
 
+local keys = World.game:GetService("UserInputService").InputBegan
+local function key(name)
+	keys.fire({ KeyCode = roblox.Enum.KeyCode[name], UserInputType = roblox.Enum.UserInputType.Keyboard }, false)
+	live(0.1)
+end
+Check.that(not find("FreeMouse"), "first person holds the mouse")
+key("V")
+Check.that(find("FreeMouse") and not find("Crosshair"), "V frees it for the buttons on the screen")
+key("V")
+Check.that(not find("FreeMouse") and find("Crosshair"), "and gives the look back")
+State.set("rumble", 0.35)
+live(0.1)
+Check.that(State.shake > 0, "a hit shakes the view")
+live(1)
+Check.equal(State.shake, 0, "for a moment")
+
 for _, err in World.errors do
 	Check.that(false, err)
 end

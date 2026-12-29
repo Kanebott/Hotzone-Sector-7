@@ -51,6 +51,7 @@ local weaponPanel: TextButton
 local weaponIcon: TextLabel
 local weaponName: TextLabel
 local ammoLabel: TextLabel
+local weaponKey: TextLabel
 local jamLabel: TextLabel
 local wearTrack: Frame
 local wearFill: Frame
@@ -176,9 +177,10 @@ local function buildWeapon()
 	weaponName.TextXAlignment = Enum.TextXAlignment.Left
 	weaponName.TextWrapped = false
 	weaponName.TextTruncate = Enum.TextTruncate.AtEnd
-	ammoLabel = Components.label(weaponPanel, "", UDim2.fromOffset(100, 20), UDim2.fromOffset(36, 23), 15)
+	ammoLabel = Components.label(weaponPanel, "", UDim2.fromOffset(84, 20), UDim2.fromOffset(36, 23), 15)
 	ammoLabel.TextXAlignment = Enum.TextXAlignment.Left
 	ammoLabel.Font = Theme.Bold
+	weaponKey = Components.label(weaponPanel, "", UDim2.fromOffset(28, 20), UDim2.new(1, -32, 0, 23), 14)
 	jamLabel = Components.label(weaponPanel, "⚠ JAMMING", UDim2.new(1, 0, 0, 16), UDim2.fromOffset(0, -18), 13)
 	jamLabel.TextColor3 = Theme.Red
 	wearTrack = Components.box(weaponPanel, UDim2.new(1, -12, 0, 4), UDim2.new(0, 6, 1, -8), Theme.Well, 2)
@@ -303,7 +305,7 @@ local function buildControls(toggleInventory: () -> ())
 	pad("📡\nPing", 0, 116, Input.ping)
 	pad("🔩\nBolt", 58, 116, Input.throwBolt)
 
-	hint = Components.label(root, "", UDim2.fromOffset(240, 64), UDim2.new(1, -8, 1, -8), 12)
+	hint = Components.label(root, "", UDim2.fromOffset(240, 68), UDim2.new(1, -8, 1, -4), 12)
 	hint.AnchorPoint = Vector2.new(1, 1)
 	hint.TextXAlignment = Enum.TextXAlignment.Right
 	hint.TextColor3 = Theme.Muted
@@ -313,10 +315,11 @@ local function layoutControls()
 	local touch = UserInputService:GetLastInputType() == Enum.UserInputType.Touch
 		or UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled and not Components.usingGamepad()
 	touchPad.Visible = touch
+	weaponKey.Text = if touch or Components.usingGamepad() then "" else Components.key("Q")
 	hint.Visible = not touch
 	hint.Text = if Components.usingGamepad()
 		then "R2 Fire · L2 Aim · R1 Reload\nL3 Run · B Duck · Y Weapon\n↑ Ping · ↓ Bolt · ← Bag"
-		else "LMB Fire · RMB Aim · R Reload\nShift Run · C Duck · Q Weapon\nG Ping · B Bolt · Tab Bag"
+		else "LMB Fire · RMB Aim · R Reload\nShift Run · C Duck · Q Weapon\nG Ping · B Bolt · Tab Bag\nV Free mouse"
 
 	-- Stay above Roblox's jump button, which is larger on big screens.
 	local size = gui.AbsoluteSize
@@ -391,7 +394,7 @@ local function showRun(run: Types.RunView)
 			local item = Items[id]
 			Components.button(quick, {
 				name = id,
-				text = `{Theme.icon(id, item.category)}\n{if UserInputService.KeyboardEnabled then `[{index}] ` else ""}x{totals[id]}`,
+				text = `{Theme.icon(id, item.category)}\n{if UserInputService.KeyboardEnabled then `{Components.key(tostring(index))} ` else ""}x{totals[id]}`,
 				size = UDim2.fromOffset(52, 54),
 				layoutOrder = index,
 				textSize = 14,
@@ -499,7 +502,7 @@ end
 
 -- Always in the middle, where the shots go. Down the sights the weapon shows it itself.
 local function showCrosshair()
-	local menu = Components.menuOpen()
+	local menu = Components.menuOpen() or State.freeMouse
 	crosshair.Visible = State.run ~= nil and not menu and not State.aim
 	UserInputService.MouseIconEnabled = menu
 end

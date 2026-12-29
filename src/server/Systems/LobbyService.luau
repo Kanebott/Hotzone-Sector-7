@@ -99,8 +99,12 @@ function LobbyService.spawn(player: Player, where: (string | number)?)
 		if player.Parent ~= Players then
 			return nil
 		end
+		local old = player.Character
 		player:LoadCharacterAsync()
 		local character = player.Character
+		if old and old ~= character then
+			old:Destroy() -- never two bodies of one player
+		end
 		if character and character:WaitForChild("HumanoidRootPart", 10) then
 			character:PivotTo(at)
 			here[player] = true

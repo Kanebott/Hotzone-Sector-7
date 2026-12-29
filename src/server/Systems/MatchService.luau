@@ -180,8 +180,12 @@ local function spawnCharacter(run: Runs.Run, health: number): boolean
 		return false
 	end
 	LobbyService.takeOut(player)
+	local old = player.Character
 	player:LoadCharacterAsync()
 	local character = player.Character
+	if old and old ~= character then
+		old:Destroy() -- never two bodies of one player
+	end
 	local root = character and character:WaitForChild("HumanoidRootPart", 10)
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	if not run.open or not character or not root or not humanoid then

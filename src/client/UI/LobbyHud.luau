@@ -17,6 +17,12 @@ local Theme = require("./Theme")
 local FADE_SECONDS = 0.8
 local FADE = TweenInfo.new(FADE_SECONDS)
 
+local TAB_KEYS: { [Enum.KeyCode]: string } = {
+	[Enum.KeyCode.I] = "Stash",
+	[Enum.KeyCode.T] = "Trader",
+	[Enum.KeyCode.P] = "Squad",
+}
+
 local LobbyHud = {}
 
 local gui: ScreenGui
@@ -85,7 +91,7 @@ end
 
 -- The mouse may be locked to the camera, so everything on this screen has a key too.
 local function key(name: string): string
-	return if UserInputService.KeyboardEnabled then ` [{name}]` else ""
+	return if UserInputService.KeyboardEnabled then " " .. Components.key(name) else ""
 end
 
 function LobbyHud.start(openMenu: (tab: string, gate: number?) -> (), menuIsOpen: () -> boolean, closeMenu: () -> ())
@@ -107,15 +113,15 @@ function LobbyHud.start(openMenu: (tab: string, gate: number?) -> (), menuIsOpen
 	crate = Components.label(root, "", UDim2.fromOffset(240, 20), UDim2.fromOffset(12, 32), 14)
 	crate.TextXAlignment = Enum.TextXAlignment.Left
 
-	local bar = Components.frame(root, UDim2.fromOffset(404, 52), UDim2.new(0.5, 0, 1, -8))
+	local bar = Components.frame(root, UDim2.fromOffset(436, 52), UDim2.new(0.5, 0, 1, -8))
 	bar.AnchorPoint = Vector2.new(0.5, 1)
 	local x = 0
-	local tabs: { { any } } = { { "Deploy", "DEPLOY", 128, "green" }, { "Stash", "Stash", 88, "olive" }, { "Trader", "Trader", 88, "olive" }, { "Squad", "Squad", 88, "olive" } }
+	local tabs: { { any } } = { { "Deploy", "DEPLOY", 136, "green", "M" }, { "Stash", "Stash", 96, "olive", "I" }, { "Trader", "Trader", 96, "olive", "T" }, { "Squad", "Squad", 96, "olive", "P" } }
 	for _, entry in tabs do
 		local tab, label, width, color = entry[1] :: string, entry[2] :: string, entry[3] :: number, entry[4] :: string
 		Components.button(bar, {
 			name = `Open{tab}`,
-			text = if tab == "Deploy" then label .. key("M") else label,
+			text = label .. key(entry[5] :: string),
 			color = color,
 			size = UDim2.fromOffset(width, 52),
 			position = UDim2.fromOffset(x, 0),
@@ -125,6 +131,12 @@ function LobbyHud.start(openMenu: (tab: string, gate: number?) -> (), menuIsOpen
 			end,
 		})
 		x += width + 4
+	end
+
+	if UserInputService.KeyboardEnabled then
+		local hint = Components.label(root, "V  Free mouse", UDim2.fromOffset(200, 18), UDim2.new(0.5, 0, 1, -64), 13)
+		hint.AnchorPoint = Vector2.new(0.5, 1)
+		hint.TextColor3 = Theme.Muted
 	end
 
 	local body, holder = Components.panel(root, UDim2.fromOffset(300, 60), UDim2.new(0.5, 0, 0, 8), Vector2.new(0.5, 0))
@@ -169,6 +181,8 @@ function LobbyHud.start(openMenu: (tab: string, gate: number?) -> (), menuIsOpen
 		local code = input.KeyCode
 		if code == Enum.KeyCode.M or code == Enum.KeyCode.DPadUp then
 			toggleMenu()
+		elseif TAB_KEYS[code] then
+			openMenu(TAB_KEYS[code])
 		elseif code == Enum.KeyCode.X and Depot.waiting() then
 			leaveGate()
 		elseif os.clock() < inviteUntil and (code == Enum.KeyCode.Y or code == Enum.KeyCode.N) then
