@@ -7283,24 +7283,24 @@
 },
 "HZ_DepotGate1__Rust_dark": {
 "file": "HZ_28.glb",
-"h": "7579f33c6e",
+"h": "742a5ba41e",
 "i": 62,
 "key": "Rust:dark",
 "s": [
 19.2,
 10.35,
-3.4
+6.8
 ]
 },
 "HZ_DepotGate1__Rust_steel": {
 "file": "HZ_28.glb",
-"h": "772d557baa",
+"h": "7324830166",
 "i": 60,
 "key": "Rust:steel",
 "s": [
 19.2,
-25.6698,
-4.1474
+24.6898,
+6.6571
 ]
 },
 "HZ_DepotGate1__Rust_white": {
@@ -7316,7 +7316,7 @@
 },
 "HZ_DepotGate1__Rust_yellow": {
 "file": "HZ_28.glb",
-"h": "711b1f5dd6",
+"h": "c92a412af3",
 "i": 59,
 "key": "Rust:yellow",
 "s": [
@@ -7349,29 +7349,29 @@
 },
 "HZ_DepotGate2__Rust_dark": {
 "file": "HZ_28.glb",
-"h": "9852227959",
+"h": "7c0c4bebe1",
 "i": 69,
 "key": "Rust:dark",
 "s": [
 27.0,
 12.55,
-3.15
+6.55
 ]
 },
 "HZ_DepotGate2__Rust_steel": {
 "file": "HZ_28.glb",
-"h": "f5da7aa730",
+"h": "fdfaae0563",
 "i": 66,
 "key": "Rust:steel",
 "s": [
 27.2,
-25.6698,
-4.5403
+24.6898,
+6.6571
 ]
 },
 "HZ_DepotGate2__Rust_teal": {
 "file": "HZ_28.glb",
-"h": "fe3fdf28f8",
+"h": "47ef9c7b17",
 "i": 65,
 "key": "Rust:teal",
 "s": [
@@ -7404,18 +7404,18 @@
 },
 "HZ_DepotGate3__Rust_dark": {
 "file": "HZ_28.glb",
-"h": "1e10283d8d",
+"h": "aa6bb6382d",
 "i": 74,
 "key": "Rust:dark",
 "s": [
 19.2,
 9.95,
-3.15
+6.55
 ]
 },
 "HZ_DepotGate3__Rust_green": {
 "file": "HZ_28.glb",
-"h": "e8ccbbfa87",
+"h": "46d2cced73",
 "i": 71,
 "key": "Rust:green",
 "s": [
@@ -7426,13 +7426,13 @@
 },
 "HZ_DepotGate3__Rust_steel": {
 "file": "HZ_28.glb",
-"h": "9696f5dabc",
+"h": "f9a549014b",
 "i": 72,
 "key": "Rust:steel",
 "s": [
 26.3864,
-25.6701,
-12.1833
+24.6901,
+11.173
 ]
 },
 "HZ_DepotGate3__Rust_yellow": {
@@ -7470,18 +7470,18 @@
 },
 "HZ_DepotGate4__Rust_dark": {
 "file": "HZ_28.glb",
-"h": "d681b6797e",
+"h": "81276588ea",
 "i": 80,
 "key": "Rust:dark",
 "s": [
 23.0,
 8.7,
-3.15
+6.55
 ]
 },
 "HZ_DepotGate4__Rust_red": {
 "file": "HZ_28.glb",
-"h": "7c0dc5945e",
+"h": "8dcc0ffe05",
 "i": 76,
 "key": "Rust:red",
 "s": [
@@ -7492,13 +7492,13 @@
 },
 "HZ_DepotGate4__Rust_steel": {
 "file": "HZ_28.glb",
-"h": "f99ee1e268",
+"h": "bacb14f5c2",
 "i": 77,
 "key": "Rust:steel",
 "s": [
 35.0,
-25.6698,
-4.1474
+24.6898,
+6.6571
 ]
 },
 "HZ_DepotGate4__Rust_yellow": {
@@ -7866,12 +7866,12 @@
 },
 "HZ_DepotShell__Brick_white": {
 "file": "HZ_28.glb",
-"h": "0dcf8bb5bd",
+"h": "a60dceffd1",
 "i": 115,
 "key": "Brick:white",
 "s": [
 168.0,
-31.5,
+30.1,
 2.5
 ]
 },
@@ -7954,12 +7954,12 @@
 },
 "HZ_DepotShell__Stucco_cream": {
 "file": "HZ_28.glb",
-"h": "24f29ebf6b",
+"h": "c5fa5e162f",
 "i": 114,
 "key": "Stucco:cream",
 "s": [
 168.0,
-31.5,
+30.1,
 0.0
 ]
 },
