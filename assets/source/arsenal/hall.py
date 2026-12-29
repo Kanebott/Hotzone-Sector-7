@@ -37,10 +37,12 @@ def main(out, view, w=960, h=540, n=12):
     I = mm(0, -12.6, 3.27)                                    # attachments laid out on the island
     for i, m in enumerate(parts.ALL):
         x, y = -1020 + (i % 6) * 400, 210 - (i // 6) * 440
-        z = dict(Scope=0, RedDot=0, Flashlight=16, Laser=16, StockPad=24).get(m, 36)
         R_ = dict(VerticalGrip=(90, 'X'), AngledGrip=(90, 'X'), LongMagazine=(90, 'X'), StockPad=(90, 'Y')).get(m)
-        off = T(-110, 70, 14) if m == 'LongMagazine' else T(0, 0, z)
-        close.made(parts.ALL[m][0](), I @ T(x, y) @ off @ (Matrix.Rotation(math.radians(R_[0]), 4, R_[1]) if R_ else Matrix()))
+        R_ = Matrix.Rotation(math.radians(R_[0]), 4, R_[1]) if R_ else Matrix()
+        e = close.made(parts.ALL[m][0]())
+        P = [R_ @ v.co for o in e.children for v in o.data.vertices]
+        c = [(min(q[k] for q in P) + max(q[k] for q in P)) / 2 for k in (0, 1)]
+        e.matrix_world = I @ T(x - c[0], y - c[1], -min(q.z for q in P)) @ R_
     for m in bpy.data.materials:                              # the kit's edge wear is measured in scene units
         if m.name.split('^')[0] in kit.KINDS:
             for t in m.node_tree.nodes:
