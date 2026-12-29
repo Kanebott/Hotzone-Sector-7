@@ -1,15 +1,18 @@
-# Arsenal (design stage, not in the game yet)
-Waiting for Joseph's approval. Nothing here is loaded by `src/` or written into `assets/lobby`.
+# Arsenal
+The weapon workbench in Depot 7 and the 12 weapon parts.
 
 | File | What |
 |---|---|
-| `bay.py` | the 29 x 20 stud bay for Depot 7: wall, shell with sign, gun lockers, ammunition rack, parts table |
+| `parts.py` | the 12 parts and where they sit on each gun (`MOUNT`) |
 | `bench.py` | bench, red gun stand, tool case, lamp, tools (weapon kit, millimetres) |
-| `parts.py` | 12 attachments, their slots, and where they sit on the Assault Rifle (`MOUNT`; the other guns still need theirs) |
-| `close.py`, `hall.py`, `thumbs.py` | renders: workbench view, bay in the hall, menu pictures. Needs `pip install bpy` |
-| `menu_spec.js`, `menu_draw.js` | the five menu screens, the same ones as on the Figma page "Workbench" |
+| `make.py <Attachments, Bench or Kit>` | builds and bakes one set into `baked/`; pictures go to `HZ_OUT` |
+| `export.py [files]` | writes `Config/AttachmentRigs.luau`, `assets/weapons/Attachments.rbxm`, `meshes.json`; with `files` also what has to be uploaded |
+| `ids.py HZ_Arsenal.rbxm arsenal.csv` | reads the numbers of the uploaded models and pictures into `ids.json` |
+| `place.py` | puts bench, stand and tools into Depot 7; called by `../map/run_depot.py` |
+| `close.py`, `hall.py`, `thumbs.py` | renders. Need `pip install bpy` |
 
-The bay takes the place of the old work bench, toolbox, generator and drums at the right wall; `hall.py` shows where those move.
+The room itself is `arsenal()` in `../map/depot.py`; its meshes are in `HZ_31.glb` and its perforated wall is the picture set `HZ_Pegboard`.
 
-Left to do after approval: fill `MOUNT` for the other guns, bake and export the pieces for upload, add the bay to `depot.py`,
-`Config/Attachments`, `mods` on `Types.Stack`, a server service that fits and removes parts, the menu, and tests.
+After the upload: `ids.py` here, `../map/ids.py` for `HZ_31.rbxm` and the three `HZ_Pegboard` pictures, then `export.py` and
+`../map/run_depot.py models`, then `tools/pack_icons.py` ids in `Config/Icons`, tests, Rojo build.
+Until then plain shapes stand in for the models, and everything can be played.

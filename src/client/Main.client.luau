@@ -24,7 +24,8 @@ local Components = require("./UI/Components")
 local Debrief = require("./UI/Debrief")
 local Hideout = require("./UI/Hideout")
 local Hud = require("./UI/Hud")
-local Inventory = require("./UI/Inventory")
+local Menu = require("./UI/Menu/Menu")
+local Settings = require("./Controllers/Settings")
 local LobbyHud = require("./UI/LobbyHud")
 local Loot = require("./UI/Loot")
 local Workbench = require("./UI/Workbench")
@@ -38,10 +39,11 @@ StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, false)
 
 local function toggleInventory()
 	Loot.close()
-	Inventory.toggle()
+	Menu.toggle()
 end
 
 -- UI and effects subscribe first, so nothing the server sends is missed.
+Settings.start() -- before anything makes a sound
 Geiger.start()
 Effects.start()
 Combat.start()
@@ -57,34 +59,41 @@ Hud.start(toggleInventory)
 NoiseMeter.start()
 Sights.start()
 Loot.start()
-Inventory.start()
+Menu.start(function()
+	LobbyHud.refresh()
+end)
 Look.start()
 -- One window at a time.
 local function openMenu(tab: string, gate: number?)
 	Workbench.close()
 	Hideout.open(tab, gate)
 end
+local function openPage(page: string)
+	Workbench.close()
+	Menu.open(page)
+end
 Depot.start(openMenu, function()
 	Hideout.close()
+	Menu.close()
 	Workbench.open()
 end)
-Hideout.start(LobbyHud.refresh)
+Hideout.start(LobbyHud.refresh, openPage)
 Workbench.start(LobbyHud.refresh, function()
-	Hideout.open("Stash")
+	openPage("stash")
 end)
 LobbyHud.start(openMenu, function()
 	return Hideout.isOpen() or Workbench.isOpen()
 end, function()
 	Workbench.close()
 	Hideout.close()
-end)
+end, openPage, Menu.isOpen, Menu.close)
 Debrief.start(function()
 	-- On a run server the way back is a journey; elsewhere the player is already in the depot.
 	if workspace:GetAttribute("Role") == "Run" then
 		Net.event("ReturnToLobby"):FireServer()
 	end
 end)
-for _, isOpen in { Hideout.isOpen, Workbench.isOpen, Inventory.isOpen, Loot.isOpen, Debrief.isOpen } do
+for _, isOpen in { Hideout.isOpen, Workbench.isOpen, Menu.isOpen, Loot.isOpen, Debrief.isOpen } do
 	Components.menu(isOpen)
 end
 Net.event("Notice").OnClientEvent:Connect(Components.refuse)
@@ -92,8 +101,8 @@ Input.start({
 	toggleInventory = toggleInventory,
 	quickItem = Hud.useQuick,
 	back = function()
-		if Inventory.isOpen() then
-			Inventory.close()
+		if Menu.isOpen() then
+			Menu.close()
 		elseif Loot.isOpen() then
 			Loot.close()
 		end
@@ -125,6 +134,7 @@ RunService.RenderStepped:Connect(function(dt)
 	Loot.update()
 	Hideout.update(dt)
 	Workbench.update(dt)
+	Menu.update(dt)
 	Depot.update(dt)
 	LobbyHud.update(dt)
 	Mates.update(dt)

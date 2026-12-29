@@ -10,6 +10,7 @@ local Attachments = require(ReplicatedStorage.Shared.Config.Attachments)
 local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
 local Spring = require(ReplicatedStorage.Shared.Logic.Spring)
 local Components = require("../UI/Components")
+local Settings = require("./Settings")
 local State = require("./State")
 
 type Gait = "Walk" | "Sprint" | "Crouch"
@@ -180,7 +181,7 @@ local function look(dt: number)
 	local optic = if stack and stack.mods then stack.mods.Optic else nil
 	local zoom = if optic then Attachments.Types[optic].zoom else nil
 	local aimed = if zoom then zoom elseif weapon and weapon.class == "Pistol" then PISTOL_FOV else AIM_FOV
-	local open = FOV + (SPRINT_FOV - FOV) * motion.sprint
+	local open = Settings.fov + (SPRINT_FOV - FOV) * motion.sprint
 	camera.FieldOfView = open + (aimed - open) * motion.aim
 end
 

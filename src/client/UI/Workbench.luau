@@ -15,6 +15,8 @@ local WeaponParts = require(ReplicatedStorage.Shared.Models.WeaponParts)
 local Types = require(ReplicatedStorage.Shared.Types)
 local State = require("../Controllers/State")
 local Components = require("./Components")
+local Icons = require(ReplicatedStorage.Shared.Config.Icons)
+local Kit = require("./Menu/Kit")
 local Look = require("./TacticalTheme")
 local Theme = require("./Theme")
 
@@ -119,8 +121,13 @@ local function button(parent: Instance, name: string, x: number, y: number, w: n
 	return face
 end
 
--- The picture of an item: the thing itself, turned so that the side with the parts shows.
+-- The picture of an item, or the thing itself, turned so that the side with the parts shows.
 local function picture(parent: Instance, x: number, y: number, w: number, h: number, id: string, mods: Mods?, faded: boolean?)
+	if Icons.get(id) then
+		Kit.picture(parent, x, y, w, h, id, nil, if faded then Look.Muted else nil)
+		return
+	end
+	-- Until the pictures are uploaded.
 	local category = Items[id].category
 	if category ~= "weapon" and category ~= "attachment" then
 		local label = text(parent, x, y, w, h, Theme.icon(id, category), math.floor(h * 0.62))

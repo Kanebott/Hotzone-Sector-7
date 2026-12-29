@@ -113,12 +113,13 @@ local BASE = {
 	CanvasGroup = "GuiObject",
 	TextLabel = "GuiObject",
 	TextButton = "GuiObject",
+	ImageLabel = "GuiObject",
 	ScrollingFrame = "GuiObject",
 }
 local SIGNALS = {
 	Triggered = true, PromptTriggered = true, DescendantAdded = true, Died = true, HealthChanged = true, Activated = true, MouseButton1Down = true, MouseButton1Up = true,
 	MouseLeave = true, MouseEnter = true, OnServerEvent = true, OnClientEvent = true, PlayerAdded = true, PlayerRemoving = true,
-	CharacterAdded = true, InputBegan = true, InputEnded = true, JumpRequest = true, WindowFocusReleased = true, LastInputTypeChanged = true, RenderStepped = true,
+	CharacterAdded = true, InputBegan = true, InputChanged = true, InputEnded = true, JumpRequest = true, WindowFocusReleased = true, LastInputTypeChanged = true, RenderStepped = true,
 	Heartbeat = true, CharacterRemoving = true, TeleportInitFailed = true, PromptTriggered = true, Destroying = true, ChildAdded = true, Completed = true, Ended = true,
 }
 local DEFAULTS = {
@@ -889,7 +890,7 @@ local function side(isServer)
 			typeof = function(value)
 				return if isInstance(value) then "Instance" else typeof(value)
 			end,
-			os = { clock = World.now, time = os.time },
+			os = { clock = World.now, time = os.time, date = os.date },
 			warn = function(...)
 				table.insert(World.errors, `warn: {table.concat({ ... }, " ")}`)
 			end,

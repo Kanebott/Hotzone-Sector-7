@@ -1,5 +1,5 @@
 --!strict
--- The menu of the depot: deploy, stash, trader and squad. Opened by the buttons on screen, a gate or a counter.
+-- The menu of the depot: deploy, trader and squad. Opened by the buttons on screen, a gate or a counter.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -16,23 +16,14 @@ local State = require("../Controllers/State")
 local Components = require("./Components")
 local Theme = require("./Theme")
 
-local GEAR: { [string]: boolean } = {
-	weapon = true,
-	armor = true,
-	mask = true,
-	backpack = true,
-	ammo = true,
-	medicine = true,
-	radaway = true,
-	filter = true,
-}
-local TABS = { "Deploy", "Stash", "Trader", "Squad" }
+local TABS = { "Deploy", "Trader", "Squad" }
 
 local Hideout = {}
 
 local content: ScreenGui
 local backdrop: ScreenGui
 local changed: () -> ()
+local openPage: (page: string) -> ()
 local loading: TextLabel
 local main: Frame
 local rubles: TextLabel
@@ -51,11 +42,6 @@ local rookieButton: Components.Button
 local weightBar: Components.Bar
 local deploy: Components.Button
 
-local stashTitle: TextLabel
-local stashGrid: ScrollingFrame
-local sellOne: Components.Button
-local sellAll: Components.Button
-
 local traderGrid: ScrollingFrame
 
 local squadTitle: TextLabel
@@ -66,27 +52,32 @@ local tab = "Deploy"
 local gate = 1
 local shown = false
 local rookie = true
-local picked: { [number]: number? } = {} -- stash uid -> count
-local selling: number?
 local deploying = false
 
-local function request(choice: { [number]: number? }): Loadout.Request
+-- What goes along is what is packed in the backpack.
+local function request(): Loadout.Request
 	local items = {}
-	for uid, n in choice do
-		table.insert(items, { uid = uid, n = n :: number })
+	local profile = State.profile
+	if profile then
+		for _, uid in profile.loadout do
+			local stack = Inventory.find(profile.stash, uid)
+			if stack then
+				table.insert(items, { uid = uid, n = stack.n })
+			end
+		end
 	end
 	return { rookie = rookie, items = items }
 end
 
--- Runs the server's own loadout rules without a weight limit, to show weight and count limits.
-local function preview(choice: { [number]: number? }): ({ Types.Stack }?, string?)
+-- Runs the server's own loadout rules without a weight limit, to show the weight.
+local function preview(): { Types.Stack }
 	local profile = State.profile :: Types.ProfileView
 	local uid = profile.stashSlots * 1000
-	local gear, _, problem = Loadout(profile.stash, request(choice), math.huge, function()
+	local gear = Loadout(profile.stash, request(), math.huge, function()
 		uid += 1
 		return uid
 	end)
-	return gear, problem
+	return gear or {}
 end
 
 local function showDeploy()
@@ -94,7 +85,7 @@ local function showDeploy()
 	if not profile then
 		return
 	end
-	local gear = preview(picked) or {}
+	local gear = preview()
 	local weight = Inventory.weight(gear)
 	local capacity = Inventory.capacity(gear, profile.capacityKg)
 	weightBar.set(
@@ -143,93 +134,19 @@ local function showDeploy()
 	end
 end
 
-local function pick(uid: number, delta: number)
-	local profile = State.profile
-	local stack = profile and Inventory.find(profile.stash, uid)
-	if not stack then
-		return
-	end
-	local choice = table.clone(picked)
-	local n = math.clamp((choice[uid] or 0) + delta, 0, stack.n)
-	choice[uid] = if n > 0 then n else nil
-	local _, problem = preview(choice)
-	if problem and delta > 0 then
-		Components.toast("Too many of that kind", Theme.Red)
-		return
-	end
-	picked = choice
-end
-
 local function fillGear(profile: Types.ProfileView)
-	-- Forget choices that are no longer in the stash.
-	for uid, n in picked do
-		local stack = Inventory.find(profile.stash, uid)
-		picked[uid] = if stack then math.min(n :: number, stack.n) else nil
-	end
-	local shown = 0
+	local count = 0
 	Components.rebuild(gearGrid, function()
-		for index, stack in profile.stash do
-			local item = Items[stack.id]
-			if not GEAR[item.category] then
-				continue
-			end
-			shown += 1
-			local function selection(): string
-				return `Take {picked[stack.uid] or 0}/{stack.n}`
-			end
-			local card, countLabel = Components.card(gearGrid, stack, selection())
-			card.LayoutOrder = index
-			local step = if item.category == "ammo" then 10 else 1
-			for column, delta in { -step, step } do
-				Components.button(card, {
-					name = if delta < 0 then "Less" else "More",
-					text = if delta < 0 then "−" else "+",
-					color = if delta < 0 then "red" else "green",
-					size = UDim2.fromOffset(48, 48),
-					position = UDim2.new(0, 4 + (column - 1) * 52, 1, -50),
-					textSize = 22,
-					onClick = function()
-						pick(stack.uid, delta)
-						countLabel.Text = selection()
-						showDeploy()
-					end,
-				})
+		for index, uid in profile.loadout do
+			local stack = Inventory.find(profile.stash, uid)
+			if stack then
+				count += 1
+				local card = Components.card(gearGrid, stack, Components.condition(stack) or "Packed")
+				card.LayoutOrder = index
 			end
 		end
 	end)
-	gearEmpty.Visible = shown == 0
-end
-
-local function showSelling()
-	local profile = State.profile
-	local stack = if profile and selling then Inventory.find(profile.stash, selling) else nil
-	sellOne.setEnabled(stack ~= nil)
-	sellAll.setEnabled(stack ~= nil)
-	if stack then
-		local value = Items[stack.id].value
-		sellOne.setText(`Sell 1 (+{value} ₽)`)
-		sellAll.setText(`Sell all {stack.n} (+{value * stack.n} ₽)`)
-	else
-		sellOne.setText("Select an item")
-		sellAll.setText("Sell all")
-	end
-end
-
-local function fillStash(profile: Types.ProfileView)
-	stashTitle.Text = `Stash {#profile.stash}/{profile.stashSlots} slots · value {Inventory.value(profile.stash)} ₽`
-	Components.rebuild(stashGrid, function()
-		for index, stack in profile.stash do
-			local value = `{Items[stack.id].value * stack.n} ₽`
-			local condition = Components.condition(stack)
-			local card = Components.card(stashGrid, stack, if condition then `{condition}\n{value}` else value, function()
-				selling = stack.uid
-				showSelling()
-				Components.focus(sellOne.face)
-			end)
-			card.LayoutOrder = index
-		end
-	end)
-	showSelling()
+	gearEmpty.Visible = count == 0
 end
 
 local function fillTrader(profile: Types.ProfileView)
@@ -282,7 +199,6 @@ local function showProfile()
 	xpBar.set(profile.xp / math.max(profile.xpNeeded, 1), `{profile.xp}/{profile.xpNeeded} XP`)
 	sickness.Visible = profile.radSickness
 	fillGear(profile)
-	fillStash(profile)
 	fillTrader(profile)
 	showDeploy()
 end
@@ -361,10 +277,19 @@ local function buildDeploy(page: Frame)
 			end,
 		})
 	end
-	gearGrid = Components.grid(page, UDim2.new(1, -228, 1, -60), UDim2.fromOffset(0, 60), Vector2.new(108, 140))
+	gearGrid = Components.grid(page, UDim2.new(1, -228, 1, -112), UDim2.fromOffset(0, 60), Vector2.new(108, 96))
+	Components.button(page, {
+		name = "PackBackpack",
+		text = "Open backpack",
+		size = UDim2.new(1, -228, 0, 48),
+		position = UDim2.new(0, 0, 1, -48),
+		onClick = function()
+			Hideout.open("Backpack")
+		end,
+	})
 	gearEmpty = Components.label(
 		page,
-		"No gear in your stash. Take the free rookie kit.",
+		"Your backpack is empty. Pack it, or take the free rookie kit.",
 		UDim2.new(1, -248, 0, 40),
 		UDim2.new(0, 10, 0.5, 10)
 	)
@@ -406,44 +331,12 @@ local function buildDeploy(page: Frame)
 			end
 			deploying = true
 			showDeploy()
-			local joined = Components.request("JoinGate", gate, request(picked))
+			local joined = Components.request("JoinGate", gate, request())
 			deploying = false
 			if joined then
 				Hideout.close()
 			end
 			showDeploy()
-		end,
-	})
-end
-
-local function buildStash(page: Frame)
-	stashTitle = Components.label(page, "", UDim2.new(1, 0, 0, 18), nil, 13)
-	stashGrid = Components.grid(page, UDim2.new(1, 0, 1, -76), UDim2.fromOffset(0, 22), Vector2.new(100, 92))
-	local function sell(all: boolean)
-		local profile = State.profile
-		local stack = if profile and selling then Inventory.find(profile.stash, selling) else nil
-		if stack then
-			Components.request("SellItem", stack.uid, if all then stack.n else 1)
-		end
-	end
-	sellOne = Components.button(page, {
-		name = "SellOne",
-		text = "",
-		color = "yellow",
-		size = UDim2.new(0.5, -4, 0, 48),
-		position = UDim2.new(0, 0, 1, -48),
-		onClick = function()
-			sell(false)
-		end,
-	})
-	sellAll = Components.button(page, {
-		name = "SellAll",
-		text = "",
-		color = "yellow",
-		size = UDim2.new(0.5, -4, 0, 48),
-		position = UDim2.new(0.5, 4, 1, -48),
-		onClick = function()
-			sell(true)
 		end,
 	})
 end
@@ -524,6 +417,12 @@ function Hideout.open(name: string, atGate: number?)
 	if State.place ~= "Lobby" or State.travel then
 		return
 	end
+	-- The stash and the backpack are pages of the full-screen menu.
+	if name == "Stash" or name == "Backpack" then
+		setShown(false)
+		openPage(if name == "Stash" then "stash" else "inventory")
+		return
+	end
 	gate = atGate or gate
 	local view = State.gates and State.gates[gate]
 	if not atGate and view and view.info.status == "Closed" then
@@ -534,8 +433,9 @@ function Hideout.open(name: string, atGate: number?)
 	setShown(true)
 end
 
-function Hideout.start(onChange: () -> ())
+function Hideout.start(onChange: () -> (), page: (page: string) -> ())
 	changed = onChange
+	openPage = page
 	local backRoot, back = Components.screen("HotzoneHideoutBack", 3, Enum.ScreenInsets.None)
 	backdrop = back
 	local fill = Components.frame(backRoot, UDim2.fromScale(1, 1))
@@ -549,7 +449,6 @@ function Hideout.start(onChange: () -> ())
 	main = Components.frame(root, UDim2.new(1, -16, 1, -10), UDim2.fromOffset(8, 4))
 	buildHeader()
 	buildDeploy(tabs.Deploy.page)
-	buildStash(tabs.Stash.page)
 	buildSquad(tabs.Squad.page)
 	traderGrid = Components.grid(tabs.Trader.page, UDim2.fromScale(1, 1), nil, Vector2.new(120, 140))
 	showTab(tab)
