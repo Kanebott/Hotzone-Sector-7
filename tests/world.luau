@@ -140,7 +140,7 @@ local DEFAULTS = {
 		return { FogEnd = 100000, FogColor = C3.new(), ClockTime = 14, Brightness = 2 }
 	end,
 	Camera = function()
-		return { CFrame = CF.new(), ViewportSize = World.viewport }
+		return { CFrame = CF.new(), Focus = CF.new(), ViewportSize = World.viewport }
 	end,
 }
 World.viewport = V2.new(844, 390)
@@ -360,8 +360,22 @@ rawset(workspace, "GetServerTimeNow", function()
 	return 1000 + now
 end)
 -- Tests may set World.raycast to put walls into the empty world.
+local function cast(from, reach)
+	local hit = World.raycast and World.raycast(from, reach)
+	-- World.flat: tests without a real map stand on an endless floor at height 0. Only straight down.
+	if not hit and World.flat and reach.X == 0 and reach.Z == 0 and from.Y >= 0 and from.Y + reach.Y <= 0 then
+		hit = { Position = V3.new(from.X, 0, from.Z) }
+	end
+	if hit then
+		hit.Distance = (hit.Position - from).Magnitude
+	end
+	return hit
+end
 rawset(workspace, "Raycast", function(_, from, reach)
-	return World.raycast and World.raycast(from, reach)
+	return cast(from, reach)
+end)
+rawset(workspace, "Spherecast", function(_, from, _, reach)
+	return cast(from, reach)
 end)
 rawset(workspace, "BulkMoveTo", function(_, parts, frames)
 	for index, part in parts do

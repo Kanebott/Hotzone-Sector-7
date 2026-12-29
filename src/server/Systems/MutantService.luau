@@ -18,6 +18,8 @@ local Runs = require(script.Parent.Runs)
 
 local METRE = Game.StudsPerMeter
 local STEP_HEIGHT = 3.5 -- ground search starts this far above the feet, so stairs work and ceilings do not matter
+local MAX_DROP = 4 -- a mutant that walks without a path stops before a deeper edge
+local DETOUR = 8 -- seconds it then relies on pathfinding
 local SPACING = 4
 local REPATH = 1.5
 local STUCK = 4 -- seconds without a way before a mutant gives up
@@ -42,6 +44,7 @@ export type Mutant = {
 	path: { Vector3 }?,
 	pathing: boolean,
 	nextPath: number,
+	detourUntil: number,
 	lostSince: number?,
 }
 
@@ -72,9 +75,19 @@ local function rayParams(): RaycastParams
 end
 local params = rayParams()
 
-local function ground(position: Vector3): Vector3
+local function findGround(position: Vector3): Vector3?
 	local result = workspace:Raycast(position + Vector3.new(0, STEP_HEIGHT, 0), Vector3.new(0, -STEP_HEIGHT - 12, 0), params)
-	return if result then result.Position else position
+	return if result then result.Position else nil
+end
+
+local function ground(position: Vector3): Vector3
+	return findGround(position) or position
+end
+
+-- False at an edge, a hole or outside the map.
+local function safe(from: Vector3, to: Vector3): boolean
+	local floor = findGround(to)
+	return floor ~= nil and from.Y - floor.Y <= MAX_DROP
 end
 
 local function clear(from: Vector3, to: Vector3): boolean
@@ -121,12 +134,17 @@ end
 -- Walks to a point, around walls if needed. Returns true on arrival.
 local function travel(mutant: Mutant, to: Vector3, speed: number, dt: number): boolean
 	mutant.state = if speed > mutant.config.walk then "Run" else "Walk"
-	if math.abs(to.Y - mutant.position.Y) < 4 and clear(mutant.position, to) then
-		mutant.path = nil
-		mutant.lostSince = nil
-		return step(mutant, to, speed, dt)
-	end
 	local now = os.clock()
+	if now >= mutant.detourUntil and math.abs(to.Y - mutant.position.Y) < 4 and clear(mutant.position, to) then
+		local offset = flat(to - mutant.position)
+		local distance = offset.Magnitude
+		if distance < 0.5 or safe(mutant.position, mutant.position + offset.Unit * math.min(distance, speed * dt)) then
+			mutant.path = nil
+			mutant.lostSince = nil
+			return step(mutant, to, speed, dt)
+		end
+		mutant.detourUntil = now + DETOUR
+	end
 	if now >= mutant.nextPath and not mutant.pathing then
 		mutant.pathing = true
 		mutant.nextPath = now + REPATH
@@ -375,7 +393,7 @@ local function keepApart(mutant: Mutant)
 		local offset = flat(mutant.position - other.position)
 		if other ~= mutant and other.health > 0 and offset.Magnitude < SPACING and offset.Magnitude > 0.01 then
 			local pushed = mutant.position + offset.Unit * 0.3
-			if clear(mutant.position, pushed) then
+			if clear(mutant.position, pushed) and safe(mutant.position, pushed) then
 				mutant.position = pushed
 			end
 			return
@@ -392,7 +410,7 @@ function MutantService.spawn(type: string, at: Vector3, size: number)
 		lastId = lastId % 65535 + 1
 		local angle = index / size * 2 * math.pi
 		local offset = if size > 1 then Vector3.new(math.cos(angle), 0, math.sin(angle)) * SPACING else Vector3.zero
-		local position = if clear(at, at + offset) then at + offset else at
+		local position = if clear(at, at + offset) and safe(at, at + offset) then at + offset else at
 		local mutant: Mutant = {
 			id = lastId,
 			type = type,
@@ -408,6 +426,7 @@ function MutantService.spawn(type: string, at: Vector3, size: number)
 			nextAttack = 0,
 			pathing = false,
 			nextPath = 0,
+			detourUntil = 0,
 		}
 		table.insert(group, mutant)
 		mutants[lastId] = mutant

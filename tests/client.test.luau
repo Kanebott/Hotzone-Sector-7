@@ -9,6 +9,7 @@ local render = require("./render")
 
 local V3, CF = roblox.Vector3, roblox.CFrame
 World.mount(process.args[1])
+World.flat = true
 local run = World.startServer()
 local server = World.game:GetService("ServerScriptService").Server
 local Runs = run(server.Systems.Runs)
@@ -212,6 +213,30 @@ wait(7)
 press("StartRun")
 wait(1.5)
 Check.that(Runs.get(player), "the next run starts from the same button")
+
+-- The camera stops at walls -------------------------------------------------------------------------------
+local camera = World.workspace.CurrentCamera
+local head = Runs.get(player).root.Position + V3.new(0, 1.5, 0)
+local wallAt = 6
+World.raycast = function(from, reach)
+	-- A wall behind the player.
+	local t = (head.Z + wallAt - from.Z) / reach.Z
+	return if reach.Z > 0 and t >= 0 and t <= 1 then { Position = from + reach * t } else nil
+end
+local function look()
+	camera.Focus = CF.new(head)
+	camera.CFrame = CF.new(head + V3.new(0, 0, 12))
+	World.frame()
+	return camera.CFrame.Position.Z - head.Z
+end
+Check.near(look(), 5.4, 0.01, "the camera stays on this side of the wall")
+Check.equal(player.Character.RightHand.LocalTransparencyModifier, nil, "the character is visible")
+wallAt = 1.5
+Check.near(look(), 0.9, 0.01, "close to a wall")
+Check.equal(player.Character.RightHand.LocalTransparencyModifier, 1, "then the character does not block the view")
+World.raycast = nil
+Check.near(look(), 12, 0.01, "without a wall it goes back")
+Check.equal(player.Character.RightHand.LocalTransparencyModifier, 0, "and the character is back")
 
 for _, err in World.errors do
 	Check.that(false, err)

@@ -6,6 +6,7 @@ local World = require("./world")
 
 local V3, CF = roblox.Vector3, roblox.CFrame
 World.mount(process.args[1])
+World.flat = true
 local run = World.startServer()
 local game = World.game
 local Systems = game:GetService("ServerScriptService").Server.Systems
