@@ -178,4 +178,5 @@ def metrohall():
             with p.at(0, -.4, 0):
                 north.text(p, 'Rust:wine', 'M', 5.4, 6.4, .8, True)
         p.box('Glow', -.6, -2.6, 16.85, .6, 2.6, 17)
+    p.close()
     return p
