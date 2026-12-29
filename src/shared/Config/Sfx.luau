@@ -2,13 +2,13 @@
 -- Asset ids of the files in "UPLOAD TO ROBLOX/Sounds" (HZ_SFX_<name>.ogg). 0 = not uploaded yet: guns and Geiger use
 -- Roblox's built-in sounds, the rest stays silent. What is inside each file is in SfxRegions.
 local Ids: { [string]: number } = {
-	Steps = 0,
-	Body = 0,
-	Doors = 0,
-	Guns = 0,
-	Monsters = 0,
-	World = 0,
-	Wind = 0,
+	Steps = 79176034451950,
+	Body = 103335083069936,
+	Doors = 81181922250068,
+	Guns = 81687076343055,
+	Monsters = 100372591668452,
+	World = 96176194601634,
+	Wind = 113693990748682,
 }
 
 return table.freeze({
