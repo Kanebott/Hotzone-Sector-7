@@ -125,7 +125,11 @@ local function show(shot: Types.Shot)
 		end
 		-- A shot is heard as far as mutants hear it, and a little beyond.
 		if Sfx.play("Shot" .. weapon.class, { at = parent, metres = weapon.noise }) then
-			task.delay(0.45, Sfx.play, "Casing", { at = parent, metres = 8 })
+			task.delay(0.45, function()
+				if parent.Parent then
+					Sfx.play("Casing", { at = parent, metres = 8 })
+				end
+			end)
 		else
 			play(parent, SHOT_SOUND, 0.8, PITCH[weapon.class])
 		end

@@ -71,9 +71,9 @@ function World.now()
 	return now
 end
 -- Runs RenderStepped listeners once.
-function World.frame()
+function World.frame(dt)
 	for _, fn in steppers do
-		spawn(fn, 1 / 60)
+		spawn(fn, dt or 1 / 60)
 	end
 end
 
@@ -114,7 +114,7 @@ local BASE = {
 	ScrollingFrame = "GuiObject",
 }
 local SIGNALS = {
-	Triggered = true, Died = true, HealthChanged = true, Activated = true, MouseButton1Down = true, MouseButton1Up = true,
+	Triggered = true, PromptTriggered = true, DescendantAdded = true, Died = true, HealthChanged = true, Activated = true, MouseButton1Down = true, MouseButton1Up = true,
 	MouseLeave = true, MouseEnter = true, OnServerEvent = true, OnClientEvent = true, PlayerAdded = true, PlayerRemoving = true,
 	CharacterAdded = true, InputBegan = true, InputEnded = true, WindowFocusReleased = true, LastInputTypeChanged = true, RenderStepped = true,
 	Heartbeat = true, CharacterRemoving = true, Destroying = true, ChildAdded = true, Completed = true, Ended = true,
@@ -333,7 +333,10 @@ function Methods.Emit() end
 function Methods.ViewportPointToRay(self)
 	return { Origin = self.CFrame.Position, Direction = self.CFrame.LookVector }
 end
-function Methods.Play() end
+World.played = {} -- every sound that was started
+function Methods.Play(self)
+	table.insert(World.played, { sheet = self.Name, from = self.TimePosition, volume = self.Volume, range = self.RollOffMaxDistance, at = now })
+end
 function Methods.Stop() end
 
 -- Services -----------------------------------------------------------------------------------------------
@@ -417,6 +420,7 @@ rawset(game:GetService("TweenService"), "Create", function(_, object, _, goal)
 		Completed = signal(),
 	}
 end)
+rawset(game:GetService("ContentProvider"), "PreloadAsync", function() end)
 rawset(game:GetService("Debris"), "AddItem", function(_, object, seconds)
 	task.delay(seconds, function()
 		object:Destroy()

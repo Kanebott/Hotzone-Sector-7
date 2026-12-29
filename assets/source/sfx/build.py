@@ -222,11 +222,23 @@ def monsters():
         add('Monsters', 'BlindAttack', mix((deep('zombie-%d' % (i + 2), .85, 80, 7000), 1, 0), (deep('hiss-%d' % i, .8, 500), .35, 0)), -11, .1)
         add('Monsters', 'PackIdle', deep('zombie-3', .5 + .07 * i, 50, 1800), -20, .2)
         add('Monsters', 'PackAttack', mix((deep('roar-%d' % (i + 3), .95), 1, 0), (raw('whoosh-2'), .3, 0)), -11, .1)
-        add('Monsters', 'BurrowAttack', room(mix((deep('roar-%d' % i, .7), 1, 0), (speed(raw('dig-1'), .7), .7, 0), (raw('ground_slam-%d' % i), .7, 0)), .8, .2), -9, .3)
+        add('Monsters', 'BurrowAttack', room(mix((deep('roar-%d' % i, .7), 1, 0), (speed(raw('dig-1'), .7), .7, 0), (raw('ground_slam-%d' % i), .7, 0), (band(raw('lowFrequency_explosion_000'), 30, 300), .8, .05)), .8, .2), -8, .3)
         add('Monsters', 'MonsterDeath', deep(('zombie-1', 'roar-3')[i - 1], .62, 40, 3500), -14, .4)
         add('Monsters', 'MonsterHurt', deep('zombie-%d' % (i + 3), 1.05, 90, 7000), -14, .1)
     for i in (1, 2):
         add('Monsters', 'PackHowl', room(mix((deep('wolf_howl-%d' % i, .82, 120, 6000), 1, 0), (deep('wolf_howl-%d' % i, .8, 120, 5000), .5, .12)), 2.2, .35, 200, 3000), -13, .8)
+    pulse = mix(*[(clicks(1, .01), 1 - k * .02, .035 * k) for k in range(24)])   # a burst of clicks that swells into a shriek
+    add('Monsters', 'BlindShriek', room(mix((pulse, .8, 0), (deep('scream-1', .8, 300, 8000), .8, .45), (deep('scream-1', .62, 200, 6000), .5, .5)), 1.6, .3, 300, 5000), -10, .4)
+    for i in (1, 2):
+        add('Monsters', 'PackPounce', mix((deep('roar-%d' % (i + 3), 1.15, 90, 7000), 1, 0), (band(speed(raw('whoosh-4'), 1.1), 150, 7000), .5, .1)), -11, .1)
+        blade = band(speed(raw('drawKnife%d' % i), .7), 900, 10000)
+        add('Monsters', 'RipperIdle', room(mix((blade, .7, 0), (deep('hiss-%d' % (i + 2), .6, 200, 5000), .5, .35)), .5, .15), -22, .2)
+        add('Monsters', 'RipperAttack', mix((speed(raw(('knifeSlice', 'knifeSlice2')[i - 1]), .85), .9, 0), (raw('drawKnife3'), .5, .05), (deep('zombie-%d' % (i + 3), 1.2, 200, 8000), .8, 0)), -11, .1)
+    swell = np.linspace(.15, 1, int(1.1 * SR)) ** 2
+    rise = band(speed(raw('scream-1'), 1.1), 500, 9000)[:len(swell)]
+    add('Monsters', 'RipperSprint', room(mix((rise * swell[:len(rise)], 1, 0), (speed(raw('drawKnife1'), .9), .5, 0), (speed(raw('drawKnife2'), .95), .6, .3), (speed(raw('drawKnife1'), 1.05), .7, .55)), 1.2, .25, 300, 5000), -10, .3)
+    pant = [(band(speed(raw(n), r), 120, 4000), g, t) for n, r, g, t in (('breath-1', .6, 1, 0), ('breath-2', .5, .6, .75), ('breath-1', .56, .9, 1.4), ('breath-2', .48, .5, 2.2), ('breath-1', .52, .8, 2.9))]
+    add('Monsters', 'RipperTired', mix(*pant), -17, .3)
     rumble = band(noise(3), 28, 130) * (1 + .6 * np.sin(np.linspace(0, 60, 3 * SR))) * np.linspace(.3, 1, 3 * SR)
     add('Monsters', 'BurrowRumble', mix((rumble, 1, 0), (speed(raw('dig-1'), .5), .35, .4), (speed(raw('dig-1'), .42), .4, 1.6)), -13, .3)
 

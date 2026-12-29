@@ -14,6 +14,7 @@ local NetService = require(script.Parent.Parent.Services.NetService)
 local ProgressionService = require(script.Parent.Parent.Services.ProgressionService)
 local DataService = require(script.Parent.Parent.Services.DataService)
 local BlockLoader = require(script.Parent.BlockLoader)
+local DoorService = require(script.Parent.DoorService)
 local NoiseService = require(script.Parent.NoiseService)
 local MutantAbilities = require(script.Parent.MutantAbilities)
 local StealthService = require(script.Parent.StealthService)
@@ -195,6 +196,19 @@ local function travel(mutant: Mutant, to: Vector3, speed: number, dt: number): b
 	if not path or #path == 0 then
 		mutant.state = "Idle"
 		mutant.lostSince = mutant.lostSince or now
+		return false
+	end
+	-- Paths lead through closed doors: a hunting mutant breaks them open, a strolling one turns back.
+	local way = flat(path[1] - mutant.position)
+	local door = way.Magnitude > 0.1 and mutant.mode ~= "buried" and DoorService.closedAt(mutant.position + way.Unit * 1.5 + Vector3.new(0, 2, 0))
+	if door then
+		if speed > mutant.config.walk then
+			DoorService.burst(door)
+		else
+			mutant.path = nil
+			mutant.lostSince = now - STUCK - 1
+		end
+		mutant.state = "Idle"
 		return false
 	end
 	if step(mutant, path[1], speed, dt) then

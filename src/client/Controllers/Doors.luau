@@ -3,7 +3,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Net = require(ReplicatedStorage.Shared.Net)
-local Noise = require(ReplicatedStorage.Shared.Config.Noise) :: any
+local Noise = require(ReplicatedStorage.Shared.Config.Noise)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Sfx = require("./Sfx")
 
@@ -24,9 +24,9 @@ local moving: { [Instance]: Moving } = {}
 
 local function sound(leaf: BasePart, view: Types.DoorView)
 	if view.quiet then
-		Sfx.play(if view.open then "DoorSlow" else "DoorShut", { at = leaf, metres = Noise.DoorSlow or 4, volume = 1.6 })
+		Sfx.play(if view.open then "DoorSlow" else "DoorShut", { at = leaf, metres = Noise.DoorSlow, volume = 1.6 })
 	else
-		Sfx.play(if view.open then "DoorFast" else "DoorSlam", { at = leaf, metres = Noise.DoorFast or 22 })
+		Sfx.play(if view.open then "DoorFast" else "DoorSlam", { at = leaf, metres = Noise.DoorFast })
 	end
 end
 
@@ -45,7 +45,7 @@ function Doors.start()
 				table.insert(parts, { part = part, offset = hinge:ToObjectSpace(part.CFrame) })
 			end
 		end
-		leaf.CanCollide = false
+		leaf.CanCollide = false -- the server turns it on again
 		moving[model] = {
 			leaf = leaf,
 			closed = hinge * CFrame.Angles(0, -old, 0),

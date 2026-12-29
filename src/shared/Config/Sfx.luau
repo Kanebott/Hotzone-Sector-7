@@ -12,7 +12,7 @@ local Ids: { [string]: number } = {
 }
 
 return table.freeze({
-	Ids = table.freeze(Ids),
+	Ids = Ids, -- not frozen: the tests fill in numbers
 	LoudestMetres = 24, -- a noise that carries this far plays at full volume
 	HeardFactor = 1.25, -- players hear each other a little farther than mutants do
 

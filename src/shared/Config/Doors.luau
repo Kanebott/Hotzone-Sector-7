@@ -4,6 +4,5 @@ return table.freeze({
 	SlowSeconds = 2.4, -- as long as the creak in the sound file
 	FastSeconds = 0.45,
 	Swing = 100, -- degrees, when the door has no Swing of its own
-	StartOpen = 0.4, -- share of the doors that already stand open
-	BurstReach = 5, -- studs
+	BurstReach = 1.5, -- studs between a mutant's next step and the leaf
 })

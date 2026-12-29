@@ -8,7 +8,7 @@ local SoundService = game:GetService("SoundService")
 local Config = require(ReplicatedStorage.Shared.Config.Sfx)
 local Containers = require(ReplicatedStorage.Shared.Config.Containers)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
-local Noise = require(ReplicatedStorage.Shared.Config.Noise) :: any
+local Noise = require(ReplicatedStorage.Shared.Config.Noise)
 local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Floors = require("./Floors")
@@ -18,6 +18,7 @@ local State = require("./State")
 type Gait = "Crouch" | "Walk" | "Sprint"
 type Walker = { last: Vector3, travelled: number }
 type Mutant = { id: number, type: string, state: string, position: Vector3, health: number, seen: number }
+type Voices = { idle: string?, alert: string?, attack: string, abilities: { [string]: string }? } -- abilities by state name
 type Voice = { mutant: Mutant, health: number, nextIdle: number, nextHurt: number }
 
 local METAL = { Safe = true, Toolbox = true, MedCabinet = true, AmmoBox = true }
@@ -29,10 +30,11 @@ local HURT_FROM = 4 -- radiation takes less than this at a time and is silent
 local IDLE_METRES, FIGHT_METRES, HOWL_METRES = 14, 28, 60
 
 -- Voices per mutant. A type without its own uses the Pack Hunter's.
-local VOICES: { [string]: { idle: string?, alert: string?, attack: string } } = {
-	BlindOne = { idle = "BlindIdle", alert = "BlindAlert", attack = "BlindAttack" },
+local VOICES: { [string]: Voices } = {
+	BlindOne = { idle = "BlindIdle", alert = "BlindAlert", attack = "BlindAttack", abilities = { Shriek = "BlindShriek" } },
 	Burrower = { idle = nil, alert = nil, attack = "BurrowAttack" },
-	PackHunter = { idle = "PackIdle", alert = "PackAttack", attack = "PackAttack" },
+	Ripper = { idle = "RipperIdle", alert = "RipperAttack", attack = "RipperAttack", abilities = { Sprint = "RipperSprint", Tired = "RipperTired" } },
+	PackHunter = { idle = "PackIdle", alert = "PackAttack", attack = "PackAttack", abilities = { Pounce = "PackPounce" } },
 }
 
 local Sounds = { block = nil :: Instance? }
@@ -61,7 +63,7 @@ local function step(character: Model, gait: Gait, own: boolean)
 	if not root or not humanoid or humanoid.Health <= 0 then
 		return
 	end
-	local metres = if gait == "Sprint" then Noise.Sprint elseif gait == "Walk" then Noise.Walk else Noise.Sneak or 2
+	local metres = if gait == "Sprint" then Noise.Sprint elseif gait == "Walk" then Noise.Walk else Noise.Sneak
 	Sfx.play("Step" .. Floors.under(root, humanoid), {
 		at = if own then nil else root :: Instance,
 		metres = metres,
@@ -93,9 +95,9 @@ local function walk(player: Player, dt: number)
 	if flat > TELEPORT or speed < 1.5 or not humanoid or humanoid.FloorMaterial == Enum.Material.Air then
 		return
 	end
-	local gait: Gait = if speed > Config.SprintAbove then "Sprint" elseif speed < Config.CrouchBelow then "Crouch" else "Walk"
+	local gait: Gait = if speed > Config.SprintAbove then "Sprint" elseif character:GetAttribute("Crouch") or speed < Config.CrouchBelow then "Crouch" else "Walk"
 	walker.travelled += flat
-	if walker.travelled >= Config.Stride[gait] then
+	if walker.travelled >= (Config.Stride :: { [string]: number })[gait] then
 		walker.travelled = 0
 		step(character, gait, player == localPlayer)
 	end
@@ -160,7 +162,7 @@ local function rummage(current: number)
 		return
 	end
 	local name = if not s.loud then "SearchQuiet" elseif s.metal then "SearchMetal" else "SearchLoud"
-	s.playing = Sfx.play(name, { metres = if s.loud then Noise.SearchLoud or Noise.OpenContainer else Noise.SearchQuiet or 4, volume = if s.loud then 0.9 else 1.8 })
+	s.playing = Sfx.play(name, { metres = if s.loud then Noise.SearchLoud else Noise.SearchQuiet, volume = if s.loud then 0.9 else 1.8 })
 	task.delay(Sfx.seconds(name) * random:NextNumber(0.95, 1.15), rummage, current)
 end
 
@@ -217,7 +219,7 @@ local function channel(view: Types.ChannelView?)
 		for type, config in Containers.Types do
 			metal = metal or config.name == view.label and METAL[type] == true
 		end
-		local loud = not (view :: any).quiet
+		local loud = not view.quiet
 		search = { token = token, loud = loud, metal = metal }
 		if loud then
 			Sfx.play(if metal then "OpenMetal" else "OpenWood")
@@ -252,7 +254,9 @@ local function bag(run: Types.RunView?)
 		local reach = camera.LookVector * 60
 		local hit = workspace:Raycast(camera.Position, reach, params)
 		local at = if hit then hit.Position else camera.Position + reach
-		task.delay((at - camera.Position).Magnitude / 90, Sfx.play, "Bolt", { at = at, metres = Noise.Bolt })
+		task.delay((at - camera.Position).Magnitude / 90, function()
+			Sfx.play("Bolt", { at = at, metres = Noise.Bolt })
+		end)
 	end
 end
 
@@ -267,7 +271,10 @@ local function mutantState(mutant: Mutant, before: string)
 	if before == "" and mutant.state ~= "Howl" and mutant.state ~= "Emerge" then
 		return -- just came into view
 	end
-	if mutant.state == "Attack" then
+	local ability = voice.abilities and voice.abilities[mutant.state]
+	if ability then
+		Sfx.play(ability, { at = at, metres = if mutant.state == "Tired" then IDLE_METRES else FIGHT_METRES })
+	elseif mutant.state == "Attack" then
 		Sfx.play(voice.attack, { at = at, metres = FIGHT_METRES })
 	elseif mutant.state == "Howl" then
 		Sfx.play("PackHowl", { at = at, metres = HOWL_METRES })
@@ -399,11 +406,11 @@ function Sounds.start()
 		end
 	end)
 	-- From the stealth system: standing up halfway makes a search loud, and a sting when mutants have heard the player.
-	State.changed("stealth", function(view: { noise: number, rush: boolean? }?)
+	State.changed("stealth", function(view: Types.Stealth?)
 		if view and view.rush then
 			Sfx.play("Rush")
 		end
-		if view and search and not search.loud and view.noise >= (Noise.SearchLoud or Noise.OpenContainer) then
+		if view and search and not search.loud and view.noise >= Noise.SearchLoud then
 			search.loud = true
 		end
 	end)

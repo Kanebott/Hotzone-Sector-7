@@ -30,7 +30,19 @@ The server decides everything. The client shows state and sends requests.
   rules in `MutantService` hunt alone by sight and sound.
 - The director (`Logic/Director` and `direct()` in `MutantService`) decides how many mutants there are. Tuning: `Config/Mutants`.
 - Rookie ammo is `bound`. Magazines count free and real rounds apart, so free rounds never become real ones.
-- Weapon models (`WeaponModels`), creature bodies and all sounds are stand-ins made from built-in parts and files.
+- Weapon models (`WeaponModels`) and creature bodies are stand-ins made from built-in parts.
+
+## Sounds
+
+- `assets/source/sfx/build.py` cuts and mixes free recordings into 7 files in `UPLOAD TO ROBLOX/Sounds` and writes `Config/SfxRegions`,
+  where each sound sits in its file. After a change, upload the file again. The asset ids go into `Config/Sfx`; with 0 a file is silent
+  and guns and the Geiger counter fall back to built-in sounds.
+- `Controllers/Sfx` plays one sound by name. Give it `metres` from `Config/Noise` and it is as loud, and carries as far, as mutants hear it.
+- `Controllers/Sounds` decides when: footsteps, breath (from `State.stamina` and `State.exhausted`), heartbeat, searching, mutant voices, wind.
+  Before the first person camera sends `State.changed("step")`, the own footsteps are counted from the distance walked.
+- `Controllers/Floors` finds the floor from the names of the visible meshes, because the solid boxes of the maps have no material.
+- Doors (`DoorService`, `Controllers/Doors`): crouched slow and quiet, standing fast and loud. Hunting mutants break them open.
+  Maps without `Markers/Doors` simply have none.
 
 ## Where things are
 
@@ -58,5 +70,5 @@ streaming, rendering or real DataStore in it, so those need a test in Studio.
 
 ## Not built yet
 
-Final weapon and creature models, original sounds, squads, contracts, crafting, artifact slots,
+Final weapon and creature models, squads, contracts, crafting, artifact slots,
 hideout upgrades, offline production, shop, parties.

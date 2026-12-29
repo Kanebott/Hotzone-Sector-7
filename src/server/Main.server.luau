@@ -14,6 +14,7 @@ local RadiationService = require(Systems.RadiationService)
 local ConsumableService = require(Systems.ConsumableService)
 local CombatService = require(Systems.CombatService)
 local MutantService = require(Systems.MutantService)
+local DoorService = require(Systems.DoorService)
 
 -- The client asks for a sync once its listeners exist; data may finish loading before or after that.
 NetService.on("ClientReady", function(player)
@@ -27,6 +28,7 @@ RadiationService.start()
 ConsumableService.start()
 CombatService.start()
 MutantService.start()
+DoorService.start()
 HideoutService.start(MatchService.isInRun)
 MatchService.start()
 
