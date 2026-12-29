@@ -22,9 +22,11 @@ local RadiationService = {}
 
 local zones: { Types.PingZone } = {}
 local redShare = 0
+local areas: { Types.MapArea } = {} -- every zone marker with its name, for the map
 
 function RadiationService.setup(markers: BlockLoader.Markers)
 	table.clear(zones)
+	table.clear(areas)
 	local parts: { Instance } = markers.RadZones or {}
 	local biases: { string | false } = {}
 	for index, part in parts do
@@ -34,6 +36,8 @@ function RadiationService.setup(markers: BlockLoader.Markers)
 	for index, level in Radiation.layout(biases, math.random) do
 		reds += if level == "Red" then 1 else 0
 		local part = parts[index] :: BasePart
+		local name: string = part.Name
+		table.insert(areas, { name = name, cframe = part.CFrame, size = part.Size, level = level :: any })
 		-- Green zones equal the open street, so they need no entry.
 		if level ~= "Green" then
 			local zone: Types.PingZone = { cframe = part.CFrame, size = part.Size, level = level :: Zones.Level }
@@ -41,6 +45,10 @@ function RadiationService.setup(markers: BlockLoader.Markers)
 		end
 	end
 	redShare = reds / math.max(1, #parts)
+end
+
+function RadiationService.areas(): { Types.MapArea }
+	return areas
 end
 
 -- How much of the block is red in this run, 0..1.

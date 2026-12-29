@@ -111,6 +111,7 @@ local BASE = {
 	Frame = "GuiObject",
 	ViewportFrame = "GuiObject",
 	CanvasGroup = "GuiObject",
+	ImageLabel = "GuiObject",
 	TextLabel = "GuiObject",
 	TextButton = "GuiObject",
 	ImageLabel = "GuiObject",

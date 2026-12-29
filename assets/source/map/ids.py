@@ -59,6 +59,7 @@ def main(args):
                 print('odd size', n, q[3], s)
             ids[n] = q[0]
         print(os.path.basename(f), file, len(found), 'meshes, scale', round(float(k), 4), 'turn', turn, 'missing', miss)
+    icons = None
     want = {f[:-4] for f in os.listdir(os.path.join(HERE, 'out', 'tex')) if f.endswith('.png')}
     maps = {}
     for f in pics:
@@ -67,16 +68,25 @@ def main(args):
             n, i = re.search(r'HZ_\w+?_[CNR](?![A-Za-z0-9])', t), re.search(r'(?<!\d)\d{9,}(?!\d)', t)
             if n and i and n.group() in want:
                 ids[n.group()] = int(i.group())
-            m = re.search(r'HZ_Map_([A-Za-z]+?)(_Under)?(?![A-Za-z0-9_])', t)
+            m = re.search(r'HZ_Map_([A-Za-z]+?)(_Under)?(_Gray)?(?![A-Za-z0-9_])', t)
             if m and i:
-                maps[m[1], 'under' if m[2] else 'top'] = i.group()
+                kind = 'under' if m[2] else 'top'
+                maps[m[1], ('underGray' if m[2] else 'gray') if m[3] else kind] = i.group()
+            m = re.search(r'HZ_Full_([A-Za-z]+)', t)
+            if m and i:
+                maps[m[1], 'full'] = i.group()
+            if i and re.search(r'HZ_MapIcons', t):
+                icons = i.group()
+    if icons:
+        c = open(MAPS, encoding='utf8').read()
+        open(MAPS, 'w', encoding='utf8', newline='\n').write(re.sub(r'(\tIcons = )\d+', r'\g<1>' + icons, c))
     if maps:                                                 # minimap pictures go straight into the game's config
         c = open(MAPS, encoding='utf8').read()
         for (b, k), i in maps.items():
             c, n = re.subn(r'(\t%s = \{.*?\b%s = )\d+' % (b, k), r'\g<1>' + i, c)
             assert n == 1, (b, k)
         open(MAPS, 'w', encoding='utf8', newline='\n').write(c)
-        print('minimap pictures', len(maps), 'still missing', len(re.findall(r'(?:top|under) = 0\b', c)))
+        print('minimap pictures', len(maps), 'still missing', len(re.findall(r'(?:top|under|gray|underGray|full) = 0\b', c)))
     print('pictures', len(want & set(ids)), 'of', len(want), 'missing', sorted(want - set(ids)))
     json.dump(ids, open(F, 'w'), indent=0, sort_keys=True)
 

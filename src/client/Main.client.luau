@@ -27,6 +27,7 @@ local Hud = require("./UI/Hud")
 local Menu = require("./UI/Menu/Menu")
 local Settings = require("./Controllers/Settings")
 local LobbyHud = require("./UI/LobbyHud")
+local MapScreen = require("./UI/MapScreen")
 local Loot = require("./UI/Loot")
 local Workbench = require("./UI/Workbench")
 local Post = require("./UI/Post/Post")
@@ -40,7 +41,16 @@ StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, false)
 
 local function toggleInventory()
 	Loot.close()
+	MapScreen.close()
 	Menu.toggle()
+end
+
+local function toggleMap()
+	Loot.close()
+	if Menu.isOpen() then
+		Menu.close()
+	end
+	MapScreen.toggle()
 end
 
 -- UI and effects subscribe first, so nothing the server sends is missed.
@@ -63,16 +73,19 @@ Loot.start()
 Menu.start(function()
 	LobbyHud.refresh()
 end)
+MapScreen.start()
 Look.start()
 -- One window at a time.
 local function openMenu(tab: string, gate: number?)
 	Workbench.close()
 	Post.close()
+	MapScreen.close()
 	Hideout.open(tab, gate)
 end
 local function openPage(page: string)
 	Workbench.close()
 	Post.close()
+	MapScreen.close()
 	Menu.open(page)
 end
 Depot.start(openMenu, function()
@@ -102,15 +115,18 @@ Debrief.start(function()
 		Net.event("ReturnToLobby"):FireServer()
 	end
 end)
-for _, isOpen in { Hideout.isOpen, Workbench.isOpen, Post.isOpen, Menu.isOpen, Loot.isOpen, Debrief.isOpen } do
+for _, isOpen in { Hideout.isOpen, Workbench.isOpen, Post.isOpen, Menu.isOpen, Loot.isOpen, Debrief.isOpen, MapScreen.isOpen } do
 	Components.menu(isOpen)
 end
 Net.event("Notice").OnClientEvent:Connect(Components.refuse)
 Input.start({
 	toggleInventory = toggleInventory,
+	toggleMap = toggleMap,
 	quickItem = Hud.useQuick,
 	back = function()
-		if Menu.isOpen() then
+		if MapScreen.isOpen() then
+			MapScreen.close()
+		elseif Menu.isOpen() then
 			Menu.close()
 		elseif Loot.isOpen() then
 			Loot.close()
