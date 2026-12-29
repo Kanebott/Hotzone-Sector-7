@@ -122,7 +122,7 @@ function Menu.start(onChange: () -> ())
 	TabBar.onSelect(function(name)
 		local screen = map()
 		if name == "MAP" then
-			if screen then
+			if screen and State.run then
 				Menu.close()
 				screen.open()
 			else

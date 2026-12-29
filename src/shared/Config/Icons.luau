@@ -5,8 +5,8 @@ local Rects = require("./IconRects")
 
 local ASSETS: { [string]: number } = {
 	items = 0, -- HZ_Menu_Items.png
-	weapons = 0, -- HZ_Menu_Weapons.png
-	art = 0, -- HZ_Menu_Art.png
+	weapons = 120711585295651, -- HZ_Menu_Weapons.png
+	art = 139988437675432, -- HZ_Menu_Art.png
 }
 
 export type Icon = { image: string, offset: Vector2, size: Vector2 }
