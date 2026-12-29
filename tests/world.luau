@@ -733,6 +733,7 @@ function World.mount(sourcemapPath)
 		replace(mutants, stub, `assets/mutants/{stub.Name}.rbxmx`)
 	end
 	replace(shared, shared:FindFirstChild("Weapons"), "assets/weapons/Weapons.rbxm")
+	replace(shared, shared:FindFirstChild("Attachments"), "assets/weapons/Attachments.rbxm")
 end
 
 -- Real blocks --------------------------------------------------------------------------------------------
