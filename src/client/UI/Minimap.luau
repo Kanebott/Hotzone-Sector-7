@@ -19,6 +19,7 @@ local VIEW = 400
 local MAP_STUDS = Zones.PingRange * Game.StudsPerMeter -- from the centre to the rim
 local OTHER_LEVEL = 9 -- studs up or down before an exit gets an arrow
 local IN_SIGHT = 60 -- metres
+local MARKER = 24 -- the side of a marker's dot, in the units of the design
 local UNDER_TINT = Color3.new(0.28, 0.28, 0.3)
 
 export type Point = { position: Vector3, icon: MapUi.Icon, color: Color3, fill: Color3, edge: boolean }
@@ -83,7 +84,7 @@ function Minimap.start(parent: GuiObject, open: () -> ())
 		across.ZIndex = 3
 	end
 	MapUi.text(view, "N", VIEW / 2 - 15, 4, 30, 24, nil, Enum.TextXAlignment.Center).ZIndex = 8
-	arrow = MapUi.icon(view, "you", 0, 0, 36, Color3.new(1, 1, 1))
+	arrow = MapUi.icon(view, "you", 0, 0, 26, Color3.new(1, 1, 1))
 	arrow.Name = "You"
 	arrow.AnchorPoint = Vector2.new(0.5, 0.5)
 	arrow.Position = UDim2.fromScale(0.5, 0.5)
@@ -126,7 +127,10 @@ function Minimap.setPoints(points: { Point })
 	end
 	table.clear(markers)
 	for _, point in points do
-		local frame = MapUi.marker(view, point.icon, 34, point.color, point.fill, if point.edge then 7 else 5)
+		local frame, dot = MapUi.marker(view, point.icon, MARKER, point.color, point.fill, if point.edge then 7 else 5)
+		local round = Instance.new("UICorner")
+		round.CornerRadius = UDim.new(0.5, 0)
+		round.Parent = dot
 		table.insert(markers, { frame = frame, point = point })
 	end
 end
@@ -187,7 +191,7 @@ function Minimap.update(
 		local point = entry.point
 		local x = (point.position.X - position.X) * scale
 		local y = (point.position.Z - position.Z) * scale
-		local rim = VIEW / 2 - 20
+		local rim = VIEW / 2 - MARKER / 2 - 3
 		local far = math.max(math.abs(x), math.abs(y))
 		if point.edge and far > rim then
 			x, y = x * rim / far, y * rim / far
