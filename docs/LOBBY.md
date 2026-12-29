@@ -18,7 +18,7 @@ The attribute `Place` on a player is `Lobby`, `Sector`, or empty while the chara
 Keys: M opens the menu, X leaves a gate, Y and N answer a squad invite.
 
 ## One server or many
-While `Config/Places` holds zeros, and always in Studio, lobby and run share one server (`Role` = `Combined`). One map is loaded at a
+Always in Studio, and while `Config/Places` holds a 0, lobby and run share one server (`Role` = `Combined`). One map is loaded at a
 time. While nobody is in a run every gate is open; the first player who waits at one decides, and its map loads during the countdown
 (`MatchService.want`). The other gates stay closed until nobody waits or plays any more. A slow map holds the departure for up to 30 s. With both place ids set, every group travels to a run server of its own and all four gates are open.
 
@@ -27,10 +27,10 @@ time. While nobody is in a run every gate is open; the first player who waits at
 3. The run server loads the save, reads the ticket, and only now takes the gear out of the stash. A failed journey costs nothing.
 4. After the run the save is written first, then the player travels back.
 
-### Switching it on
-1. In the Creator Dashboard add a second place to the experience, called for example "Run". Set its server size to 12 or more.
-2. Publish the same build to both places.
-3. Write both place ids into `src/shared/Config/Places.luau`, build, and publish to both again.
+### Publishing
+The ids of "Lobby" and "Maps" are in `src/shared/Config/Places.luau`. Publish the same build to every place of the experience, the start
+place included: "Maps" plays the runs, every other place is a lobby. The old and the new build must not run side by side, so restart
+the servers afterwards. "Maps" needs a server size of 12 or more. Saves and MemoryStore belong to the experience, not to a place.
 
 ## The model
 `assets/lobby/Depot7.rbxm` is written by `python run_depot.py models` in `assets/source/map` (`depot.py` holds the hall).

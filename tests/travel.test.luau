@@ -7,7 +7,7 @@ local Check = require("./check")
 local World = require("./world")
 
 local map, part, file = process.args[1], process.args[2] or "lobby", process.args[3]
-local LOBBY, RUN = 111, 222
+local LOBBY, RUN, START = 111, 222, 333 -- the players come from a start place that is not the lobby place
 local ROOKIE = { rookie = true, items = {} }
 
 World.mount(map)
@@ -15,12 +15,12 @@ World.flat = true
 World.studio = false
 local state = if file then serde.decode("json", fs.readFile(file)) else { saves = {}, memory = {} }
 World.saves, World.memory = state.saves, state.memory
-World.game.PlaceId = if part == "run" then RUN else LOBBY
+World.game.PlaceId = if part == "run" then RUN else START
 World.game.PrivateServerId = state.server or ""
 
 -- The place ids as Kane will fill them in.
 local places = World.game:GetService("ReplicatedStorage").Shared.Config.Places
-local source = fs.readFile("src/shared/Config/Places.luau"):gsub("Lobby = 0", `Lobby = {LOBBY}`):gsub("Run = 0", `Run = {RUN}`)
+local source = fs.readFile("src/shared/Config/Places.luau"):gsub("Lobby = %d+", `Lobby = {LOBBY}`):gsub("Run = %d+", `Run = {RUN}`)
 rawset(places, "_source", source)
 local run = World.startServer()
 local server = World.game:GetService("ServerScriptService").Server
@@ -139,6 +139,7 @@ elseif part == "run" then
 	World.advance(1)
 	local trip = World.teleports[2]
 	Check.equal(trip.players[1], a, "a travels back")
+	Check.equal(trip.place, START, "to the place a came from")
 	Check.equal(trip.options.TeleportData.gate, 3, "to gate 3")
 	World.leave(a)
 	Runs.get(b).humanoid.Health = 0
