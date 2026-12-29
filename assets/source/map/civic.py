@@ -114,7 +114,7 @@ def room_doors(p, S, rng, s, xs):
     """doors in the corridor wall on side s, hinge at x"""
     for x in xs:
         with p.at(x, s * 4, 0):
-            door(p, 4.4, 8, 'Wood:white' if S['kind'] != 'plain' else 'Rust:olive', s * float(rng.uniform(60, 105)) if rng.random() < .8 else None)
+            door(p, 4.4, 8, 'Wood:white' if S['kind'] != 'plain' else 'Rust:olive', s * float(rng.uniform(60, 105)) if rng.random() < .8 else None, real=True)
 
 
 def module(name, kind, style, n, first=False, joint=0):

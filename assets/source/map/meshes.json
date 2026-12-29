@@ -345,6 +345,18 @@
 "h": "381109e19a",
 "i": 18,
 "key": "Rust:steel",
+"next": "HZ_BarracksE0__Rust_steel_v2",
+"s": [
+22.12,
+8.5,
+52.02
+]
+},
+"HZ_BarracksE0__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "21a532da01",
+"i": 0,
+"key": "Rust:steel",
 "s": [
 22.12,
 8.5,
@@ -1192,9 +1204,21 @@
 "h": "0b924d1700",
 "i": 71,
 "key": "Rust:steel",
+"next": "HZ_BarracksR0__Rust_steel_v2",
 "s": [
 22.2,
 2.508,
+51.8
+]
+},
+"HZ_BarracksR0__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "eb666a3740",
+"i": 1,
+"key": "Rust:steel",
+"s": [
+22.2,
+0.5,
 51.8
 ]
 },
@@ -1357,9 +1381,21 @@
 "h": "6d38c9b1ef",
 "i": 86,
 "key": "Rust:steel",
+"next": "HZ_BarracksR1__Rust_steel_v2",
 "s": [
 22.2,
 2.508,
+51.8
+]
+},
+"HZ_BarracksR1__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "eb666a3740",
+"i": 2,
+"key": "Rust:steel",
+"s": [
+22.2,
+0.5,
 51.8
 ]
 },
@@ -1522,9 +1558,21 @@
 "h": "885e40eb20",
 "i": 104,
 "key": "Rust:steel",
+"next": "HZ_BarracksR2__Rust_steel_v2",
 "s": [
 22.2,
 2.508,
+51.8
+]
+},
+"HZ_BarracksR2__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "eb666a3740",
+"i": 3,
+"key": "Rust:steel",
+"s": [
+22.2,
+0.5,
 51.8
 ]
 },
@@ -1984,8 +2032,20 @@
 "h": "5995542332",
 "i": 139,
 "key": "Rust:steel",
+"next": "HZ_BarracksS1__Rust_steel_v2",
 "s": [
 3.5331,
+15.0,
+51.8
+]
+},
+"HZ_BarracksS1__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "ded82e7c8f",
+"i": 4,
+"key": "Rust:steel",
+"s": [
+1.28,
 15.0,
 51.8
 ]
@@ -2776,6 +2836,18 @@
 "h": "2bb437ecd4",
 "i": 36,
 "key": "Rust:steel",
+"next": "HZ_Brick1__Rust_steel_v2",
+"s": [
+53.6114,
+15.0,
+52.34
+]
+},
+"HZ_Brick1__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "f5e8d9d6d8",
+"i": 5,
+"key": "Rust:steel",
 "s": [
 53.6114,
 15.0,
@@ -3007,6 +3079,18 @@
 "h": "fc12d12b68",
 "i": 60,
 "key": "Rust:steel",
+"next": "HZ_Brick2__Rust_steel_v2",
+"s": [
+53.6114,
+15.0,
+47.9
+]
+},
+"HZ_Brick2__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "37aa118898",
+"i": 6,
+"key": "Rust:steel",
 "s": [
 53.6114,
 15.0,
@@ -3116,6 +3200,18 @@
 "file": "HZ_01.glb",
 "h": "2b6723dc81",
 "i": 59,
+"key": "Wood:brown",
+"next": "HZ_Brick2__Wood_brown_v2",
+"s": [
+54.8247,
+15.2468,
+48.6
+]
+},
+"HZ_Brick2__Wood_brown_v2": {
+"file": "HZ_29.glb",
+"h": "5a84e06254",
+"i": 7,
 "key": "Wood:brown",
 "s": [
 54.8247,
@@ -3249,6 +3345,18 @@
 "h": "b8cc475617",
 "i": 78,
 "key": "Rust:steel",
+"next": "HZ_Brick3__Rust_steel_v2",
+"s": [
+53.6114,
+15.0443,
+54.967
+]
+},
+"HZ_Brick3__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "38ef2431cc",
+"i": 8,
+"key": "Rust:steel",
 "s": [
 53.6114,
 15.0443,
@@ -3271,10 +3379,22 @@
 "h": "179f629265",
 "i": 77,
 "key": "Rust:wine",
+"next": "HZ_Brick3__Rust_wine_v2",
 "s": [
 17.5343,
 8.909,
 29.9894
+]
+},
+"HZ_Brick3__Rust_wine_v2": {
+"file": "HZ_29.glb",
+"h": "1ac2a2a5a3",
+"i": 9,
+"key": "Rust:wine",
+"s": [
+1.2878,
+1.2084,
+0.4383
 ]
 },
 "HZ_Brick3__Rust_zinc": {
@@ -3744,6 +3864,18 @@
 "h": "ff5c7b51d0",
 "i": 114,
 "key": "Rust:steel",
+"next": "HZ_BrickG__Rust_steel_v2",
+"s": [
+45.392,
+18.3,
+44.87
+]
+},
+"HZ_BrickG__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "18eb6b0c4e",
+"i": 10,
+"key": "Rust:steel",
 "s": [
 45.392,
 18.3,
@@ -3875,6 +4007,18 @@
 "file": "HZ_01.glb",
 "h": "83ac013693",
 "i": 113,
+"key": "Wood:brown",
+"next": "HZ_BrickG__Wood_brown_v2",
+"s": [
+50.4,
+17.6468,
+44.5
+]
+},
+"HZ_BrickG__Wood_brown_v2": {
+"file": "HZ_29.glb",
+"h": "9bba3a8268",
+"i": 11,
 "key": "Wood:brown",
 "s": [
 50.4,
@@ -13776,9 +13920,21 @@
 "h": "f98c9d5c72",
 "i": 238,
 "key": "Rust:steel",
+"next": "HZ_GrandR0__Rust_steel_v2",
 "s": [
 22.2,
 2.508,
+51.8
+]
+},
+"HZ_GrandR0__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "eb666a3740",
+"i": 13,
+"key": "Rust:steel",
+"s": [
+22.2,
+0.5,
 51.8
 ]
 },
@@ -13830,6 +13986,18 @@
 "file": "HZ_05.glb",
 "h": "1957a7a3f3",
 "i": 231,
+"key": "Stucco:white",
+"next": "HZ_GrandR0__Stucco_white_v2",
+"s": [
+32.0,
+12.0,
+52.0
+]
+},
+"HZ_GrandR0__Stucco_white_v2": {
+"file": "HZ_29.glb",
+"h": "84f3f9f000",
+"i": 12,
 "key": "Stucco:white",
 "s": [
 32.0,
@@ -13930,9 +14098,21 @@
 "h": "ad82e657be",
 "i": 12,
 "key": "Rust:steel",
+"next": "HZ_GrandR1__Rust_steel_v2",
 "s": [
 22.2,
 2.508,
+51.8
+]
+},
+"HZ_GrandR1__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "eb666a3740",
+"i": 15,
+"key": "Rust:steel",
+"s": [
+22.2,
+0.5,
 51.8
 ]
 },
@@ -13995,6 +14175,18 @@
 "file": "HZ_06.glb",
 "h": "f9c58b2c05",
 "i": 5,
+"key": "Stucco:white",
+"next": "HZ_GrandR1__Stucco_white_v2",
+"s": [
+32.0,
+12.0,
+52.0
+]
+},
+"HZ_GrandR1__Stucco_white_v2": {
+"file": "HZ_29.glb",
+"h": "84f3f9f000",
+"i": 14,
 "key": "Stucco:white",
 "s": [
 32.0,
@@ -14084,9 +14276,21 @@
 "h": "443b81924e",
 "i": 27,
 "key": "Rust:steel",
+"next": "HZ_GrandR2__Rust_steel_v2",
 "s": [
 22.2,
 2.508,
+51.8
+]
+},
+"HZ_GrandR2__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "eb666a3740",
+"i": 17,
+"key": "Rust:steel",
+"s": [
+22.2,
+0.5,
 51.8
 ]
 },
@@ -14138,6 +14342,18 @@
 "file": "HZ_06.glb",
 "h": "9ba9032aa0",
 "i": 20,
+"key": "Stucco:white",
+"next": "HZ_GrandR2__Stucco_white_v2",
+"s": [
+32.0,
+12.0,
+52.0
+]
+},
+"HZ_GrandR2__Stucco_white_v2": {
+"file": "HZ_29.glb",
+"h": "8e05b3f510",
+"i": 16,
 "key": "Stucco:white",
 "s": [
 32.0,
@@ -14425,8 +14641,20 @@
 "h": "9a6d179706",
 "i": 52,
 "key": "Rust:steel",
+"next": "HZ_GrandS0__Rust_steel_v2",
 "s": [
 1.7044,
+15.0,
+46.99
+]
+},
+"HZ_GrandS0__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "f5cae78cbf",
+"i": 19,
+"key": "Rust:steel",
+"s": [
+1.28,
 15.0,
 46.99
 ]
@@ -14468,6 +14696,18 @@
 "file": "HZ_06.glb",
 "h": "a0f9c65b98",
 "i": 50,
+"key": "Stucco:white",
+"next": "HZ_GrandS0__Stucco_white_v2",
+"s": [
+14.0,
+12.1,
+47.0
+]
+},
+"HZ_GrandS0__Stucco_white_v2": {
+"file": "HZ_29.glb",
+"h": "6ef07da99f",
+"i": 18,
 "key": "Stucco:white",
 "s": [
 14.0,
@@ -14546,8 +14786,20 @@
 "h": "15ccd650bf",
 "i": 64,
 "key": "Rust:steel",
+"next": "HZ_GrandS1__Rust_steel_v2",
 "s": [
 2.9832,
+15.0,
+51.8
+]
+},
+"HZ_GrandS1__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "ded82e7c8f",
+"i": 21,
+"key": "Rust:steel",
+"s": [
+1.28,
 15.0,
 51.8
 ]
@@ -14611,6 +14863,18 @@
 "file": "HZ_06.glb",
 "h": "9b846abe22",
 "i": 62,
+"key": "Stucco:white",
+"next": "HZ_GrandS1__Stucco_white_v2",
+"s": [
+14.0,
+12.1,
+51.35
+]
+},
+"HZ_GrandS1__Stucco_white_v2": {
+"file": "HZ_29.glb",
+"h": "1ea84a6737",
+"i": 20,
 "key": "Stucco:white",
 "s": [
 14.0,
@@ -14689,8 +14953,20 @@
 "h": "8a7525a948",
 "i": 77,
 "key": "Rust:steel",
+"next": "HZ_GrandS2__Rust_steel_v2",
 "s": [
 3.9691,
+15.0,
+51.8
+]
+},
+"HZ_GrandS2__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "ded82e7c8f",
+"i": 23,
+"key": "Rust:steel",
+"s": [
+1.28,
 15.0,
 51.8
 ]
@@ -14732,6 +15008,18 @@
 "file": "HZ_06.glb",
 "h": "1fa7d84c9d",
 "i": 75,
+"key": "Stucco:white",
+"next": "HZ_GrandS2__Stucco_white_v2",
+"s": [
+14.0,
+12.1,
+51.35
+]
+},
+"HZ_GrandS2__Stucco_white_v2": {
+"file": "HZ_29.glb",
+"h": "1ea84a6737",
+"i": 22,
 "key": "Stucco:white",
 "s": [
 14.0,
@@ -18638,6 +18926,18 @@
 "h": "e541095bd1",
 "i": 86,
 "key": "Rust:steel",
+"next": "HZ_HospitalE0__Rust_steel_v2",
+"s": [
+22.12,
+8.5,
+52.02
+]
+},
+"HZ_HospitalE0__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "21a532da01",
+"i": 25,
+"key": "Rust:steel",
 "s": [
 22.12,
 8.5,
@@ -18725,6 +19025,18 @@
 "file": "HZ_07.glb",
 "h": "e1217f3431",
 "i": 76,
+"key": "Stucco:white",
+"next": "HZ_HospitalE0__Stucco_white_v2",
+"s": [
+32.0,
+12.0,
+52.0
+]
+},
+"HZ_HospitalE0__Stucco_white_v2": {
+"file": "HZ_29.glb",
+"h": "e23a6a4f68",
+"i": 24,
 "key": "Stucco:white",
 "s": [
 32.0,
@@ -20794,9 +21106,21 @@
 "h": "2a899c9c80",
 "i": 7,
 "key": "Rust:steel",
+"next": "HZ_HospitalR0B__Rust_steel_v2",
 "s": [
 21.62,
 2.508,
+51.8
+]
+},
+"HZ_HospitalR0B__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "3e80f2073c",
+"i": 29,
+"key": "Rust:steel",
+"s": [
+21.62,
+0.5,
 51.8
 ]
 },
@@ -20859,6 +21183,18 @@
 "file": "HZ_08.glb",
 "h": "df414f2402",
 "i": 0,
+"key": "Stucco:white",
+"next": "HZ_HospitalR0B__Stucco_white_v2",
+"s": [
+32.0,
+12.0,
+52.0
+]
+},
+"HZ_HospitalR0B__Stucco_white_v2": {
+"file": "HZ_29.glb",
+"h": "4c7ad53497",
+"i": 28,
 "key": "Stucco:white",
 "s": [
 32.0,
@@ -20992,9 +21328,21 @@
 "h": "6c2f86be26",
 "i": 228,
 "key": "Rust:steel",
+"next": "HZ_HospitalR0__Rust_steel_v2",
 "s": [
 22.2,
 2.508,
+51.8
+]
+},
+"HZ_HospitalR0__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "eb666a3740",
+"i": 27,
+"key": "Rust:steel",
+"s": [
+22.2,
+0.5,
 51.8
 ]
 },
@@ -21068,6 +21416,18 @@
 "file": "HZ_07.glb",
 "h": "1e2f2e5b50",
 "i": 221,
+"key": "Stucco:white",
+"next": "HZ_HospitalR0__Stucco_white_v2",
+"s": [
+32.0,
+12.0,
+52.0
+]
+},
+"HZ_HospitalR0__Stucco_white_v2": {
+"file": "HZ_29.glb",
+"h": "3e17b44bf1",
+"i": 26,
 "key": "Stucco:white",
 "s": [
 32.0,
@@ -21201,9 +21561,21 @@
 "h": "51ddd28bb5",
 "i": 46,
 "key": "Rust:steel",
+"next": "HZ_HospitalR1B__Rust_steel_v2",
 "s": [
 21.62,
 2.508,
+51.8
+]
+},
+"HZ_HospitalR1B__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "3e80f2073c",
+"i": 33,
+"key": "Rust:steel",
+"s": [
+21.62,
+0.5,
 51.8
 ]
 },
@@ -21288,6 +21660,18 @@
 "file": "HZ_08.glb",
 "h": "85ce164e27",
 "i": 38,
+"key": "Stucco:white",
+"next": "HZ_HospitalR1B__Stucco_white_v2",
+"s": [
+32.0,
+12.0,
+52.0
+]
+},
+"HZ_HospitalR1B__Stucco_white_v2": {
+"file": "HZ_29.glb",
+"h": "7d73ba927c",
+"i": 32,
 "key": "Stucco:white",
 "s": [
 32.0,
@@ -21421,9 +21805,21 @@
 "h": "5e615c71fa",
 "i": 26,
 "key": "Rust:steel",
+"next": "HZ_HospitalR1__Rust_steel_v2",
 "s": [
 22.2,
 2.508,
+51.8
+]
+},
+"HZ_HospitalR1__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "eb666a3740",
+"i": 31,
+"key": "Rust:steel",
+"s": [
+22.2,
+0.5,
 51.8
 ]
 },
@@ -21497,6 +21893,18 @@
 "file": "HZ_08.glb",
 "h": "68e4661fdc",
 "i": 18,
+"key": "Stucco:white",
+"next": "HZ_HospitalR1__Stucco_white_v2",
+"s": [
+32.0,
+12.0,
+52.0
+]
+},
+"HZ_HospitalR1__Stucco_white_v2": {
+"file": "HZ_29.glb",
+"h": "0646972aeb",
+"i": 30,
 "key": "Stucco:white",
 "s": [
 32.0,
@@ -21630,9 +22038,21 @@
 "h": "e865a8100d",
 "i": 85,
 "key": "Rust:steel",
+"next": "HZ_HospitalR2B__Rust_steel_v2",
 "s": [
 21.62,
 2.508,
+51.8
+]
+},
+"HZ_HospitalR2B__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "3e80f2073c",
+"i": 37,
+"key": "Rust:steel",
+"s": [
+21.62,
+0.5,
 51.8
 ]
 },
@@ -21695,6 +22115,18 @@
 "file": "HZ_08.glb",
 "h": "25fbb3df52",
 "i": 77,
+"key": "Stucco:white",
+"next": "HZ_HospitalR2B__Stucco_white_v2",
+"s": [
+32.0,
+12.0,
+52.0
+]
+},
+"HZ_HospitalR2B__Stucco_white_v2": {
+"file": "HZ_29.glb",
+"h": "bfdca21d6a",
+"i": 36,
 "key": "Stucco:white",
 "s": [
 32.0,
@@ -21828,9 +22260,21 @@
 "h": "87313419ab",
 "i": 66,
 "key": "Rust:steel",
+"next": "HZ_HospitalR2__Rust_steel_v2",
 "s": [
 22.2,
 2.508,
+51.8
+]
+},
+"HZ_HospitalR2__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "eb666a3740",
+"i": 35,
+"key": "Rust:steel",
+"s": [
+22.2,
+0.5,
 51.8
 ]
 },
@@ -21904,6 +22348,18 @@
 "file": "HZ_08.glb",
 "h": "dccaeb2e77",
 "i": 58,
+"key": "Stucco:white",
+"next": "HZ_HospitalR2__Stucco_white_v2",
+"s": [
+32.0,
+12.0,
+52.0
+]
+},
+"HZ_HospitalR2__Stucco_white_v2": {
+"file": "HZ_29.glb",
+"h": "1c48650730",
+"i": 34,
 "key": "Stucco:white",
 "s": [
 32.0,
@@ -22257,8 +22713,20 @@
 "h": "7c3c402e9e",
 "i": 117,
 "key": "Rust:steel",
+"next": "HZ_HospitalS0__Rust_steel_v2",
 "s": [
 4.1348,
+15.0,
+46.99
+]
+},
+"HZ_HospitalS0__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "f5cae78cbf",
+"i": 39,
+"key": "Rust:steel",
+"s": [
+1.28,
 15.0,
 46.99
 ]
@@ -22333,6 +22801,18 @@
 "file": "HZ_08.glb",
 "h": "050cf0e35b",
 "i": 115,
+"key": "Stucco:white",
+"next": "HZ_HospitalS0__Stucco_white_v2",
+"s": [
+14.0,
+12.1,
+47.0
+]
+},
+"HZ_HospitalS0__Stucco_white_v2": {
+"file": "HZ_29.glb",
+"h": "99407fbdd4",
+"i": 38,
 "key": "Stucco:white",
 "s": [
 14.0,
@@ -22433,8 +22913,20 @@
 "h": "d306d5437d",
 "i": 134,
 "key": "Rust:steel",
+"next": "HZ_HospitalS1__Rust_steel_v2",
 "s": [
 2.3115,
+15.0,
+51.8
+]
+},
+"HZ_HospitalS1__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "ded82e7c8f",
+"i": 41,
+"key": "Rust:steel",
+"s": [
+1.28,
 15.0,
 51.8
 ]
@@ -22498,6 +22990,18 @@
 "file": "HZ_08.glb",
 "h": "76200edc45",
 "i": 132,
+"key": "Stucco:white",
+"next": "HZ_HospitalS1__Stucco_white_v2",
+"s": [
+14.0,
+12.1,
+51.88
+]
+},
+"HZ_HospitalS1__Stucco_white_v2": {
+"file": "HZ_29.glb",
+"h": "73ba1db59e",
+"i": 40,
 "key": "Stucco:white",
 "s": [
 14.0,
@@ -22598,8 +23102,20 @@
 "h": "251a717273",
 "i": 149,
 "key": "Rust:steel",
+"next": "HZ_HospitalS2__Rust_steel_v2",
 "s": [
 2.1205,
+15.0,
+51.8
+]
+},
+"HZ_HospitalS2__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "ded82e7c8f",
+"i": 43,
+"key": "Rust:steel",
+"s": [
+1.28,
 15.0,
 51.8
 ]
@@ -22663,6 +23179,18 @@
 "file": "HZ_08.glb",
 "h": "3707031d21",
 "i": 147,
+"key": "Stucco:white",
+"next": "HZ_HospitalS2__Stucco_white_v2",
+"s": [
+14.0,
+12.1,
+51.88
+]
+},
+"HZ_HospitalS2__Stucco_white_v2": {
+"file": "HZ_29.glb",
+"h": "17c296aff6",
+"i": 42,
 "key": "Stucco:white",
 "s": [
 14.0,
@@ -22884,6 +23412,18 @@
 "h": "69d439410d",
 "i": 99,
 "key": "Rust:steel",
+"next": "HZ_KinderE0__Rust_steel_v2",
+"s": [
+22.12,
+8.5,
+52.02
+]
+},
+"HZ_KinderE0__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "21a532da01",
+"i": 45,
+"key": "Rust:steel",
 "s": [
 22.12,
 8.5,
@@ -22971,6 +23511,18 @@
 "file": "HZ_14.glb",
 "h": "4567023c78",
 "i": 89,
+"key": "Stucco:white",
+"next": "HZ_KinderE0__Stucco_white_v2",
+"s": [
+32.0,
+12.0,
+52.0
+]
+},
+"HZ_KinderE0__Stucco_white_v2": {
+"file": "HZ_29.glb",
+"h": "85693d1639",
+"i": 44,
 "key": "Stucco:white",
 "s": [
 32.0,
@@ -23566,9 +24118,21 @@
 "h": "74403ae0b7",
 "i": 158,
 "key": "Rust:steel",
+"next": "HZ_KinderR0__Rust_steel_v2",
 "s": [
 22.2,
 2.508,
+51.8
+]
+},
+"HZ_KinderR0__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "eb666a3740",
+"i": 47,
+"key": "Rust:steel",
+"s": [
+22.2,
+0.5,
 51.8
 ]
 },
@@ -23642,6 +24206,18 @@
 "file": "HZ_14.glb",
 "h": "52f31c29fc",
 "i": 151,
+"key": "Stucco:white",
+"next": "HZ_KinderR0__Stucco_white_v2",
+"s": [
+32.0,
+12.0,
+52.0
+]
+},
+"HZ_KinderR0__Stucco_white_v2": {
+"file": "HZ_29.glb",
+"h": "db009cbeae",
+"i": 46,
 "key": "Stucco:white",
 "s": [
 32.0,
@@ -23764,9 +24340,21 @@
 "h": "6be10e6563",
 "i": 178,
 "key": "Rust:steel",
+"next": "HZ_KinderR1__Rust_steel_v2",
 "s": [
 22.2,
 2.508,
+51.8
+]
+},
+"HZ_KinderR1__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "eb666a3740",
+"i": 49,
+"key": "Rust:steel",
+"s": [
+22.2,
+0.5,
 51.8
 ]
 },
@@ -23851,6 +24439,18 @@
 "file": "HZ_14.glb",
 "h": "a7e7a694fb",
 "i": 170,
+"key": "Stucco:white",
+"next": "HZ_KinderR1__Stucco_white_v2",
+"s": [
+32.0,
+12.0,
+52.0
+]
+},
+"HZ_KinderR1__Stucco_white_v2": {
+"file": "HZ_29.glb",
+"h": "74e213887f",
+"i": 48,
 "key": "Stucco:white",
 "s": [
 32.0,
@@ -23962,9 +24562,21 @@
 "h": "5c13f64235",
 "i": 195,
 "key": "Rust:steel",
+"next": "HZ_KinderR2__Rust_steel_v2",
 "s": [
 22.2,
 2.508,
+51.8
+]
+},
+"HZ_KinderR2__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "eb666a3740",
+"i": 51,
+"key": "Rust:steel",
+"s": [
+22.2,
+0.5,
 51.8
 ]
 },
@@ -24038,6 +24650,18 @@
 "file": "HZ_14.glb",
 "h": "5226fd3ba4",
 "i": 188,
+"key": "Stucco:white",
+"next": "HZ_KinderR2__Stucco_white_v2",
+"s": [
+32.0,
+12.0,
+52.0
+]
+},
+"HZ_KinderR2__Stucco_white_v2": {
+"file": "HZ_29.glb",
+"h": "40629fe87c",
+"i": 50,
 "key": "Stucco:white",
 "s": [
 32.0,
@@ -24380,8 +25004,20 @@
 "h": "c396669320",
 "i": 228,
 "key": "Rust:steel",
+"next": "HZ_KinderS0__Rust_steel_v2",
 "s": [
 2.5038,
+15.0,
+46.99
+]
+},
+"HZ_KinderS0__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "f5cae78cbf",
+"i": 53,
+"key": "Rust:steel",
+"s": [
+1.28,
 15.0,
 46.99
 ]
@@ -24434,6 +25070,18 @@
 "file": "HZ_14.glb",
 "h": "0010af554f",
 "i": 226,
+"key": "Stucco:white",
+"next": "HZ_KinderS0__Stucco_white_v2",
+"s": [
+14.0,
+12.1,
+47.0
+]
+},
+"HZ_KinderS0__Stucco_white_v2": {
+"file": "HZ_29.glb",
+"h": "9e85e9721d",
+"i": 52,
 "key": "Stucco:white",
 "s": [
 14.0,
@@ -24556,8 +25204,20 @@
 "h": "23e6f4085a",
 "i": 5,
 "key": "Rust:steel",
+"next": "HZ_KinderS1__Rust_steel_v2",
 "s": [
 2.0823,
+15.0,
+51.8
+]
+},
+"HZ_KinderS1__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "ded82e7c8f",
+"i": 55,
+"key": "Rust:steel",
+"s": [
+1.28,
 15.0,
 51.8
 ]
@@ -24632,6 +25292,18 @@
 "file": "HZ_15.glb",
 "h": "c544078943",
 "i": 3,
+"key": "Stucco:white",
+"next": "HZ_KinderS1__Stucco_white_v2",
+"s": [
+14.0,
+12.1,
+51.88
+]
+},
+"HZ_KinderS1__Stucco_white_v2": {
+"file": "HZ_29.glb",
+"h": "e7996f1db4",
+"i": 54,
 "key": "Stucco:white",
 "s": [
 14.0,
@@ -24978,6 +25650,182 @@
 16.3779,
 0.06,
 14.6255
+]
+},
+"HZ_Leaf_Rustbrown_42_80__Rust_steel": {
+"file": "HZ_29.glb",
+"h": "8d0d9a83d8",
+"i": 57,
+"key": "Rust:steel",
+"s": [
+0.25,
+0.2,
+0.7
+]
+},
+"HZ_Leaf_Rustbrown_42_80__Rust_wine": {
+"file": "HZ_29.glb",
+"h": "5eb1444d3b",
+"i": 56,
+"key": "Rust:wine",
+"s": [
+4.1,
+7.85,
+0.34
+]
+},
+"HZ_Leaf_Rustolive_44_80__Rust_olive": {
+"file": "HZ_29.glb",
+"h": "f7b50275c2",
+"i": 58,
+"key": "Rust:olive",
+"s": [
+4.3,
+7.85,
+0.34
+]
+},
+"HZ_Leaf_Rustolive_44_80__Rust_steel": {
+"file": "HZ_29.glb",
+"h": "a3a074a018",
+"i": 59,
+"key": "Rust:steel",
+"s": [
+0.25,
+0.2,
+0.7
+]
+},
+"HZ_Leaf_Rustteal_50_74__Rust_steel": {
+"file": "HZ_29.glb",
+"h": "a4d5985155",
+"i": 61,
+"key": "Rust:steel",
+"s": [
+0.25,
+0.2,
+0.7
+]
+},
+"HZ_Leaf_Rustteal_50_74__Rust_teal": {
+"file": "HZ_29.glb",
+"h": "d8e9fa7823",
+"i": 60,
+"key": "Rust:teal",
+"s": [
+4.9,
+7.25,
+0.34
+]
+},
+"HZ_Leaf_Rustteal_60_78__Rust_steel": {
+"file": "HZ_29.glb",
+"h": "5ec9e3978c",
+"i": 63,
+"key": "Rust:steel",
+"s": [
+0.25,
+0.2,
+0.7
+]
+},
+"HZ_Leaf_Rustteal_60_78__Rust_teal": {
+"file": "HZ_29.glb",
+"h": "b5c10d7593",
+"i": 62,
+"key": "Rust:teal",
+"s": [
+5.9,
+7.65,
+0.34
+]
+},
+"HZ_Leaf_Rustteal_60_79__Rust_steel": {
+"file": "HZ_29.glb",
+"h": "e3d93a5456",
+"i": 65,
+"key": "Rust:steel",
+"s": [
+0.25,
+0.2,
+0.7
+]
+},
+"HZ_Leaf_Rustteal_60_79__Rust_teal": {
+"file": "HZ_29.glb",
+"h": "9bdfecee09",
+"i": 64,
+"key": "Rust:teal",
+"s": [
+5.9,
+7.75,
+0.34
+]
+},
+"HZ_Leaf_Woodbrown_42_80__Rust_steel": {
+"file": "HZ_29.glb",
+"h": "8d0d9a83d8",
+"i": 67,
+"key": "Rust:steel",
+"s": [
+0.25,
+0.2,
+0.7
+]
+},
+"HZ_Leaf_Woodbrown_42_80__Wood_brown": {
+"file": "HZ_29.glb",
+"h": "5eb1444d3b",
+"i": 66,
+"key": "Wood:brown",
+"s": [
+4.1,
+7.85,
+0.34
+]
+},
+"HZ_Leaf_Woodbrown_50_71__Rust_steel": {
+"file": "HZ_29.glb",
+"h": "6484d175f8",
+"i": 69,
+"key": "Rust:steel",
+"s": [
+0.25,
+0.2,
+0.7
+]
+},
+"HZ_Leaf_Woodbrown_50_71__Wood_brown": {
+"file": "HZ_29.glb",
+"h": "7f343480f2",
+"i": 68,
+"key": "Wood:brown",
+"s": [
+4.9,
+6.95,
+0.34
+]
+},
+"HZ_Leaf_Woodwhite_44_80__Rust_steel": {
+"file": "HZ_29.glb",
+"h": "a3a074a018",
+"i": 71,
+"key": "Rust:steel",
+"s": [
+0.25,
+0.2,
+0.7
+]
+},
+"HZ_Leaf_Woodwhite_44_80__Stucco_white": {
+"file": "HZ_29.glb",
+"h": "5c0d17173d",
+"i": 70,
+"key": "Stucco:white",
+"s": [
+4.3,
+7.85,
+0.34
 ]
 },
 "HZ_LettersCinema__Rust_steel": {
@@ -34731,6 +35579,18 @@
 "h": "62c2e0cabc",
 "i": 139,
 "key": "Rust:steel",
+"next": "HZ_Panel1__Rust_steel_v2",
+"s": [
+45.392,
+15.0,
+50.0221
+]
+},
+"HZ_Panel1__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "7517e651c2",
+"i": 72,
+"key": "Rust:steel",
 "s": [
 45.392,
 15.0,
@@ -34764,10 +35624,22 @@
 "h": "e3a828686e",
 "i": 138,
 "key": "Rust:wine",
+"next": "HZ_Panel1__Rust_wine_v2",
 "s": [
 20.6359,
 8.3053,
 25.5183
+]
+},
+"HZ_Panel1__Rust_wine_v2": {
+"file": "HZ_29.glb",
+"h": "aa6fdf1356",
+"i": 73,
+"key": "Rust:wine",
+"s": [
+2.6724,
+2.4651,
+0.3482
 ]
 },
 "HZ_Panel1__Rust_zinc": {
@@ -35017,6 +35889,18 @@
 "h": "b87cf84166",
 "i": 168,
 "key": "Rust:steel",
+"next": "HZ_Panel2__Rust_steel_v2",
+"s": [
+45.392,
+15.0,
+50.0656
+]
+},
+"HZ_Panel2__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "33aa957396",
+"i": 74,
+"key": "Rust:steel",
 "s": [
 45.392,
 15.0,
@@ -35149,10 +36033,22 @@
 "h": "2d982e45ad",
 "i": 167,
 "key": "Wood:brown",
+"next": "HZ_Panel2__Wood_brown_v2",
 "s": [
 12.3198,
 15.1468,
 19.2274
+]
+},
+"HZ_Panel2__Wood_brown_v2": {
+"file": "HZ_29.glb",
+"h": "adb3b67e15",
+"i": 75,
+"key": "Wood:brown",
+"s": [
+1.3912,
+12.2936,
+10.1762
 ]
 },
 "HZ_Panel3__Brick_white": {
@@ -35325,6 +36221,18 @@
 "h": "0145c186d7",
 "i": 192,
 "key": "Rust:steel",
+"next": "HZ_Panel3__Rust_steel_v2",
+"s": [
+45.392,
+15.0424,
+51.5322
+]
+},
+"HZ_Panel3__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "196ce8f5d8",
+"i": 76,
+"key": "Rust:steel",
 "s": [
 45.392,
 15.0424,
@@ -35347,9 +36255,21 @@
 "h": "64b599b07e",
 "i": 191,
 "key": "Rust:wine",
+"next": "HZ_Panel3__Rust_wine_v2",
 "s": [
 33.7759,
 8.909,
+52.3006
+]
+},
+"HZ_Panel3__Rust_wine_v2": {
+"file": "HZ_29.glb",
+"h": "94c637d42b",
+"i": 77,
+"key": "Rust:wine",
+"s": [
+17.581,
+3.0262,
 52.3006
 ]
 },
@@ -36150,6 +37070,18 @@
 "h": "35303e175a",
 "i": 28,
 "key": "Rust:steel",
+"next": "HZ_PanelG__Rust_steel_v2",
+"s": [
+45.392,
+20.0,
+52.6
+]
+},
+"HZ_PanelG__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "eb671e5cc0",
+"i": 78,
+"key": "Rust:steel",
 "s": [
 45.392,
 20.0,
@@ -36161,9 +37093,21 @@
 "h": "12483e6561",
 "i": 44,
 "key": "Rust:teal",
+"next": "HZ_PanelG__Rust_teal_v2",
 "s": [
 11.75,
 7.25,
+7.6
+]
+},
+"HZ_PanelG__Rust_teal_v2": {
+"file": "HZ_29.glb",
+"h": "23f45658e2",
+"i": 80,
+"key": "Rust:teal",
+"s": [
+11.75,
+3.2,
 7.6
 ]
 },
@@ -36293,10 +37237,22 @@
 "h": "2be7317009",
 "i": 27,
 "key": "Wood:brown",
+"next": "HZ_PanelG__Wood_brown_v2",
 "s": [
 14.7191,
 18.6968,
 32.0558
+]
+},
+"HZ_PanelG__Wood_brown_v2": {
+"file": "HZ_29.glb",
+"h": "cf308ec35f",
+"i": 79,
+"key": "Wood:brown",
+"s": [
+6.0956,
+18.6968,
+23.2881
 ]
 },
 "HZ_PanelG__Wood_old": {
@@ -42728,6 +43684,18 @@
 "h": "2701e0597d",
 "i": 55,
 "key": "Rust:steel",
+"next": "HZ_SchoolE0__Rust_steel_v2",
+"s": [
+22.12,
+8.5,
+52.02
+]
+},
+"HZ_SchoolE0__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "21a532da01",
+"i": 82,
+"key": "Rust:steel",
 "s": [
 22.12,
 8.5,
@@ -42782,6 +43750,18 @@
 "file": "HZ_09.glb",
 "h": "e5df24ced3",
 "i": 45,
+"key": "Stucco:white",
+"next": "HZ_SchoolE0__Stucco_white_v2",
+"s": [
+32.0,
+12.0,
+52.0
+]
+},
+"HZ_SchoolE0__Stucco_white_v2": {
+"file": "HZ_29.glb",
+"h": "1059ab2a52",
+"i": 81,
 "key": "Stucco:white",
 "s": [
 32.0,
@@ -43685,9 +44665,21 @@
 "h": "728b143e7b",
 "i": 106,
 "key": "Rust:steel",
+"next": "HZ_SchoolR0B__Rust_steel_v2",
 "s": [
 21.62,
 2.508,
+51.8
+]
+},
+"HZ_SchoolR0B__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "3e80f2073c",
+"i": 86,
+"key": "Rust:steel",
+"s": [
+21.62,
+0.5,
 51.8
 ]
 },
@@ -43739,6 +44731,18 @@
 "file": "HZ_16.glb",
 "h": "8d464a15a6",
 "i": 99,
+"key": "Stucco:white",
+"next": "HZ_SchoolR0B__Stucco_white_v2",
+"s": [
+32.0,
+12.0,
+52.0
+]
+},
+"HZ_SchoolR0B__Stucco_white_v2": {
+"file": "HZ_29.glb",
+"h": "87cb93f4e4",
+"i": 85,
 "key": "Stucco:white",
 "s": [
 32.0,
@@ -43839,9 +44843,21 @@
 "h": "13445a8139",
 "i": 108,
 "key": "Rust:steel",
+"next": "HZ_SchoolR0__Rust_steel_v2",
 "s": [
 22.2,
 2.508,
+51.8
+]
+},
+"HZ_SchoolR0__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "eb666a3740",
+"i": 84,
+"key": "Rust:steel",
+"s": [
+22.2,
+0.5,
 51.8
 ]
 },
@@ -43904,6 +44920,18 @@
 "file": "HZ_09.glb",
 "h": "ecb4a93534",
 "i": 101,
+"key": "Stucco:white",
+"next": "HZ_SchoolR0__Stucco_white_v2",
+"s": [
+32.0,
+12.0,
+52.0
+]
+},
+"HZ_SchoolR0__Stucco_white_v2": {
+"file": "HZ_29.glb",
+"h": "52ecced890",
+"i": 83,
 "key": "Stucco:white",
 "s": [
 32.0,
@@ -44015,9 +45043,21 @@
 "h": "b0f0bf11c8",
 "i": 122,
 "key": "Rust:steel",
+"next": "HZ_SchoolR1B__Rust_steel_v2",
 "s": [
 21.62,
 2.508,
+51.8
+]
+},
+"HZ_SchoolR1B__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "3e80f2073c",
+"i": 90,
+"key": "Rust:steel",
+"s": [
+21.62,
+0.5,
 51.8
 ]
 },
@@ -44080,6 +45120,18 @@
 "file": "HZ_16.glb",
 "h": "8066c00dc0",
 "i": 114,
+"key": "Stucco:white",
+"next": "HZ_SchoolR1B__Stucco_white_v2",
+"s": [
+32.0,
+12.0,
+52.0
+]
+},
+"HZ_SchoolR1B__Stucco_white_v2": {
+"file": "HZ_29.glb",
+"h": "5b8fefede2",
+"i": 89,
 "key": "Stucco:white",
 "s": [
 32.0,
@@ -44180,9 +45232,21 @@
 "h": "e7e38dec1b",
 "i": 124,
 "key": "Rust:steel",
+"next": "HZ_SchoolR1__Rust_steel_v2",
 "s": [
 22.2,
 2.508,
+51.8
+]
+},
+"HZ_SchoolR1__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "eb666a3740",
+"i": 88,
+"key": "Rust:steel",
+"s": [
+22.2,
+0.5,
 51.8
 ]
 },
@@ -44256,6 +45320,18 @@
 "file": "HZ_09.glb",
 "h": "61b33f748b",
 "i": 116,
+"key": "Stucco:white",
+"next": "HZ_SchoolR1__Stucco_white_v2",
+"s": [
+32.0,
+12.0,
+52.0
+]
+},
+"HZ_SchoolR1__Stucco_white_v2": {
+"file": "HZ_29.glb",
+"h": "15be513985",
+"i": 87,
 "key": "Stucco:white",
 "s": [
 32.0,
@@ -44345,9 +45421,21 @@
 "h": "f9d885db8a",
 "i": 140,
 "key": "Rust:steel",
+"next": "HZ_SchoolR2__Rust_steel_v2",
 "s": [
 22.2,
 2.508,
+51.8
+]
+},
+"HZ_SchoolR2__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "eb666a3740",
+"i": 92,
+"key": "Rust:steel",
+"s": [
+22.2,
+0.5,
 51.8
 ]
 },
@@ -44410,6 +45498,18 @@
 "file": "HZ_09.glb",
 "h": "44b79f4240",
 "i": 132,
+"key": "Stucco:white",
+"next": "HZ_SchoolR2__Stucco_white_v2",
+"s": [
+32.0,
+12.0,
+52.0
+]
+},
+"HZ_SchoolR2__Stucco_white_v2": {
+"file": "HZ_29.glb",
+"h": "7ddd7761e8",
+"i": 91,
 "key": "Stucco:white",
 "s": [
 32.0,
@@ -44862,8 +45962,20 @@
 "h": "0c6c0b5a27",
 "i": 180,
 "key": "Rust:steel",
+"next": "HZ_SchoolS1__Rust_steel_v2",
 "s": [
 1.3367,
+15.0,
+51.8
+]
+},
+"HZ_SchoolS1__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "ded82e7c8f",
+"i": 94,
+"key": "Rust:steel",
+"s": [
+1.28,
 15.0,
 51.8
 ]
@@ -44916,6 +46028,18 @@
 "file": "HZ_09.glb",
 "h": "897d834d50",
 "i": 178,
+"key": "Stucco:white",
+"next": "HZ_SchoolS1__Stucco_white_v2",
+"s": [
+14.0,
+12.1,
+51.88
+]
+},
+"HZ_SchoolS1__Stucco_white_v2": {
+"file": "HZ_29.glb",
+"h": "91aea96f92",
+"i": 93,
 "key": "Stucco:white",
 "s": [
 14.0,
@@ -45016,8 +46140,20 @@
 "h": "59fc1567fa",
 "i": 194,
 "key": "Rust:steel",
+"next": "HZ_SchoolS2__Rust_steel_v2",
 "s": [
 2.5287,
+15.0,
+51.8
+]
+},
+"HZ_SchoolS2__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "ded82e7c8f",
+"i": 96,
+"key": "Rust:steel",
+"s": [
+1.28,
 15.0,
 51.8
 ]
@@ -45092,6 +46228,18 @@
 "file": "HZ_09.glb",
 "h": "4f04d91e6c",
 "i": 192,
+"key": "Stucco:white",
+"next": "HZ_SchoolS2__Stucco_white_v2",
+"s": [
+14.0,
+12.1,
+51.88
+]
+},
+"HZ_SchoolS2__Stucco_white_v2": {
+"file": "HZ_29.glb",
+"h": "73ba1db59e",
+"i": 95,
 "key": "Stucco:white",
 "s": [
 14.0,
@@ -46919,10 +48067,22 @@
 "h": "b190fd7550",
 "i": 135,
 "key": "Rust:steel",
+"next": "HZ_SewerStairs__Rust_steel_v2",
 "s": [
 10.0942,
 24.2722,
 39.9557
+]
+},
+"HZ_SewerStairs__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "1219838c70",
+"i": 97,
+"key": "Rust:steel",
+"s": [
+9.6714,
+24.2722,
+35.1937
 ]
 },
 "HZ_SewerStairs__Rust_teal": {
@@ -52012,8 +53172,20 @@
 "h": "35d4ee11eb",
 "i": 198,
 "key": "Rust:steel",
+"next": "HZ_Substation__Rust_steel_v2",
 "s": [
 16.9171,
+8.55,
+14.62
+]
+},
+"HZ_Substation__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "e556af1d62",
+"i": 98,
+"key": "Rust:steel",
+"s": [
+16.35,
 8.55,
 14.62
 ]
@@ -54047,6 +55219,18 @@
 "h": "f0cfa8a9e1",
 "i": 6,
 "key": "Rust:steel",
+"next": "HZ_WorksE0__Rust_steel_v2",
+"s": [
+27.6,
+9.4,
+52.02
+]
+},
+"HZ_WorksE0__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "7449eaa66a",
+"i": 100,
+"key": "Rust:steel",
 "s": [
 27.6,
 9.4,
@@ -54101,6 +55285,18 @@
 "file": "HZ_09.glb",
 "h": "e78c93f692",
 "i": 236,
+"key": "Stucco:white",
+"next": "HZ_WorksE0__Stucco_white_v2",
+"s": [
+32.0,
+12.0,
+52.0
+]
+},
+"HZ_WorksE0__Stucco_white_v2": {
+"file": "HZ_29.glb",
+"h": "a67a02babb",
+"i": 99,
 "key": "Stucco:white",
 "s": [
 32.0,
@@ -55587,6 +56783,18 @@
 "h": "f59af0f0c7",
 "i": 53,
 "key": "Rust:steel",
+"next": "HZ_WorksR0__Rust_steel_v2",
+"s": [
+27.0,
+6.4,
+51.8
+]
+},
+"HZ_WorksR0__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "758154911d",
+"i": 102,
+"key": "Rust:steel",
 "s": [
 27.0,
 6.4,
@@ -55641,6 +56849,18 @@
 "file": "HZ_10.glb",
 "h": "6b885d63c7",
 "i": 46,
+"key": "Stucco:white",
+"next": "HZ_WorksR0__Stucco_white_v2",
+"s": [
+32.0,
+12.0,
+52.0
+]
+},
+"HZ_WorksR0__Stucco_white_v2": {
+"file": "HZ_29.glb",
+"h": "84f3f9f000",
+"i": 101,
 "key": "Stucco:white",
 "s": [
 32.0,
@@ -55741,6 +56961,18 @@
 "h": "76f9f7970b",
 "i": 189,
 "key": "Rust:steel",
+"next": "HZ_WorksR1__Rust_steel_v2",
+"s": [
+27.0,
+6.4,
+51.8
+]
+},
+"HZ_WorksR1__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "3dfcc1947c",
+"i": 104,
+"key": "Rust:steel",
 "s": [
 27.0,
 6.4,
@@ -55795,6 +57027,18 @@
 "file": "HZ_12.glb",
 "h": "9e29dd9b55",
 "i": 182,
+"key": "Stucco:white",
+"next": "HZ_WorksR1__Stucco_white_v2",
+"s": [
+32.0,
+12.0,
+52.0
+]
+},
+"HZ_WorksR1__Stucco_white_v2": {
+"file": "HZ_29.glb",
+"h": "84f3f9f000",
+"i": 103,
 "key": "Stucco:white",
 "s": [
 32.0,
@@ -55884,6 +57128,18 @@
 "h": "b6edd2eb18",
 "i": 203,
 "key": "Rust:steel",
+"next": "HZ_WorksR2__Rust_steel_v2",
+"s": [
+27.0,
+6.4,
+51.8
+]
+},
+"HZ_WorksR2__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "0a9b6b1494",
+"i": 106,
+"key": "Rust:steel",
 "s": [
 27.0,
 6.4,
@@ -55949,6 +57205,18 @@
 "file": "HZ_12.glb",
 "h": "a57fd81f2d",
 "i": 196,
+"key": "Stucco:white",
+"next": "HZ_WorksR2__Stucco_white_v2",
+"s": [
+32.0,
+12.0,
+52.0
+]
+},
+"HZ_WorksR2__Stucco_white_v2": {
+"file": "HZ_29.glb",
+"h": "8e05b3f510",
+"i": 105,
 "key": "Stucco:white",
 "s": [
 32.0,
@@ -56236,6 +57504,18 @@
 "h": "fa5a39cc08",
 "i": 222,
 "key": "Rust:steel",
+"next": "HZ_WorksS0__Rust_steel_v2",
+"s": [
+5.6,
+15.0,
+46.99
+]
+},
+"HZ_WorksS0__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "45e738b08d",
+"i": 108,
+"key": "Rust:steel",
 "s": [
 5.6,
 15.0,
@@ -56290,6 +57570,18 @@
 "file": "HZ_12.glb",
 "h": "1132e041a1",
 "i": 220,
+"key": "Stucco:white",
+"next": "HZ_WorksS0__Stucco_white_v2",
+"s": [
+14.0,
+12.1,
+47.0
+]
+},
+"HZ_WorksS0__Stucco_white_v2": {
+"file": "HZ_29.glb",
+"h": "6ef07da99f",
+"i": 107,
 "key": "Stucco:white",
 "s": [
 14.0,
@@ -56379,8 +57671,20 @@
 "h": "26daf46034",
 "i": 236,
 "key": "Rust:steel",
+"next": "HZ_WorksS1__Rust_steel_v2",
 "s": [
 6.3099,
+15.0,
+51.8
+]
+},
+"HZ_WorksS1__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "ebfc1ae251",
+"i": 110,
+"key": "Rust:steel",
+"s": [
+5.6,
 15.0,
 51.8
 ]
@@ -56433,6 +57737,18 @@
 "file": "HZ_12.glb",
 "h": "fcc0f3f14d",
 "i": 234,
+"key": "Stucco:white",
+"next": "HZ_WorksS1__Stucco_white_v2",
+"s": [
+14.0,
+12.1,
+51.35
+]
+},
+"HZ_WorksS1__Stucco_white_v2": {
+"file": "HZ_29.glb",
+"h": "1ea84a6737",
+"i": 109,
 "key": "Stucco:white",
 "s": [
 14.0,
@@ -56522,6 +57838,18 @@
 "h": "68d4fd2977",
 "i": 9,
 "key": "Rust:steel",
+"next": "HZ_WorksS2__Rust_steel_v2",
+"s": [
+5.6,
+15.0,
+51.8
+]
+},
+"HZ_WorksS2__Rust_steel_v2": {
+"file": "HZ_29.glb",
+"h": "a3d8a43553",
+"i": 112,
+"key": "Rust:steel",
 "s": [
 5.6,
 15.0,
@@ -56576,6 +57904,18 @@
 "file": "HZ_13.glb",
 "h": "43cf0f7cd0",
 "i": 7,
+"key": "Stucco:white",
+"next": "HZ_WorksS2__Stucco_white_v2",
+"s": [
+14.0,
+12.1,
+51.35
+]
+},
+"HZ_WorksS2__Stucco_white_v2": {
+"file": "HZ_29.glb",
+"h": "1ea84a6737",
+"i": 111,
 "key": "Stucco:white",
 "s": [
 14.0,

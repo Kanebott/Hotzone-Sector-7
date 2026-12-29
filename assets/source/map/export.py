@@ -84,18 +84,43 @@ def write_glb(path, M):
         f.write(struct.pack('<4sII', b'glTF', 2, 28 + len(j) + len(blob)) + struct.pack('<I4s', len(j), b'JSON') + j + struct.pack('<I4s', len(blob), b'BIN\0') + blob)
 
 
+def live(reg, name):
+    """an uploaded mesh never changes: when a piece does, its mesh gets a new name and the old one points to it"""
+    while 'next' in reg.get(name, ()):
+        name = reg[name]['next']
+    return name
+
+
+def doors(B):
+    """the leaves that players can open: from the placed pieces to things of their own, standing closed. Extra fields: swing, kind, width, height"""
+    from facade import leaf
+    from mb import Piece
+    for q in list(B['puts']):
+        a = math.radians(q[4])
+        for x, y, z, rot, w, h, mat, swing in B['P'][q[0]].doors:
+            n = 'Leaf_%s_%d_%d' % (mat.replace(':', ''), round(w * 10), round(h * 10))
+            if abs(swing) < 60:
+                swing = math.copysign(95, swing)
+            if n not in B['P']:
+                B['P'][n] = Piece(n)
+                leaf(B['P'][n], w, h, mat)
+            B['puts'].append((n, q[1] + math.cos(a) * x - math.sin(a) * y, q[2] + math.sin(a) * x + math.cos(a) * y, q[3] + z, (q[4] + rot) % 360, 'Doors', swing, 'Wood' if mat.startswith('Wood') else 'Metal', w, h))
+
+
 def models(B):
     """add the meshes of a block to the upload files; returns {file: count}. Before the first upload everything may still be renumbered"""
     reg, ids = load('meshes.json'), load('ids.json')
     new, geo = [], {}
     for n in sorted({q[0] for q in B['puts']}):
         for key, a in B['P'][n].arrays().items():
-            m, name = mesh(a), mesh_name(n, key)
+            m, name = mesh(a), live(reg, mesh_name(n, key))
             h = hashlib.md5(np.round(m['pos'], 2).tobytes() + m['idx'].tobytes() + np.round(m['uv'], 3).tobytes()).hexdigest()[:10]
-            geo[name] = m
             old = reg.get(name)
             if old and old['h'] != h and name in ids:
-                raise ValueError('uploaded mesh changed: ' + name)
+                k = re.fullmatch(r'(.*)_v(\d+)', name)
+                old['next'] = name = '%s_v%d' % (k[1], int(k[2]) + 1) if k else name + '_v2'
+                old = reg.get(name)
+            geo[name] = m
             if not old or old['h'] != h:
                 new.append(name)
                 reg[name] = dict(h=h, s=np.round(m['s'], 4).tolist(), key=key, file=old['file'] if old else None, i=old['i'] if old else None)
@@ -211,7 +236,7 @@ def block(B, bid, ids=None, folder='blocks'):
             return M[n]
         p, V = P[n], []
         for key, a in p.arrays().items():
-            m, name = mesh(a), mesh_name(n, key)
+            m, name = mesh(a), live(reg, mesh_name(n, key))
             if name in ids:
                 V.append((key, name, m['c'], m['s']))
             else:
@@ -266,7 +291,7 @@ def block(B, bid, ids=None, folder='blocks'):
     core = [(q[1], q[2], q[5]) for q in B['puts'] if q[5].startswith('House') and re.fullmatch(r'\w+G|Passage', q[0])]
     G = {}
     for q in B['puts']:
-        if q[5] == 'Containers':
+        if q[5] in ('Containers', 'Doors'):
             continue
         own = [c for c in core if c[2] == q[5]]
         if own:
@@ -307,6 +332,18 @@ def block(B, bid, ids=None, folder='blocks'):
         X.out.append(None)
         hit = body(*q[:5], whole=True)
         X.out[at] = '<Item class="Model" referent="%s"><Properties><string name="Name">%s%d</string><Ref name="PrimaryPart">%s</Ref>%s%s</Properties>' % (ref, q[0], i + 1, hit, T('ModelStreamingMode', 1), attrs(dict(Type=q[0])))
+        X.close()
+    X.close()
+    X.open('Folder', 'Doors')
+    for i, (n, x, y, z, rot, _, swing, kind, w, h) in enumerate(q for q in B['puts'] if q[5] == 'Doors'):
+        X.n += 1
+        ref, at, R = 'R%d' % X.n, len(X.out), ry(rot)
+        X.out.append(None)
+        done = prep(n)['done']
+        mat, rgb = colour(P[n].name.split('_')[1][:4] + ':')
+        hit = X.item('Part', 'Leaf', part(np.array([x, z, -y]) + R @ (w / 2, h / 2 + .025, 0), R, (w - .1, h - .15, .24), mat, rgb, 1. if done else 0., True, not done))
+        body(n, x, y, z, rot)
+        X.out[at] = '<Item class="Model" referent="%s"><Properties><string name="Name">Door%d</string><Ref name="PrimaryPart">%s</Ref>%s%s</Properties>' % (ref, i + 1, hit, T('ModelStreamingMode', 1), attrs(dict(Swing=round(swing, 1), Kind=kind)))
         X.close()
     X.close(), X.close()
     # light and air

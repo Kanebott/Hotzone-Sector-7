@@ -26,7 +26,7 @@ def norm(v):
 
 class Piece:
     def __init__(s, name):
-        s.name, s.faces, s.col, s.ramps, s.M = name, {}, [], [], np.eye(4)
+        s.name, s.faces, s.col, s.ramps, s.doors, s.M = name, {}, [], [], [], np.eye(4)
 
     # ---------- transform ----------
     @contextmanager

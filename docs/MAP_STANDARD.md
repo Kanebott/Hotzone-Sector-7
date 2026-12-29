@@ -38,8 +38,14 @@ The files are in `UPLOAD TO ROBLOX`, see `HOW TO.txt` there. When the ids are ba
 | HZ_23 to HZ_25 | Military Camp |
 | HZ_26 to HZ_27 | Sewers |
 | HZ_28 | Lobby (Depot 7), see LOBBY.md |
+| HZ_29 | Doors that open, and the pieces of houses they were cut out of (all blocks) |
 
 Blocks share pieces, so all files are needed for all blocks to look right.
+
+## Doors
+`facade.door(..., real=True)` keeps the frame in the house and makes the leaf a model of its own in `Markers/Doors`, closed, with `Swing` and `Kind`. Used for building entrances, flat doors, corridor rooms, sewer stairs and transformer houses. Inner doors of flats and roof doors stay part of the house, standing open.
+
+An uploaded mesh never changes. When a piece does, `export.live` gives its mesh a new name (`_v2`) and the old one stays unused. `models_all.py` writes the new meshes of all blocks into one new file; `models_all.py -- look` only lists them. Until that file is imported, the changed pieces show as plain shapes.
 
 ## Not tested yet
 Nothing has been opened in Roblox or on a phone. Draw calls and frame rate on an iPhone SE 2 or Galaxy A32 are unknown.

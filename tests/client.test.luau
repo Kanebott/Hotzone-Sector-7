@@ -21,7 +21,12 @@ MutantService.step = function() end
 World.advance(1)
 
 local player = World.join()
-World.startClient(player)
+World.localPlayer = player
+World.game:GetService("Players").LocalPlayer = player
+local client = World.side(false)
+local scripts = World.game:GetService("StarterPlayer").StarterPlayerScripts.Client
+client(scripts.Main)
+local clientState = client(scripts.Controllers.State)
 World.enter(player)
 World.advance(1)
 
@@ -155,46 +160,6 @@ Check.that(text("Drop"), "the bag opens")
 preview("7-bag")
 press("🎒\nBag")
 
--- Model sheet: every kind in a few poses, as plain numbers for tools/models.js
-if process.env.PREVIEW_DIR then
-	local poses = run(World.game:GetService("StarterPlayer").StarterPlayerScripts.Client.Models.MutantPoses)
-	local rigs = run(World.game:GetService("StarterPlayer").StarterPlayerScripts.Client.Models.MutantRigs)
-	local sheet = {}
-	local shots = {
-		{ "BlindOne", "Idle", 1, 0, 0 }, { "BlindOne", "Run", 1, 1, 1.2 }, { "BlindOne", "Attack", 0.38, 0, 0 },
-		{ "Burrower", "Emerge", 1.2, 0, 0 }, { "Burrower", "Attack", 0.17, 0, 0 }, { "Burrower", "Idle", 1, 0, 0 },
-		{ "PackHunter", "Howl", 1, 0, 0 }, { "PackHunter", "Run", 1, 1, 1 }, { "PackHunter", "Attack", 0.4, 0, 0 },
-	}
-	for index, shot in shots do
-		local rig = rigs[shot[1]]
-		local pose, body = poses[shot[1]]({ state = shot[2], time = shot[3], speed = shot[4], phase = shot[5], clock = 1 })
-		local bones = {}
-		local root = CF.new(0, body.Y, 0) * CF.Angles(math.rad(body.X), 0, math.rad(body.Z))
-		for _, entry in rig.bones do
-			local turn = pose[entry.name] or V3.zero
-			bones[entry.name] = (if entry.bone.parent then bones[entry.bone.parent] else root)
-				* CF.new(entry.bone.at)
-				* CF.Angles(math.rad(turn.X), math.rad(turn.Y), math.rad(turn.Z))
-		end
-		local pieces = {}
-		for _, piece in rig.pieces do
-			local turn = piece.turn or V3.zero
-			local frame = bones[piece.bone]
-				* CF.new(piece.at)
-				* CF.Angles(math.rad(turn.X), math.rad(turn.Y), math.rad(turn.Z))
-			local size = if piece.shape == "Spike" then piece.size * V3.new(0.8, 1.25, 0.8) else piece.size
-			table.insert(pieces, {
-				frame = { frame:GetComponents() },
-				size = { size.X, size.Y, size.Z },
-				color = { piece.color.R, piece.color.G, piece.color.B },
-				glow = piece.glow or false,
-			})
-		end
-		sheet[index] = { title = `{shot[1]}: {shot[2]}`, pieces = pieces }
-	end
-	fs.writeFile(`{process.env.PREVIEW_DIR}/models.json`, require("@lune/serde").encode("json", sheet))
-end
-
 -- A fight, with the real mutants
 MutantService.step = function(dt)
 	thinkForReal(dt, 0)
@@ -207,6 +172,53 @@ MutantService.spawn("PackHunter", here + V3.new(12, 0, -34), 3)
 wait(1)
 local drawn = World.workspace.Mutants:GetChildren()
 Check.that(#drawn >= 5, `5 mutants are drawn, got {#drawn}`)
+-- Every state of every kind can be drawn, with its effects.
+local kinds = run(World.game:GetService("ReplicatedStorage").Shared.Config.Mutants)
+local poses = run(World.game:GetService("StarterPlayer").StarterPlayerScripts.Client.Models.MutantPoses)
+local solve = run(World.game:GetService("StarterPlayer").StarterPlayerScripts.Client.Models.MutantBody).solve
+for _, kind in kinds.Order do
+	for _, state in kinds.States do
+		for step = 0, 20 do
+			local motion = { state = state, time = step * 0.15, speed = 1, phase = step * 0.6, clock = step }
+			local turns, body, grounded = poses[kind](motion)
+			for name, frame in solve(kind, turns, body, grounded, if state == "Dead" then 1 else 0, {}, {}) do
+				local at = frame.Position
+				Check.that(at.Magnitude < 14, `{kind} {state}: {name} is at {at}`)
+			end
+		end
+	end
+end
+-- Here they hold each state instead of thinking, so nobody gets hurt and nothing replaces the state.
+local think = MutantService.step
+MutantService.clear()
+for index, kind in kinds.Order do
+	MutantService.spawn(kind, here + V3.new(index * 12 - 30, 0, -30), 1)
+end
+local codec = run(World.game:GetService("ReplicatedStorage").Shared.Net.MutantCodec)
+local net = run(server.Services.NetService)
+local holding = ""
+MutantService.step = function()
+	local views = {}
+	for _, mutant in MutantService.all() do
+		table.insert(views, { id = mutant.id, type = mutant.type, state = holding, health = 1, position = mutant.position, yaw = 0 })
+	end
+	net.send(player, "MutantSync", codec.pack(views))
+end
+local entered = {}
+clientState.changed("mutantState", function(change)
+	entered[`{change.mutant.type} {change.mutant.state}`] = true
+end)
+for _, state in kinds.States do
+	holding = state
+	wait(1.5)
+	for _, kind in kinds.Order do
+		Check.that(entered[`{kind} {state}`] or false, `the client draws {kind} {state}`)
+	end
+end
+MutantService.clear()
+MutantService.step = think
+MutantService.spawn("PackHunter", here + V3.new(12, 0, -34), 3)
+wait(0.3)
 local rounds = player.received.RunSync.magazine
 find("Fire").InputBegan.fire({ UserInputType = roblox.Enum.UserInputType.Touch })
 wait(0.3)

@@ -675,7 +675,7 @@ def Substation(p, rng):
     p.box('Concrete', -11, -9.5, 13, 11, 9.5, 14, '', True)
     p.rect('Felt', -11, -9.5, 11, 9.5, 14.03), p.rect('Concrete', -9.5, -7.5, 9.5, 7.5, .05)
     with p.at(-8, -8, 0):
-        door(p, 6, 7.8, 'Rust:teal', 100, 'Rust:steel')
+        door(p, 6, 7.8, 'Rust:teal', 100, 'Rust:steel', real=True)
     p.card('Decal', (5, -8.53, 5), (1.6, 0, 0), (0, 0, 1.6), 7, 4, both=False)
     for x in (2, 6):
         p.box('Rust:steel', x - 1.6, 1, .6, x + 1.6, 6, 6), p.box('Rust:dark', x - 2, 1.5, 1.2, x + 2, 5.5, 4.6)
@@ -1110,7 +1110,7 @@ def SewerStairs(p, rng):
     p.rect('Concrete', -5, 0, 5, 9, -4.6, -1)
     p.box('Concrete', -6.8, 7, 10, 6.8, 37.6, 10.8, '', True), p.rect('Felt', -6.8, 7, 6.8, 37.6, 10.83)
     with p.at(-3, 35.5, 0):
-        door(p, 6, 7.9, 'Rust:teal', 110, 'Rust:steel')
+        door(p, 6, 7.9, 'Rust:teal', 110, 'Rust:steel', real=True)
 
 
 @prop

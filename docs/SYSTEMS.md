@@ -21,7 +21,12 @@ The server decides everything. The client shows state and sends requests.
 - The client sends only the point it aims at (`Attack`). `CombatService` checks the weapon, timing, ammo, walls and PvP rules,
   then rolls spread and damage. `Hit` does the geometry on plain positions.
 - Mutants are data on the server, not models. `MutantCodec` sends them to nearby players; the client draws pooled
-  models from `Models/MutantRigs` and animates them in `Models/MutantPoses`.
+  models and animates them. `Models/MutantModels` takes the skinned model from `ReplicatedStorage.Mutants`, or rough
+  pieces from `Models/MutantRigs` while it is missing. `Models/MutantPoses` says how the joints turn,
+  `Models/MutantBody` turns that into places. The models are made in `assets/source/mutants` (`build.sh`, `rigs.py`).
+- Abilities: Blind One screams and hears whoever moves (state Shriek), Pack Hunter leaps (Pounce), Burrower rears up
+  (Shriek) and sends a wave through the ground (Pounce), Ripper warns (Shriek), sprints (Sprint) and is out of breath
+  (Tired). Times, ranges and damage: `Abilities` in `Config/Mutants`. Effects: `BEATS` in `Controllers/Mutants`.
 - Everything audible goes through `NoiseService.emit(position, metres)`. Blind Ones follow only that; packs react to it too.
 - `StealthService` gives every noise to the player next to it. It fills that player's alert meter (`Config/Noise`), and a
   full meter calls a rush: mutants nearby know where the player is for some seconds and a new group joins in.
