@@ -38,29 +38,53 @@ function HideoutService.start(isInRun: (Player) -> boolean)
 		end)
 	end
 
-	on("SellItem", function(player, data, uid: number, n: number)
-		local stash = DataService.stash(data)
-		local sold = Inventory.take(stash, uid, n)
-		if not sold then
-			return false, "NotOwned"
-		end
-		DataService.setStash(data, stash)
-		EconomyService.change(player, Inventory.worth(sold) * n, "Shop", sold.id)
-		return true
-	end)
-
-	on("BuyItem", function(player, data, id: string, n: number)
-		local price = Items[id].price
-		if not price or n < 1 or n > MAX_BUY then
+	-- Magpie buys only what the player carries. Either everything on the tray is sold or nothing.
+	on("SellItems", function(player, data, tray: { { uid: number, n: number } })
+		if #tray == 0 then
 			return false, "NotAllowed"
 		end
 		local stash = Inventory.copy(DataService.stash(data))
-		Inventory.add(stash, DataService.uids(data), id, n)
-		if #stash > DataService.stashSlots(data) then
+		local sold: { Types.Stack } = {}
+		for _, entry in tray do
+			if not table.find(data.loadout, entry.uid) then
+				return false, "NotPacked"
+			end
+			local stack = Inventory.take(stash, entry.uid, entry.n)
+			if not stack then
+				return false, "NotOwned"
+			end
+			table.insert(sold, stack)
+		end
+		DataService.setStash(data, stash)
+		for _, stack in sold do
+			EconomyService.change(player, Inventory.worth(stack) * stack.n, "Shop", stack.id)
+		end
+		return true
+	end)
+
+	-- Anvil sells equipment, the workbench sells weapon parts. Everything goes into the stash.
+	on("BuyItems", function(player, data, order: { { id: string, n: number } })
+		if #order == 0 then
+			return false, "NotAllowed"
+		end
+		local stash = Inventory.copy(DataService.stash(data))
+		local nextUid = DataService.uids(data)
+		local total = 0
+		for _, entry in order do
+			local price = Items[entry.id].price
+			if not price or entry.n > MAX_BUY then
+				return false, "NotAllowed"
+			end
+			total += price * entry.n
+			Inventory.add(stash, nextUid, entry.id, entry.n)
+		end
+		if data.currencies.rubles < total then
+			return false, "NoMoney"
+		elseif #stash > DataService.stashSlots(data) then
 			return false, "StashFull"
 		end
-		if not EconomyService.change(player, -price * n, "Shop", id) then
-			return false, "NoMoney"
+		for _, entry in order do
+			EconomyService.change(player, -(Items[entry.id].price :: number) * entry.n, "Shop", entry.id)
 		end
 		DataService.setStash(data, stash)
 		return true

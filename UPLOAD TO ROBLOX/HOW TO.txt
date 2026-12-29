@@ -12,18 +12,20 @@ THE LIST
 [ ] G  2 arsenal files Models\HZ_31.glb  (arsenal room), Models\HZ_Arsenal.glb  (weapon parts, workbench, tools)
 [ ] H  15 pictures     folder "Arsenal pictures"
 [ ] I  3 pictures      folder "Menu pictures"
+[ ] J  2 trader files  Models\HZ_32.glb  (trading post), Models\HZ_TradingPost.glb  (the two traders and their goods)
+[ ] K  16 pictures     folder "Trading post pictures"
 The list is complete, so you can do everything in one go.
 
-A, B, E and G) MODELS
+A, B, E, G and J) MODELS
 1. Open any place in Roblox Studio, signed in to the account (or group) that will own the game.
 2. Click Import 3D and choose the file.
 3. Leave the settings as they are. Only check: "Merge Meshes" is OFF, and if there is an "Upload to Roblox" box, it is ON.
    For the four monsters also check: "Rig Type" is Custom (not R15 and not No Rig) and "Scale Unit" is Stud.
-4. Press Import and wait. HZ_28, HZ_29, HZ_31 and HZ_Arsenal appear as many grey pieces in a grid. That is right, they are put together later.
+4. Press Import and wait. HZ_28, HZ_29, HZ_31, HZ_32, HZ_Arsenal and HZ_TradingPost appear as many grey pieces in a grid. That is right, they are put together later.
    HZ_Weapons appears as 29 grey pieces. A monster appears as one model. Its colours are inside the file, there are no extra pictures.
    If a monster appears grey, say so in the chat instead of saving it.
 5. In the Explorer, right-click the new model, choose Save to File, and save it in the folder "Saved back" under the same name
-   (HZ_28.rbxm, HZ_29.rbxm, HZ_31.rbxm, HZ_Arsenal.rbxm, HZ_Weapons.rbxm, HZM_BlindOne.rbxm and so on).
+   (HZ_28.rbxm, HZ_29.rbxm, HZ_31.rbxm, HZ_32.rbxm, HZ_Arsenal.rbxm, HZ_TradingPost.rbxm, HZ_Weapons.rbxm, HZM_BlindOne.rbxm and so on).
 6. Do the same with the other files, then delete the models from your place again.
 
 C) SOUNDS
@@ -44,5 +46,9 @@ H) ARSENAL PICTURES
 
 I) MENU PICTURES
 14. Upload the 3 pictures in "Menu pictures" the same way and send their 3 ids in the chat, or save the table as menu.csv.
+
+K) TRADING POST PICTURES
+15. Upload the 16 pictures in "Trading post pictures" the same way. Do not rename them.
+16. Put their table with the names and ids (CSV) into "Saved back" as post.csv.
 
 THEN write "done" in the chat, and which parts you did. Claude does the rest and gives you the new build.

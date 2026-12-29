@@ -67,9 +67,9 @@ Check.equal(a.received.MatchSync.status, "Ready", "block is ready")
 Check.equal(a.received.MatchSync.block, "Placeholder", "placeholder is used while there is no real block")
 
 -- Hideout ------------------------------------------------------------------------------------------------
-Check.that(request(a, "BuyItem", "MaskT1", 1), "buy a mask")
-Check.equal(select(2, request(a, "BuyItem", "MaskT1", 1)), "NoMoney", "cannot overspend")
-Check.equal(select(2, request(a, "BuyItem", "MaskT3", 1)), "NotAllowed", "rare gear is not for sale")
+Check.that(request(a, "BuyItems", { { id = "MaskT1", n = 1 } }), "buy a mask")
+Check.equal(select(2, request(a, "BuyItems", { { id = "MaskT1", n = 1 } })), "NoMoney", "cannot overspend")
+Check.equal(select(2, request(a, "BuyItems", { { id = "MaskT3", n = 1 } })), "NotAllowed", "rare gear is not for sale")
 local mask = a.received.ProfileSync.stash[1]
 
 -- Deploy -------------------------------------------------------------------------------------------------
@@ -79,7 +79,7 @@ Check.equal(a.received.RunSync.bolts, 5, "five bolts")
 Check.equal(a.received.MatchSync.status, "Active", "the clock runs")
 World.advance(2.5)
 Check.equal(select(2, request(a, "RequestDeploy", ROOKIE)), "InRun", "cannot deploy twice")
-Check.equal(select(2, request(a, "SellItem", mask.uid, 1)), "InRun", "cannot trade during a run")
+Check.equal(select(2, request(a, "SellItems", { { uid = mask.uid, n = 1 } })), "InRun", "cannot trade during a run")
 
 -- Loot ---------------------------------------------------------------------------------------------------
 local crate = markers("Containers")[1]
@@ -272,7 +272,7 @@ Check.that(hurt, "anomalies hurt")
 -- Bad input ----------------------------------------------------------------------------------------------
 World.advance(2)
 for _, bad in { 0 / 0, -1, "x", {}, true } do
-	for _, name in { "SellItem", "BuyItem", "TakeLoot", "DropItem", "UseConsumable", "SetPouch", "ThrowBolt", "RequestDeploy" } do
+	for _, name in { "SellItems", "BuyItems", "TakeLoot", "DropItem", "UseConsumable", "SetPouch", "ThrowBolt", "RequestDeploy" } do
 		Check.that(not request(a, name, bad, bad), `{name} rejects {bad}`)
 	end
 end
@@ -285,7 +285,7 @@ World.advance(1)
 if not c.received.MatchSync.canDeploy then
 	World.advance(20)
 end
-Check.that(request(c, "BuyItem", "MaskT1", 1), "c buys a mask")
+Check.that(request(c, "BuyItems", { { id = "MaskT1", n = 1 } }), "c buys a mask")
 local own = c.received.ProfileSync.stash[1]
 Check.that(request(c, "RequestDeploy", { rookie = true, items = { { uid = own.uid, n = 1 } } }), "c deploys")
 Check.that(DataService.get(c).run ~= nil, "the gear is noted in the save")

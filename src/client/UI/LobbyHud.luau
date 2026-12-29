@@ -19,7 +19,6 @@ local FADE = TweenInfo.new(FADE_SECONDS)
 
 local TAB_KEYS: { [Enum.KeyCode]: string } = {
 	[Enum.KeyCode.K] = "Stash",
-	[Enum.KeyCode.T] = "Trader",
 	[Enum.KeyCode.P] = "Squad",
 }
 
@@ -131,10 +130,10 @@ function LobbyHud.start(
 	crate = Components.label(root, "", UDim2.fromOffset(240, 20), UDim2.fromOffset(12, 32), 14)
 	crate.TextXAlignment = Enum.TextXAlignment.Left
 
-	local bar = Components.frame(root, UDim2.fromOffset(548, 52), UDim2.new(0.5, 0, 1, -8))
+	local bar = Components.frame(root, UDim2.fromOffset(448, 52), UDim2.new(0.5, 0, 1, -8))
 	bar.AnchorPoint = Vector2.new(0.5, 1)
 	local x = 0
-	local tabs: { { any } } = { { "Deploy", "DEPLOY", 136, "green", "M" }, { "Backpack", "Backpack", 108, "olive", "I" }, { "Stash", "Stash", 96, "olive", "K" }, { "Trader", "Trader", 96, "olive", "T" }, { "Squad", "Squad", 96, "olive", "P" } }
+	local tabs: { { any } } = { { "Deploy", "DEPLOY", 136, "green", "M" }, { "Backpack", "Backpack", 108, "olive", "I" }, { "Stash", "Stash", 96, "olive", "K" }, { "Squad", "Squad", 96, "olive", "P" } }
 	for _, entry in tabs do
 		local tab, label, width, color = entry[1] :: string, entry[2] :: string, entry[3] :: number, entry[4] :: string
 		Components.button(bar, {

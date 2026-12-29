@@ -59,9 +59,9 @@ refused("TooMany", "but no third weapon", "SetLoadout", stack("Knife").uid, true
 Check.equal(#player.received.ProfileSync.loadout, 2, "the client hears about it")
 
 -- Buying and fitting
-Check.that(ask("BuyItem", "Suppressor", 1), "a suppressor is bought")
+Check.that(ask("BuyItems", { { id = "Suppressor", n = 1 } }), "a suppressor is bought")
 Check.equal(data.currencies.rubles, 620, "for 380 rubles")
-Check.that(ask("BuyItem", "OilCan", 1), "and an oil can")
+Check.that(ask("BuyItems", { { id = "OilCan", n = 1 } }), "and an oil can")
 Check.that(ask("SetLoadout", rifle, false), "back into the stash")
 refused("NotPacked", "the bench only takes packed guns", "FitPart", rifle, stack("OilCan").uid)
 ask("SetLoadout", rifle, true)
@@ -71,6 +71,28 @@ Check.that(ask("FitPart", rifle, stack("Suppressor").uid), "the suppressor takes
 Check.that(stack("OilCan") and not stack("Suppressor"), "nothing is lost or doubled")
 refused("DoesNotFit", "scrap is no part", "FitPart", rifle, stack("ScrapMetal").uid)
 refused("NotNeeded", "nothing to remove from the stock", "RemovePart", rifle, "Stock")
+
+-- Anvil's list: all or nothing
+local rubles = data.currencies.rubles
+refused("NoMoney", "an order nobody can pay", "BuyItems", { { id = "Bandage", n = 1 }, { id = "DoctorsKit", n = 1 } })
+refused("NotAllowed", "nor one with something that is not for sale", "BuyItems", { { id = "Bandage", n = 1 }, { id = "MaskT3", n = 1 } })
+Check.that(not stack("Bandage") and data.currencies.rubles == rubles, "leaves everything as it was")
+Check.that(ask("BuyItems", { { id = "Bandage", n = 2 }, { id = "Filter", n = 1 } }), "a list is bought at once")
+Check.equal(data.currencies.rubles, rubles - 135, "for the whole price")
+
+-- Magpie's tray: only what is carried, all or nothing
+local bandage, scrap = stack("Bandage").uid, stack("ScrapMetal").uid
+rubles = data.currencies.rubles
+refused("NotPacked", "nothing is sold out of the stash", "SellItems", { { uid = bandage, n = 1 } })
+ask("SetLoadout", bandage, true)
+refused("NotPacked", "not even next to something that is carried", "SellItems", { { uid = bandage, n = 1 }, { uid = scrap, n = 1 } })
+refused("NotOwned", "the same thing is not sold twice", "SellItems", { { uid = bandage, n = 2 }, { uid = bandage, n = 1 } })
+refused("NotAllowed", "an empty tray is no deal", "SellItems", {})
+Check.that(stack("Bandage").n == 2 and data.currencies.rubles == rubles, "a refused tray changes nothing")
+Check.that(ask("SellItems", { { uid = bandage, n = 1 } }) and table.find(data.loadout, bandage), "one of two is sold, the other stays packed")
+Check.that(ask("SellItems", { { uid = bandage, n = 1 } }), "and then the last one")
+Check.equal(data.currencies.rubles, rubles + 24, "for what they are worth")
+Check.that(not stack("Bandage") and not table.find(data.loadout, bandage), "and the backpack is lighter")
 
 -- A full stash never swallows a part
 local tabs = data.progression.stashTabs

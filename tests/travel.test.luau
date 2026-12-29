@@ -54,7 +54,7 @@ if part == "lobby" then
 	end
 	World.request(a, "InviteSquad", 2)
 	World.request(b, "AnswerSquad", true)
-	World.request(a, "BuyItem", "MaskT1", 1)
+	World.request(a, "BuyItems", { { id = "MaskT1", n = 1 } })
 	local mask = a.received.ProfileSync.stash[1]
 	Check.that(World.request(a, "JoinGate", 3, { rookie = true, items = { { uid = mask.uid, n = 1 } } }), "a at gate 3")
 	Check.that(World.request(b, "JoinGate", 3, ROOKIE), "b at gate 3")
@@ -69,7 +69,7 @@ if part == "lobby" then
 	Check.equal(#trip.players, 2, "a and b together")
 	Check.equal(trip.options.TeleportData, nil, "nothing about the gear is visible to clients")
 	Check.equal(#DataService.stash(DataService.get(a)), 1, "the mask is still in the stash")
-	Check.equal(select(2, World.request(a, "SellItem", mask.uid, 1)), "Busy", "but cannot be sold any more")
+	Check.equal(select(2, World.request(a, "SellItems", { { uid = mask.uid, n = 1 } })), "Busy", "but cannot be sold any more")
 	Check.equal(a.received.Travel, "Sewer Hatch", "the client shows the journey")
 
 	-- A journey that fails
@@ -79,7 +79,7 @@ if part == "lobby" then
 	World.advance(25)
 	Check.equal(d.received.Notice, "DepartureFailed", "a failed journey is reported")
 	Check.that(not DataService.isTravelling(d), "and the player can go on")
-	Check.that(World.request(d, "BuyItem", "Bandage", 1), "for example buy something")
+	Check.that(World.request(d, "BuyItems", { { id = "Bandage", n = 1 } }), "for example buy something")
 	World.teleportError = nil
 	local expected = 0
 	for _, err in table.clone(World.errors) do

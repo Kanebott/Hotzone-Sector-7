@@ -149,24 +149,97 @@ press("CloseMenu")
 Check.that(not find("TabSETTINGS"), "the menu closes")
 press("OpenDeploy")
 preview("1-deploy-packed")
-press("Trader")
-preview("3-trader")
-press("Buy1")
-Check.that(data.currencies.rubles < 1840, "the Buy button buys")
-Check.that(not find("ItemSuppressor") and not text("Suppressor"), "weapon parts are not sold at the trader")
+Check.that(not find("Trader") and not find("OpenTrader"), "there is no trader in the menu, only in the depot")
 press("Squad")
 preview("3-squad")
+-- The trading post: Magpie buys only what is carried, Anvil sells equipment
+local prompts = World.game:GetService("ProximityPromptService")
+local function useMarker(kind)
+	local marker = World.workspace.Lobby.Markers[kind]:GetChildren()[1]
+	prompts.PromptTriggered.fire(marker:FindFirstChildOfClass("ProximityPrompt"), player)
+	wait(0.3)
+end
+local function holdToSell(seconds)
+	find("HoldToSell").MouseButton1Down.fire()
+	for _ = 1, seconds * 60 do
+		World.frame()
+	end
+	local button = find("HoldToSell")
+	if button then
+		button.MouseButton1Up.fire()
+	end
+	wait(0.3)
+end
+local function owned(id)
+	for _, stack in DataService.stash(data) do
+		if stack.id == id then
+			return stack
+		end
+	end
+	return nil
+end
+press("CloseMenu")
+local packedForRun = data.loadout
+data.loadout = {}
+DataService.sync(player)
+useMarker("Sell")
+Check.that(text("YOUR BACKPACK IS EMPTY"), "with an empty backpack Magpie sends the player to the lockers")
+Check.that(not find("HoldToSell") and not find(`Tile{owned("SilverWatch").uid}`), "and nothing from the stash can be sold")
+preview("post-0-empty")
+press("ClosePost")
+data.loadout = { owned("SilverWatch").uid, owned("RadAway").uid, owned("ShadowStone").uid }
+DataService.sync(player)
+local before, watch, radaway = data.currencies.rubles, owned("SilverWatch").uid, owned("RadAway").uid
+useMarker("Sell")
+Check.that(not find(`Tile{owned("Medkit").uid}`), "only the backpack shows")
+press(`Tile{watch}`)
+press(`Tile{radaway}`)
+press(`Tile{owned("ShadowStone").uid}`)
+press(`Less{radaway}`)
+Check.that(text("1 rare item is on the tray"), "rare things get a warning")
+Check.equal(text("^%+ "), "+ 1,635 ₽", "the tray adds up")
+Check.that(client(scripts.UI.Post.Post).camera(), "the camera looks over the counter")
+preview("post-1-sell")
+press(`Remove{owned("ShadowStone").uid}`)
+holdToSell(0.4)
+Check.equal(data.currencies.rubles, before, "a short press sells nothing")
+holdToSell(1.2)
+Check.equal(data.currencies.rubles, before + 335, "holding the button sells the tray")
+Check.that(not owned("SilverWatch") and owned("ShadowStone"), "and only the tray")
+Check.equal(owned("RadAway").n, 1, "what was taken back stays")
+press("ClosePost")
+useMarker("Buy")
+Check.that(find("TileBoltRifle") and not find("TileSuppressor"), "Anvil sells equipment, but no weapon parts")
+press("TabMEDS")
+Check.that(not find("TileBoltRifle") and find("TileMedkit"), "the tabs sort the goods")
+press("TabALL")
+press("TileAmmo")
+press("TileAmmo")
+press("TileBandage")
+Check.equal(text("^%- "), "- 210 ₽", "the order adds up")
+preview("post-2-buy")
+before = data.currencies.rubles
+press("BuyOrder")
+Check.equal(data.currencies.rubles, before - 210, "the order is paid at once")
+Check.that(owned("Bandage"), "and lies in the stash")
+press("TileDoctorsKit")
+press("TileDoctorsKit")
+press("TileDoctorsKit")
+Check.that(text("NOT ENOUGH MONEY"), "too much is refused before it is sent")
+press("Clear")
+press("ClosePost")
+Check.that(find("OpenDeploy") and not find("OpenTrader"), "back in the hub, where no other trader button exists")
+data.loadout = packedForRun
+DataService.sync(player)
+press("OpenDeploy")
 -- The weapon workbench: pack a gun, walk up, buy a part, fit it, craft another
 DataService.store(data, { { uid = 0, id = "AssaultRifle", n = 1, dur = 90 }, { uid = 0, id = "ScrapMetal", n = 6 }, { uid = 0, id = "Toolset", n = 1 } })
 data.currencies.rubles = 2000
 local packedBefore = data.loadout
 data.loadout = {}
 DataService.sync(player)
-local prompts = World.game:GetService("ProximityPromptService")
 local function useBench()
-	local marker = World.workspace.Lobby.Markers.Arsenal:GetChildren()[1]
-	prompts.PromptTriggered.fire(marker:FindFirstChildOfClass("ProximityPrompt"), player)
-	wait(0.3)
+	useMarker("Arsenal")
 end
 press("CloseMenu")
 useBench()

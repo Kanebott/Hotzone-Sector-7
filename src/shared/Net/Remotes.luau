@@ -15,8 +15,8 @@ local Remotes: { [string]: Remote } = {
 	InviteSquad = { class = "RemoteFunction", args = { "int" }, limit = { calls = 3, per = 5 } }, -- UserId
 	AnswerSquad = { class = "RemoteFunction", args = { "boolean" }, limit = { calls = 2, per = 1 } },
 	LeaveSquad = { class = "RemoteFunction", args = {}, limit = { calls = 2, per = 1 } },
-	SellItem = { class = "RemoteFunction", args = { "int", "int" }, limit = { calls = 8, per = 1 } }, -- uid, count
-	BuyItem = { class = "RemoteFunction", args = { "id", "int" }, limit = { calls = 8, per = 1 } }, -- item id, count
+	SellItems = { class = "RemoteFunction", args = { "tray" }, limit = { calls = 4, per = 1 } }, -- what lies on the tray, all or nothing
+	BuyItems = { class = "RemoteFunction", args = { "order" }, limit = { calls = 8, per = 1 } }, -- everything on the list, all or nothing
 	SetLoadout = { class = "RemoteFunction", args = { "int", "boolean" }, limit = { calls = 8, per = 1 } }, -- stash uid, packed or not
 	FitPart = { class = "RemoteFunction", args = { "int", "int" }, limit = { calls = 5, per = 1 } }, -- gun uid, attachment uid
 	RemovePart = { class = "RemoteFunction", args = { "int", "slot" }, limit = { calls = 5, per = 1 } }, -- gun uid, slot or "All"

@@ -248,7 +248,7 @@ def block(B, bid, ids=None, folder='blocks'):
         for c in p.col:
             by.setdefault('' if done else c[6], []).append(c[:6])
         box = [(k, b) for k, g in by.items() for b in merge(g)]
-        M[n] = dict(V=V, done=done, box=box, ramps=p.ramps, lights=lights(p))
+        M[n] = dict(V=V, done=done, box=box, ramps=p.ramps, lights=[] if n in B.get('dark', ()) else lights(p))
         return M[n]
 
     def body(n, x, y, z, rot, whole=False):

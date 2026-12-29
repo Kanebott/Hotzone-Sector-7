@@ -717,7 +717,7 @@ local function pageSlot(profile: Types.ProfileView, stack: Types.Stack)
 	else
 		main, usable = `BUY {money(price)} ₽`, profile.rubles >= price
 		act = function()
-			if send("BuyItem", id, 1) then
+			if send("BuyItems", { { id = id, n = 1 } }) then
 				Components.toast(`{Items[id].name} is in your stash`, Look.Green)
 			end
 		end

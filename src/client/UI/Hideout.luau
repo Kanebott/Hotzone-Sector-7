@@ -1,11 +1,10 @@
 --!strict
--- The menu of the depot: deploy, trader and squad. Opened by the buttons on screen, a gate or a counter.
+-- The menu of the depot: deploy and squad. Opened by the buttons on screen or a gate.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Danger = require(ReplicatedStorage.Shared.Config.Danger)
 local Gates = require(ReplicatedStorage.Shared.Config.Gates)
-local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Squads = require(ReplicatedStorage.Shared.Config.Squads)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Inventory = require(ReplicatedStorage.Shared.Logic.Inventory)
@@ -16,7 +15,7 @@ local State = require("../Controllers/State")
 local Components = require("./Components")
 local Theme = require("./Theme")
 
-local TABS = { "Deploy", "Trader", "Squad" }
+local TABS = { "Deploy", "Squad" }
 
 local Hideout = {}
 
@@ -41,8 +40,6 @@ local closedLabel: TextLabel
 local rookieButton: Components.Button
 local weightBar: Components.Bar
 local deploy: Components.Button
-
-local traderGrid: ScrollingFrame
 
 local squadTitle: TextLabel
 local squadGrid: ScrollingFrame
@@ -149,44 +146,6 @@ local function fillGear(profile: Types.ProfileView)
 	gearEmpty.Visible = count == 0
 end
 
-local function fillTrader(profile: Types.ProfileView)
-	local ids = {}
-	for id, item in Items do
-		if item.price and item.category ~= "attachment" then -- those are sold at the workbench
-			table.insert(ids, id)
-		end
-	end
-	table.sort(ids, function(a, b)
-		local left, right = Items[a], Items[b]
-		return if left.category == right.category then a < b else left.category < right.category
-	end)
-
-	Components.rebuild(traderGrid, function()
-		for index, id in ids do
-			local item = Items[id]
-			local price = item.price :: number
-			local card = Components.card(traderGrid, { uid = index, id = id, n = 1 }, `{price} ₽`)
-			card.LayoutOrder = index
-			local amounts: { number } = if item.stack > 1 then { 1, math.min(item.stack, 10) } else { 1 }
-			for column, amount in amounts do
-				local single = #amounts == 1
-				local button = Components.button(card, {
-					name = `Buy{amount}`,
-					text = if single then "Buy" else `Buy {amount}`,
-					color = "green",
-					size = if single then UDim2.new(1, -8, 0, 48) else UDim2.fromOffset(54, 48),
-					position = UDim2.new(0, 4 + (column - 1) * 58, 1, -50),
-					textSize = 13,
-					onClick = function()
-						Components.request("BuyItem", id, amount)
-					end,
-				})
-				button.setEnabled(profile.rubles >= price * amount)
-			end
-		end
-	end)
-end
-
 local function showProfile()
 	local profile = State.profile
 	loading.Visible = profile == nil
@@ -199,7 +158,6 @@ local function showProfile()
 	xpBar.set(profile.xp / math.max(profile.xpNeeded, 1), `{profile.xp}/{profile.xpNeeded} XP`)
 	sickness.Visible = profile.radSickness
 	fillGear(profile)
-	fillTrader(profile)
 	showDeploy()
 end
 
@@ -450,7 +408,6 @@ function Hideout.start(onChange: () -> (), page: (page: string) -> ())
 	buildHeader()
 	buildDeploy(tabs.Deploy.page)
 	buildSquad(tabs.Squad.page)
-	traderGrid = Components.grid(tabs.Trader.page, UDim2.fromScale(1, 1), nil, Vector2.new(120, 140))
 	showTab(tab)
 	showProfile()
 

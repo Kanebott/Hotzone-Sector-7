@@ -29,6 +29,7 @@ local Settings = require("./Controllers/Settings")
 local LobbyHud = require("./UI/LobbyHud")
 local Loot = require("./UI/Loot")
 local Workbench = require("./UI/Workbench")
+local Post = require("./UI/Post/Post")
 local Sights = require("./UI/Sights")
 local NoiseMeter = require("./UI/NoiseMeter")
 
@@ -66,25 +67,33 @@ Look.start()
 -- One window at a time.
 local function openMenu(tab: string, gate: number?)
 	Workbench.close()
+	Post.close()
 	Hideout.open(tab, gate)
 end
 local function openPage(page: string)
 	Workbench.close()
+	Post.close()
 	Menu.open(page)
 end
 Depot.start(openMenu, function()
 	Hideout.close()
 	Menu.close()
 	Workbench.open()
+end, function(counter)
+	Hideout.close()
+	Menu.close()
+	Post.open(counter)
 end)
 Hideout.start(LobbyHud.refresh, openPage)
 Workbench.start(LobbyHud.refresh, function()
 	openPage("stash")
 end)
+Post.start(LobbyHud.refresh)
 LobbyHud.start(openMenu, function()
-	return Hideout.isOpen() or Workbench.isOpen()
+	return Hideout.isOpen() or Workbench.isOpen() or Post.isOpen()
 end, function()
 	Workbench.close()
+	Post.close()
 	Hideout.close()
 end, openPage, Menu.isOpen, Menu.close)
 Debrief.start(function()
@@ -93,7 +102,7 @@ Debrief.start(function()
 		Net.event("ReturnToLobby"):FireServer()
 	end
 end)
-for _, isOpen in { Hideout.isOpen, Workbench.isOpen, Menu.isOpen, Loot.isOpen, Debrief.isOpen } do
+for _, isOpen in { Hideout.isOpen, Workbench.isOpen, Post.isOpen, Menu.isOpen, Loot.isOpen, Debrief.isOpen } do
 	Components.menu(isOpen)
 end
 Net.event("Notice").OnClientEvent:Connect(Components.refuse)
@@ -110,12 +119,13 @@ Input.start({
 })
 State.start()
 
--- The bench has a camera of its own, set after the camera script of the engine.
+-- The bench and the traders have a camera of their own, set after the camera script of the engine.
 RunService:BindToRenderStep("HotzoneBench", Enum.RenderPriority.Camera.Value + 3, function()
-	local at = Workbench.camera()
+	local bench, trader = Workbench.camera(), Post.camera()
+	local at = bench or trader
 	if at then
 		local camera = workspace.CurrentCamera
-		camera.CFrame, camera.FieldOfView = at, Workbench.FieldOfView
+		camera.CFrame, camera.FieldOfView = at, if bench then Workbench.FieldOfView else Post.FieldOfView
 	end
 end)
 
@@ -134,6 +144,7 @@ RunService.RenderStepped:Connect(function(dt)
 	Loot.update()
 	Hideout.update(dt)
 	Workbench.update(dt)
+	Post.update(dt)
 	Menu.update(dt)
 	Depot.update(dt)
 	LobbyHud.update(dt)
