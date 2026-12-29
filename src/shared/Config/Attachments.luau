@@ -154,6 +154,7 @@ return table.freeze({
 	Slots = { "Optic", "Muzzle", "Foregrip", "Tactical", "Magazine", "Stock" } :: { Slot },
 	-- In the order of the crafting list: the easy ones first.
 	Order = { "OilCan", "StockPad", "Wrap", "Flashlight", "Brake", "VerticalGrip", "AngledGrip", "Laser", "LongMagazine", "RedDot", "Suppressor", "Scope" },
+	LookThrough = 0.75, -- how far the gun is up when the view through an optic replaces its model, 0..1
 	QueueSize = 6, -- places that are shown
 	-- Places that can be used at each level of the hideout; the last one counts for every level above.
 	QueueOpen = { 4, 5, 6 },

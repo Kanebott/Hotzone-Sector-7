@@ -28,7 +28,7 @@ function WeaponModels.hold(character: Instance, id: string?, mods: { [string]: s
 		grip *= CFrame.Angles(LEAN, 0, 0)
 	end
 	local first: BasePart?
-	for _, placed in WeaponParts.build(id) do
+	for _, placed in WeaponParts.build(id, mods) do
 		local offset = grip * placed.at
 		placed.part.Anchored = false
 		placed.part.CFrame = hand.CFrame * offset
@@ -44,7 +44,11 @@ function WeaponModels.hold(character: Instance, id: string?, mods: { [string]: s
 		local attachment = Instance.new("Attachment")
 		attachment.Name = "Muzzle"
 		attachment.Parent = first
-		attachment.WorldCFrame = hand.CFrame * grip * CFrame.new(rig.muzzle)
+		attachment.WorldCFrame = hand.CFrame * grip * CFrame.new(WeaponParts.muzzle(id, mods))
+	end
+	local beam = WeaponParts.point(id, mods, "beam")
+	if beam and first and mods and mods.Tactical == "Flashlight" then
+		WeaponParts.light(first, hand.CFrame * grip * CFrame.new(beam))
 	end
 	model.Parent = character
 end

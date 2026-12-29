@@ -5,7 +5,8 @@
     "ReplicatedStorage": {
       "Shared": { "$path": "src/shared" },
       "Mutants": { "$path": { "optional": "assets/mutants" } },
-      "Weapons": { "$path": "assets/weapons/Weapons.rbxm" }
+      "Weapons": { "$path": "assets/weapons/Weapons.rbxm" },
+      "Attachments": { "$path": { "optional": "assets/weapons/Attachments.rbxm" } }
     },
     "ServerScriptService": { "Server": { "$path": "src/server" } },
     "ServerStorage": { "Blocks": { "$path": "assets/blocks" }, "Lobby": { "$path": "assets/lobby" } },
