@@ -70,6 +70,8 @@ export type RunView = {
 	ammo: number, -- rounds in the bag
 }
 export type ExtractionView = { id: number, kind: string, position: Vector3, size: Vector3 }
+-- The same exit as signs show it: position is the door to it while the player is on another level, rise the height to the exit itself.
+export type ExitSign = { id: number, kind: string, position: Vector3, rise: number }
 -- A named place of the block and its radiation in this run.
 export type MapArea = { name: string, cframe: CFrame, size: Vector3, level: "Green" | "Yellow" | "Red" }
 export type MapLoot = { name: string, position: Vector3, count: number, area: number? } -- area: index into areas
@@ -82,6 +84,7 @@ export type MatchView = {
 	canDeploy: boolean,
 	alive: number,
 	extractions: { ExtractionView },
+	entrances: { Vector3 }?, -- doors between the street and what lies under it
 	intel: MapIntel?,
 }
 export type Vitals = {

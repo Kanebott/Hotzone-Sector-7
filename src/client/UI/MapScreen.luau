@@ -333,7 +333,10 @@ local function draw()
 			)
 		end
 	end
-	local exits: { Types.ExtractionView } = if match then match.extractions else {}
+	-- The picture shows the street, so an exit under it is marked at the door that leads down.
+	local root = State.root()
+	local street = if root then Vector3.new(root.Position.X, 0, root.Position.Z) else Vector3.zero
+	local exits: { Types.ExitSign } = if match then MapIntel.guide(match.extractions, match.entrances, street) else {}
 	for _, exit in exits do
 		local kind: string = (Extraction.Kinds :: any)[exit.kind] or exit.kind
 		addZone("exit", exit.position, 50, 50, Tactical.Green)
@@ -592,7 +595,7 @@ function MapScreen.update()
 		youIcon.Rotation = math.deg(math.atan2(ax - x, y - ay))
 		if not target and match then
 			local best = math.huge
-			for _, exit in match.extractions do
+			for _, exit in MapIntel.guide(match.extractions, match.entrances, body.Position) do
 				local distance = (exit.position - body.Position).Magnitude
 				if distance < best then
 					target, best = exit.position, distance

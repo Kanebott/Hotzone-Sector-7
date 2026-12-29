@@ -1,5 +1,6 @@
 """Sewers: a sewage works on the surface, below it the real map: tunnels on a 28 grid that link seven big halls, four stairs and a collapsed chamber."""
 import civic
+import exits
 import export
 import mil
 import rail
@@ -67,6 +68,8 @@ def build():
         X, Y = x * C, y * C + 7 * q
         s.put('SewerStairs', X, Y, 0, 0 if q > 0 else 180, 'Under_Stairs'), s.holes.append((X - 5.5, min(Y, Y + 34 * q), X + 5.5, max(Y, Y + 34 * q))), s.lids.append((X - 5.5, min(Y, Y + 8 * q), X + 5.5, max(Y, Y + 8 * q)))
         s.put('SignSewer', X, Y + 36.1 * q, 8.5, 180 if q > 0 else 0, 'Under_Stairs'), s.solid.append((X, Y + 20 * q, 22))
+        s.put('ExitPost', X + 8.6 * q, Y + 37 * q, 0, 180 if q > 0 else 0, 'Under_Stairs'), s.clear.append((X + 8.6 * q, Y + 37 * q, 5))
+        s.mark('Entrances', 'Stairs', X, Y + 38 * q, 3, 4, 4, 6)
     s.holes.append((-20, -9 * C - 20, 20, -9 * C + 20)), s.solid.append((0, -9 * C, 34))
     s.U(0, 1)
     # loot, props and signs in the halls (x, y from the middle of the hall)
@@ -80,7 +83,13 @@ def build():
     at('WaterHall', [('Crate', -60, 38, F, 10), ('Toolbox', 64, -36, F, 0), ('Corpse', 30, -38, F, 80), ('Corpse', -30, 0, -46, 30), ('Safe', 60, 24, -46, -90), ('AmmoBox', 0, 0, -46, 20), ('Crate', -58, -22, -46, 50), ('Corpse', 44, 26, -46, 120), ('BarrelRad', 4, 6, -46, 0), ('BarrelRad', 8, 3, -46, 0), ('BarrelRad', -50, 24, -46, 0)])
     at('PumpHall', [('Toolbox', 36, 34, F, 0), ('Wardrobe', -38.6, 12, F, 90), ('Corpse', 10, -5, -33, 40), ('Toolbox', -10, 8, -33, 0), ('Crate', 30, -26, -33, 20), ('AmmoBox', -28, 4, -33, 90), ('WorkBench', -26, -28, -33, 90), ('Drums', 28, 5, -33, 0), ('Desk', -38, 24, F, 90), ('Chair', -35, 24, F, -90)])
     at('OldBasin', [('Crate', -66.6, 30, F, 0), ('Corpse', 40, 0, F, 60), ('AmmoBox', 66.6, -30, F, 90), ('Toolbox', -20, -2, F, 0), ('Corpse', -2, -30, F, 10), ('Safe', 40, 38.4, F, 180), ('Crate', -40, 38.6, F, 0)])
-    at('MetroStation', [('MetroCar', -44, 19.1, F, 0), ('MetroCar', 13, 19.1, F, 0), ('Bench', -40, 0, F, 0), ('Bench', 0, 0, F, 180), ('Bench', 42, 0, F, 0), ('Suitcases', -28, 4, F, 20), ('Suitcases', 60, -5, F, 100), ('Kiosk', 72, 0, F, -90), ('Crate', -62, 19.4, F + .02, 0), ('Corpse', 12, 19, F + .02, 90), ('AmmoBox', -26, 19, F + .02, 0), ('Corpse', -70, -5, F, 60), ('Toolbox', 50, -21, F - 4.5, 0), ('Corpse', -20, -20, F - 4.5, 100), ('Safe', 82, 7, F, 180), ('Crate', 20, 5, F, 15)])
+    at('MetroStation', [('MetroCar', -44, 19.1, F, 0), ('MetroCar', 13, 19.1, F, 0), ('Bench', -40, 0, F, 0), ('Bench', -64, 0, F, 180), ('Bench', 34, 0, F, 0), ('Suitcases', -28, 4, F, 20), ('Suitcases', 60, -5, F, 100), ('Kiosk', 72, 0, F, -90), ('Crate', -62, 19.4, F + .02, 0), ('Corpse', 12, 19, F + .02, 90), ('AmmoBox', -26, 19, F + .02, 0), ('Corpse', -70, -5, F, 60), ('Toolbox', 50, -21, F - 4.5, 0), ('Corpse', -20, -20, F - 4.5, 100), ('Safe', 82, 7, F, 180), ('Crate', 28, 6, F, 15)])
+    # the way in from the street, beside the road, and what one looks for at the end of the platform
+    mx, my = 9 * C, 8 * C
+    s.add(exits.metrohall()), s.put('MetroHall', mx, my, 0, 0, 'Metro'), s.whole.add('Metro'), s.put('ExitShaft', mx + 56, my, F, -90, 'Metro')
+    s.cuts.append((mx - 32, my - 12, mx + 14, my + 12))
+    s.clear += [(mx - 24, my, 21), (mx - 6, my, 21), (mx + 6, my, 21), (mx - 41, my - 17, 6)]
+    s.mark('Entrances', 'Metro', mx - 34, my, 3, 4, 16, 6)
     s.sign('SignMetro', ['WORKERS SQUARE'], 24, 2.2, 'Rust:white', 'Rust:wine')
     for x in (-42, 42):
         s.put('SignMetro', 9 * C + x, 8 * C - 28.9, -9.2, 180, 'MetroStation')
@@ -139,7 +148,8 @@ def build():
     s.mark('Extractions', 'Truck', 524, 2, 7, 26, 40, 14, 0, Kind='Truck')
     for k, (x, y) in zip(('OutfallEast', 'OutfallWest'), OUT):
         s.mark('Extractions', k, x * C, y * C, -12.5, 24, 14, 13, 0, Kind='Sewer')
-    s.mark('Extractions', 'Metro', 9 * C - 78, 8 * C, F + 7, 26, 20, 14, 0, Kind='Metro')
+        s.put('ExitSign', x * C + (6.85 if x > 0 else -6.85), y * C, -7.75, -90 if x > 0 else 90, 'Under_Exits')
+    s.mark('Extractions', 'Metro', 9 * C + 54, 8 * C, F + 7, 28, 20, 14, 0, Kind='Metro')
     s.spawns(((-535, -200), (-535, 200), (-300, 500), (60, 500), (400, 480), (535, -300), (200, -520), (-300, -520)))
     P = [(14, 5), (-14, 4), (5, 12), (-9, 12), (-5, -12), (14, -10), (16, 0), (-15, 0)]
     for i, (x, y) in enumerate(P):

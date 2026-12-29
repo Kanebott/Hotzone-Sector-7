@@ -88,7 +88,9 @@ function Loot.container(containerType: string, level: string, danger: number, ra
 	local rolls = {}
 	local count = container.rolls.min + math.floor(random() * (container.rolls.max - container.rolls.min + 1))
 	local config = Danger.Levels[danger]
-	if random() < config.extraItem then
+	-- Furniture holds the everyday finds of a green zone wherever it stands. A harder map still makes them better and more.
+	level = if container.furniture then "Green" else level
+	if random() < config.extraItem * (if container.furniture then Containers.FurnitureExtra else 1) then
 		count += 1
 	end
 	for _ = 1, count do

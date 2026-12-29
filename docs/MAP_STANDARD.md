@@ -40,8 +40,18 @@ The files are in `UPLOAD TO ROBLOX`, see `HOW TO.txt` there. When the ids are ba
 | HZ_28 | Lobby (Depot 7), see LOBBY.md |
 | HZ_29 | Doors that open, and the pieces of houses they were cut out of (all blocks) |
 | HZ_30 | Closed floor plates, stairs, roof edges, doorways and sewer entrances (all blocks) |
+| HZ_33 | Metro entrance, exit shafts, exit signs and posts, closed wall ends of garages and other small buildings (all blocks) |
 
 Blocks share pieces, so all files are needed for all blocks to look right.
+
+## Exits
+An underground exit needs something to see on both levels: `ExitPost` beside the door on the street, `ExitShaft` or `ExitSign` where the player waits (`exits.py`). Every door between street and underground gets a `Markers/Entrances` part; the map pins lead there until the player is on the level of the exit (`MapIntel.guide`).
+
+## Holes
+`check_holes.py <module> <Id>` looks from everywhere a player can stand for back faces and gaps. Thin sheets go into `double.json` (drawn from both sides, no upload), buildings that stand alone into `export.CLOSED` (their wall ends are closed). `export.finish` also lays a dark base under every building.
+
+## Loot in furniture
+`furniture.py` puts an invisible container around furniture and vehicles that already stand in a block, also inside furnished rooms, and drops what nobody can reach. A new piece that could hold something goes into `TYPE` there and, if it is a new kind, into `src/shared/Config/Containers.luau` with `furniture = true`.
 
 ## Doors
 `facade.door(..., real=True)` keeps the frame in the house and makes the leaf a model of its own in `Markers/Doors`, closed, with `Swing` and `Kind`. Used for building entrances, flat doors, corridor rooms, sewer stairs and transformer houses. Inner doors of flats and roof doors stay part of the house, standing open.

@@ -291,21 +291,27 @@ def basin():
 
 
 def metro():
+    from exits import VAULT, STREET, W as SW              # the stairs from the street come through the middle vault
     """deep metro station 196 long: middle hall, two rows of columns, tracks 4.5 below the platform"""
     p, rng = Piece('MetroStation'), np.random.default_rng(8)
     X, Y, T = 98., 30., F - 4.5
     shell(p, X, Y, T, TOP, dict(E=[0], W=[0]), 'Tiles:grey', None, None)
-    p.solid(-X, -Y, TOP, X, Y, TOP + .5), p.solid(-X, -Y, T - 1.5, X, Y, T), p.rect(K, -X, -Y, X, Y, T)
+    a, b = STREET
+    for q in ((-X, -Y, a, Y), (b, -Y, X, Y), (a, -Y, b, -SW), (a, SW, b, Y)):
+        p.solid(*q[:2], TOP, *q[2:], TOP + .5)
+    p.solid(-X, -Y, T - 1.5, X, Y, T), p.rect(K, -X, -Y, X, Y, T)
     p.box('Stone', -X, -14, T, X, 14, F, 'zZxX', True), p.rect('Tiles:sand', -X, -11, X, 11, F + .01), p.rect('Stone', -X, 11, X, 14, F + .01), p.rect('Stone', -X, -14, X, -11, F + .01)
     k = 8
     for y0, y1, r in ((-10, 10, 6.6), (10, 30, 5.6), (-30, -10, 5.6)):   # three vaults
         c, w = (y0 + y1) / 2, (y1 - y0) / 2
         A = [(c - w * math.cos(math.pi * i / k), -12 + r * math.sin(math.pi * i / k)) for i in range(k + 1)]
         for (a, b), (e, d) in zip(A, A[1:]):
-            p.poly('Stucco:white', [(-X, a, b), (X, a, b), (X, e, d), (-X, e, d)], (0, c - (a + e) / 2, -20 - (b + d) / 2 + 6))
+            for u0, u1 in ((-X, VAULT[0]), (VAULT[1], X)) if c == 0 and abs(a + e) < 11.5 else ((-X, X),):
+                p.poly('Stucco:white', [(u0, a, b), (u1, a, b), (u1, e, d), (u0, e, d)], (0, c - (a + e) / 2, -20 - (b + d) / 2 + 6))
         for i in range(15):                                  # ribs
             x = -X + 7 + i * 13.14
-            p.tube('Stucco:cream', [(x, a * .999, b - .1) for a, b in A], .4, 5, False)
+            for R in (A[:3], A[6:]) if c == 0 and VAULT[0] - .5 < x < VAULT[1] + .5 else (A,):
+                p.tube('Stucco:cream', [(x, a * .999, b - .1) for a, b in R], .4, 5, False)
         for x, s in ((-X + .56, 1), (X - .56, -1)):          # end walls above the vault stay hidden; dark tunnel mouths for the trains
             if c:
                 p.poly('Stucco:dark', [(x, c - 7, T), (x, c + 7, T), (x, c + 7, -12)] + [(x, c + 7 * math.cos(t), -12 + 4 * math.sin(t)) for t in np.linspace(.3, math.pi - .3, 6)] + [(x, c - 7, -12)], (s, 0, 0))
@@ -331,6 +337,8 @@ def metro():
             p.box(K, -X + 1 + i * 1.6, a, T, -X + 2.7 + i * 1.6, b, F - .5 - i * .55, 'z')
     for i in range(7):                                       # chandeliers
         x = -84 + i * 28
+        if VAULT[0] < x < VAULT[1]:
+            continue
         with p.at(x, 0, -8.6):
             p.tube('Rust:yellow', [(0, 0, 3), (0, 0, 0)], .12, 5, False), p.tube('Rust:yellow', [(1.7 * math.cos(a), 1.7 * math.sin(a), 0) for a in np.linspace(0, TAU, 15)], .16, 5, False)
             for j in range(5):

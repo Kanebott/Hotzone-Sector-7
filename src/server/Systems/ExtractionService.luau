@@ -4,6 +4,7 @@ local Shared = ReplicatedStorage.Shared
 local Extraction = require(Shared.Config.Extraction)
 local Noise = require(Shared.Config.Noise)
 local Box = require(Shared.Logic.Box)
+local MapIntel = require(Shared.Logic.MapIntel)
 local Types = require(Shared.Types)
 local Analytics = require(script.Parent.Parent.Services.Analytics)
 local BlockLoader = require(script.Parent.BlockLoader)
@@ -11,6 +12,7 @@ local RunEnd = require(script.Parent.RunEnd)
 local NoiseService = require(script.Parent.NoiseService)
 local Runs = require(script.Parent.Runs)
 
+local GREEN = Color3.fromRGB(70, 220, 110)
 local TOLERANCE = 3 -- studs; the root part sits above the ground and jumps
 
 local ExtractionService = {}
@@ -36,6 +38,24 @@ local function flare(marker: BasePart): ParticleEmitter
 	return smoke
 end
 
+-- Green while nobody uses it: a light at the exit, and a thin column of smoke where it is not under a ceiling.
+local function signal(marker: BasePart)
+	local light = Instance.new("PointLight")
+	light.Name = "ExitLight"
+	light.Color = GREEN
+	light.Range = 26
+	light.Brightness = 1.4
+	light.Parent = marker
+	if not MapIntel.isUnder(marker.Position) then
+		local smoke = flare(marker)
+		smoke.Name = "ExitSmoke"
+		smoke.Color = ColorSequence.new(GREEN, Color3.fromRGB(30, 80, 48))
+		smoke.Size = NumberSequence.new(1.5, 8)
+		smoke.Rate = 6
+		smoke.Enabled = true
+	end
+end
+
 function ExtractionService.setup(markers: BlockLoader.Markers): { Types.ExtractionView }
 	table.clear(points)
 	local spots = table.clone(markers.Extractions or {})
@@ -44,6 +64,7 @@ function ExtractionService.setup(markers: BlockLoader.Markers): { Types.Extracti
 	for id = 1, math.min(#spots, wanted) do
 		local part = table.remove(spots, math.random(#spots)) :: BasePart
 		points[id] = { cframe = part.CFrame, size = part.Size, flare = flare(part), usedUntil = 0, nextNoise = 0 }
+		signal(part)
 		views[id] = {
 			id = id,
 			kind = (part:GetAttribute("Kind") or "Truck") :: string,

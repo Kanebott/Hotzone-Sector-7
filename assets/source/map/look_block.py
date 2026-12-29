@@ -13,7 +13,7 @@ def load(mod):
     for p in mod.ground(B['foot']):
         B['P'][p.name] = p
         B['puts'].append((p.name, 0., 0., 0., 0., 'Ground'))
-    export.doors(B)
+    export.finish(B)
     used = {q[0] for q in B['puts']}
     for n in used:
         scene.show(B['P'][n])
