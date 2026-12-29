@@ -193,7 +193,12 @@ def lights(piece):
 LIGHTING = dict(ClockTime=17.35, GeographicLatitude=48., Brightness=2.6, Ambient=(.30, .27, .27), OutdoorAmbient=(.46, .42, .42), ColorShift_Top=(1., .80, .56), EnvironmentDiffuseScale=.7, EnvironmentSpecularScale=1., ExposureCompensation=.1, ShadowSoftness=.15)
 
 
-def block(B, bid, ids=None):
+def rojo():
+    import shutil
+    return shutil.which('rojo') or os.path.expanduser('~/.aftman/bin/rojo.exe')
+
+
+def block(B, bid, ids=None, folder='blocks'):
     ids = load('ids.json') if ids is None else ids
     reg = load('meshes.json')
     turn = np.diag(ids.get('_turn', [1, 1, 1])).astype(float)
@@ -252,7 +257,7 @@ def block(B, bid, ids=None):
             count['box'] += 1
         for c in q['lights']:
             X.open('Part', 'Lamp', part(o + R @ c, R, (.4, .4, .4), 288, LOOK['Glow'][1], 1. if q['done'] else 0., False, False))
-            X.item('PointLight', 'Light', C3('Color', (1., .74, .44)) + Fl('Brightness', 1.5) + Fl('Range', B.get('reach', {}).get(n, 22)) + Bo('Shadows', False))
+            X.item('PointLight', 'Light', C3('Color', B.get('tint', {}).get(n, (1., .74, .44))) + Fl('Brightness', 1.5) + Fl('Range', B.get('reach', {}).get(n, 22)) + Bo('Shadows', False))
             X.close()
         return ref
     X.open('Model', bid)
@@ -273,9 +278,16 @@ def block(B, bid, ids=None):
             k = '%s_%d_%d' % (q[5], (q[1] + 720) // 180, (q[2] + 720) // 180)
         G.setdefault(k, []).append(q)
     for k in sorted(G):
-        X.open('Model', k, T('LevelOfDetail', 4 if k not in ('Ground', 'Canal') else 0))
+        X.open('Model', k, T('LevelOfDetail', 4 if k not in ('Ground', 'Canal') and folder == 'blocks' else 0))
         for q in G[k]:
             body(*q[:5])
+        X.close()
+    if B.get('lamps'):                                       # light without a visible lamp: x, y, z, colour, brightness, range
+        X.open('Model', 'Light')
+        for x, y, z, c, b, r in B['lamps']:
+            X.open('Part', 'Lamp', part((x, z, -y), ry(0), (.4, .4, .4), 288, c, 1., False, False))
+            X.item('PointLight', 'Light', C3('Color', c) + Fl('Brightness', b) + Fl('Range', r) + Bo('Shadows', False))
+            X.close()
         X.close()
     X.close()
     # markers
@@ -307,12 +319,12 @@ def block(B, bid, ids=None):
     X.out.append('</roblox>')
     out = os.path.join(HERE, 'out')
     os.makedirs(out, exist_ok=True)
-    src, dst = os.path.join(out, bid + '.rbxmx'), os.path.join(ROOT, 'assets', 'blocks', bid + '.rbxm')
+    src, dst = os.path.join(out, bid + '.rbxmx'), os.path.join(ROOT, 'assets', folder, bid + '.rbxm')
     with open(src, 'w', encoding='utf8') as f:
         f.write(''.join(X.out))
     prj = os.path.join(out, bid + '.project.json')
     json.dump({'name': bid, 'tree': {'$path': bid + '.rbxmx'}}, open(prj, 'w'))
-    r = subprocess.run([os.path.expanduser('~/.aftman/bin/rojo.exe'), 'build', prj, '-o', dst], cwd=ROOT, capture_output=True, text=True, timeout=300)
+    r = subprocess.run([rojo(), 'build', prj, '-o', dst], cwd=ROOT, capture_output=True, text=True, timeout=300)
     count['missing'] = len(count['missing'])
     return dict(count, items=X.n, rojo=(r.stdout + r.stderr)[-400:], mb=os.path.getsize(dst) / 1e6 if os.path.exists(dst) else None)
 

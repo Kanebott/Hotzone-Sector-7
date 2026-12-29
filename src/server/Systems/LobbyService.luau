@@ -131,7 +131,7 @@ function LobbyService.start()
 			if part:IsA("BasePart") then
 				part.Transparency = 1
 				part.Anchored = true
-				part.CanCollide = false
+				part.CanCollide = folder.Name == "Walls"
 				part.CanTouch = false
 				part.CanQuery = false
 				table.insert(list, part)

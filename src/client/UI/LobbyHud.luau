@@ -4,6 +4,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
 
 local Gates = require(ReplicatedStorage.Shared.Config.Gates)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -75,8 +76,26 @@ local function cover()
 	end
 end
 
-function LobbyHud.start(openMenu: (tab: string, gate: number?) -> (), menuIsOpen: () -> boolean)
+local function answer(yes: boolean)
+	inviteUntil = 0
+	refresh()
+	Components.request("AnswerSquad", yes)
+end
+
+-- The mouse may be locked to the camera, so everything on this screen has a key too.
+local function key(name: string): string
+	return if UserInputService.KeyboardEnabled then ` [{name}]` else ""
+end
+
+function LobbyHud.start(openMenu: (tab: string, gate: number?) -> (), menuIsOpen: () -> boolean, closeMenu: () -> ())
 	isMenuOpen = menuIsOpen
+	local function toggleMenu()
+		if menuIsOpen() then
+			closeMenu()
+		else
+			openMenu("Deploy", (Depot.waiting()))
+		end
+	end
 	local root, screen = Components.screen("HotzoneLobby", 3)
 	gui = screen
 	money = Components.label(root, "", UDim2.fromOffset(240, 24), UDim2.fromOffset(12, 8), 17)
@@ -91,7 +110,7 @@ function LobbyHud.start(openMenu: (tab: string, gate: number?) -> (), menuIsOpen
 		local tab, label, width, color = entry[1] :: string, entry[2] :: string, entry[3] :: number, entry[4] :: string
 		Components.button(bar, {
 			name = `Open{tab}`,
-			text = label,
+			text = if tab == "Deploy" then label .. key("M") else label,
 			color = color,
 			size = UDim2.fromOffset(width, 52),
 			position = UDim2.fromOffset(x, 0),
@@ -123,14 +142,12 @@ function LobbyHud.start(openMenu: (tab: string, gate: number?) -> (), menuIsOpen
 	for index, yes in { true, false } do
 		Components.button(card, {
 			name = if yes then "AcceptSquad" else "DeclineSquad",
-			text = if yes then "Join" else "No",
+			text = if yes then "Join" .. key("Y") else "No" .. key("N"),
 			color = if yes then "green" else "red",
 			size = UDim2.new(0.5, -12, 0, 46),
 			position = UDim2.new(if index == 1 then 0 else 0.5, if index == 1 then 8 else 4, 0, 38),
 			onClick = function()
-				inviteUntil = 0
-				refresh()
-				Components.request("AnswerSquad", yes)
+				answer(yes)
 			end,
 		})
 	end
@@ -141,6 +158,18 @@ function LobbyHud.start(openMenu: (tab: string, gate: number?) -> (), menuIsOpen
 	curtain.BackgroundColor3 = Theme.Ink
 	curtain.Active = false
 	curtainText = Components.label(curtain, "", UDim2.fromScale(1, 1), nil, 24)
+
+	UserInputService.InputBegan:Connect(function(input, processed)
+		if processed or State.place ~= "Lobby" or UserInputService:GetFocusedTextBox() then
+			return
+		end
+		local code = input.KeyCode
+		if code == Enum.KeyCode.M or code == Enum.KeyCode.DPadUp then
+			toggleMenu()
+		elseif os.clock() < inviteUntil and (code == Enum.KeyCode.Y or code == Enum.KeyCode.N) then
+			answer(code == Enum.KeyCode.Y)
+		end
+	end)
 
 	State.changed("profile", refresh)
 	State.changed("gates", refresh)

@@ -46,7 +46,7 @@ Inventory.start()
 Look.start()
 Depot.start(Hideout.open)
 Hideout.start(LobbyHud.refresh)
-LobbyHud.start(Hideout.open, Hideout.isOpen)
+LobbyHud.start(Hideout.open, Hideout.isOpen, Hideout.close)
 Debrief.start(function()
 	-- On a run server the way back is a journey; elsewhere the player is already in the depot.
 	if workspace:GetAttribute("Role") == "Run" then

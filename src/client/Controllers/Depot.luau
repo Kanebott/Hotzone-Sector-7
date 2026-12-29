@@ -37,6 +37,8 @@ local lid: { [BasePart]: CFrame } = {}
 local hinge: BasePart?
 local lidAt, lidUntil = 0, 0
 local crateSound: Sound?
+local horns: { [number]: Sound } = {}
+local starts: { [number]: number? } = {}
 local prizeTag: BillboardGui?
 local prizeLabel: TextLabel?
 local startTag: BillboardGui?
@@ -146,6 +148,10 @@ local function build(lobby: Instance)
 		local number = tonumber(part.Name)
 		if number then
 			pads[number] = part :: BasePart
+			local horn = sound(part, Sounds.Horn, 0.6, 130, false)
+			if horn then
+				horns[number] = horn
+			end
 		end
 	end
 	if pads[1] then
@@ -350,6 +356,16 @@ function Depot.start(open: (tab: string, gate: number?) -> ())
 	State.changed("place", arrive)
 	me.CharacterAdded:Connect(arrive)
 	State.changed("crate", showPrize)
+	State.changed("gates", function(views: { Types.GateView })
+		-- The horn sounds when a countdown begins.
+		for number, view in views do
+			local horn = horns[number]
+			if horn and view.startsAt and not starts[number] then
+				horn:Play()
+			end
+			starts[number] = view.startsAt
+		end
+	end)
 	ProximityPromptService.PromptTriggered:Connect(function(prompt: ProximityPrompt)
 		local what = prompt:GetAttribute("Opens")
 		if what == "Trader" then

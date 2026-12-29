@@ -1,4 +1,5 @@
 -- The depot against the real server scripts: gates, countdown, Relief Crate, squads.
+local fs = require("@lune/fs")
 local process = require("@lune/process")
 local roblox = require("@lune/roblox")
 local Check = require("./check")
@@ -186,6 +187,76 @@ Check.that(shoot(runA, runC) > 0, "damage to others")
 World.leave(b)
 World.advance(1)
 Check.equal(squad(a), nil, "a squad of one is no squad")
+
+-- The real depot ------------------------------------------------------------------------------------------
+local depot = roblox.deserializeModel(fs.readFile("assets/lobby/Depot7.rbxm"))[1]
+local marks = depot.Markers
+for kind, least in { Spawns = 6, Beds = 3, Gates = 4, Signs = 4, Crate = 1, CrateSign = 1, CrateHinge = 1, Trader = 1, Medic = 1, Lockers = 1, Walls = 4 } do
+	local folder = marks:FindFirstChild(kind)
+	Check.that(folder and #folder:GetChildren() >= least, `Depot7 has {least} {kind}`)
+end
+Check.that(depot:FindFirstChild("Lighting"), "Depot7 has its own light")
+local lidParts = depot.Geometry:FindFirstChild("CrateLid")
+Check.that(lidParts and #lidParts:GetDescendants() > 0, "the lid can move on its own")
+-- Walk from the door over a grid: the space between 1 and 5 studs above the floor has to be free of solid shapes.
+local HALF_X, HALF_Z, STEP, BODY = 84, 64, 1, 1
+local blocked = {}
+for _, part in depot:GetDescendants() do
+	local wall = part:FindFirstAncestor("Walls") ~= nil
+	if part:IsA("BasePart") and (wall or part.CanCollide) then
+		local cf, half = part.CFrame, part.Size / 2
+		local x, y, z = cf.RightVector, cf.UpVector, cf.LookVector
+		local reach = V3.new(
+			math.abs(x.X) * half.X + math.abs(y.X) * half.Y + math.abs(z.X) * half.Z,
+			math.abs(x.Y) * half.X + math.abs(y.Y) * half.Y + math.abs(z.Y) * half.Z,
+			math.abs(x.Z) * half.X + math.abs(y.Z) * half.Y + math.abs(z.Z) * half.Z
+		)
+		if cf.Y + reach.Y > 1.2 and cf.Y - reach.Y < 5 then
+			for gx = math.ceil(cf.X - reach.X - BODY), math.floor(cf.X + reach.X + BODY) do
+				for gz = math.ceil(cf.Z - reach.Z - BODY), math.floor(cf.Z + reach.Z + BODY) do
+					blocked[gx * 1000 + gz] = part
+				end
+			end
+		end
+	end
+end
+local reached, queue = {}, {}
+for _, spawn in marks.Spawns:GetChildren() do
+	local gx, gz = math.round(spawn.Position.X), math.round(spawn.Position.Z)
+	Check.that(not blocked[gx * 1000 + gz], "a spawn stands free")
+	table.insert(queue, { gx, gz })
+end
+local outside = false
+while #queue > 0 do
+	local at = table.remove(queue)
+	local key = at[1] * 1000 + at[2]
+	if not reached[key] and not blocked[key] then
+		reached[key] = true
+		if math.abs(at[1]) > HALF_X or math.abs(at[2]) > HALF_Z then
+			outside = true
+			break
+		end
+		for _, step in { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } } do
+			table.insert(queue, { at[1] + step[1] * STEP, at[2] + step[2] * STEP })
+		end
+	end
+end
+Check.that(not outside, "nobody can leave the depot on foot")
+local function near(marker, range)
+	for gx = -range, range do
+		for gz = -range, range do
+			if gx * gx + gz * gz <= range * range and reached[(math.round(marker.Position.X) + gx) * 1000 + math.round(marker.Position.Z) + gz] then
+				return true
+			end
+		end
+	end
+	return false
+end
+for _, kind in { "Beds", "Gates", "Crate", "Trader", "Medic", "Lockers" } do
+	for _, marker in marks[kind]:GetChildren() do
+		Check.that(near(marker, if kind == "Beds" or kind == "Gates" then 1 else 8), `Depot7: {kind} {marker.Name} can be reached`)
+	end
+end
 
 for _, err in World.errors do
 	Check.that(false, err)
