@@ -4,11 +4,11 @@ local Mutants = require("../Config/Mutants")
 
 local Director = {}
 
--- redShare: 0..1, how much of the block is red this run.
-function Director.wanted(players: number, seconds: number, redShare: number): number
+-- redShare: 0..1, how much of the block is red this run. scale: from the danger of the map.
+function Director.wanted(players: number, seconds: number, redShare: number, scale: number): number
 	local config = Mutants.Director
 	local ramp = config.perMinute * seconds / 60 * (0.5 + redShare)
-	return math.min(config.cap, config.base + config.perPlayer * players + ramp)
+	return math.min(config.cap, (config.base + config.perPlayer * players + ramp) * scale)
 end
 
 -- Kinds that may spawn at a place now. A marker can ask for one kind; the time rule still counts.

@@ -154,7 +154,7 @@ Check.that(not table.find(Director.allowed("Red", 179, nil), "PackHunter"), "no 
 Check.that(table.find(Director.allowed("Red", 180, nil), "PackHunter"), "Pack Hunters after that")
 Check.that(not table.find(Director.allowed("Red", 60, "PackHunter"), "PackHunter"), "not even on their own markers")
 Check.that(not table.find(Director.allowed("Red", 600, nil), "BlindOne"), "Blind Ones avoid red zones")
-Check.that(Director.wanted(12, 900, 1) <= Mutants.Director.cap, "the director has a limit")
+Check.that(Director.wanted(12, 900, 1, 1.5) <= Mutants.Director.cap, "the director has a limit")
 Check.equal(Director.groupSize("PackHunter", 2, math.random), 0, "no pack without room for a whole one")
 local Weapons = require("../src/shared/Config/Weapons")
 local weapons = 0

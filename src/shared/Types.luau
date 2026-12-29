@@ -73,7 +73,12 @@ export type Vitals = {
 }
 export type PingZone = { cframe: CFrame, size: Vector3, level: "Green" | "Yellow" | "Red" }
 export type ContainerView = { id: number, type: string, items: { Stack } }
-export type ChannelView = { kind: "open" | "use" | "reload", label: string, seconds: number }
+export type ChannelView = { kind: "open" | "use" | "reload", label: string, seconds: number, quiet: boolean? }
+export type Stealth = {
+	noise: number, -- metres from which the player can be heard right now
+	alert: number, -- 0..1, monsters rush the player when it is full
+	rush: boolean, -- monsters were just drawn to the player
+}
 export type AnomalyView = { id: number, type: string, position: Vector3, radius: number, seconds: number, triggered: boolean }
 export type MagazineView = { weapon: number, magazine: number, dur: number }
 -- One attack, for every client to draw. `to` has one point per pellet.

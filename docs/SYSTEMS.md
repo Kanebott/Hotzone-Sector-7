@@ -22,6 +22,12 @@ The server decides everything. The client shows state and sends requests.
 - Mutants are data on the server, not models. `MutantCodec` sends them to nearby players; the client draws pooled
   models from `Models/MutantRigs` and animates them in `Models/MutantPoses`.
 - Everything audible goes through `NoiseService.emit(position, metres)`. Blind Ones follow only that; packs react to it too.
+- `StealthService` gives every noise to the player next to it. It fills that player's alert meter (`Config/Noise`), and a
+  full meter calls a rush: mutants nearby know where the player is for some seconds and a new group joins in.
+  `run.crouch` (remote `SetCrouch`) makes steps and searches quiet and shortens how far mutants see. The client gets `StealthSync`.
+- The director also puts Blind Ones into houses, next to containers. Mutants only appear where no player can see them.
+- `MutantAbilities.step` runs before a mutant's normal behaviour and can take over the tick. Kinds without their own
+  rules in `MutantService` hunt alone by sight and sound.
 - The director (`Logic/Director` and `direct()` in `MutantService`) decides how many mutants there are. Tuning: `Config/Mutants`.
 - Rookie ammo is `bound`. Magazines count free and real rounds apart, so free rounds never become real ones.
 - Weapon models (`WeaponModels`), creature bodies and all sounds are stand-ins made from built-in parts and files.
