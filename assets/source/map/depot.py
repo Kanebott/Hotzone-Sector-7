@@ -319,7 +319,7 @@ def _bay(x, y, z=0.):
     return bay_.AT[0] + math.cos(a) * x - math.sin(a) * y, bay_.AT[1] + math.sin(a) * x + math.cos(a) * y, z + .24
 
 
-ARSENAL_LAMPS = [(*_bay(x, y, 11.1), (1., .82, .58), 1.6, 20) for x in (-9, 0, 9) for y in (-5.2, -13.5)] + [(*_bay(x, -2.6, 10.6), (1., .88, .70), 1.1, 12) for x in (-8, 0, 8)] + [(*_bay(-3., -1.6, 5.4), (1., .62, .30), .9, 7)]
+ARSENAL_LAMPS = [(*_bay(x, y, 11.1), (1., .82, .58), 1.6, 20) for x in (-9, 0, 9) for y in (-5.2, -13.5)] + [(*_bay(x, -2.6, 10.6), (1., .88, .70), 1.1, 12) for x in (-8, 0, 8)] + [(*_bay(-3., -1.6, 5.4), (1., .62, .30), .9, 7), (*_bay(-1.5, -12., 6.2), (1., .80, .58), 1.2, 9)]
 
 
 def arsenal(S):
@@ -327,8 +327,8 @@ def arsenal(S):
     S.add(*[f() for f in bay_.PIECES])
     for n, x, y, r in bay_.PUTS:
         S.put(n, *_bay(x, y), bay_.AT[2] + r)
-    S.mark('Arsenal', 'Bench', *_bay(0, -5.2, 3.2), 3, 9, 4)
-    S.mark('ArsenalGun', 'Grip', *_bay(-.0714, -2.358, 4.307), .2, .2, .2)      # where a gun lies in the stand; it points along -Z
+    S.mark('Arsenal', 'Bench', *_bay(0, -12.6, 3.2), 3, 9, 4)                     # the table in the middle: guns are customised there
+    S.mark('ArsenalGun', 'Grip', *_bay(0, -12.6, bay_.TOP), .2, .2, .2)          # middle of its mat; a gun lies there with the muzzle to -Z, +X is the far edge
 
 
 def _post(x, y, z=0.):

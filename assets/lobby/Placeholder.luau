@@ -52,6 +52,6 @@ return function(): Model
 	marker("Medic", "Medic", Vector3.new(4, 5, 4), CFrame.new(-68, 3, 18))
 	marker("Lockers", "Lockers", Vector3.new(4, 5, 20), CFrame.new(76, 3, -13))
 	marker("Arsenal", "Bench", Vector3.new(4, 4, 9), CFrame.new(76, 3, 32))
-	marker("ArsenalGun", "Grip", Vector3.new(0.2, 0.2, 0.2), CFrame.new(79.6, 4.5, 32))
+	marker("ArsenalGun", "Grip", Vector3.new(0.2, 0.2, 0.2), CFrame.new(76, 3.6, 32))
 	return model
 end

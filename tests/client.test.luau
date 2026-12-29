@@ -76,9 +76,13 @@ local function press(name)
 		wait(0.3)
 	end
 end
+local pictures = {}
+for number, file in fs.readFile("src/shared/Config/Icons.luau"):gmatch("= (%d+), %-%- (HZ_Menu_%w+%.png)") do
+	pictures[`rbxassetid://{number}`] = `file://{process.cwd}/UPLOAD TO ROBLOX/Menu pictures/{file}`
+end
 local function preview(name)
 	if process.env.PREVIEW_DIR then
-		fs.writeFile(`{process.env.PREVIEW_DIR}/{name}.html`, render(gui, World.viewport))
+		fs.writeFile(`{process.env.PREVIEW_DIR}/{name}.html`, render(gui, World.viewport, pictures))
 	end
 end
 
@@ -281,6 +285,7 @@ Check.that(text("80 M  >  35 M"), "with what it changes")
 preview("bench-2-buy")
 press("MainAction")
 Check.equal(data.currencies.rubles, 1620, "the part is bought")
+preview("bench-2-owned")
 press("MainAction")
 local function mods()
 	for _, stack in DataService.stash(data) do
