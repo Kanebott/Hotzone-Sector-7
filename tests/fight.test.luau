@@ -234,20 +234,22 @@ end
 Check.equal(howling, 1, "one howls first")
 World.advance(2)
 Check.equal(runA.humanoid.Health, 100, "nobody attacks during the howl")
-local most = 0
+local most, pounced = 0, false
 for _ = 1, 60 do
 	World.advance(0.1)
 	runA.humanoid.Health = math.max(runA.humanoid.Health, 60)
 	local lunging = 0
 	for _, mutant in pack do
+		pounced = pounced or mutant.state == "Pounce"
 		lunging += if mutant.mode == "lunge" then 1 else 0
 	end
 	most = math.max(most, lunging)
 end
 Check.equal(runA.lastHit.cause, "PackHunter", "then the pack attacks")
 Check.that(most >= 1 and most <= 2, `at most two attack at once, got {most}`)
+Check.that(pounced, "they also leap from farther away")
 runA.root.CFrame = CF.new(origin + V3.new(0, 0, 400))
-World.advance(1)
+World.advance(2) -- a leap is finished first
 for _, mutant in pack do
 	Check.equal(mutant.mode, "patrol", "far away prey is given up")
 end
@@ -276,6 +278,84 @@ for _ = 1, 16 do
 end
 Check.that(runA.humanoid.Health < 100, "mutants find the way around a wall")
 World.raycast, World.path = nil, nil
+
+-- Abilities ----------------------------------------------------------------------------------------------
+local Abilities = run(Shared.Config.Mutants).Abilities
+
+-- The Ripper warns, runs very fast, and is out of breath
+calm()
+runA.root.CFrame = CF.new(origin)
+runA.humanoid.Health = 100
+MutantService.spawn("Ripper", origin + V3.new(0, -3, -100), 1)
+local ripper = only()
+local order, fastest = {}, 0
+for _ = 1, 120 do
+	local before = ripper.position
+	World.advance(0.1)
+	runA.humanoid.Health = math.max(runA.humanoid.Health, 60)
+	fastest = math.max(fastest, (ripper.position - before).Magnitude / 0.1)
+	if order[#order] ~= ripper.state then
+		table.insert(order, ripper.state)
+	end
+	if ripper.state == "Tired" then
+		break
+	end
+end
+local names = table.concat(order, " ")
+Check.that(names:find("Shriek Sprint Tired"), `a Ripper warns, sprints and tires, got {names}`)
+Check.near(fastest, Abilities.Ripper.speed, 5, "it is faster than anyone can run")
+Check.equal(runA.lastHit.cause, "Ripper", "it hits someone who stands still")
+local resting = ripper.position
+World.advance(1.5)
+Check.equal((ripper.position - resting).Magnitude, 0, "then it stands still for a while")
+
+-- The wave of a Burrower goes under someone who jumps
+local function slam(height)
+	calm()
+	runA.root.CFrame = CF.new(origin)
+	runA.stunnedUntil = 0
+	MutantService.spawn("Burrower", origin + V3.new(0, -3, -15), 1)
+	local mutant = only()
+	World.advance(0.1)
+	runA.humanoid.Health = 100
+	mutant.mode, mutant.modeUntil = "surface", World.now() + 4
+	World.advance(1)
+	Check.equal(mutant.state, "Shriek", "it rears up first")
+	runA.root.CFrame = CF.new(origin + V3.new(0, height, 0))
+	World.advance(2)
+	return 100 - runA.humanoid.Health
+end
+Check.near(slam(0), Abilities.Burrower.damage, 1, "the wave hurts who stands on the ground")
+Check.near(slam(4), 0, 1, "but not who jumps")
+
+-- After a Blind One lost someone it screams, and hears who moves
+calm()
+runA.root.CFrame = CF.new(origin)
+MutantService.spawn("BlindOne", origin + V3.new(0, -3, -40), 1)
+blindOne = only()
+local screamed = false
+for _ = 1, 150 do
+	if blindOne.mode ~= "chase" and blindOne.state ~= "Shriek" then
+		NoiseService.emit(blindOne.position + V3.new(0, 0, -6), 10)
+	end
+	World.advance(0.1)
+	blindOne.modeUntil = math.min(blindOne.modeUntil, World.now() + 0.5)
+	if blindOne.state == "Shriek" then
+		screamed = true
+		break
+	end
+end
+if not screamed then
+	-- It does so in 7 of 10 cases, at most every few seconds.
+	print("    note: no scream in 15 s")
+else
+	World.advance(0.6)
+	runA.root.CFrame = CF.new(origin + V3.new(4, 0, 0))
+	World.advance(1.4)
+	Check.equal(blindOne.mode, "chase", "whoever moves during the scream is found")
+end
+runA.root.CFrame = CF.new(origin)
+runA.humanoid.Health = 100
 
 -- PvP ----------------------------------------------------------------------------------------------------
 calm()

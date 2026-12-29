@@ -32,8 +32,8 @@ local IDLE_METRES, FIGHT_METRES, HOWL_METRES = 14, 28, 60
 -- Voices per mutant. A type without its own uses the Pack Hunter's.
 local VOICES: { [string]: Voices } = {
 	BlindOne = { idle = "BlindIdle", alert = "BlindAlert", attack = "BlindAttack", abilities = { Shriek = "BlindShriek" } },
-	Burrower = { idle = nil, alert = nil, attack = "BurrowAttack" },
-	Ripper = { idle = "RipperIdle", alert = "RipperAttack", attack = "RipperAttack", abilities = { Sprint = "RipperSprint", Tired = "RipperTired" } },
+	Burrower = { idle = nil, alert = nil, attack = "BurrowAttack", abilities = { Shriek = "BurrowRumble", Pounce = "BurrowAttack" } },
+	Ripper = { idle = "RipperIdle", alert = "RipperAttack", attack = "RipperAttack", abilities = { Shriek = "RipperSprint", Sprint = "RipperAttack", Tired = "RipperTired" } },
 	PackHunter = { idle = "PackIdle", alert = "PackAttack", attack = "PackAttack", abilities = { Pounce = "PackPounce" } },
 }
 

@@ -1,198 +1,332 @@
 --!strict
--- Mutant bodies as data: bones with a rest position, and rounded pieces hanging on them.
--- Sizes in studs, Z- is forward, Y 0 is the ground.
+-- Written by assets/source/mutants/rigs.py from the sculpts, do not edit by hand.
+-- Bones carry no rotation at rest: X tilts up or swings a limb forward, Y turns, Z rolls. Sizes in studs, Z- is forward, Y 0 the ground.
+-- `pieces` is a rough body that is only drawn while the real model (ReplicatedStorage.Mutants) is missing.
 local v = Vector3.new
-local rgb = Color3.fromRGB
 
 export type Bone = { parent: string?, at: Vector3 }
-export type Piece = {
-	bone: string,
-	size: Vector3,
-	at: Vector3, -- from the bone
-	color: Color3,
-	turn: Vector3?, -- degrees
-	shape: "Round" | "Spike"?,
-	glow: boolean?,
+export type Piece = { bone: string, size: Vector3, at: Vector3, turn: Vector3, color: Color3 }
+export type Rig = {
+	bones: { { name: string, bone: Bone } },
+	touch: { { bone: string, at: Vector3 } }, -- points that stand on the ground
+	eyes: { { bone: string, at: Vector3, size: number } },
+	stride: { [string]: number }, -- studs per full cycle of steps
+	pieces: { Piece },
 }
-export type Rig = { bones: { { name: string, bone: Bone } }, pieces: { Piece } }
 
-local function bone(name: string, parent: string?, x: number, y: number, z: number)
-	return { name = name, bone = { parent = parent, at = v(x, y, z) } }
+local function bone(name: string, parent: string?, at: Vector3)
+	return { name = name, bone = { parent = parent, at = at } }
 end
 
--- Blind One: hunched, starved, arms down to the ground, no eyes, a split mouth and large ears.
-local SKIN = rgb(150, 126, 112)
-local SKIN_DARK = rgb(104, 82, 74)
-local RAW = rgb(122, 48, 44)
-local TOOTH = rgb(206, 196, 168)
+-- One line per piece: bone, size, place, turn in degrees, colour. As text, because the type checker gives up on this many tables.
+local function pieces(text: string): { Piece }
+	local result: { Piece } = {}
+	for line in text:gmatch("[^\n]+") do
+		local n: { number } = {}
+		local words = line:split(" ")
+		for index = 2, 13 do
+			n[index - 1] = tonumber(words[index]) or 0
+		end
+		table.insert(result, {
+			bone = words[1],
+			size = v(n[1], n[2], n[3]),
+			at = v(n[4], n[5], n[6]),
+			turn = v(n[7], n[8], n[9]),
+			color = Color3.fromRGB(n[10], n[11], n[12]),
+		})
+	end
+	return result
+end
 
-local blindOne: Rig = {
-	bones = {
-		bone("hips", nil, 0, 2.7, 0.35),
-		bone("chest", "hips", 0, 0.9, -0.45),
-		bone("neck", "chest", 0, 0.75, -0.75),
-		bone("jaw", "neck", 0, -0.2, -0.45),
-		bone("armL", "chest", -0.95, 0.45, -0.35),
-		bone("foreL", "armL", -0.15, -1.75, 0),
-		bone("armR", "chest", 0.95, 0.45, -0.35),
-		bone("foreR", "armR", 0.15, -1.75, 0),
-		bone("legL", "hips", -0.42, -0.1, 0),
-		bone("shinL", "legL", 0, -1.3, -0.25),
-		bone("legR", "hips", 0.42, -0.1, 0),
-		bone("shinR", "legR", 0, -1.3, -0.25),
-	},
-	pieces = {
-		{ bone = "hips", size = v(1.15, 1, 0.95), at = v(0, 0, 0), color = SKIN_DARK },
-		{ bone = "hips", size = v(0.95, 1.3, 0.8), at = v(0, 0.55, -0.2), color = SKIN, turn = v(-25, 0, 0) },
-		{ bone = "chest", size = v(1.9, 1.5, 1.35), at = v(0, 0.2, -0.1), color = SKIN, turn = v(-30, 0, 0) },
-		{ bone = "chest", size = v(1.3, 0.8, 1), at = v(0, 0.75, 0.05), color = SKIN_DARK, turn = v(-35, 0, 0) },
-		{ bone = "chest", size = v(1.1, 0.14, 0.5), at = v(0, 0.1, -0.68), color = SKIN_DARK },
-		{ bone = "chest", size = v(1, 0.14, 0.5), at = v(0, -0.15, -0.62), color = SKIN_DARK },
-		{ bone = "chest", size = v(0.22, 0.45, 0.22), at = v(0, 0.95, 0.5), color = SKIN_DARK, shape = "Spike", turn = v(50, 0, 0) },
-		{ bone = "chest", size = v(0.22, 0.45, 0.22), at = v(0, 0.55, 0.65), color = SKIN_DARK, shape = "Spike", turn = v(70, 0, 0) },
-		{ bone = "neck", size = v(0.55, 0.6, 0.8), at = v(0, -0.05, 0.1), color = SKIN_DARK },
-		{ bone = "neck", size = v(0.9, 0.85, 1.25), at = v(0, 0.15, -0.35), color = SKIN },
-		{ bone = "neck", size = v(0.75, 0.2, 0.35), at = v(0, 0.3, -0.75), color = SKIN_DARK }, -- skin grown over the eyes
-		{ bone = "neck", size = v(0.6, 0.28, 0.6), at = v(0, -0.08, -0.72), color = RAW },
-		{ bone = "neck", size = v(0.12, 0.75, 0.5), at = v(-0.55, 0.3, -0.05), color = SKIN_DARK, turn = v(20, 0, 28) },
-		{ bone = "neck", size = v(0.12, 0.75, 0.5), at = v(0.55, 0.3, -0.05), color = SKIN_DARK, turn = v(20, 0, -28) },
-		{ bone = "jaw", size = v(0.6, 0.24, 0.75), at = v(0, -0.05, -0.2), color = SKIN },
-		{ bone = "jaw", size = v(0.08, 0.22, 0.08), at = v(-0.18, 0.12, -0.48), color = TOOTH, shape = "Spike" },
-		{ bone = "jaw", size = v(0.08, 0.22, 0.08), at = v(0.18, 0.12, -0.48), color = TOOTH, shape = "Spike" },
-		{ bone = "armL", size = v(0.55, 2, 0.55), at = v(-0.05, -0.85, 0), color = SKIN },
-		{ bone = "armR", size = v(0.55, 2, 0.55), at = v(0.05, -0.85, 0), color = SKIN },
-		{ bone = "foreL", size = v(0.42, 1.8, 0.42), at = v(0, -0.75, -0.05), color = SKIN_DARK },
-		{ bone = "foreR", size = v(0.42, 1.8, 0.42), at = v(0, -0.75, -0.05), color = SKIN_DARK },
-		{ bone = "foreL", size = v(0.12, 0.6, 0.12), at = v(-0.12, -1.7, -0.15), color = TOOTH, shape = "Spike", turn = v(200, 0, 0) },
-		{ bone = "foreL", size = v(0.12, 0.6, 0.12), at = v(0.12, -1.7, -0.15), color = TOOTH, shape = "Spike", turn = v(200, 0, 0) },
-		{ bone = "foreR", size = v(0.12, 0.6, 0.12), at = v(-0.12, -1.7, -0.15), color = TOOTH, shape = "Spike", turn = v(200, 0, 0) },
-		{ bone = "foreR", size = v(0.12, 0.6, 0.12), at = v(0.12, -1.7, -0.15), color = TOOTH, shape = "Spike", turn = v(200, 0, 0) },
-		{ bone = "legL", size = v(0.6, 1.6, 0.65), at = v(0, -0.65, -0.12), color = SKIN, turn = v(10, 0, 0) },
-		{ bone = "legR", size = v(0.6, 1.6, 0.65), at = v(0, -0.65, -0.12), color = SKIN, turn = v(10, 0, 0) },
-		{ bone = "shinL", size = v(0.4, 1.4, 0.42), at = v(0, -0.6, 0.1), color = SKIN_DARK, turn = v(-10, 0, 0) },
-		{ bone = "shinR", size = v(0.4, 1.4, 0.42), at = v(0, -0.6, 0.1), color = SKIN_DARK, turn = v(-10, 0, 0) },
-		{ bone = "shinL", size = v(0.42, 0.24, 0.85), at = v(0, -1.18, -0.05), color = SKIN_DARK },
-		{ bone = "shinR", size = v(0.42, 0.24, 0.85), at = v(0, -1.18, -0.05), color = SKIN_DARK },
-	},
-}
-
--- Burrower: a mole the size of a car, armoured back, digging claws, a ring of feelers around the mouth.
-local HIDE = rgb(74, 62, 52)
-local PLATE = rgb(98, 88, 74)
-local BELLY = rgb(128, 98, 84)
-local CLAW = rgb(186, 172, 138)
-
-local burrower: Rig = {
-	bones = {
-		bone("body", nil, 0, 1.9, 0.4),
-		bone("head", "body", 0, 0.1, -2),
-		bone("jaw", "head", 0, -0.35, -0.5),
-		bone("armL", "body", -1.35, -0.3, -1.3),
-		bone("clawL", "armL", -0.75, -0.55, -0.5),
-		bone("armR", "body", 1.35, -0.3, -1.3),
-		bone("clawR", "armR", 0.75, -0.55, -0.5),
-		bone("tail", "body", 0, -0.3, 2),
-	},
-	pieces = {
-		{ bone = "body", size = v(3.2, 2.5, 4.6), at = v(0, 0, 0), color = HIDE },
-		{ bone = "body", size = v(2.6, 1.6, 3.6), at = v(0, -0.6, -0.2), color = BELLY },
-		{ bone = "body", size = v(3, 1.1, 1.5), at = v(0, 0.85, -1.1), color = PLATE, turn = v(-14, 0, 0) },
-		{ bone = "body", size = v(3.1, 1.2, 1.6), at = v(0, 0.98, 0), color = PLATE },
-		{ bone = "body", size = v(2.7, 1.1, 1.5), at = v(0, 0.78, 1.1), color = PLATE, turn = v(16, 0, 0) },
-		{ bone = "body", size = v(0.4, 0.8, 0.4), at = v(-0.55, 1.6, -0.6), color = CLAW, shape = "Spike", turn = v(25, 0, 10) },
-		{ bone = "body", size = v(0.4, 0.8, 0.4), at = v(0.55, 1.6, -0.6), color = CLAW, shape = "Spike", turn = v(25, 0, -10) },
-		{ bone = "body", size = v(0.45, 0.9, 0.45), at = v(-0.6, 1.65, 0.4), color = CLAW, shape = "Spike", turn = v(35, 0, 10) },
-		{ bone = "body", size = v(0.45, 0.9, 0.45), at = v(0.6, 1.65, 0.4), color = CLAW, shape = "Spike", turn = v(35, 0, -10) },
-		{ bone = "head", size = v(1.9, 1.6, 2), at = v(0, 0, -0.1), color = HIDE },
-		{ bone = "head", size = v(1.7, 0.8, 1.4), at = v(0, 0.55, 0), color = PLATE, turn = v(-12, 0, 0) },
-		{ bone = "head", size = v(1, 0.9, 0.7), at = v(0, -0.05, -1), color = RAW },
-		{ bone = "head", size = v(0.2, 0.2, 0.9), at = v(0, 0.4, -1.35), color = BELLY, turn = v(25, 0, 0) },
-		{ bone = "head", size = v(0.2, 0.2, 0.9), at = v(-0.42, 0.18, -1.35), color = BELLY, turn = v(10, 25, 0) },
-		{ bone = "head", size = v(0.2, 0.2, 0.9), at = v(0.42, 0.18, -1.35), color = BELLY, turn = v(10, -25, 0) },
-		{ bone = "head", size = v(0.2, 0.2, 0.9), at = v(-0.32, -0.3, -1.35), color = BELLY, turn = v(-18, 18, 0) },
-		{ bone = "head", size = v(0.2, 0.2, 0.9), at = v(0.32, -0.3, -1.35), color = BELLY, turn = v(-18, -18, 0) },
-		{ bone = "jaw", size = v(1.2, 0.4, 1), at = v(0, -0.1, -0.15), color = HIDE },
-		{ bone = "armL", size = v(1.5, 0.9, 1), at = v(-0.4, -0.25, -0.2), color = HIDE, turn = v(0, 0, 35) },
-		{ bone = "armR", size = v(1.5, 0.9, 1), at = v(0.4, -0.25, -0.2), color = HIDE, turn = v(0, 0, -35) },
-		{ bone = "clawL", size = v(1, 0.6, 1.2), at = v(0, -0.35, -0.2), color = HIDE },
-		{ bone = "clawR", size = v(1, 0.6, 1.2), at = v(0, -0.35, -0.2), color = HIDE },
-		{ bone = "clawL", size = v(0.24, 1.2, 0.24), at = v(-0.32, -0.5, -1.1), color = CLAW, shape = "Spike", turn = v(-105, 0, 0) },
-		{ bone = "clawL", size = v(0.24, 1.4, 0.24), at = v(0, -0.5, -1.2), color = CLAW, shape = "Spike", turn = v(-105, 0, 0) },
-		{ bone = "clawL", size = v(0.24, 1.2, 0.24), at = v(0.32, -0.5, -1.1), color = CLAW, shape = "Spike", turn = v(-105, 0, 0) },
-		{ bone = "clawR", size = v(0.24, 1.2, 0.24), at = v(-0.32, -0.5, -1.1), color = CLAW, shape = "Spike", turn = v(-105, 0, 0) },
-		{ bone = "clawR", size = v(0.24, 1.4, 0.24), at = v(0, -0.5, -1.2), color = CLAW, shape = "Spike", turn = v(-105, 0, 0) },
-		{ bone = "clawR", size = v(0.24, 1.2, 0.24), at = v(0.32, -0.5, -1.1), color = CLAW, shape = "Spike", turn = v(-105, 0, 0) },
-		{ bone = "tail", size = v(1.3, 1.1, 1.8), at = v(0, -0.1, 0.2), color = HIDE },
-	},
-}
-
--- Pack Hunter: wolf-like, high shoulders, patchy fur over raw skin, pale eyes that catch the light.
-local FUR = rgb(70, 64, 58)
-local FUR_DARK = rgb(44, 41, 39)
-local BARE = rgb(134, 92, 82)
-
-local function leg(side: string, x: number, front: boolean): { Piece }
-	local upper, lower = (if front then "front" else "hind") .. side, (if front then "frontLow" else "hindLow") .. side
-	local thick = if front then 0.5 else 0.62
+local function blindOne(): Rig
 	return {
-		{ bone = upper, size = v(thick, 1.35, thick + 0.15), at = v(0, -0.45, 0), color = FUR },
-		{ bone = lower, size = v(0.28, 1.15, 0.3), at = v(0, -0.5, 0), color = if x < 0 then BARE else FUR_DARK },
-		{ bone = lower, size = v(0.36, 0.24, 0.55), at = v(0, -1.02, -0.12), color = FUR_DARK },
+		bones = {
+			bone("hips", nil, v(0, 2.75, 0.25)),
+			bone("spine", "hips", v(0, 0.4, -0.1)),
+			bone("chest", "spine", v(0, 0.55, -0.25)),
+			bone("neck", "chest", v(0, 0.58, -0.62)),
+			bone("head", "neck", v(0, 0.14, -0.4)),
+			bone("jaw", "head", v(0, -0.24, -0.16)),
+			bone("armR", "chest", v(0.86, 0.42, -0.32)),
+			bone("armL", "chest", v(-0.86, 0.42, -0.32)),
+			bone("foreR", "armR", v(0.42, -1.37, 0.12)),
+			bone("foreL", "armL", v(-0.42, -1.37, 0.12)),
+			bone("handR", "foreR", v(0.08, -1.37, -0.52)),
+			bone("handL", "foreL", v(-0.08, -1.37, -0.52)),
+			bone("legR", "hips", v(0.38, -0.1, -0.05)),
+			bone("legL", "hips", v(-0.38, -0.1, -0.05)),
+			bone("shinR", "legR", v(0.12, -1.23, -0.5)),
+			bone("shinL", "legL", v(-0.12, -1.23, -0.5)),
+			bone("footR", "shinR", v(-0.02, -1.12, 0.48)),
+			bone("footL", "shinL", v(0.02, -1.12, 0.48)),
+		},
+		touch = {
+			{ bone = "footR", at = v(0.04, -0.3, -0.58) },
+			{ bone = "footL", at = v(-0.04, -0.3, -0.58) },
+			{ bone = "footR", at = v(0, -0.3, 0.12) },
+			{ bone = "footL", at = v(0, -0.3, 0.12) },
+			{ bone = "handR", at = v(0.01, -1.28, -0.28) },
+			{ bone = "handL", at = v(-0.01, -1.28, -0.28) },
+		},
+		eyes = {},
+		stride = { Walk = 4.2, Run = 9 },
+		pieces = pieces([[
+chest 1.2 1.24 1.04 0 0.1 -0.04 -28 0 0 117 106 95
+hips 1.06 0.58 0.8 0 -0.07 -0.01 0 0 0 39 49 57
+head 0.72 0.74 0.92 0 0.22 -0.1 12 0 0 117 106 95
+chest 0.92 0.68 0.72 0 0.35 -0.32 -28 0 0 117 106 95
+legR 0.53 1.48 0.53 0.03 -0.54 -0.21 -157 -3 -7 39 49 57
+legL 0.53 1.48 0.53 -0.03 -0.54 -0.21 -157 3 7 39 49 57
+spine 0.6 1.08 0.6 0 0 -0.01 164 0 -180 117 106 95
+hips 0.88 0.6 0.6 0 -0.03 0 0 0 0 117 106 95
+head 0.6 0.56 0.6 0 0.32 0.2 0 0 0 117 106 95
+neck 0.42 1 0.42 0 0.08 0.01 -66 0 0 117 106 95
+legR 0.33 1.45 0.33 0.04 -0.6 -0.24 -157 -3 -6 117 106 95
+legL 0.33 1.45 0.33 -0.04 -0.6 -0.24 -157 3 6 117 106 95
+armR 0.42 0.5 0.46 0 0.02 0.04 0 0 0 117 106 95
+armL 0.42 0.5 0.46 0 0.02 0.04 0 0 0 117 106 95
+head 0.37 0.61 0.37 0 0.03 -0.48 -108 0 0 117 106 95
+chest 0.52 0.8 0.2 0.34 0.32 0.34 -14 15 -9 117 106 95
+chest 0.52 0.8 0.2 -0.34 0.32 0.34 -14 -15 9 117 106 95
+armR 0.23 1.49 0.23 0.21 -0.7 0.09 176 1 -17 117 106 95
+armL 0.23 1.49 0.23 -0.21 -0.7 0.09 176 -1 17 117 106 95
+chest 0.68 0.26 0.44 0.42 0.64 -0.12 0 0 -18 117 106 95
+chest 0.68 0.26 0.44 -0.42 0.64 -0.12 0 0 18 117 106 95
+hips 0.2 0.4 0.56 0.3 0.13 -0.03 0 -15 -20 117 106 95
+hips 0.2 0.4 0.56 -0.3 0.13 -0.03 0 15 20 117 106 95
+foreR 0.18 1.43 0.18 0.04 -0.73 -0.26 -158 -1 -4 117 106 95
+foreL 0.18 1.43 0.18 -0.04 -0.73 -0.26 -158 1 4 117 106 95
+shinR 0.17 1.24 0.17 -0.01 -0.57 0.24 157 0 1 117 106 95
+shinL 0.17 1.24 0.17 0.01 -0.57 0.24 157 0 -1 117 106 95
+head 0.13 0.74 0.34 0.45 0.24 0.26 -53 8 -35 117 106 95
+head 0.13 0.74 0.34 -0.45 0.24 0.26 -53 -8 35 117 106 95
+legR 0.19 0.92 0.19 0.07 -0.65 -0.36 -153 15 -8 117 106 95
+legL 0.19 0.92 0.19 -0.07 -0.65 -0.36 -153 -15 8 117 106 95
+jaw 0.34 0.12 0.6 0 -0.38 -0.08 -32 0 0 58 14 16
+armR 0.17 0.83 0.17 0.23 -0.67 -0.01 175 2 -18 117 106 95
+armL 0.17 0.83 0.17 -0.23 -0.67 -0.01 175 -2 18 117 106 95
+]]),
 	}
 end
 
-local hunterPieces: { Piece } = {
-	{ bone = "body", size = v(1.25, 1.45, 1.9), at = v(0, 0.1, -0.75), color = FUR },
-	{ bone = "body", size = v(0.95, 1.05, 2), at = v(0, 0.02, 0.5), color = BARE },
-	{ bone = "body", size = v(1.05, 1.1, 1.1), at = v(0, 0.05, 1.15), color = FUR },
-	{ bone = "body", size = v(0.6, 0.7, 2.6), at = v(0, 0.5, 0), color = FUR_DARK },
-	{ bone = "neck", size = v(0.85, 0.95, 1.3), at = v(0, 0.1, -0.3), color = FUR, turn = v(25, 0, 0) },
-	{ bone = "head", size = v(0.78, 0.72, 0.95), at = v(0, 0, -0.15), color = FUR },
-	{ bone = "head", size = v(0.42, 0.38, 0.95), at = v(0, -0.08, -0.78), color = BARE },
-	{ bone = "head", size = v(0.2, 0.16, 0.18), at = v(0, 0.02, -1.24), color = FUR_DARK },
-	{ bone = "head", size = v(0.13, 0.11, 0.1), at = v(-0.24, 0.13, -0.56), color = rgb(214, 222, 170), glow = true },
-	{ bone = "head", size = v(0.13, 0.11, 0.1), at = v(0.24, 0.13, -0.56), color = rgb(214, 222, 170), glow = true },
-	{ bone = "head", size = v(0.24, 0.6, 0.2), at = v(-0.26, 0.5, 0.1), color = FUR_DARK, shape = "Spike", turn = v(15, 0, 12) },
-	{ bone = "head", size = v(0.24, 0.45, 0.2), at = v(0.26, 0.42, 0.1), color = FUR_DARK, shape = "Spike", turn = v(25, 0, -18) },
-	{ bone = "head", size = v(0.07, 0.24, 0.07), at = v(-0.13, -0.32, -1.08), color = TOOTH, shape = "Spike", turn = v(180, 0, 0) },
-	{ bone = "head", size = v(0.07, 0.24, 0.07), at = v(0.13, -0.32, -1.08), color = TOOTH, shape = "Spike", turn = v(180, 0, 0) },
-	{ bone = "jaw", size = v(0.36, 0.18, 0.85), at = v(0, -0.05, -0.4), color = RAW },
-	{ bone = "tail", size = v(0.3, 0.3, 1.5), at = v(0, 0, 0.6), color = FUR_DARK },
-}
-for index, z in { -1.3, -0.8, -0.3, 0.25, 0.8 } do
-	table.insert(hunterPieces, {
-		bone = "body",
-		size = v(0.22, 0.75 - index * 0.06, 0.45),
-		at = v(0, 0.98 - index * 0.04, z),
-		color = FUR_DARK,
-		shape = "Spike",
-		turn = v(42, 0, 0),
-	})
-end
-for _, group in { leg("L", -1, true), leg("R", 1, true), leg("L", -1, false), leg("R", 1, false) } do
-	for _, piece in group do
-		table.insert(hunterPieces, piece)
-	end
+local function burrower(): Rig
+	return {
+		bones = {
+			bone("body", nil, v(0, 1.75, 0.9)),
+			bone("chest", "body", v(0, 0.1, -1.25)),
+			bone("head", "chest", v(0, -0.05, -1.3)),
+			bone("jaw", "head", v(0, -0.35, -0.3)),
+			bone("armR", "chest", v(1.15, -0.1, -0.5)),
+			bone("armL", "chest", v(-1.15, -0.1, -0.5)),
+			bone("foreR", "armR", v(0.85, -0.3, -0.1)),
+			bone("foreL", "armL", v(-0.85, -0.3, -0.1)),
+			bone("clawR", "foreR", v(0.2, -0.6, -0.9)),
+			bone("clawL", "foreL", v(-0.2, -0.6, -0.9)),
+			bone("legR", "body", v(0.85, -0.45, 0.65)),
+			bone("legL", "body", v(-0.85, -0.45, 0.65)),
+			bone("footR", "legR", v(0.35, -0.85, -0.2)),
+			bone("footL", "legL", v(-0.35, -0.85, -0.2)),
+			bone("tail", "body", v(0, -0.4, 1.45)),
+		},
+		touch = {
+			{ bone = "clawR", at = v(0.1, -0.75, -0.55) },
+			{ bone = "clawL", at = v(-0.1, -0.75, -0.55) },
+			{ bone = "footR", at = v(0.04, -0.45, -0.25) },
+			{ bone = "footL", at = v(-0.04, -0.45, -0.25) },
+		},
+		eyes = {},
+		stride = { Walk = 5, Run = 5 },
+		pieces = pieces([[
+body 2.64 2.36 3.3 0 -0.05 -0.15 0 0 0 60 50 42
+chest 2.72 2.44 2.6 0 0 -0.2 0 0 0 60 50 42
+body 2.1 1.24 3.8 0 -0.75 -0.7 0 0 0 100 75 67
+head 1.85 2.36 1.85 0 0.03 0.17 -93 0 0 60 50 42
+armR 1.04 1.2 1.24 0.03 0.03 0.05 0 0 0 60 50 42
+armL 1.04 1.2 1.24 -0.03 0.03 0.05 0 0 0 60 50 42
+armR 0.9 1.49 0.9 0.43 -0.14 -0.04 -92 20 -84 60 50 42
+armL 0.9 1.49 0.9 -0.43 -0.14 -0.04 -92 -20 84 60 50 42
+tail 0.86 1.3 0.86 0 -0.1 0.1 -51 0 -180 100 75 67
+legR 0.84 1.04 1.1 0.07 -0.05 -0.05 0 0 0 60 50 42
+legL 0.84 1.04 1.1 -0.07 -0.05 -0.05 0 0 0 60 50 42
+foreR 0.67 1.56 0.67 0.1 -0.26 -0.41 -120 6 -11 60 50 42
+foreL 0.67 1.56 0.67 -0.1 -0.26 -0.41 -120 -6 11 60 50 42
+head 1.32 0.32 0.84 0 0.62 -0.05 -24 0 0 75 66 55
+legR 0.54 1.12 0.54 0.26 -0.53 -0.14 -166 -5 -18 60 50 42
+legL 0.54 1.12 0.54 -0.26 -0.53 -0.14 -166 5 18 60 50 42
+tail 0.54 0.98 0.54 0 -0.48 0.57 -52 0 -180 100 75 67
+clawR 0.84 0.48 0.68 0.02 -0.05 -0.13 -14 0 0 60 50 42
+clawL 0.84 0.48 0.68 -0.02 -0.05 -0.13 -14 0 0 60 50 42
+clawR 0.3 1.29 0.3 -0.12 -0.41 -0.92 -122 -1 2 60 50 39
+clawL 0.3 1.29 0.3 0.12 -0.41 -0.92 -122 1 -2 60 50 39
+clawR 0.3 1.29 0.3 0.16 -0.41 -0.92 -122 1 -2 60 50 39
+clawL 0.3 1.29 0.3 -0.16 -0.41 -0.92 -122 -1 2 60 50 39
+clawR 0.3 1.12 0.3 0.42 -0.41 -0.81 -127 5 -6 60 50 39
+clawL 0.3 1.12 0.3 -0.42 -0.41 -0.81 -127 -5 6 60 50 39
+clawR 0.3 1.1 0.3 -0.38 -0.41 -0.8 -128 -5 6 60 50 39
+clawL 0.3 1.1 0.3 0.38 -0.41 -0.8 -128 5 -6 60 50 39
+armR 0.44 1.01 0.44 0.5 -0.15 -0.3 -90 27 -90 56 14 14
+armL 0.44 1.01 0.44 -0.5 -0.15 -0.3 -90 -27 90 56 14 14
+chest 0.89 0.24 0.8 -0.36 1.13 0.38 13 3 13 75 66 55
+chest 0.89 0.24 0.8 0.36 1.13 0.38 13 -3 -13 75 66 55
+body 0.87 0.24 0.8 -0.35 1.17 -0.31 13 3 13 75 66 55
+body 0.87 0.24 0.8 0.35 1.17 -0.31 13 -3 -13 75 66 55
+chest 0.87 0.24 0.8 -1 0.81 0.36 10 8 39 75 66 55
+]]),
+	}
 end
 
-local hunter: Rig = {
-	bones = {
-		bone("body", nil, 0, 2.3, 0),
-		bone("neck", "body", 0, 0.4, -1.45),
-		bone("head", "neck", 0, 0.35, -0.75),
-		bone("jaw", "head", 0, -0.24, -0.4),
-		bone("tail", "body", 0, 0.2, 1.6),
-		bone("frontL", "body", -0.45, -0.25, -1),
-		bone("frontLowL", "frontL", 0, -1, 0),
-		bone("frontR", "body", 0.45, -0.25, -1),
-		bone("frontLowR", "frontR", 0, -1, 0),
-		bone("hindL", "body", -0.42, -0.2, 1.2),
-		bone("hindLowL", "hindL", 0, -1.05, 0.1),
-		bone("hindR", "body", 0.42, -0.2, 1.2),
-		bone("hindLowR", "hindR", 0, -1.05, 0.1),
-	},
-	pieces = hunterPieces,
-}
+local function packHunter(): Rig
+	return {
+		bones = {
+			bone("hips", nil, v(0, 2.45, 1.05)),
+			bone("chest", "hips", v(0, 0.1, -1.15)),
+			bone("neck", "chest", v(0, 0.4, -1.05)),
+			bone("head", "neck", v(0, 0.15, -0.75)),
+			bone("jaw", "head", v(0, -0.2, -0.12)),
+			bone("tail", "hips", v(0, 0.1, 0.45)),
+			bone("tail2", "tail", v(0, -0.4, 0.65)),
+			bone("frontR", "chest", v(0.4, -0.05, -0.82)),
+			bone("frontL", "chest", v(-0.4, -0.05, -0.82)),
+			bone("frontLowR", "frontR", v(0.06, -0.98, 0.3)),
+			bone("frontLowL", "frontL", v(-0.06, -0.98, 0.3)),
+			bone("frontPawR", "frontLowR", v(0, -1.16, -0.2)),
+			bone("frontPawL", "frontLowL", v(0, -1.16, -0.2)),
+			bone("hindR", "hips", v(0.36, -0.1, 0.1)),
+			bone("hindL", "hips", v(-0.36, -0.1, 0.1)),
+			bone("hindLowR", "hindR", v(0.08, -0.93, -0.29)),
+			bone("hindLowL", "hindL", v(-0.08, -0.93, -0.29)),
+			bone("hindPawR", "hindLowR", v(0, -0.64, 0.56)),
+			bone("hindPawL", "hindLowL", v(0, -0.64, 0.56)),
+		},
+		touch = {
+			{ bone = "frontPawR", at = v(0, -0.36, -0.18) },
+			{ bone = "frontPawL", at = v(0, -0.36, -0.18) },
+			{ bone = "hindPawR", at = v(0.02, -0.78, -0.37) },
+			{ bone = "hindPawL", at = v(-0.02, -0.78, -0.37) },
+		},
+		eyes = {
+			{ bone = "head", at = v(0.19, 0.05, -0.33), size = 0.08 },
+			{ bone = "head", at = v(-0.19, 0.05, -0.33), size = 0.08 },
+		},
+		stride = { Walk = 4.6, Run = 9.5 },
+		pieces = pieces([[
+chest 1 1.48 1.72 0 -0.13 -0.45 8 0 0 86 72 65
+chest 0.84 1.2 0.88 0 0 -0.88 0 0 0 86 72 65
+hips 0.67 1.51 0.67 0 0.05 -0.4 -88 0 -180 86 72 65
+neck 0.64 1.32 0.64 0 -0.08 -0.26 -69 0 0 86 72 65
+hindR 0.4 0.92 0.72 0.01 -0.17 -0.07 18 0 0 86 72 65
+hindL 0.4 0.92 0.72 -0.01 -0.17 -0.07 18 0 0 86 72 65
+head 0.6 0.54 0.76 0 0.06 -0.08 0 0 0 86 72 65
+hips 0.44 0.6 0.72 0.16 -0.03 0.13 0 0 0 86 72 65
+hips 0.44 0.6 0.72 -0.16 -0.03 0.13 0 0 0 86 72 65
+chest 0.34 0.92 0.6 0.36 0.31 -0.62 -22 4 -9 35 31 27
+chest 0.34 0.92 0.6 -0.36 0.31 -0.62 -22 -4 9 35 31 27
+frontR 0.4 0.72 0.56 0.04 -0.06 0.04 -12 0 0 86 72 65
+frontL 0.4 0.72 0.56 -0.04 -0.06 0.04 -12 0 0 86 72 65
+neck 0.4 1 0.4 0 0.22 -0.14 -75 0 0 35 31 27
+hindR 0.36 1.12 0.36 0.05 -0.5 -0.16 -159 -2 -4 86 72 65
+hindL 0.36 1.12 0.36 -0.05 -0.5 -0.16 -159 2 4 86 72 65
+chest 0.2 0.68 1 0.47 -0.2 0 6 0 0 54 13 12
+chest 0.2 0.68 1 -0.47 -0.2 0 6 0 0 54 13 12
+frontR 0.33 1.13 0.33 0.04 -0.51 0.15 160 1 -3 86 72 65
+frontL 0.33 1.13 0.33 -0.04 -0.51 0.15 160 -1 3 86 72 65
+head 0.33 0.95 0.33 0 -0.08 -0.62 -104 0 0 135 122 95
+neck 0.24 1.13 0.24 0.14 -0.25 -0.28 -65 1 2 54 13 12
+neck 0.24 1.13 0.24 -0.14 -0.25 -0.28 -65 -1 -2 54 13 12
+frontLowR 0.21 1.44 0.21 0 -0.67 -0.13 -170 0 0 86 72 65
+frontLowL 0.21 1.44 0.21 0 -0.67 -0.13 -170 0 0 86 72 65
+neck 0.23 1.12 0.23 0 -0.34 -0.29 -63 0 0 86 72 65
+frontR 0.22 0.91 0.22 0.09 -0.51 0.35 172 0 2 54 13 12
+frontL 0.22 0.91 0.22 -0.09 -0.51 0.35 172 0 -2 54 13 12
+hindR 0.21 0.83 0.21 0.08 -0.58 0.05 -166 0 0 54 13 12
+hindL 0.21 0.83 0.21 -0.08 -0.58 0.05 -166 0 0 54 13 12
+head 0.24 0.34 0.44 0.23 -0.06 -0.08 0 0 0 54 13 12
+head 0.24 0.34 0.44 -0.23 -0.06 -0.08 0 0 0 54 13 12
+hindLowR 0.19 0.95 0.19 0 -0.3 0.29 -42 0 -180 86 72 65
+hindLowL 0.19 0.95 0.19 0 -0.3 0.29 -42 0 -180 86 72 65
+]]),
+	}
+end
 
-local Rigs: { [string]: Rig } = { BlindOne = blindOne, Burrower = burrower, PackHunter = hunter }
+local function ripper(): Rig
+	return {
+		bones = {
+			bone("hips", nil, v(0, 3.05, 0.85)),
+			bone("spine", "hips", v(0, 0.25, -0.4)),
+			bone("chest", "spine", v(0, 0.35, -0.65)),
+			bone("neck", "chest", v(0, 0.37, -0.9)),
+			bone("head", "neck", v(0, 0.2, -0.75)),
+			bone("jawR", "head", v(0.12, -0.24, -0.15)),
+			bone("jawL", "head", v(-0.12, -0.24, -0.15)),
+			bone("armR", "chest", v(0.62, 0.05, -0.55)),
+			bone("armL", "chest", v(-0.62, 0.05, -0.55)),
+			bone("foreR", "armR", v(0.43, -1.15, 0.55)),
+			bone("foreL", "armL", v(-0.43, -1.15, 0.55)),
+			bone("bladeR", "foreR", v(0.07, -0.8, -1.15)),
+			bone("bladeL", "foreL", v(-0.07, -0.8, -1.15)),
+			bone("legR", "hips", v(0.36, -0.1, 0.05)),
+			bone("legL", "hips", v(-0.36, -0.1, 0.05)),
+			bone("shinR", "legR", v(0.22, -1, -1)),
+			bone("shinL", "legL", v(-0.22, -1, -1)),
+			bone("footR", "shinR", v(-0.02, -0.9, 1.15)),
+			bone("footL", "shinL", v(0.02, -0.9, 1.15)),
+			bone("toeR", "footR", v(0, -0.89, -0.43)),
+			bone("toeL", "footL", v(0, -0.89, -0.43)),
+		},
+		touch = {
+			{ bone = "toeR", at = v(0, -0.16, -0.22) },
+			{ bone = "toeL", at = v(0, -0.16, -0.22) },
+			{ bone = "bladeR", at = v(-0.02, -1.73, -0.37) },
+			{ bone = "bladeL", at = v(0.02, -1.73, -0.37) },
+		},
+		eyes = {
+			{ bone = "head", at = v(0.12, 0.05, -0.56), size = 0.07 },
+			{ bone = "head", at = v(-0.12, 0.05, -0.56), size = 0.07 },
+			{ bone = "head", at = v(0.18, 0.11, -0.35), size = 0.05 },
+			{ bone = "head", at = v(-0.18, 0.11, -0.35), size = 0.05 },
+			{ bone = "head", at = v(0.07, -0.03, -0.71), size = 0.04 },
+			{ bone = "head", at = v(-0.07, -0.03, -0.71), size = 0.04 },
+		},
+		stride = { Walk = 4.6, Run = 9, Sprint = 13 },
+		pieces = pieces([[
+chest 0.8 1 1.48 0 -0.05 -0.2 24 0 0 127 122 117
+bladeR 0.31 1.95 0.31 -0.01 -0.78 -0.14 -166 0 1 135 127 110
+bladeL 0.31 1.95 0.31 0.01 -0.78 -0.14 -166 0 -1 135 127 110
+chest 0.68 0.76 0.72 0 0.13 -0.65 0 0 0 127 122 117
+hips 0.68 0.52 0.68 0 0 0 0 0 0 127 122 117
+head 0.5 0.46 0.92 0 0.08 -0.13 -8 0 0 127 122 117
+spine 0.43 1.11 0.43 0 -0.02 -0.05 -63 0 0 127 122 117
+head 0.47 0.38 0.84 0 0.09 -0.33 -14 0 0 135 127 110
+neck 0.35 1.12 0.35 0 0.05 -0.3 -69 0 0 127 122 117
+legR 0.26 1.48 0.26 0.11 -0.51 -0.51 -133 8 -9 127 122 117
+legL 0.26 1.48 0.26 -0.11 -0.51 -0.51 -133 -8 9 127 122 117
+legR 0.34 0.48 0.48 0 -0.09 -0.08 0 0 0 127 122 117
+legL 0.34 0.48 0.48 0 -0.09 -0.08 0 0 0 127 122 117
+chest 0.18 0.48 0.68 0.3 0.37 -0.42 18 -9 -27 127 122 117
+chest 0.18 0.48 0.68 -0.3 0.37 -0.42 18 9 27 127 122 117
+armR 0.2 1.36 0.2 0.2 -0.57 0.29 -39 34 -156 127 122 117
+armL 0.2 1.36 0.2 -0.2 -0.57 0.29 -39 -34 156 127 122 117
+armR 0.3 0.4 0.4 -0.02 0.02 0.03 0 0 0 127 122 117
+armL 0.3 0.4 0.4 0.02 0.02 0.03 0 0 0 127 122 117
+head 0.24 0.66 0.24 0 -0.11 -0.73 -112 0 0 135 127 110
+foreR 0.16 1.43 0.16 0.03 -0.4 -0.57 -122 2 -3 127 122 117
+foreL 0.16 1.43 0.16 -0.03 -0.4 -0.57 -122 -2 3 127 122 117
+shinR 0.15 1.47 0.15 -0.01 -0.44 0.58 -53 -1 179 127 122 117
+shinL 0.15 1.47 0.15 0.01 -0.44 0.58 -53 1 -179 127 122 117
+hips 0.16 0.36 0.6 0.24 0.15 0.07 17 -5 -17 127 122 117
+hips 0.16 0.36 0.6 -0.24 0.15 0.07 17 5 17 127 122 117
+legR 0.15 1.14 0.15 0.13 -0.68 -0.47 -132 7 -8 57 13 15
+legL 0.15 1.14 0.15 -0.13 -0.68 -0.47 -132 -7 8 57 13 15
+foreR 0.13 0.61 0.13 0.03 0.2 0.31 -124 -4 -173 135 127 110
+foreL 0.13 0.61 0.13 -0.03 0.2 0.31 -124 4 173 135 127 110
+armR 0.12 0.94 0.12 0.25 -0.56 0.19 -43 29 -156 57 13 15
+armL 0.12 0.94 0.12 -0.25 -0.56 0.19 -43 -29 156 57 13 15
+footR 0.12 0.95 0.12 0 -0.43 -0.21 -152 0 0 127 122 117
+footL 0.12 0.95 0.12 0 -0.43 -0.21 -152 0 0 127 122 117
+]]),
+	}
+end
+
+local Rigs: { [string]: Rig } =
+	{ BlindOne = blindOne(), Burrower = burrower(), PackHunter = packHunter(), Ripper = ripper() }
 return Rigs
