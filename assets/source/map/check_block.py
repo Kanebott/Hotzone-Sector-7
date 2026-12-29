@@ -41,6 +41,17 @@ def geo(p):
     return np.array([f('X'), f('Y'), f('Z')]), np.array([[f('R%d%d' % (i, j)) for j in range(3)] for i in range(3)]), np.array([float(s.find(k).text) for k in 'XYZ'])
 
 
+def check_doors(L):
+    bad = []
+    for m in L:
+        p, a = props(m), attributes(props(m))
+        leaf = [props(k) for k in m.findall('Item') if k.get('referent') == (p['PrimaryPart'].text or '')]
+        if not leaf or leaf[0]['Name'].text != 'Leaf' or a.get('Kind') not in ('Wood', 'Metal') or not 45 <= abs(a.get('Swing', (0,))[0]) <= 180:
+            bad.append('door %s %s' % (p['Name'].text, a))
+    print('doors', len(L))
+    return bad
+
+
 def run(bid):
     global Z0
     Z0 = -50 if bid == 'Sewers' else -24
@@ -50,6 +61,10 @@ def run(bid):
     for f in kids['Markers'].findall('Item'):
         name, L = props(f)['Name'].text, f.findall('Item')
         marks[name] = []
+        if name == 'Doors':                                  # players and mutants open them: way through
+            bad += check_doors(L)
+            kids['Markers'].remove(f)
+            continue
         for m in L:
             p, a = props(m), attributes(props(m))
             t = a.get('Type')

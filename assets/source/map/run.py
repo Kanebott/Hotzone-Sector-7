@@ -23,6 +23,7 @@ def main(mod, bid, *do):
         for p in M.ground(B['foot']):
             B['P'][p.name] = p
             B['puts'].append((p.name, 0., 0., 0., 0., 'Ground'))
+        export.doors(B)
     print('built', round(time.time() - t, 1))
     if 'export' in do:
         print(export.block(B, bid))

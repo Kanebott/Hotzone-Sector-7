@@ -150,8 +150,17 @@ def window(p, w, h, rng, mat='Wood:white', kind='', split=.36, sill='Rust:zinc',
                     p.poly('Sheet', [(u, y, lo), (v, q, lo), (v, q, h - .1), (u, y, h - .1)], (0, g, 0), uv)
 
 
-def door(p, w, h, mat='Wood:brown', swing=0, frame='Wood:white', knob=True):
-    """leaf hinged at x = 0 .. w, opened by swing degrees; frame round it"""
+def leaf(p, w, h, mat, knob=True):
+    p.box(mat, .05, -.12, .1, w - .05, .12, h - .05)
+    for z in (h * .12, h * .55):
+        for y in (-.17, .12):
+            p.box(mat, .6, y, z, w - .6, y + .05, z + h * .34, 'Y' if y < 0 else 'y')
+    if knob:
+        p.box('Rust:steel', w - .65, -.35, h * .46, w - .4, .35, h * .46 + .2)
+
+
+def door(p, w, h, mat='Wood:brown', swing=0, frame='Wood:white', knob=True, real=False):
+    """leaf hinged at x = 0 .. w, opened by swing degrees; frame round it. real: players can open it, the leaf becomes a model of its own"""
     for x0, x1 in ((-.3, 0), (w, w + .3)):
         p.box(frame, x0, -.45, 0, x1, .45, h + .3, 'z')
     p.box(frame, 0, -.45, h, w, .45, h + .3, 'xX')
@@ -160,13 +169,13 @@ def door(p, w, h, mat='Wood:brown', swing=0, frame='Wood:white', knob=True):
             p.box(frame, x0, y0, 0, x1, y1, h + .1, 'z' + k)
         p.box(frame, -.75, y0, h + .1, w + .75, y1, h + .75, k)
     if swing is not None:
+        if real:
+            a, (ux, uy) = math.radians(swing), p.M[:2, 0]
+            vx, vy = p.M[:2, :2] @ (math.cos(a), math.sin(a))
+            p.doors.append((*p.M[:3, 3], math.degrees(math.atan2(uy, ux)), w, h, mat, math.degrees(math.atan2(ux * vy - uy * vx, ux * vx + uy * vy))))
+            return
         with p.at(0, 0, 0, swing):
-            p.box(mat, .05, -.12, .1, w - .05, .12, h - .05)
-            for z in (h * .12, h * .55):
-                for y in (-.17, .12):
-                    p.box(mat, .6, y, z, w - .6, y + .05, z + h * .34, 'Y' if y < 0 else 'y')
-            if knob:
-                p.box('Rust:steel', w - .65, -.35, h * .46, w - .4, .35, h * .46 + .2)
+            leaf(p, w, h, mat, knob)
 
 
 def iron(p, x0, x1, y, scroll=True, h=3.4):
@@ -658,7 +667,7 @@ def foot(p, style, v, rng, entry=True):
             p.box('Rust:' + ('teal', 'cream')[i % 2], -.65, 0, 0, .65, .5, 1.15)
     dh = ht - lob
     with p.at(-2.5, -22, lob):
-        door(p, 5, dh - .3, 'Wood:brown' if brick else 'Rust:teal', 105, 'Wood:brown' if brick else 'Rust:steel')
+        door(p, 5, dh - .3, 'Wood:brown' if brick else 'Rust:teal', 105, 'Wood:brown' if brick else 'Rust:steel', real=True)
     (stoop if brick else canopy)(p, lob, rng)
 
 

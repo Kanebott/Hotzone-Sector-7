@@ -35,7 +35,7 @@ def flat(p, side, v, rng, first, bay):
             p.rect(m, a, b, c, d, .02 if m != 'Parquet' else .03)
         # doors
         with p.at(-5.6, -2, 0):
-            door(p, 4.2, 8, 'Rust:brown' if v['doors'][0] else 'Wood:brown', v['swing'][0])
+            door(p, 4.2, 8, 'Rust:brown' if v['doors'][0] else 'Wood:brown', v['swing'][0], real=True)
         with p.at(-13.6, -2, 0):
             door(p, 4.2, 8, 'Wood:white', -v['swing'][1])
         with p.at(-16, 14.4, 0, -90):
