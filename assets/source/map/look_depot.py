@@ -53,7 +53,7 @@ def main(folder, quality, names):
     c = s.cycles
     c.device, c.use_denoising, c.denoiser, c.max_bounces, c.transparent_max_bounces, c.sample_clamp_indirect, c.use_adaptive_sampling = 'CPU', True, 'OPENIMAGEDENOISE', 5, 12, 6, True
     s.world.node_tree.nodes['Background'].inputs[1].default_value = .85
-    c.samples, size = (16, (640, 360)) if quality == 'lo' else (28, (1280, 720))
+    c.samples, size = (16, (640, 360)) if quality == 'lo' else (20, (1280, 720))
     for n in names:
         t = time.time()
         e, to, lens, ex = SHOTS[n]

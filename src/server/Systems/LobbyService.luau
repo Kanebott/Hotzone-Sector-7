@@ -90,7 +90,6 @@ function LobbyService.spawn(player: Player, where: (string | number)?)
 	spawning[player] = true
 	here[player] = nil
 	local ok, err = pcall(function()
-		player:SetAttribute("Place", "Lobby")
 		local at = if type(where) == "number" then onPad(where) else pick(where or "Spawns")
 		pcall(function()
 			player:RequestStreamAroundAsync(at.Position, 5)
@@ -103,6 +102,7 @@ function LobbyService.spawn(player: Player, where: (string | number)?)
 		if character and character:WaitForChild("HumanoidRootPart", 10) then
 			character:PivotTo(at)
 			here[player] = true
+			player:SetAttribute("Place", "Lobby")
 		end
 	end)
 	spawning[player] = nil
@@ -146,11 +146,14 @@ function LobbyService.start()
 	end
 	model.WorldPivot = CFrame.identity -- otherwise the middle of everything is the pivot
 	model:PivotTo(AT)
+	-- Always loaded, so nobody waits for the hall. Clients count the parts to know when it is complete.
+	model.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
 	model.Parent = workspace
 	prompt("Trader", "Trade", "Trader")
 	prompt("Medic", "Get treated", "Medic")
 	prompt("Lockers", "Open stash", "Lockers")
 	prompt("Crate", "Open", "Relief Crate", 0.5)
+	model:SetAttribute("Size", #model:GetDescendants())
 	built = true
 
 	-- Nobody can die here, but characters fall out of the world or get removed.

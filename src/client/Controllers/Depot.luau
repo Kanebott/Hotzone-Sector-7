@@ -33,6 +33,7 @@ local walkedOff = false -- a pad only reacts to somebody who came from outside i
 local settled = 0
 local elapsed = 0
 local built: Instance?
+local waited = 0
 local lid: { [BasePart]: CFrame } = {}
 local hinge: BasePart?
 local lidAt, lidUntil = 0, 0
@@ -249,8 +250,13 @@ end
 
 local function step()
 	local lobby = workspace:FindFirstChild("Lobby")
-	if lobby and lobby ~= built and lobby:FindFirstChild("Markers") then
-		build(lobby)
+	if lobby and lobby ~= built then
+		-- Until it has arrived completely, but not forever.
+		local size = lobby:GetAttribute("Size") :: number?
+		waited += EVERY
+		if lobby:FindFirstChild("Markers") and size and (#lobby:GetDescendants() >= size or waited > 20) then
+			build(lobby)
+		end
 	end
 	for number, sign in signs do
 		sign.maps.Text = `{Depot.maps(number)}  ☢ {Danger.Levels[number].name}`

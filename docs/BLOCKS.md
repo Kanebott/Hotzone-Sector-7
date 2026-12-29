@@ -21,7 +21,7 @@ the `Placeholder` test block is no longer picked.
 ```
 ResidentialNorth (Model)
 ├── Geometry            everything visible, in any structure you like
-├── Lighting (Folder)   optional: Sky, Atmosphere, Bloom ... moved into Lighting while the block is loaded.
+├── Lighting (Folder)   optional: Sky, Atmosphere, Bloom ... applied by the client of every player inside (Controllers/Look).
 │                       Attributes on the folder set Lighting properties (ClockTime, Brightness, Ambient ...)
 └── Markers (Folder)
     ├── PlayerSpawns    Parts

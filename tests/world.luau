@@ -684,7 +684,8 @@ local function mount(node, parent)
 	end
 	for _, child in node.children or {} do
 		-- The simulated runs always play the test block. blocks.test checks the real ones.
-		if node.name ~= "Blocks" or child.name == "Placeholder" then
+		-- The same goes for the lobby; lobby.test checks the real one.
+		if node.name ~= "Blocks" and node.name ~= "Lobby" or child.name == "Placeholder" then
 			mount(child, instance)
 		end
 	end

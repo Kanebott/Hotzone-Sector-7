@@ -222,7 +222,7 @@ for _, part in depot:GetDescendants() do
 end
 local reached, queue = {}, {}
 for _, spawn in marks.Spawns:GetChildren() do
-	local gx, gz = math.round(spawn.Position.X), math.round(spawn.Position.Z)
+	local gx, gz = math.round(spawn.CFrame.X), math.round(spawn.CFrame.Z)
 	Check.that(not blocked[gx * 1000 + gz], "a spawn stands free")
 	table.insert(queue, { gx, gz })
 end
@@ -245,7 +245,7 @@ Check.that(not outside, "nobody can leave the depot on foot")
 local function near(marker, range)
 	for gx = -range, range do
 		for gz = -range, range do
-			if gx * gx + gz * gz <= range * range and reached[(math.round(marker.Position.X) + gx) * 1000 + math.round(marker.Position.Z) + gz] then
+			if gx * gx + gz * gz <= range * range and reached[(math.round(marker.CFrame.Position.X) + gx) * 1000 + math.round(marker.CFrame.Position.Z) + gz] then
 				return true
 			end
 		end
