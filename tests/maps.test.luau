@@ -31,7 +31,8 @@ local Items = run(shared.Config.Items)
 local Loot = run(shared.Logic.Loot)
 local LootService = run(server.Systems.LootService)
 local RadiationService = run(server.Systems.RadiationService)
-local worth = {}
+local Containers = run(shared.Config.Containers)
+local worth, small = {}, {}
 local Extraction = run(shared.Config.Extraction)
 World.advance(1)
 
@@ -121,14 +122,21 @@ for index, id in ids do
 	end
 
 	-- What the real containers of this map are worth, over many runs.
+	-- Furniture is counted apart, because every map has a different share of it.
 	local rolled, count, runs = 0, 0, 100
+	local found, pieces = 0, 0
 	local container = Loot.container
 	Loot.container = function(type, level, danger, random)
 		Check.equal(danger, Blocks.Pool[id].danger, `{id}: loot knows the danger of the map`)
 		local rolls = container(type, level, danger, random)
-		count += 1
+		local sum = 0
 		for _, roll in rolls do
-			rolled += Items[roll.id].value * roll.n
+			sum += Items[roll.id].value * roll.n
+		end
+		if Containers.Types[type].furniture then
+			found, pieces = found + sum, pieces + 1
+		else
+			rolled, count = rolled + sum, count + 1
 		end
 		return rolls
 	end
@@ -140,8 +148,10 @@ for index, id in ids do
 	local danger = Blocks.Pool[id].danger
 	worth[danger] = worth[danger] or {}
 	worth[danger][id] = rolled / count
+	small[danger] = small[danger] or {}
+	small[danger][id] = found / pieces
 	if process.env.SHOW_LOOT then
-		print(string.format("%s (%d): %d containers, %.0f rubles each, %.0f in the whole map", id, danger, count / runs, rolled / count, rolled / runs))
+		print(string.format("%s (%d): %d containers, %.0f rubles each, %d pieces of furniture, %.0f rubles each, %.0f in the whole map", id, danger, count / runs, rolled / count, pieces / runs, found / pieces, (rolled + found) / runs))
 	end
 
 	-- Every kind at every spawn point, with a player in sight who keeps moving and makes noise.
@@ -206,7 +216,7 @@ for index, id in ids do
 	local most, inside, visits = 0, 0, 0
 	for visit = 1, 6 do
 		local marker = markers.Containers[math.random(#markers.Containers)]
-		me.root.CFrame = CF.new(marker.PrimaryPart.Position + V3.new(0, 3, 0))
+		me.root.CFrame = CF.new((if marker:IsA("Model") then marker.PrimaryPart else marker).Position + V3.new(0, 3, 0))
 		MutantService.clear()
 		for _ = 1, 240 do
 			me.humanoid.Health, me.rad = 100, 0
@@ -263,6 +273,7 @@ for danger = 2, 4 do
 	for id, value in worth[danger] do
 		for easier, before in worth[danger - 1] do
 			Check.that(value > before, `{id} pays more per container ({value}) than {easier} ({before})`)
+			Check.that(small[danger][id] > small[danger - 1][easier], `{id} pays more per piece of furniture than {easier}`)
 		end
 	end
 end

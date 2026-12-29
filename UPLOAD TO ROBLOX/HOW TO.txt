@@ -1,5 +1,12 @@
 HOTZONE: SECTOR 7 - UPLOADS
 
-Everything has been uploaded. Nothing is waiting.
+ONE FILE IS WAITING: Models/HZ_33.glb (47 meshes: metro entrance, exit shafts and signs, closed walls)
+
+1. In Roblox Studio open the Import 3D window and choose Models/HZ_33.glb.
+2. Import it with the same settings as HZ_32. Do not rename anything.
+3. Right-click the imported model HZ_33 in the Explorer, Save to File, and save it as HZ_33.rbxm in "Saved back".
+4. Send HZ_33.rbxm to Claude. The ids are read from it, then all eight maps are built again.
+
+Everything else has been uploaded.
 The saved models are in "Saved back", and the picture numbers are in the .csv files next to them.
 Other HOW TO files in the sub folders are kept as notes and may list things that are already done.

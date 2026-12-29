@@ -8,7 +8,7 @@ import props
 import walk
 
 TYPE = dict(Lockers='Locker', Toilet='Toilet', Desk='Desk', SchoolDesk='Desk', LabTable='LabTable', Files='Files', Bookcase='Bookcase', Fridge='Fridge', Stove='Stove', Sink='Cupboard', MedShelf='MedShelf', StoreShelf='Shelf', StoreRack='Shelf', Sofa='Sofa',
-            Television='Cabinet', Basin='Basin', Pram='Pram', Suitcases='Suitcase', Kiosk='Counter', TicketBooth='Counter', TicketCounter='Counter', MeatCounter='Counter', Stall0='Counter', Stall1='Counter', Stall2='Counter', WorkBench='Workbench', TurnBench='Workbench',
+            Television='Cabinet', Pram='Pram', Suitcases='Suitcase', Kiosk='Counter', TicketBooth='Counter', TicketCounter='Counter', MeatCounter='Counter', Stall0='Counter', Stall1='Counter', Stall2='Counter', WorkBench='Workbench', TurnBench='Workbench',
             TrashCan='Trash', Dumpster='Trash', CarA='Car', CarB='Car', CarC='Car', Carcass='Car', Ambulance='Ambulance', ArmyTruck='ArmyTruck', CargoBox='Cargo')
 _box = {}
 

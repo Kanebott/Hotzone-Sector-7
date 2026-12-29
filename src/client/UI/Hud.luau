@@ -9,6 +9,7 @@ local HudArt = require(ReplicatedStorage.Shared.Config.HudArt)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Zones = require(ReplicatedStorage.Shared.Config.Zones)
 local Icons = require(ReplicatedStorage.Shared.Config.Icons)
+local MapIntel = require(ReplicatedStorage.Shared.Logic.MapIntel)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Combat = require("../Controllers/Combat")
 local Input = require("../Controllers/Input")
@@ -570,8 +571,13 @@ local function showPoints()
 	local match = State.match
 	local intel = match and match.intel
 	local waypoint = MapScreen.waypoint()
-	local exits: { Types.ExtractionView } = if match then match.extractions else {}
-	local key = `{intel} {waypoint} {#exits}`
+	local body = State.root()
+	local from = if body then body.Position else Vector3.zero
+	local exits: { Types.ExitSign } = if match then MapIntel.guide(match.extractions, match.entrances, from) else {}
+	local key = `{intel} {waypoint}`
+	for _, exit in exits do -- the way down to an exit changes while the player walks
+		key ..= ` {exit.position}`
+	end
 	if key == pointsKey then
 		return
 	end
@@ -698,16 +704,16 @@ function Hud.update(dt: number)
 		shownBlock = block
 		MapScreen.newBlock()
 	end
+	local points: { Types.ExitSign } = if match then MapIntel.guide(match.extractions, match.entrances, body.Position) else {}
 	showPoints()
-	Minimap.update(block, body.Position, body.CFrame.LookVector, if match then match.extractions else {})
+	Minimap.update(block, body.Position, body.CFrame.LookVector, points)
 	MapScreen.update()
 
-	local points: { Types.ExtractionView } = if match then match.extractions else {}
 	for index, point in points do
 		local offset = point.position - body.Position
 		local kind = (Extraction.Kinds :: any)[point.kind] or point.kind
 		-- Exits can be on another level, for example a tunnel under the street.
-		local level = if offset.Y > OTHER_LEVEL then " ▲" elseif offset.Y < -OTHER_LEVEL then " ▼" else ""
+		local level = if point.rise > OTHER_LEVEL then " ▲" elseif point.rise < -OTHER_LEVEL then " ▼" else ""
 		local row = exitRows[index]
 		if row then
 			row.root.Visible = true

@@ -24,6 +24,15 @@ def norm(v):
     return v / max(np.linalg.norm(v), 1e-9)
 
 
+def faces(P, Q, d, x):
+    """does the flat convex face P with normal Q look along d and cover the point x?"""
+    if Q @ d < .99 or abs((x - P[0]) @ Q) > .02:
+        return False
+    e = np.roll(P, -1, 0) - P
+    c = np.cross(e, x - P) @ Q
+    return (c > -1e-6).all() or (c < 1e-6).all()
+
+
 class Piece:
     def __init__(s, name):
         s.name, s.faces, s.col, s.ramps, s.doors, s.walls, s.M = name, {}, [], [], [], [], np.eye(4)
@@ -234,6 +243,7 @@ class Piece:
         """closes every end of a wall that no other wall covers; without it one looks into the hollow wall and out below the ground. Call it last.
         Returns the closed ends"""
         n, keep = [], s.M
+        old = [(np.asarray(P, float), np.asarray(Q[0], float)) for F in s.faces.values() for P, _, Q in F]
         for i, (M, ax, pos, th, u0, u1, z0, z1, ops, mn, mp, off) in enumerate(s.walls):
             if i in skip or th < .2 or u1 - u0 < .1:
                 continue
@@ -248,6 +258,9 @@ class Piece:
                     if np.mean([any((np.array(c[:3]) < p).all() and (p < np.array(c[3:6])).all() for c in s.col) for p in P]) > .5:
                         continue
                     s.M = M
+                    d = M[:3, :3] @ np.array(pt(q, 0, 0), float)
+                    if np.mean([any(faces(P, Q, d, M[:3, :3] @ np.array(pt(u, pos + th * f, a + (b - a) * g)) + M[:3, 3]) for P, Q in old) for f in (-.3, .3) for g in (.1, .5, .9)]) > .5:
+                        continue                              # somebody closed it by hand (ends)
                     s.poly(m, [pt(u, pos - th / 2, a), pt(u, pos + th / 2, a), pt(u, pos + th / 2, b), pt(u, pos - th / 2, b)], pt(q, 0, 0), off=off)
                     n.append((m, ax, pos, u, a, b))
         s.M = keep

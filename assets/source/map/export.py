@@ -84,10 +84,6 @@ def write_glb(path, M):
         f.write(struct.pack('<4sII', b'glTF', 2, 28 + len(j) + len(blob)) + struct.pack('<I4s', len(j), b'JSON') + j + struct.pack('<I4s', len(blob), b'BIN\0') + blob)
 
 
-def base_name(name):
-    return re.sub(r'_v\d+$', '', name)
-
-
 def live(reg, name):
     """an uploaded mesh never changes: when a piece does, its mesh gets a new name and the old one points to it"""
     while 'next' in reg.get(name, ()):
@@ -106,14 +102,13 @@ def finish(B):
         if n in B['P'] and not getattr(B['P'][n], 'closed', False):
             B['P'][n].closed = bool(B['P'][n].close())
     doors(B)
-    # The ground is left out below buildings. Cracks between floor and wall would show the sky, so there is a base just under the floors...
-    deep = [q for q in B['puts'] if q[0] in DEEP]
-    B['base'] = [(a, b, c, d, -.5, -.1) for a, b, c, d in B['foot'] if not any(a - 1 < q[1] < c + 1 and b - 1 < q[2] < d + 1 for q in deep)]
-    # ... and one below the tunnels and halls under the street
-    for q in B['puts']:
-        if q[5] == 'Canal' and q[0] in ('SewerRoom', 'SewerTunnel') or q[0].startswith(('Node_', 'Tunnel')) or (q[0] == 'SewerTunnel'):
-            w = 34 if q[0] == 'SewerRoom' else 14.5
-            B['base'].append((q[1] - w, q[2] - w, q[1] + w, q[2] + w, -21.4, -21))
+    # The ground is left out below buildings, and cracks between floor and wall would show the sky. So there is a dark base just under the floors,
+    # a little wider than the building (away from stairs that lead down), and one far below everything that is under the street
+    down = [q for q in B['puts'] if q[0] in DEEP or q[0] in ('SewerStairs', 'MetroHall')]
+    near = lambda f, m: any(f[0] - m < q[1] < f[2] + m and f[1] - m < q[2] < f[3] + m for q in down)
+    B['base'] = [(a - w, b - w, c + w, d + w, -.5, -.1) for a, b, c, d in B['foot'] for w in (0 if near((a, b, c, d), 40) else 4,) if not near((a, b, c, d), 1)]
+    z = -54 if any(q[3] < -30 for q in B['puts']) else -24
+    B['base'].append((-719, -719, 719, 719, z, z + .4))
 
 
 def doors(B):

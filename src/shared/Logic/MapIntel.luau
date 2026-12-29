@@ -99,6 +99,32 @@ function MapIntel.build(areas: { Types.MapArea }, containers: { Vector3 }, spawn
 	return { areas = areas, loot = loot(areas, containers), danger = danger(areas, spawns) }
 end
 
+local UNDER = -4 -- studs; everything lower is under the street
+
+-- Where the signs for the ways out point. An exit in a tunnel is no use as a dot on the road above it, so as long as the player is
+-- on the other level the sign leads to the door with the shortest way.
+function MapIntel.guide(exits: { Types.ExtractionView }, entrances: { Vector3 }?, from: Vector3): { Types.ExitSign }
+	local signs: { Types.ExitSign } = {}
+	for index, exit in exits do
+		local position = exit.position
+		if (from.Y < UNDER) ~= (exit.position.Y < UNDER) then
+			local best = math.huge
+			for _, entrance in (entrances or {}) :: { Vector3 } do
+				local way = (entrance - from).Magnitude + (exit.position - entrance).Magnitude
+				if way < best then
+					best, position = way, entrance
+				end
+			end
+		end
+		signs[index] = { id = exit.id, kind = exit.kind, position = position, rise = exit.position.Y - from.Y }
+	end
+	return signs
+end
+
+function MapIntel.isUnder(position: Vector3): boolean
+	return position.Y < UNDER
+end
+
 -- The full-map picture is taken at an angle. These numbers are the camera of assets/source/map/mapshot.py.
 export type Camera = { tilt: number, distance: number, target: Vector3, focal: number, width: number, height: number }
 

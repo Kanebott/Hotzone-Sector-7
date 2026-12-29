@@ -53,7 +53,7 @@ def ExitPost(p, rng):
 def ExitShaft(p, rng):
     """rescue shaft: ladder in a cage up into a lit ring in the ceiling, 14.4 above the floor; the board faces -y"""
     r = 2.3
-    p.lathe(K, [(r + .9, 14.4), (r + .9, 12.7), (r + .6, 12.4), (r, 12.4), (r, 14.4)], 16), p.lathe('Glow', [(r, 14.2), (0, 14.2)], 16)
+    p.lathe(K, [(r, 14.4), (r, 12.4), (r + .6, 12.4), (r + .9, 12.7), (r + .9, 14.4)], 16), p.lathe('Glow', [(0, 14.2), (r, 14.2)], 16)
     for x in (-.8, .8):
         p.tube(ST, [(x, .9, .2), (x, .9, 14)], .12, 6)
     for i in range(13):
@@ -67,12 +67,13 @@ def ExitShaft(p, rng):
         a, b = 2 * math.pi * i / 12, 2 * math.pi * (i + 1) / 12
         p.poly('Rust:yellow' if i % 2 else 'Rust:dark', [(q * math.cos(t), q * math.sin(t), .32) for q, t in ((2.4, a), (3, a), (3, b), (2.4, b))], (0, 0, 1))
     p.lathe(K, [(3, 0), (3, .3), (0, .3)], 12)
-    for x in (-3.2, 3.2):
-        p.tube(ST, [(x, 1.6, 0), (x, 1.6, 7.6)], .15, 6)
-    with p.at(0, 1.4, 4.9):
-        board(p, 6.6, 2.4, False)
-    p.box(ST, -2.6, .7, 7.55, 2.6, 1.7, 7.75), p.box('Glow', -2.4, .85, 7.45, 2.4, 1.4, 7.55, 'Z')
-    p.solid(-.9, .7, 0, .9, 1.1, 14), p.solid(-3.35, 1.4, 0, -3.05, 1.8, 7.6), p.solid(3.05, 1.4, 0, 3.35, 1.8, 7.6)
+    with p.at(5.4, 0, 0):                                    # the board stands beside the ladder
+        for x in (-2.1, 2.1):
+            p.tube(ST, [(x, .2, 0), (x, .2, 7.6)], .15, 6), p.solid(x - .15, 0, 0, x + .15, .4, 7.6)
+        with p.at(0, 0, 4.9):
+            board(p, 4.6, 2.4, False)
+        p.box(ST, -2.3, -.7, 7.55, 2.3, .3, 7.75), p.box('Glow', -2.1, -.55, 7.45, 2.1, 0, 7.55, 'Z')
+    p.solid(-.9, .7, 0, .9, 1.1, 14)
 
 
 def metrohall():

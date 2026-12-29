@@ -167,7 +167,7 @@ function Minimap.update(
 	block: string?,
 	position: Vector3,
 	facing: Vector3,
-	exits: { Types.ExtractionView }
+	exits: { Types.ExitSign }
 )
 	showPicture(block, position.Y < MapPictures.UnderBelow)
 	local scale = VIEW / 2 / MAP_STUDS
@@ -205,7 +205,7 @@ function Minimap.update(
 		entry.frame.Rotation = math.deg(math.atan2(right.Z, right.X))
 	end
 
-	local nearest: Types.ExtractionView? = nil
+	local nearest: Types.ExitSign? = nil
 	local best = math.huge
 	for _, exit in exits do
 		local distance = (exit.position - position).Magnitude
@@ -216,7 +216,7 @@ function Minimap.update(
 	exitCard.Visible = nearest ~= nil
 	if nearest then
 		local metres = math.floor(best / Game.StudsPerMeter)
-		local rise = nearest.position.Y - position.Y
+		local rise = nearest.rise
 		-- Exits can be on another level, for example a tunnel under the street.
 		local level = if rise > OTHER_LEVEL then " ▲" elseif rise < -OTHER_LEVEL then " ▼" else ""
 		local kind: string = (Extraction.Kinds :: any)[nearest.kind] or nearest.kind

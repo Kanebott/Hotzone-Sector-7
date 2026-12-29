@@ -148,7 +148,7 @@ def build():
     s.mark('Extractions', 'Truck', 524, 2, 7, 26, 40, 14, 0, Kind='Truck')
     for k, (x, y) in zip(('OutfallEast', 'OutfallWest'), OUT):
         s.mark('Extractions', k, x * C, y * C, -12.5, 24, 14, 13, 0, Kind='Sewer')
-        s.put('ExitSign', x * C + (6.85 if x > 0 else -6.85), y * C, -7.75, 90 if x > 0 else -90, 'Under_Exits')
+        s.put('ExitSign', x * C + (6.85 if x > 0 else -6.85), y * C, -7.75, -90 if x > 0 else 90, 'Under_Exits')
     s.mark('Extractions', 'Metro', 9 * C + 54, 8 * C, F + 7, 28, 20, 14, 0, Kind='Metro')
     s.spawns(((-535, -200), (-535, 200), (-300, 500), (60, 500), (400, 480), (535, -300), (200, -520), (-300, -520)))
     P = [(14, 5), (-14, 4), (5, 12), (-9, 12), (-5, -12), (14, -10), (16, 0), (-15, 0)]
