@@ -1,0 +1,296 @@
+"""Makes the upload files in UPLOAD TO ROBLOX/Sounds from the free recordings in raw/ (CC0, see raw/CREDITS.md).
+Many short sounds share one file, so there are only a few files to upload. Where each sound sits goes to src/shared/Config/SfxRegions.luau.
+Needs python3 with numpy, and ffmpeg. Run: python3 build.py"""
+import os
+import subprocess
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.normpath(os.path.join(HERE, '..', '..', '..'))
+OUT = os.path.join(ROOT, 'UPLOAD TO ROBLOX', 'Sounds')
+SR = 44100
+GAP = .3                                                     # silence between sounds; the game stops a sound inside it
+rng = np.random.default_rng(7)
+_raw = {}
+
+
+# ---------- tools ----------
+def raw(name):
+    if name not in _raw:
+        b = subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(HERE, 'raw', name + '.mp3'), '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
+        _raw[name] = np.frombuffer(b, 'f4').astype(float)
+    return _raw[name].copy()
+
+
+def cut(x, a=0., b=None):
+    return x[int(a * SR):None if b is None else int(b * SR)]
+
+
+def trim(x, db=-45):
+    k = np.flatnonzero(np.abs(x) > np.abs(x).max() * 10 ** (db / 20))
+    return x[max(0, k[0] - 60):k[-1] + 1]
+
+
+def speed(x, r):
+    """r > 1 is faster and higher, like a tape"""
+    return np.interp(np.arange(0, len(x) - 1, r), np.arange(len(x)), x)
+
+
+def band(x, lo=0., hi=None, soft=.35):
+    """smooth band-pass"""
+    n = len(x) + SR // 10
+    f, X = np.fft.rfftfreq(n, 1 / SR), np.fft.rfft(x, n)
+    lf = np.log2(np.maximum(f, 1))
+    if lo:
+        X *= 1 / (1 + np.exp(-(lf - np.log2(lo)) / soft * 2))
+    if hi:
+        X *= 1 / (1 + np.exp((lf - np.log2(hi)) / soft * 2))
+    return np.fft.irfft(X, n)[:len(x)]
+
+
+def fade(x, a=.002, b=.02):
+    x, a, b = x.copy(), min(len(x), max(1, int(a * SR))), min(len(x), max(1, int(b * SR)))
+    x[:a] *= np.linspace(0, 1, a)
+    x[-b:] *= np.linspace(1, 0, b) ** 2
+    return x
+
+
+def unit(x):
+    """loudest 40 ms at the same level for everything, so gains in the recipes mean something"""
+    w = int(.04 * SR)
+    e = np.convolve(x * x, np.ones(w) / w, 'full') if len(x) < 20 * SR else x * x
+    return x / (np.sqrt(e.max()) + 1e-9)
+
+
+def mix(*layers):
+    """layers of (sound, gain, start in seconds)"""
+    n = max(int(t * SR) + len(x) for x, _, t in layers)
+    y = np.zeros(n)
+    for x, g, t in layers:
+        i = int(t * SR)
+        y[i:i + len(x)] += unit(x) * g
+    return y
+
+
+def noise(sec):
+    return rng.normal(size=int(sec * SR))
+
+
+def decay(sec, t):
+    return np.exp(-np.arange(int(sec * SR)) / SR / t)
+
+
+def room(x, sec, wet, lo=150, hi=4000, pre=.0):
+    """echo of a place: the sound smeared by fading noise"""
+    ir = band(noise(sec) * decay(sec, sec / 5), lo, hi)
+    n = len(x) + len(ir)
+    y = np.fft.irfft(np.fft.rfft(x, n) * np.fft.rfft(ir, n), n)
+    y = np.concatenate([np.zeros(int(pre * SR)), y])
+    dry = np.zeros(len(y))
+    dry[:len(x)] = unit(x)
+    return dry + unit(y) * wet
+
+
+def shots(name):
+    """single shots of a recording with several"""
+    x = raw(name)
+    a, last, out = np.abs(x), -SR, []
+    for i in np.flatnonzero(a > a.max() * .5):
+        if i - last > .15 * SR:
+            out.append(i)
+        last = i if i - last > .15 * SR else last
+    return [x[max(0, i - 80):(out + [len(x)])[k + 1] - 200] for k, i in enumerate(out)]
+
+
+SHEETS = {}
+
+
+def add(sheet, name, x, level=-14., tail=.03):
+    """level = dB of the loudest 40 ms"""
+    x = fade(unit(trim(x)) * 10 ** (level / 20), .001, tail)
+    x = np.tanh(x * 1.15) / 1.15 if np.abs(x).max() > .5 else x
+    p = np.abs(x).max()
+    SHEETS.setdefault(sheet, []).append((name, x * min(1, .94 / p)))
+
+
+# ---------- footsteps: heel and toe of a boot on every floor ----------
+def steps():
+    boots = ['footstep%02d' % i for i in range(10)]
+    for i in range(6):
+        boot = speed(raw(boots[i]), .93 + .03 * (i % 3))
+        grit = band(noise(.16) * decay(.16, .04) * (rng.random(int(.16 * SR)) > .93), 1800, 9000)
+        add('Steps', 'StepHard', mix((boot, 1, 0), (raw('footstep_concrete_00%d' % (i % 5)), .5, 0), (grit, .12, .05)))
+        w = [(boot, .7, 0), (speed(raw('footstep_wood_00%d' % (i % 5)), .9), .9, 0)]
+        if i % 3 == 2:                                       # one board in three gives way
+            w.append((speed(raw('creak3'), .8), .16, .05))
+        add('Steps', 'StepWood', mix(*w))
+        add('Steps', 'StepSoft', mix((band(raw('footstep_carpet_00%d' % (i % 5)), 60, 5000), 1, 0), (raw('cloth%d' % (1 + i % 4)), .15, 0)))
+        crunch = speed(raw('footstep_snow_00%d' % (i % 5)), .9 + .05 * (i % 3))
+        leaf = band(cut(raw('leaves-%d' % (1 + i % 5)), .1, .55), 1200, 9000)
+        add('Steps', 'StepGround', mix((boot, .35, 0), (crunch, .8, 0), (leaf, .22, .02)))
+        clang = band(speed(raw('impactMetal_light_00%d' % (i % 5)), .55), 180, 5000)
+        add('Steps', 'StepMetal', mix((boot, .8, 0), (clang, .4, 0)))
+        s = raw('splash-%d' % (1, 2, 4, 5, 1, 2)[i])
+        add('Steps', 'StepWater', mix((band(speed(s, .9 + .07 * (i % 3)), 120, 8000), 1, 0), (boot, .25, 0)), tail=.1)
+
+
+# ---------- the player's body ----------
+def body():
+    out, inn = raw('breath-1'), raw('breath-2')
+    more = raw('breath-3')
+    b3 = [band(cut(more, a, b), 350, 9000) for a, b in ((.12, .62), (1.32, 1.76), (2.5, 3.1))]
+    chest = lambda x, r: mix((band(speed(x, r), 220, 7000), 1, 0), (band(speed(x, r * .8), 150, 1200), .3, 0))
+    for x, r in ((out, .82), (out, .74), (b3[0], .9), (b3[2], .85)):
+        add('Body', 'Exhale', fade(chest(x, r), .05, .18), -17, .15)
+    for x, r in ((inn, .62), (inn, .55), (b3[1], .95), (inn, .68)):
+        add('Body', 'Inhale', fade(chest(x, r), .09, .1), -20, .1)
+    for g in ('gasp-1', 'gasp-2'):
+        add('Body', 'Gasp', band(speed(raw(g), .9), 150, 8000), -16, .1)
+    beat = lambda f, s: np.sin(2 * np.pi * np.cumsum(f * (1 + .8 * decay(s, .02))) / SR) * decay(s, .06)
+    add('Body', 'Heartbeat', mix((beat(52, .3), 1, 0), (beat(60, .25), .65, .26), (band(noise(.3) * decay(.3, .03), 40, 180), .3, 0)), -12, .1)
+    for i in range(3):
+        add('Body', 'Cloth', mix((raw('cloth%d' % (i + 1)), 1, 0), (raw('handleSmallLeather'), .3, .06)), -22, .08)
+        add('Body', 'Land', mix((raw('impactSoft_heavy_00%d' % i), 1, 0), (raw('footstep0%d' % (i + 5)), .6, 0), (raw('clothBelt'), .35, .03)), -13, .08)
+        add('Body', 'Hurt', mix((raw('impactPunch_medium_00%d' % i), 1, 0), (raw('squish-%d' % (i + 1)), .35, .01)), -13, .06)
+    add('Body', 'Pills', mix((raw('plastic-3'), .7, 0), (raw('drink-2'), .8, 1.1)), -18, .1)
+    add('Body', 'Bandage', mix((raw('paper-3'), .5, 0), (raw('cloth1'), .8, .5), (raw('cloth3'), .8, 1.1), (raw('cloth4'), .6, 1.6)), -19, .1)
+    add('Body', 'Mask', mix((raw('handleSmallLeather2'), .8, 0), (raw('metalClick'), .5, .35), (band(speed(inn, .5), 300, 3000), .5, .7)), -19, .1)
+
+
+# ---------- doors, wardrobes, crates ----------
+def doors():
+    latch, creaks = raw('metalLatch'), [raw('creak%d' % i) for i in (1, 2, 3)]
+    for a, b, c, r in ((0, 1, 2, .62), (1, 2, 0, .55), (2, 0, 1, .66)):        # the hinge gives a little at a time
+        s = [band(speed(creaks[k], r * f), 120, 6000) for k, f in ((a, 1), (b, .9), (c, 1.08))]
+        drag = band(noise(2.3), 200, 900) * np.sin(np.linspace(0, np.pi, int(2.3 * SR))) ** .5
+        add('Doors', 'DoorSlow', room(mix((speed(latch, .8), .35, 0), (s[0], .8, .25), (s[1], .65, 1.0), (s[2], .7, 1.75), (drag, .05, .1)), .5, .12), -21, .2)
+    for i in (1, 2):
+        hit = speed(raw('impactWood_heavy_00%d' % i), .85)
+        add('Doors', 'DoorFast', room(mix((raw('doorOpen_%d' % i), 1, 0), (speed(creaks[i], 1.25), .45, .18), (hit, .9, .42)), .7, .22), -11, .2)
+        add('Doors', 'DoorSlam', room(mix((raw('doorClose_%d' % i), 1, 0), (speed(raw('impactWood_heavy_003'), .7), .7, .19)), .9, .25), -10, .25)
+    add('Doors', 'DoorShut', mix((speed(creaks[2], .7), .35, 0), (speed(raw('doorClose_4'), .9), .5, .4), (latch, .4, .75)), -21, .1)
+    cloth = [raw('cloth%d' % i) for i in (1, 2, 3, 4)]
+    for i in range(2):                                       # hands inside a container; the game repeats these while searching
+        add('Doors', 'SearchQuiet', band(mix((cloth[i], .8, 0), (raw('paper-%d' % (i + 1)), .35, .6), (cloth[3 - i], .7, 1.1)), 120, 5000), -25, .1)
+        add('Doors', 'SearchLoud', mix((raw('impactWood_medium_00%d' % i), .9, 0), (cloth[i], .8, .12), (raw('metalPot%d' % (i + 1)), .6, .45), (raw('dropLeather'), .8, .75), (raw('impactWood_light_00%d' % i), .8, 1.1)), -13, .1)
+        add('Doors', 'SearchMetal', mix((raw('impactTin_medium_00%d' % i), .9, 0), (raw('chain-%d' % (i + 2)), .5, .3), (raw('impactMetal_light_00%d' % i), .6, .7), (raw('metalPot3'), .7, 1.05)), -13, .1)
+    add('Doors', 'OpenWood', mix((creaks[0], .6, 0), (raw('doorOpen_1'), .8, .1)), -16, .1)
+    add('Doors', 'OpenMetal', mix((raw('unlock-3'), .8, 0), (raw('metalLatch'), .8, .5), (speed(raw('impactPlate_light_000'), .6), .5, .6)), -15, .1)
+    add('Doors', 'Take', mix((raw('handleSmallLeather'), .8, 0), (raw('cloth2'), .7, .08)), -20, .08)
+
+
+# ---------- weapons ----------
+def guns():
+    parts = {k: shots('gunshot-%d' % k) for k in (1, 2, 3, 4)}
+    def gun(src, r, boom, body, tail, wet, crack):
+        x = speed(cut(src, 0, .5), r)
+        low = band(speed(raw('lowFrequency_explosion_001'), 1.3) * decay(1.04 / 1.3, boom)[:len(speed(raw('lowFrequency_explosion_001'), 1.3))], 35, 260)
+        snap = band(noise(.02) * decay(.02, .004), 2500, 14000)
+        dry = mix((x, 1, 0), (low, body, 0), (snap, crack, 0))
+        return room(dry, tail, wet, 120, 2600, .035)
+    for i in range(3):
+        p = lambda k: parts[k][i % len(parts[k])]
+        r = 1 + .03 * (i - 1)
+        add('Guns', 'ShotPistol', gun(p(4), 1.05 * r, .06, .5, 1.1, .16, .5), -8, .3)
+        add('Guns', 'ShotRifle', gun(p(1), .92 * r, .1, .8, 1.9, .24, .8), -6, .5)
+        add('Guns', 'ShotHeavy', gun(p(3), .76 * r, .16, 1.1, 1.8, .26, .4), -6, .5)
+        add('Guns', 'Swing', band(speed(raw('whoosh-5'), .55 + .08 * i), 150, 6000), -20, .05)
+        add('Guns', 'HitFlesh', mix((raw('impactPunch_heavy_00%d' % i), 1, 0), (raw('squish-%d' % (i + 2)), .6, .01)), -12, .06)
+        chips = band(noise(.35) * decay(.35, .09) * (rng.random(int(.35 * SR)) > .985), 1500, 9000)
+        add('Guns', 'HitWall', mix((speed(raw('impactMining_00%d' % i), 1.2), 1, 0), (chips, .25, .04)), -15, .06)
+        add('Guns', 'Casing', speed(trim(cut(raw('casing-1'), 0, 1.2)), .95 + .07 * i), -28, .2)
+    add('Guns', 'MagOut', mix((raw('reload-1'), 1, 0), (raw('handleSmallLeather'), .3, .2)), -17, .08)
+    add('Guns', 'MagIn', mix((raw('reload-4'), 1, 0), (raw('metalClick'), .5, .16)), -16, .08)
+    add('Guns', 'Rack', cut(raw('reload-2'), .85, 1.38), -15, .08)
+    add('Guns', 'Shell', raw('reload-3'), -18, .05)
+    add('Guns', 'Dry', cut(raw('lever-1'), 0, .2), -19, .04)
+    add('Guns', 'Jam', mix((raw('lever-2'), 1, 0), (raw('metalClick'), .6, .1)), -16, .06)
+    add('Guns', 'Draw', mix((raw('clothBelt2'), .8, 0), (raw('metalClick'), .5, .25)), -20, .08)
+
+
+# ---------- monsters ----------
+def monsters():
+    deep = lambda n, r, lo=50, hi=5000: band(speed(raw(n), r), lo, hi)
+    def clicks(n, gap):                                      # the Blind One feels its way with its tongue
+        one = band(speed(raw('twig_snap-1'), 1.5)[:int(.05 * SR)] * decay(.05, .008)[:int(.05 * SR)], 900, 7000)
+        t = np.cumsum(gap * rng.uniform(.75, 1.25, n))
+        return room(mix(*[(one, rng.uniform(.5, 1), v) for v in t]), .5, .3)
+    for i in range(3):
+        add('Monsters', 'BlindIdle', clicks(5 + 2 * i, .11), -21, .2)
+    for i in (1, 2):
+        add('Monsters', 'BlindAlert', room(mix((deep('zombie-%d' % i, .8), 1, 0), (clicks(9, .05), .4, 0)), .9, .2), -12, .2)
+        add('Monsters', 'BlindAttack', mix((deep('zombie-%d' % (i + 2), .85, 80, 7000), 1, 0), (deep('hiss-%d' % i, .8, 500), .35, 0)), -11, .1)
+        add('Monsters', 'PackIdle', deep('zombie-3', .5 + .07 * i, 50, 1800), -20, .2)
+        add('Monsters', 'PackAttack', mix((deep('roar-%d' % (i + 3), .95), 1, 0), (raw('whoosh-2'), .3, 0)), -11, .1)
+        add('Monsters', 'BurrowAttack', room(mix((deep('roar-%d' % i, .7), 1, 0), (speed(raw('dig-1'), .7), .7, 0), (raw('ground_slam-%d' % i), .7, 0)), .8, .2), -9, .3)
+        add('Monsters', 'MonsterDeath', deep(('zombie-1', 'roar-3')[i - 1], .62, 40, 3500), -14, .4)
+        add('Monsters', 'MonsterHurt', deep('zombie-%d' % (i + 3), 1.05, 90, 7000), -14, .1)
+    for i in (1, 2):
+        add('Monsters', 'PackHowl', room(mix((deep('wolf_howl-%d' % i, .82, 120, 6000), 1, 0), (deep('wolf_howl-%d' % i, .8, 120, 5000), .5, .12)), 2.2, .35, 200, 3000), -13, .8)
+    rumble = band(noise(3), 28, 130) * (1 + .6 * np.sin(np.linspace(0, 60, 3 * SR))) * np.linspace(.3, 1, 3 * SR)
+    add('Monsters', 'BurrowRumble', mix((rumble, 1, 0), (speed(raw('dig-1'), .5), .35, .4), (speed(raw('dig-1'), .42), .4, 1.6)), -13, .3)
+
+
+# ---------- the world and the signals ----------
+def world():
+    add('World', 'Rush', room(mix((band(speed(raw('sting-3'), .8), 40, 7000), 1, 0), (raw('lowFrequency_explosion_000'), .8, 0)), 1.5, .2), -13, .8)
+    click = band(noise(.012) * decay(.012, .0018), 1200, 9000)
+    for r in (1, 1.15, .9):
+        add('World', 'Geiger', mix((speed(click, r), 1, 0), (band(noise(.03) * decay(.03, .006), 500, 2500), .25, .001)), -17, .01)
+    for i in range(3):
+        add('World', 'Bolt', mix((speed(raw('impactMetal_light_00%d' % i), 1.1), 1, 0), (speed(raw('impactMetal_light_00%d' % (i + 1)), 1.25), .45, .22), (speed(raw('impactMetal_light_00%d' % (i + 2)), 1.35), .2, .36)), -18, .1)
+    add('World', 'Spark', cut(raw('electric-1'), 0, 1.6), -15, .3)
+    far = lambda x, w=.8: room(band(x, 60, 1800), 2.6, w, 120, 1500)
+    add('World', 'Far', far(speed(raw('gate-4'), .6)[:int(3 * SR)]), -27, .9)
+    add('World', 'Far', far(speed(raw('impactMetal_heavy_001'), .5)), -26, .9)
+    add('World', 'Far', far(speed(raw('creak2'), .4)), -28, .9)
+    add('World', 'Crow', room(mix((raw('crow-1'), 1, 0), (speed(raw('crow-1'), .95), .8, .8)), 1.8, .3, 300, 4000), -27, .6)
+    for i in (1, 3):
+        add('World', 'Drip', room(cut(raw('drip-%d' % i), 0, 1.5), 1.6, .3, 300, 5000), -28, .5)
+
+
+def wind():
+    """loops without a seam: the end is blended into the start"""
+    x = band(raw('wind-4'), 60, 6000)
+    n = 2 * SR
+    t = np.linspace(0, np.pi / 2, n)
+    y = x[n // 4:-n // 4]
+    y = np.concatenate([y[-n:] * np.cos(t) + y[:n] * np.sin(t), y[n:-n]])
+    return y / np.sqrt((y * y).mean()) * 10 ** (-26 / 20)
+
+
+def save(name, x):
+    os.makedirs(OUT, exist_ok=True)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'libvorbis', '-q:a', '6', '-bitexact', os.path.join(OUT, name + '.ogg')], input=x.astype('<f4').tobytes(), check=True)
+
+
+def main():
+    for make in (steps, body, doors, guns, monsters, world):
+        make()
+    regions = {}
+    for sheet, items in SHEETS.items():
+        track, t = [], 0.
+        for name, x in items:
+            track += [np.zeros(int(GAP * SR)), x]
+            t += int(GAP * SR) / SR
+            s, L = regions.setdefault(name, (sheet, []))
+            assert s == sheet
+            L.append((t, len(x) / SR))
+            t += len(x) / SR
+        x = np.concatenate(track + [np.zeros(int(GAP * SR))])
+        save('HZ_SFX_' + sheet, x)
+        print('%-9s %2d sounds %5.1f s  peak %.2f' % (sheet, len(items), len(x) / SR, np.abs(x).max()))
+    x = wind()
+    save('HZ_SFX_Wind', x)
+    print('Wind      loop %.1f s  peak %.2f' % (len(x) / SR, np.abs(x).max()))
+    out = ['--!strict', '-- Written by assets/source/sfx/build.py: where each sound sits in its file, as { start, length } in seconds, one pair per variation.',
+           'return table.freeze({']
+    for n in sorted(regions):
+        s, L = regions[n]
+        out.append('\t%s = { sheet = "%s", takes = { %s } },' % (n, s, ', '.join('{ %.3f, %.3f }' % v for v in L)))
+    out.append('} :: { [string]: { sheet: string, takes: { { number } } } })')
+    open(os.path.join(ROOT, 'src', 'shared', 'Config', 'SfxRegions.luau'), 'w', newline='\n').write('\n'.join(out) + '\n')
+
+
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,448 @@
+--!strict
+-- Decides what is heard and when: footsteps, breath, heartbeat, searching, mutants, the surroundings.
+-- Loudness follows Config/Noise, so what sounds loud to the player is loud to the mutants too.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local SoundService = game:GetService("SoundService")
+
+local Config = require(ReplicatedStorage.Shared.Config.Sfx)
+local Containers = require(ReplicatedStorage.Shared.Config.Containers)
+local Items = require(ReplicatedStorage.Shared.Config.Items)
+local Noise = require(ReplicatedStorage.Shared.Config.Noise) :: any
+local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
+local Types = require(ReplicatedStorage.Shared.Types)
+local Floors = require("./Floors")
+local Sfx = require("./Sfx")
+local State = require("./State")
+
+type Gait = "Crouch" | "Walk" | "Sprint"
+type Walker = { last: Vector3, travelled: number }
+type Mutant = { id: number, type: string, state: string, position: Vector3, health: number, seen: number }
+type Voice = { mutant: Mutant, health: number, nextIdle: number, nextHurt: number }
+
+local METAL = { Safe = true, Toolbox = true, MedCabinet = true, AmmoBox = true }
+local INDOORS_EVERY = 0.5
+local CEILING = 70 -- studs
+local WIND = 0.32
+local TELEPORT = 12 -- studs in one frame: not a step
+local HURT_FROM = 4 -- radiation takes less than this at a time and is silent
+local IDLE_METRES, FIGHT_METRES, HOWL_METRES = 14, 28, 60
+
+-- Voices per mutant. A type without its own uses the Pack Hunter's.
+local VOICES: { [string]: { idle: string?, alert: string?, attack: string } } = {
+	BlindOne = { idle = "BlindIdle", alert = "BlindAlert", attack = "BlindAttack" },
+	Burrower = { idle = nil, alert = nil, attack = "BurrowAttack" },
+	PackHunter = { idle = "PackIdle", alert = "PackAttack", attack = "PackAttack" },
+}
+
+local Sounds = { block = nil :: Instance? }
+
+local random = Random.new()
+local localPlayer = Players.LocalPlayer
+local walkers: { [Player]: Walker } = {}
+local voices: { [number]: Voice } = {}
+local ownSteps = false -- the first person camera reports the own footfalls itself
+local nextBreath, inhale = 0, true
+local nextBeat = 0
+local lastHealth: State.Health?
+local search: { playing: Sfx.Playing?, token: number, loud: boolean, metal: boolean }?
+local token = 0
+local wind: Sound?
+local windTone: EqualizerSoundEffect?
+local indoors = false
+local nextProbe, nextFar = 0, 0
+local lastRun: Types.RunView?
+
+-- Footsteps ----------------------------------------------------------------------------------------------
+
+local function step(character: Model, gait: Gait, own: boolean)
+	local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	if not root or not humanoid or humanoid.Health <= 0 then
+		return
+	end
+	local metres = if gait == "Sprint" then Noise.Sprint elseif gait == "Walk" then Noise.Walk else Noise.Sneak or 2
+	Sfx.play("Step" .. Floors.under(root, humanoid), {
+		at = if own then nil else root :: Instance,
+		metres = metres,
+		volume = if own then 0.8 else 1,
+		pitch = if gait == "Sprint" then 1.06 elseif gait == "Crouch" then 0.9 else 1,
+	})
+	if own and gait == "Sprint" and random:NextNumber() < 0.5 then
+		Sfx.play("Cloth", { volume = 0.5 })
+	end
+end
+
+local function walk(player: Player, dt: number)
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not character or not root then
+		walkers[player] = nil
+		return
+	end
+	local walker = walkers[player]
+	if not walker then
+		walkers[player] = { last = root.Position, travelled = 0 }
+		return
+	end
+	local moved = root.Position - walker.last
+	walker.last = root.Position
+	local flat = Vector3.new(moved.X, 0, moved.Z).Magnitude
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	local speed = flat / math.max(dt, 1e-3)
+	if flat > TELEPORT or speed < 1.5 or not humanoid or humanoid.FloorMaterial == Enum.Material.Air then
+		return
+	end
+	local gait: Gait = if speed > Config.SprintAbove then "Sprint" elseif speed < Config.CrouchBelow then "Crouch" else "Walk"
+	walker.travelled += flat
+	if walker.travelled >= Config.Stride[gait] then
+		walker.travelled = 0
+		step(character, gait, player == localPlayer)
+	end
+end
+
+-- Breath and heart ---------------------------------------------------------------------------------------
+
+local function breathe(now: number)
+	local state = State :: any
+	local gone = if state.exhausted then 1 else 1 - (state.stamina or 1)
+	local effort = math.clamp((gone - Config.BreathFrom) / (1 - Config.BreathFrom), 0, 1)
+	if effort <= 0 then
+		inhale = true
+		return
+	end
+	if now < nextBreath then
+		return
+	end
+	-- The breath out is longer and louder than the breath in.
+	nextBreath = now + (1.15 - 0.62 * effort) * (if inhale then 0.85 else 1.15) * random:NextNumber(0.93, 1.07)
+	Sfx.play(if inhale then "Inhale" else "Exhale", { volume = 0.25 + 0.75 * effort, pitch = 0.92 + 0.14 * effort })
+	inhale = not inhale
+end
+
+local function beat(now: number)
+	local health = State.health
+	if not health or health.health <= 0 or now < nextBeat then
+		return
+	end
+	local danger = 1 - health.health / math.max(1, health.max) / Config.HeartbeatBelow
+	if danger <= 0 then
+		return
+	end
+	nextBeat = now + 1 - 0.45 * danger
+	Sfx.play("Heartbeat", { volume = 0.4 + 0.6 * danger })
+end
+
+local function hurt(health: State.Health)
+	local before = lastHealth
+	lastHealth = health
+	if State.run and before and before.humanoid == health.humanoid and health.health <= before.health - HURT_FROM then
+		Sfx.play("Hurt")
+		if before.health - health.health >= 15 then
+			Sfx.play("Gasp", { volume = 0.8 })
+		end
+	end
+end
+
+-- Hands: searching, reloading, medicine ------------------------------------------------------------------
+
+local function stopSearch()
+	token += 1
+	if search and search.playing then
+		search.playing.stop()
+	end
+	search = nil
+end
+
+local function rummage(current: number)
+	local s = search
+	if not s or current ~= token then
+		return
+	end
+	local name = if not s.loud then "SearchQuiet" elseif s.metal then "SearchMetal" else "SearchLoud"
+	s.playing = Sfx.play(name, { metres = if s.loud then Noise.SearchLoud or Noise.OpenContainer else Noise.SearchQuiet or 4, volume = if s.loud then 0.9 else 1.8 })
+	task.delay(Sfx.seconds(name) * random:NextNumber(0.95, 1.15), rummage, current)
+end
+
+local function later(current: number, seconds: number, name: string)
+	task.delay(seconds, function()
+		if current == token and State.channel then
+			Sfx.play(name)
+		end
+	end)
+end
+
+local function heldWeapon(): Weapons.Weapon?
+	local run = State.run
+	for _, stack in if run then run.items else {} do
+		if run and stack.uid == run.weapon then
+			return Weapons.Types[stack.id]
+		end
+	end
+	return nil
+end
+
+local function reload(current: number, seconds: number)
+	local weapon = heldWeapon()
+	if weapon and weapon.magazine and weapon.magazine <= 6 then
+		-- Round by round
+		local rounds = weapon.magazine
+		for index = 1, rounds do
+			later(current, seconds * (0.1 + 0.7 * index / rounds), "Shell")
+		end
+	else
+		Sfx.play("MagOut")
+		later(current, seconds * 0.6, "MagIn")
+	end
+	later(current, seconds * 0.86, "Rack")
+end
+
+local function medicine(label: string)
+	for _, item in Items do
+		if item.name == label and item.use then
+			local use = item.use :: any
+			Sfx.play(if use.refillFilter then "Mask" elseif use.heal then "Bandage" elseif use.repair then "Rack" else "Pills")
+			return
+		end
+	end
+end
+
+local function channel(view: Types.ChannelView?)
+	stopSearch()
+	if not view then
+		return
+	end
+	if view.kind == "open" then
+		local metal = false
+		for type, config in Containers.Types do
+			metal = metal or config.name == view.label and METAL[type] == true
+		end
+		local loud = not (view :: any).quiet
+		search = { token = token, loud = loud, metal = metal }
+		if loud then
+			Sfx.play(if metal then "OpenMetal" else "OpenWood")
+			task.delay(0.35, rummage, token)
+		else
+			rummage(token)
+		end
+	elseif view.kind == "reload" then
+		reload(token, view.seconds)
+	else
+		medicine(view.label)
+	end
+end
+
+local function bag(run: Types.RunView?)
+	local before = lastRun
+	lastRun = run
+	if not run or not before then
+		return
+	end
+	if run.weapon ~= before.weapon and run.weapon then
+		Sfx.play("Draw")
+	end
+	if State.container and run.weight > before.weight + 1e-3 then
+		Sfx.play("Take")
+	end
+	if run.bolts < before.bolts then
+		local camera = workspace.CurrentCamera.CFrame
+		local params = RaycastParams.new()
+		params.FilterType = Enum.RaycastFilterType.Exclude
+		params.FilterDescendantsInstances = { localPlayer.Character :: any }
+		local reach = camera.LookVector * 60
+		local hit = workspace:Raycast(camera.Position, reach, params)
+		local at = if hit then hit.Position else camera.Position + reach
+		task.delay((at - camera.Position).Magnitude / 90, Sfx.play, "Bolt", { at = at, metres = Noise.Bolt })
+	end
+end
+
+-- Mutants ------------------------------------------------------------------------------------------------
+
+local function mutantState(mutant: Mutant, before: string)
+	local voice = VOICES[mutant.type] or VOICES.PackHunter
+	local at = mutant.position + Vector3.new(0, 2, 0)
+	if not voices[mutant.id] or voices[mutant.id].mutant ~= mutant then
+		voices[mutant.id] = { mutant = mutant, health = mutant.health, nextIdle = os.clock() + random:NextNumber(1, 6), nextHurt = 0 }
+	end
+	if before == "" and mutant.state ~= "Howl" and mutant.state ~= "Emerge" then
+		return -- just came into view
+	end
+	if mutant.state == "Attack" then
+		Sfx.play(voice.attack, { at = at, metres = FIGHT_METRES })
+	elseif mutant.state == "Howl" then
+		Sfx.play("PackHowl", { at = at, metres = HOWL_METRES })
+	elseif mutant.state == "Emerge" then
+		Sfx.play("BurrowRumble", { at = at, metres = FIGHT_METRES })
+	elseif mutant.state == "Dead" then
+		Sfx.play("MonsterDeath", { at = at, metres = FIGHT_METRES })
+	elseif mutant.state == "Run" and before ~= "Attack" and voice.alert then
+		Sfx.play(voice.alert, { at = at, metres = FIGHT_METRES })
+	end
+end
+
+local function speak(now: number)
+	for id, entry in voices do
+		local mutant = entry.mutant
+		if mutant.state == "Dead" or now - mutant.seen > 1 then
+			voices[id] = nil
+			continue
+		end
+		local at = mutant.position + Vector3.new(0, 2, 0)
+		if mutant.health < entry.health and now >= entry.nextHurt then
+			entry.nextHurt = now + 0.5
+			Sfx.play("MonsterHurt", { at = at, metres = FIGHT_METRES })
+		end
+		entry.health = mutant.health
+		if now >= entry.nextIdle then
+			entry.nextIdle = now + random:NextNumber(3, 9)
+			local voice = VOICES[mutant.type] or VOICES.PackHunter
+			if voice.idle and (mutant.state == "Idle" or mutant.state == "Walk") then
+				Sfx.play(voice.idle, { at = at, metres = IDLE_METRES })
+			end
+		end
+	end
+end
+
+-- Surroundings -------------------------------------------------------------------------------------------
+
+local function surroundings(now: number, dt: number)
+	local inRun = State.run ~= nil
+	local sewers = State.match ~= nil and State.match.block == "Sewers"
+	if now >= nextProbe then
+		nextProbe = now + INDOORS_EVERY
+		local params = RaycastParams.new()
+		params.FilterType = Enum.RaycastFilterType.Exclude
+		params.FilterDescendantsInstances = { localPlayer.Character :: any }
+		indoors = sewers or workspace:Raycast(workspace.CurrentCamera.CFrame.Position, Vector3.new(0, CEILING, 0), params) ~= nil
+		if Sfx.ready("Steps") then
+			SoundService.AmbientReverb = if not inRun
+				then Enum.ReverbType.NoReverb
+				elseif sewers then Enum.ReverbType.SewerPipe
+				elseif indoors then Enum.ReverbType.Room
+				else Enum.ReverbType.City
+		end
+	end
+	if wind and windTone then
+		local volume = if not inRun or sewers then 0 elseif indoors then WIND * 0.35 else WIND
+		local blend = 1 - math.exp(-2 * dt)
+		wind.Volume += (volume - wind.Volume) * blend
+		windTone.HighGain += ((if indoors then -24 else 0) - windTone.HighGain) * blend
+	end
+	if inRun and now >= nextFar then
+		if nextFar > 0 then
+			local angle = random:NextNumber(0, 2 * math.pi)
+			local at = workspace.CurrentCamera.CFrame.Position + Vector3.new(math.cos(angle), 0.1, math.sin(angle)) * random:NextNumber(35, 90)
+			local name = if sewers then "Drip" elseif not indoors and random:NextNumber() < 0.35 then "Crow" else "Far"
+			Sfx.play(name, { at = at, metres = 45 })
+		end
+		nextFar = now + (if sewers then random:NextNumber(3, 9) else random:NextNumber(18, 45))
+	end
+end
+
+-- Roblox's own footsteps, jumps and landings would play on top.
+local function silenceDefaults(character: Model)
+	local root = character:WaitForChild("HumanoidRootPart", 10)
+	if not root then
+		return
+	end
+	local function mute(object: Instance)
+		if object:IsA("Sound") and object.Name ~= "Steps" and object.Name ~= "Body" then
+			object.Volume = 0
+		end
+	end
+	for _, object in root:GetChildren() do
+		mute(object)
+	end
+	root.ChildAdded:Connect(mute)
+end
+
+function Sounds.update(dt: number)
+	local now = os.clock()
+	for _, player in Players:GetPlayers() do
+		if player ~= localPlayer or not ownSteps then
+			walk(player, dt)
+		end
+	end
+	if State.run then
+		breathe(now)
+		beat(now)
+	end
+	speak(now)
+	surroundings(now, dt)
+end
+
+function Sounds.start()
+	Sfx.start()
+	State.changed("step", function(footfall: { gait: Gait })
+		ownSteps = true
+		if localPlayer.Character then
+			step(localPlayer.Character, footfall.gait, true)
+		end
+	end)
+	State.changed("land", function(speed: number)
+		Sfx.play("Land", { volume = math.clamp(math.abs(speed) / 60, 0.25, 1) })
+	end)
+	State.changed("crouch", function()
+		if State.run then
+			Sfx.play("Cloth", { volume = 0.8 })
+		end
+	end)
+	State.changed("health", hurt)
+	State.changed("channel", channel)
+	State.changed("run", bag)
+	State.changed("mutantState", function(change: { mutant: Mutant, before: string })
+		mutantState(change.mutant, change.before)
+	end)
+	State.changed("anomaly", function(view: Types.AnomalyView)
+		if view.triggered then
+			Sfx.play(if view.type == "Electric" then "Spark" else "Far", { at = view.position, metres = 30 })
+		end
+	end)
+	-- From the stealth system: standing up halfway makes a search loud, and a sting when mutants have heard the player.
+	State.changed("stealth", function(view: { noise: number, rush: boolean? }?)
+		if view and view.rush then
+			Sfx.play("Rush")
+		end
+		if view and search and not search.loud and view.noise >= (Noise.SearchLoud or Noise.OpenContainer) then
+			search.loud = true
+		end
+	end)
+	State.changed("match", function(match: Types.MatchView?)
+		local block = match and match.status ~= "Resetting" and workspace:FindFirstChild(match.block)
+		if block ~= Sounds.block then
+			Sounds.block = block or nil
+			Floors.watch(Sounds.block)
+		end
+	end)
+	Players.PlayerRemoving:Connect(function(player)
+		walkers[player] = nil
+	end)
+
+	if Sfx.ready("Steps") then
+		local function watch(player: Player)
+			player.CharacterAdded:Connect(silenceDefaults)
+			if player.Character then
+				task.spawn(silenceDefaults, player.Character)
+			end
+		end
+		Players.PlayerAdded:Connect(watch)
+		for _, player in Players:GetPlayers() do
+			watch(player)
+		end
+	end
+	if Sfx.ready("Wind") then
+		local sound = Instance.new("Sound")
+		sound.Name = "HotzoneWind"
+		sound.SoundId = Sfx.id("Wind")
+		sound.Looped = true
+		sound.Volume = 0
+		local tone = Instance.new("EqualizerSoundEffect")
+		tone.LowGain, tone.MidGain, tone.HighGain = 0, 0, 0
+		tone.Parent = sound
+		sound.Parent = SoundService
+		sound:Play()
+		wind, windTone = sound, tone
+	end
+end
+
+return Sounds

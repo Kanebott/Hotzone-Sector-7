@@ -17,6 +17,7 @@ local Inventory = require("../UI/Inventory")
 local Loot = require("../UI/Loot")
 local Theme = require("../UI/Theme")
 local Mutants = require("./Mutants")
+local Sfx = require("./Sfx")
 local State = require("./State")
 
 local TURN_SECONDS = 0.35
@@ -138,7 +139,9 @@ local function outOfAmmo()
 	end
 	nextEmpty = os.clock() + EMPTY_EVERY
 	Components.toast("Out of ammo", Theme.Red)
-	click:Play()
+	if not Sfx.play("Dry") then
+		click:Play()
+	end
 end
 
 function Combat.reload()

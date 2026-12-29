@@ -36,6 +36,7 @@ local Remotes: { [string]: Remote } = {
 	MagazineSync = { class = "RemoteEvent" }, -- MagazineView, after every attack instead of a full RunSync
 	ShotFx = { class = "UnreliableRemoteEvent" }, -- Shot
 	MutantSync = { class = "UnreliableRemoteEvent" }, -- buffer, see MutantCodec, 10x per second
+	DoorMove = { class = "RemoteEvent" }, -- DoorView
 	RunEnded = { class = "RemoteEvent" }, -- Debrief
 }
 

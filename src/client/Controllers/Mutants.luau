@@ -90,8 +90,10 @@ local function release(actor: Actor)
 end
 
 local function enter(actor: Actor, state: string)
+	local before = actor.state
 	actor.state = state
 	actor.stateSince = os.clock()
+	State.set("mutantState", { mutant = actor, before = before })
 	if state == "Howl" then
 		Components.toast(HOWL_TOAST, Theme.Red)
 	elseif state == "Attack" and actor.type == "Burrower" then

@@ -76,6 +76,7 @@ export type ContainerView = { id: number, type: string, items: { Stack } }
 export type ChannelView = { kind: "open" | "use" | "reload", label: string, seconds: number }
 export type AnomalyView = { id: number, type: string, position: Vector3, radius: number, seconds: number, triggered: boolean }
 export type MagazineView = { weapon: number, magazine: number, dur: number }
+export type DoorView = { model: Model?, open: boolean, swing: number, seconds: number, quiet: boolean } -- no model: not streamed in
 -- One attack, for every client to draw. `to` has one point per pellet.
 export type Shot = {
 	shooter: number, -- UserId
