@@ -22,5 +22,4 @@ return table.freeze({
 	DefaultRadius = 14,
 	-- A bolt makes the anomaly visible and harmless for this long. That is the window to grab the artifact.
 	TriggeredSeconds = 3,
-	ArtifactChance = 0.6,
 })

@@ -1,5 +1,8 @@
 -- The game rules, checked against the numbers in the design document.
+local process = require("@lune/process")
 local Check = require("./check")
+local Blocks = require("../src/shared/Config/Blocks")
+local Danger = require("../src/shared/Config/Danger")
 local Items = require("../src/shared/Config/Items")
 local Containers = require("../src/shared/Config/Containers")
 local Zones = require("../src/shared/Config/Zones")
@@ -25,8 +28,8 @@ end
 -- loot: every container works in every zone, and rarities follow the table
 for type in Containers.Types do
 	for level in Zones.Levels do
-		for _ = 1, 200 do
-			local rolls = Loot.container(type, level, math.random)
+		for try = 1, 200 do
+			local rolls = Loot.container(type, level, try % #Danger.Levels + 1, math.random)
 			Check.that(#rolls >= Containers.Types[type].rolls.min, `{type} in {level} is never empty`)
 			for _, roll in rolls do
 				local allowed = Containers.Types[type].weights[Items[roll.id].category]
@@ -41,7 +44,7 @@ for level, zone in Zones.Levels do
 	local counts, total = {}, 20000
 	local sum = 0
 	for _ = 1, total do
-		local rarity = Loot.rarity(level, math.random)
+		local rarity = Loot.rarity(level, 1, math.random)
 		counts[rarity] = (counts[rarity] or 0) + 1
 	end
 	for rarity, percent in zone.loot do
@@ -49,6 +52,39 @@ for level, zone in Zones.Levels do
 		sum += percent
 	end
 	Check.equal(sum, 100, `{level} chances add up`)
+end
+
+-- loot gets rarer and worth more with every danger level, in every zone
+for id, block in Blocks.Pool do
+	Check.that(Danger.Levels[block.danger], `{id} has a danger level`)
+end
+local function averageValue(level, danger)
+	local sum = 0
+	for type in Containers.Types do
+		for _ = 1, 6000 do
+			for _, roll in Loot.container(type, level, danger, math.random) do
+				sum += Items[roll.id].value * roll.n
+			end
+		end
+	end
+	return sum / 6000 / 7
+end
+for level, zone in Zones.Levels do
+	local lastValue, last = 0, nil
+	for danger in Danger.Levels do
+		local odds = Loot.odds(level, danger)
+		Check.near(odds.Common + odds.Uncommon + odds.Rare + odds.Legendary, 100, 1e-6, `{level} {danger} adds up`)
+		if last then
+			Check.that(odds.Common < last.Common and odds.Rare > last.Rare, `{level} {danger} is rarer than {danger - 1}`)
+			Check.that(zone.loot.Legendary == 0 or odds.Legendary > last.Legendary, `{level} {danger} has more legendaries`)
+		end
+		local value = averageValue(level, danger)
+		Check.that(value > lastValue * 1.05, `{level} {danger} is worth more: {value} after {lastValue}`)
+		if process.env.SHOW_LOOT then
+			print(string.format("%s %d: %.0f/%.0f/%.0f/%.1f %%, %.0f rubles a container", level, danger, odds.Common, odds.Uncommon, odds.Rare, odds.Legendary, value))
+		end
+		lastValue, last = value, odds
+	end
 end
 
 -- radiation: 1.5 % per second in red, masks reduce it, empty filters do not
