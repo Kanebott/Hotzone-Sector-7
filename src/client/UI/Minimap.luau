@@ -1,6 +1,6 @@
 --!strict
 -- The minimap at the top right: the block from above with north up, what is nearby, the button for the full map
--- and the nearest way out. Sizes are those of the design; a UIScale shrinks the whole panel to the screen.
+-- and the nearest way out. Sizes are those of the design; a UIScale shrinks the whole panel to 40 %.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
@@ -14,6 +14,7 @@ local MapUi = require("./MapUi")
 local Tactical = require("./TacticalTheme")
 
 local WIDTH = 412
+local SHARE = 0.4
 local VIEW = 400
 local MAP_STUDS = Zones.PingRange * Game.StudsPerMeter -- from the centre to the rim
 local OTHER_LEVEL = 9 -- studs up or down before an exit gets an arrow
@@ -225,10 +226,10 @@ function Minimap.update(
 	end
 end
 
--- The width the panel gets on a screen of this size, in screen pixels, and whether it is the compact one.
--- room: screen pixels between the top and the touch buttons below.
-function Minimap.screenWidth(screen: Vector2, touch: boolean, room: number): (number, boolean)
-	local width = math.max(math.min(screen.X * 0.185, screen.Y * 0.34), 148)
+-- The width the panel gets, in screen pixels, and whether it is the compact one: 40 % of the design's size.
+-- hudScale: the HUD's UIScale. room: screen pixels between the top and the touch buttons below.
+function Minimap.screenWidth(hudScale: number, touch: boolean, room: number): (number, boolean)
+	local width = WIDTH * SHARE * hudScale
 	if touch then
 		return math.max(math.min(width, room * WIDTH / 460), 90), true
 	end

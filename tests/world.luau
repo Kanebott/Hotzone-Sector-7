@@ -505,6 +505,10 @@ input.KeyboardEnabled = false
 rawset(input, "GetLastInputType", function()
 	return roblox.Enum.UserInputType.Touch
 end)
+World.keys = {} -- keys held down, by name
+rawset(input, "IsKeyDown", function(_, key)
+	return World.keys[key.Name] == true
+end)
 rawset(input, "GetFocusedTextBox", function()
 	return nil
 end)

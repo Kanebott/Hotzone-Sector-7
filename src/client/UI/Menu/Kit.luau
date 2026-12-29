@@ -26,6 +26,12 @@ local STYLES = {
 	on = { fill = Theme.TabActive, line = Theme.Bright, text = Color3.new(1, 1, 1) },
 }
 
+-- 12345 -> "12,345"
+function Kit.money(amount: number): string
+	local digits = tostring(math.floor(amount))
+	return (digits:reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", ""))
+end
+
 -- A ScreenGui with the canvas in the middle.
 function Kit.screen(name: string, order: number): (Frame, ScreenGui)
 	local gui = Instance.new("ScreenGui")

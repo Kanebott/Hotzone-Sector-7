@@ -434,6 +434,12 @@ local function layoutControls()
 	local size = gui.AbsoluteSize
 	local jump = if math.min(size.X, size.Y) <= 500 then 100 else 220
 	local scale = (root:FindFirstChildOfClass("UIScale") :: UIScale).Scale
+	-- The minimap takes the top right corner; the Geiger dial sits left of it.
+	local room = size.Y - jump - touchPad.Size.Y.Offset * scale - 8
+	local pixels, compact = Minimap.screenWidth(scale, touch, room)
+	minimapWidth = pixels / scale
+	Minimap.resize(minimapWidth, Minimap.key(), compact, DIAL + 12)
+	dial.Position = UDim2.new(1, -minimapWidth - DIAL - 16, 0, 4)
 	touchPad.Position = UDim2.new(1, -10, 1, -jump / scale)
 
 	-- Fire sits just left of the jump button, Reload above it, the weapon panel beside Reload.

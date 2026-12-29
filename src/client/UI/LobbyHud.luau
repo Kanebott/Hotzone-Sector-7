@@ -201,10 +201,12 @@ function LobbyHud.start(
 	curtainText = Components.label(curtain, "", UDim2.fromScale(1, 1), nil, 24)
 
 	UserInputService.InputBegan:Connect(function(input, processed)
-		if (processed and input.KeyCode ~= Enum.KeyCode.Tab) or State.place ~= "Lobby" or UserInputService:GetFocusedTextBox() then
+		local code = input.KeyCode
+		-- Roblox's camera takes I (zoom in) and Tab for itself, so both arrive as already used.
+		local ours = code == Enum.KeyCode.I or code == Enum.KeyCode.Tab
+		if (processed and not ours) or State.place ~= "Lobby" or UserInputService:GetFocusedTextBox() then
 			return
 		end
-		local code = input.KeyCode
 		if pageIsOpen() then
 			-- The page on top takes the keys; the bag key closes it again.
 			if code == Enum.KeyCode.I or code == Enum.KeyCode.Tab then

@@ -74,7 +74,7 @@ local function details(canvas: Instance, stack: Types.Stack?, run: Types.RunView
 	if not stack then
 		local help = if run
 			then "Pick something to use, equip, drop or protect it."
-			else "Your backpack is what you take into the next run.\n\nWhat stays in the stash stays at home. Only what you carry can be lost, used or sold."
+			else "Your backpack is what you take into the next run.\n\nWhat stays in the stash stays at home. Only what you carry can be lost, used or sold.\n\nShift+click an item to put it straight back."
 		Kit.text(panel, 24, 66, help, 22, Theme.Muted, "Left", 346).Size = UDim2.fromOffset(346, 260)
 		if not run then
 			Kit.button(panel, "OpenStash", 24, 586, 347, 52, "OPEN STASH", "plain", host.stash)
@@ -206,6 +206,16 @@ function Page.draw(canvas: Instance, host: Host): () -> ()
 	local items = if run then run.items else Page.packed(profile)
 	local stack = if selected then (Stacks.find(items, selected)) else nil
 	local function pick(uid: number)
+		-- In the depot, shift+click puts it straight back into the stash.
+		if not run and Parts.shiftHeld() then
+			if Components.request("SetLoadout", uid, false) then
+				if selected == uid then
+					selected = nil
+				end
+				host.redraw()
+			end
+			return
+		end
 		selected = uid
 		host.redraw()
 	end
@@ -225,6 +235,7 @@ function Page.draw(canvas: Instance, host: Host): () -> ()
 	wear(276, 438, 117, 208, "holster", "HOLSTER")
 
 	local bag = Kit.panel(canvas, 798, 91, 428, 658, if run then "INVENTORY" else "BACKPACK")
+	Parts.value(bag, 428, items)
 	local columns, cell = 4, 101
 	local rows = math.max(4, math.ceil(#rest / columns))
 	local scroll = Instance.new("ScrollingFrame")
