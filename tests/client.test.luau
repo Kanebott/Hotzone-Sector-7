@@ -21,7 +21,12 @@ MutantService.step = function() end
 World.advance(1)
 
 local player = World.join()
-World.startClient(player)
+World.localPlayer = player
+World.game:GetService("Players").LocalPlayer = player
+local client = World.side(false)
+local scripts = World.game:GetService("StarterPlayer").StarterPlayerScripts.Client
+client(scripts.Main)
+local clientState = client(scripts.Controllers.State)
 World.enter(player)
 World.advance(1)
 
@@ -183,12 +188,37 @@ for _, kind in kinds.Order do
 		end
 	end
 end
-for _, state in kinds.States do
-	for _, mutant in MutantService.all() do
-		mutant.state = state
-	end
-	wait(0.3)
+-- Here they hold each state instead of thinking, so nobody gets hurt and nothing replaces the state.
+local think = MutantService.step
+MutantService.clear()
+for index, kind in kinds.Order do
+	MutantService.spawn(kind, here + V3.new(index * 12 - 30, 0, -30), 1)
 end
+local codec = run(World.game:GetService("ReplicatedStorage").Shared.Net.MutantCodec)
+local net = run(server.Services.NetService)
+local holding = ""
+MutantService.step = function()
+	local views = {}
+	for _, mutant in MutantService.all() do
+		table.insert(views, { id = mutant.id, type = mutant.type, state = holding, health = 1, position = mutant.position, yaw = 0 })
+	end
+	net.send(player, "MutantSync", codec.pack(views))
+end
+local entered = {}
+clientState.changed("mutantState", function(change)
+	entered[`{change.mutant.type} {change.mutant.state}`] = true
+end)
+for _, state in kinds.States do
+	holding = state
+	wait(1.5)
+	for _, kind in kinds.Order do
+		Check.that(entered[`{kind} {state}`] or false, `the client draws {kind} {state}`)
+	end
+end
+MutantService.clear()
+MutantService.step = think
+MutantService.spawn("PackHunter", here + V3.new(12, 0, -34), 3)
+wait(0.3)
 local rounds = player.received.RunSync.magazine
 find("Fire").InputBegan.fire({ UserInputType = roblox.Enum.UserInputType.Touch })
 wait(0.3)
