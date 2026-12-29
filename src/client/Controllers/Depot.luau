@@ -200,7 +200,8 @@ end
 
 -- The first gate with a departure. nil only before the first news from the server.
 function Depot.openGate(): number?
-	for number, view in State.gates or {} do
+	local gates: { Types.GateView } = State.gates or {}
+	for number, view in gates do
 		if view.info.status ~= "Closed" then
 			return number
 		end
