@@ -40,7 +40,16 @@ export type ProfileView = {
 	radSickness: boolean,
 	blueprints: { [string]: boolean },
 	stats: { extractions: number, deaths: number },
+	crateAt: number, -- Unix time at which the Relief Crate opens again, 0 = now
 }
+export type GateInfo = {
+	status: "Open" | "Closed" | "Resetting" | "Late", -- Late: the run behind it is nearly over
+	block: string?, -- nil: it is decided on departure
+	inside: number,
+	endsAt: number?, -- workspace:GetServerTimeNow() time, nil: a new run
+}
+export type GateView = { info: GateInfo, waiting: { number }, startsAt: number? } -- waiting: UserIds
+export type CrateView = { userId: number, name: string, items: { { id: string, n: number } } }
 export type RunView = {
 	items: { Stack },
 	weight: number,
@@ -81,6 +90,7 @@ export type Stealth = {
 }
 export type AnomalyView = { id: number, type: string, position: Vector3, radius: number, seconds: number, triggered: boolean }
 export type MagazineView = { weapon: number, magazine: number, dur: number }
+export type DoorView = { model: Model?, open: boolean, swing: number, seconds: number, quiet: boolean } -- no model: not streamed in
 -- One attack, for every client to draw. `to` has one point per pellet.
 export type Shot = {
 	shooter: number, -- UserId

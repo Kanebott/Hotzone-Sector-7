@@ -1,0 +1,242 @@
+-- What is heard: every sound the code asks for exists, loudness follows the noise, doors, and the floors of the real maps.
+local fs = require("@lune/fs")
+local process = require("@lune/process")
+local roblox = require("@lune/roblox")
+local Check = require("./check")
+local World = require("./world")
+
+local V3, CF = roblox.Vector3, roblox.CFrame
+World.mount(process.args[1])
+World.flat = true
+local run = World.startServer()
+local server = World.game:GetService("ServerScriptService").Server
+local shared = World.game:GetService("ReplicatedStorage").Shared
+local Runs = run(server.Systems.Runs)
+local DoorService = run(server.Systems.DoorService)
+local NoiseService = run(server.Systems.NoiseService)
+local MutantService = run(server.Systems.MutantService)
+local thinkForReal = MutantService.step
+MutantService.step = function() end
+World.advance(1)
+
+local player = World.join()
+World.localPlayer = player
+World.game:GetService("Players").LocalPlayer = player
+local client = World.side(false)
+local scripts = World.game:GetService("StarterPlayer").StarterPlayerScripts.Client
+local Regions = client(shared.Config.SfxRegions)
+local Noise = client(shared.Config.Noise)
+for sheet in client(shared.Config.Sfx).Ids do
+	client(shared.Config.Sfx).Ids[sheet] = 1 -- as if uploaded
+end
+client(scripts.Main)
+local State = client(scripts.Controllers.State)
+World.enter(player)
+World.advance(1)
+
+local function wait(seconds)
+	for _ = 1, math.ceil(seconds / 0.05 - 1e-6) do
+		World.advance(0.05)
+		World.frame(0.05)
+	end
+end
+local function heard(name)
+	local list = {}
+	local region = Regions[name]
+	for _, entry in World.played do
+		for _, take in region.takes do
+			if entry.sheet == region.sheet and entry.from == take[1] then
+				table.insert(list, entry)
+			end
+		end
+	end
+	return list
+end
+
+-- Names in the code
+local used = 0
+for _, file in { "Sounds", "Doors", "WeaponFx", "Geiger", "Combat" } do
+	local source = fs.readFile(`src/client/Controllers/{file}.luau`)
+	for call in source:gmatch("Sfx%.play(%b())") do
+		for name in call:gmatch('"([%a]+)"') do
+			if name:match("^%u") and not ({ Sprint = 1, Crouch = 1, Electric = 1, Walk = 1, Step = 1, Shot = 1, Tired = 1 })[name] then
+				used += 1
+				Check.that(Regions[name], `{file} plays {name}, which is in no sound file`)
+			end
+		end
+	end
+end
+Check.that(used > 25, `sound names found in the code: {used}`)
+for _, name in { "StepHard", "StepWood", "StepSoft", "StepGround", "StepMetal", "StepWater", "ShotPistol", "ShotRifle", "ShotHeavy" } do
+	Check.that(Regions[name], `{name} exists`)
+end
+
+local voices = fs.readFile("src/client/Controllers/Sounds.luau"):split("local VOICES")[2]:split("\n}\n")[1]
+for name in voices:gmatch('"(%a+)"') do
+	Check.that(Regions[name], `voice {name} exists`)
+end
+
+-- In a run
+local ok = World.request(player, "RequestDeploy", { rookie = true, items = {} })
+Check.that(ok, "deployed")
+wait(1)
+local current = Runs.get(player)
+local root = current.root
+root.Size = V3.new(2, 2, 1)
+current.humanoid.HipHeight = 2
+
+local function go(position) -- small steps, or the movement guard puts the player back
+	while (root.Position - position).Magnitude > 0.1 do
+		local offset = position - root.Position
+		root.CFrame = CF.new(root.Position + offset.Unit * math.min(offset.Magnitude, 5))
+		wait(0.25)
+		current.rad = 0
+		current.humanoid.Health = 100
+	end
+	wait(0.5)
+end
+local function walk(speed, seconds)
+	World.played = {}
+	for _ = 1, seconds / 0.05 do
+		root.CFrame += V3.new(speed * 0.05, 0, 0)
+		wait(0.05)
+	end
+	return heard("StepHard")
+end
+go(V3.new(0, 3, 235))
+local walking = walk(14, 5)
+go(V3.new(0, 3, 235))
+local sprinting = walk(20, 5)
+go(V3.new(0, 3, 235))
+current.humanoid.Parent:SetAttribute("Crouch", true)
+local sneaking = walk(7, 2)
+current.humanoid.Parent:SetAttribute("Crouch", nil)
+Check.that(#walking >= 12 and #walking <= 14, `steps in 5 s of walking: {#walking}`)
+Check.that(#sprinting > #walking, `sprinting has more steps: {#sprinting}`)
+Check.that(sneaking[1].volume < walking[1].volume and walking[1].volume < sprinting[1].volume, "sneaking < walking < sprinting")
+Check.near(walking[1].range, Noise.Walk * 3.57 * 1.25, 0.1, "steps carry as far as the noise, a little farther for players")
+
+World.played = {}
+wait(3)
+Check.equal(#heard("Exhale"), 0, "a rested player is not heard breathing")
+State.set("stamina", 0)
+State.set("exhausted", true)
+wait(5)
+local tired = #heard("Exhale")
+Check.that(tired >= 3 and tired <= 6, `breaths out in 5 s when exhausted: {tired}`)
+Check.that(math.abs(#heard("Inhale") - tired) <= 1, "in and out take turns")
+State.set("stamina", 1)
+State.set("exhausted", false)
+
+-- Doors
+local noises = {}
+NoiseService.listen(function(_, studs)
+	table.insert(noises, studs)
+end)
+local model = World.workspace.Placeholder.Markers.Doors:GetChildren()[1]
+local leaf = model.PrimaryPart
+local prompt = leaf:FindFirstChild("ProximityPrompt")
+local shut = leaf.CFrame
+local function press()
+	noises = {}
+	World.played = {}
+	World.game:GetService("ProximityPromptService").PromptTriggered.fire(prompt, player)
+end
+press()
+Check.equal(#noises, 0, "a door out of reach does not move")
+go((shut * CF.new(0, 0, 3)).Position * V3.new(1, 0, 1) + V3.new(0, 3, 0))
+press()
+Check.near(noises[1] or 0, Noise.DoorFast * 3.57, 0.1, "thrown open: loud")
+local loud = heard("DoorFast")[1]
+wait(0.6)
+Check.that((leaf.CFrame.Position - shut.Position).Magnitude > 2, "the door is open")
+Check.near((leaf.CFrame * V3.new(-3, 0, 0) - shut * V3.new(-3, 0, 0)).Magnitude, 0, 0.01, "it turns round its hinge")
+press()
+wait(0.6)
+Check.near((leaf.CFrame.Position - shut.Position).Magnitude, 0, 0.01, "and closes again")
+current.crouch = true
+press()
+Check.near(noises[1] or 0, Noise.DoorSlow * 3.57, 0.1, "opened crouched: quiet")
+Check.that(heard("DoorSlow")[1] and heard("DoorSlow")[1].range < loud.range, "and quieter to the ear")
+Check.equal(leaf.CanCollide, false, "a moving door blocks nobody")
+wait(1)
+press()
+Check.equal(#noises, 0, "a moving door cannot be used")
+wait(2)
+Check.equal(leaf.CanCollide, true, "it is solid again")
+press()
+wait(2.5)
+current.crouch = false
+Check.equal(DoorService.closedAt(shut.Position + V3.new(0, 0, 1)) ~= nil, true, "a mutant finds the closed door in its way")
+
+-- A hunter comes through it, a stroller does not.
+World.raycast = function(from, reach)
+	-- The closed door as a wall across the whole house front.
+	local z = shut.Position.Z
+	if model.PrimaryPart.CanQuery and (leaf.CFrame.Position - shut.Position).Magnitude < 0.1 and reach.Z ~= 0 then
+		local t = (z - from.Z) / reach.Z
+		return if t >= 0 and t <= 1 then { Position = from + reach * t } else nil
+	end
+	return nil
+end
+World.path = function(from, to)
+	return { from, V3.new(shut.Position.X, 0, shut.Position.Z), to }
+end
+go(V3.new(shut.Position.X, 3, shut.Position.Z + 12))
+MutantService.step = function(dt)
+	thinkForReal(dt, 0)
+end
+MutantService.spawn("BlindOne", V3.new(shut.Position.X, 0, shut.Position.Z - 14), 1)
+World.played = {}
+for _ = 1, 8 do
+	NoiseService.emit(root.Position, 60)
+	wait(0.5)
+end
+Check.that((leaf.CFrame.Position - shut.Position).Magnitude > 2, "a hunting mutant throws the door open")
+Check.that(#heard("DoorFast") >= 1, "which is heard")
+Check.that(#heard("BlindAlert") + #heard("BlindAttack") + #heard("BlindIdle") > 0, "the mutant has a voice")
+MutantService.clear()
+MutantService.step = function() end
+World.raycast = nil
+
+-- Floors of the real maps, at the places where players start and search
+local Floors = client(scripts.Controllers.Floors)
+for _, file in fs.readDir("assets/blocks") do
+	local id = file:match("^(.+)%.rbxm$")
+	if id then
+		local block = roblox.deserializeModel(fs.readFile(`assets/blocks/{file}`))[1]
+		Floors.clear()
+		for _, mesh in block.Geometry:GetDescendants() do
+			if mesh.ClassName == "MeshPart" then
+				Floors.add(mesh.Name, mesh.CFrame, mesh.Size)
+			end
+		end
+		local found, total, kinds = 0, 0, {}
+		for _, name in { "PlayerSpawns", "MutantSpawns", "Containers" } do
+			local folder = block.Markers:FindFirstChild(name)
+			for _, marker in if folder then folder:GetChildren() else {} do
+				local part = if marker.ClassName == "Model" then marker.PrimaryPart else marker
+				local surface = Floors.at(part.CFrame.Position - V3.new(0, part.Size.Y / 2, 0))
+				total += 1
+				if surface then
+					found += 1
+					kinds[surface] = (kinds[surface] or 0) + 1
+				end
+			end
+		end
+		local text = ""
+		for kind, n in kinds do
+			text ..= ` {kind} {n}`
+		end
+		if process.env.SHOW_FLOORS then
+			print(`  {id}: {found} of {total} known,{text}`)
+		end
+		-- The sewers are mostly bare concrete, which is the default anyway.
+		Check.that(found >= total * (if id == "Sewers" then 0.35 else 0.8), `{id}: only {found} of {total} floors known`)
+	end
+end
+
+for _, err in World.errors do
+	Check.that(false, err)
+end
+Check.finish("sound")

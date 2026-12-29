@@ -8,6 +8,7 @@ local Progression = require(Shared.Config.Progression)
 local Items = require(Shared.Config.Items)
 local Inventory = require(Shared.Logic.Inventory)
 local Levels = require(Shared.Logic.Levels)
+local Relief = require(Shared.Logic.Relief)
 local Types = require(Shared.Types)
 local ProfileStore = require(script.Parent.Parent.Lib.ProfileStore) :: any
 local NetService = require(script.Parent.NetService)
@@ -54,6 +55,7 @@ local DataService = {}
 ProfileStore.SetConstant("AUTO_SAVE_PERIOD", 120)
 local store = ProfileStore.New("PlayerData", TEMPLATE)
 local profiles: { [Player]: any } = {}
+local travelling: { [Player]: boolean } = {}
 
 function DataService.get(player: Player): Data?
 	local profile = profiles[player]
@@ -123,8 +125,22 @@ function DataService.sync(player: Player)
 		radSickness = data.radSickness,
 		blueprints = progression.blueprints,
 		stats = { extractions = data.stats.extractions, deaths = data.stats.deaths },
+		crateAt = Relief.readyAt(data.daily.lastClaimDay, os.time()),
 	}
 	NetService.send(player, "ProfileSync", view)
+end
+
+-- On the way to another server: nothing may change the save any more.
+function DataService.setTravelling(player: Player, on: boolean)
+	if on then
+		travelling[player] = true
+	else
+		travelling[player] = nil
+	end
+end
+
+function DataService.isTravelling(player: Player): boolean
+	return travelling[player] == true
 end
 
 function DataService.saveNow(player: Player)
@@ -186,7 +202,8 @@ function DataService.load(player: Player): boolean
 	prepare(profile.Data)
 	profile.OnSessionEnd:Connect(function()
 		profiles[player] = nil
-		if player.Parent == Players then
+		-- The server a player travels to may ask for the save before this one noticed that they left.
+		if player.Parent == Players and not travelling[player] then
 			player:Kick("Your save data was opened on another server. Please rejoin.")
 		end
 	end)
@@ -199,6 +216,7 @@ function DataService.release(player: Player)
 	if profile then
 		profile:EndSession()
 	end
+	travelling[player] = nil
 end
 
 return DataService

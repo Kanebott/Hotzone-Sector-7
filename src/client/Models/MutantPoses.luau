@@ -11,7 +11,7 @@ export type Motion = {
 }
 
 local v = Vector3.new
-local sin, cos, max, abs = math.sin, math.cos, math.max, math.abs
+local sin, cos, max = math.sin, math.cos, math.max
 local PI = math.pi
 
 local function ease(x: number): number

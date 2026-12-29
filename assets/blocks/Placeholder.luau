@@ -33,6 +33,7 @@ return function(): Model
 	local anomalies = folder(markers, "Anomalies")
 	local extractions = folder(markers, "Extractions")
 	local mutants = folder(markers, "MutantSpawns")
+	local doors = folder(markers, "Doors")
 
 	part(geometry, "Ground", Vector3.new(2 * HALF, 4, 2 * HALF), CFrame.new(0, -2, 0), Color3.fromRGB(70, 72, 70))
 	for side = 0, 3 do
@@ -69,6 +70,13 @@ return function(): Model
 
 			part(mutants, "MutantSpawn", Vector3.new(4, 1, 4), centre * CFrame.new(0, 0.5, 10))
 			part(mutants, "MutantSpawn", Vector3.new(4, 1, 4), centre * CFrame.new(0, 0.5, 48))
+
+			-- A door in one of the two doorways, hinged on its left edge
+			local door = Instance.new("Model")
+			door.Name = "Door"
+			door.PrimaryPart = part(door, "Leaf", Vector3.new(6, 9, 0.4), centre * CFrame.new(-3, 4.5, 29), Color3.fromRGB(110, 78, 50))
+			door:SetAttribute("Swing", 100)
+			door.Parent = doors
 
 			for corner = 0, 3 do
 				index += 1

@@ -32,9 +32,9 @@ return function(block: Instance): { string }
 	for _, folder in markers:GetChildren() do
 		for index, marker in folder:GetChildren() do
 			local where = `Markers/{folder.Name}/{marker.Name} (#{index})`
-			local isContainerModel = folder.Name == "Containers" and marker:IsA("Model")
-			check(marker:IsA("BasePart") or isContainerModel, `{where} must be a Part`)
-			if isContainerModel then
+			local isModel = (folder.Name == "Containers" or folder.Name == "Doors") and marker:IsA("Model")
+			check(isModel or folder.Name ~= "Doors" and marker:IsA("BasePart"), `{where} must be a {if folder.Name == "Doors" then "Model" else "Part"}`)
+			if isModel then
 				check((marker :: Model).PrimaryPart, `{where} needs a PrimaryPart`)
 			end
 			local type = marker:GetAttribute("Type")

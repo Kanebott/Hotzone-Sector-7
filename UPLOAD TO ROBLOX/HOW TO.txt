@@ -16,3 +16,8 @@ B) THE PICTURES  (folder "Pictures", 56 files, only once for all blocks)
 8. Put the table with the ids (CSV) into "Saved back" too, or send it in the chat.
 
 C) Write "done" in the chat, and which files you did. Claude does the rest and gives you the new build.
+
+D) NEW FOR THE LOBBY (December 29)
+9. Model file: only Models\HZ_28.glb is new. Do steps 1 to 5 with it and save it as "Saved back\HZ_28.rbxm".
+   No new pictures are needed.
+10. Sounds: upload all 14 files in the folder "Sounds". The steps and what to send back are in "Sounds\HOW TO.txt".

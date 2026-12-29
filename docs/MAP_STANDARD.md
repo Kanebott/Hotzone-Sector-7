@@ -37,8 +37,12 @@ The files are in `UPLOAD TO ROBLOX`, see `HOW TO.txt` there. When the ids are ba
 | HZ_20 to HZ_22 | Market Square |
 | HZ_23 to HZ_25 | Military Camp |
 | HZ_26 to HZ_27 | Sewers |
+| HZ_28 | Lobby (Depot 7), see LOBBY.md |
 
 Blocks share pieces, so all files are needed for all blocks to look right.
 
 ## Not tested yet
 Nothing has been opened in Roblox or on a phone. Draw calls and frame rate on an iPhone SE 2 or Galaxy A32 are unknown.
+
+## Minimap pictures
+`topview.py` renders a block from above, and its tunnels as a second picture: `blender -b --factory-startup --python topview.py -- block_station Station <folder> -9`. The 16 pictures are in `UPLOAD TO ROBLOX/Minimap`. After the upload, `ids.py --csv <table>` writes the numbers into `src/shared/Config/MapPictures.luau`. Render a block again when its buildings or streets move.

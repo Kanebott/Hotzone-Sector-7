@@ -133,7 +133,7 @@ local function packHunter(mutant: any, act: Act, target: Runs.Run?, dt: number):
 	mutant.state = "Pounce"
 	local prey = act.target
 	if act.phase == "crouch" then
-		if prey and alive(prey) then
+		if prey and alive(prey) and (tools.feet(prey) - mutant.position).Magnitude < rules.far * 1.5 then
 			face(mutant, tools.feet(prey))
 			if time >= rules.windup then
 				act.to = tools.feet(prey)

@@ -5,7 +5,8 @@ The server decides everything. The client shows state and sends requests.
 ## A run
 
 1. `MatchService` loads a block (`BlockLoader`) and sets it up: rad zones, then loot, anomalies, extraction points.
-2. The player picks gear in the hideout. `RequestDeploy` moves it out of the stash into `data.run`, then spawns the character.
+2. The player walks through the depot (docs/LOBBY.md) and picks gear in its menu. `JoinGate` puts them at a gate. When the countdown ends,
+   `MatchService.deploy` moves the gear out of the stash into `data.run` and spawns the character.
    The 15 minute clock starts with the first deployment. Others can join while at least 6 minutes are left.
 3. Four times a second each run is stepped: `MovementGuard`, `AnomalyService`, `RadiationService`, timed actions, `ExtractionService`.
    Mutants think ten times a second in `MutantService`.
@@ -20,7 +21,12 @@ The server decides everything. The client shows state and sends requests.
 - The client sends only the point it aims at (`Attack`). `CombatService` checks the weapon, timing, ammo, walls and PvP rules,
   then rolls spread and damage. `Hit` does the geometry on plain positions.
 - Mutants are data on the server, not models. `MutantCodec` sends them to nearby players; the client draws pooled
-  models from `Models/MutantRigs` and animates them in `Models/MutantPoses`.
+  models and animates them. `Models/MutantModels` takes the skinned model from `ReplicatedStorage.Mutants`, or rough
+  pieces from `Models/MutantRigs` while it is missing. `Models/MutantPoses` says how the joints turn,
+  `Models/MutantBody` turns that into places. The models are made in `assets/source/mutants` (`build.sh`, `rigs.py`).
+- Abilities: Blind One screams and hears whoever moves (state Shriek), Pack Hunter leaps (Pounce), Burrower rears up
+  (Shriek) and sends a wave through the ground (Pounce), Ripper warns (Shriek), sprints (Sprint) and is out of breath
+  (Tired). Times, ranges and damage: `Abilities` in `Config/Mutants`. Effects: `BEATS` in `Controllers/Mutants`.
 - Everything audible goes through `NoiseService.emit(position, metres)`. Blind Ones follow only that; packs react to it too.
 - `StealthService` gives every noise to the player next to it. It fills that player's alert meter (`Config/Noise`), and a
   full meter calls a rush: mutants nearby know where the player is for some seconds and a new group joins in.
@@ -30,7 +36,19 @@ The server decides everything. The client shows state and sends requests.
   rules in `MutantService` hunt alone by sight and sound.
 - The director (`Logic/Director` and `direct()` in `MutantService`) decides how many mutants there are. Tuning: `Config/Mutants`.
 - Rookie ammo is `bound`. Magazines count free and real rounds apart, so free rounds never become real ones.
-- Weapon models (`WeaponModels`), creature bodies and all sounds are stand-ins made from built-in parts and files.
+- Weapon models (`WeaponModels`) and creature bodies are stand-ins made from built-in parts.
+
+## Sounds
+
+- `assets/source/sfx/build.py` cuts and mixes free recordings into 7 files in `UPLOAD TO ROBLOX/Sounds` and writes `Config/SfxRegions`,
+  where each sound sits in its file. After a change, upload the file again. The asset ids go into `Config/Sfx`; with 0 a file is silent
+  and guns and the Geiger counter fall back to built-in sounds.
+- `Controllers/Sfx` plays one sound by name. Give it `metres` from `Config/Noise` and it is as loud, and carries as far, as mutants hear it.
+- `Controllers/Sounds` decides when: footsteps, breath (from `State.stamina` and `State.exhausted`), heartbeat, searching, mutant voices, wind.
+  Before the first person camera sends `State.changed("step")`, the own footsteps are counted from the distance walked.
+- `Controllers/Floors` finds the floor from the names of the visible meshes, because the solid boxes of the maps have no material.
+- Doors (`DoorService`, `Controllers/Doors`): crouched slow and quiet, standing fast and loud. Hunting mutants break them open.
+  Maps without `Markers/Doors` simply have none.
 
 ## Where things are
 
@@ -58,5 +76,5 @@ streaming, rendering or real DataStore in it, so those need a test in Studio.
 
 ## Not built yet
 
-Final weapon and creature models, original sounds, squads, contracts, crafting, artifact slots,
-hideout upgrades, offline production, shop, parties.
+Final weapon and creature models, contracts, crafting, artifact slots,
+hideout upgrades, offline production, shop.

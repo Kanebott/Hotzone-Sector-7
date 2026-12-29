@@ -71,9 +71,9 @@ function World.now()
 	return now
 end
 -- Runs RenderStepped listeners once.
-function World.frame()
+function World.frame(dt)
 	for _, fn in steppers do
-		spawn(fn, 1 / 60)
+		spawn(fn, dt or 1 / 60)
 	end
 end
 
@@ -114,10 +114,10 @@ local BASE = {
 	ScrollingFrame = "GuiObject",
 }
 local SIGNALS = {
-	Triggered = true, Died = true, HealthChanged = true, Activated = true, MouseButton1Down = true, MouseButton1Up = true,
+	Triggered = true, PromptTriggered = true, DescendantAdded = true, Died = true, HealthChanged = true, Activated = true, MouseButton1Down = true, MouseButton1Up = true,
 	MouseLeave = true, MouseEnter = true, OnServerEvent = true, OnClientEvent = true, PlayerAdded = true, PlayerRemoving = true,
 	CharacterAdded = true, InputBegan = true, InputEnded = true, WindowFocusReleased = true, LastInputTypeChanged = true, RenderStepped = true,
-	Heartbeat = true, CharacterRemoving = true, Destroying = true, ChildAdded = true, Completed = true, Ended = true,
+	Heartbeat = true, CharacterRemoving = true, TeleportInitFailed = true, PromptTriggered = true, Destroying = true, ChildAdded = true, Completed = true, Ended = true,
 }
 local DEFAULTS = {
 	Part = function()
@@ -293,8 +293,15 @@ end
 function Methods.GetAttribute(self, name)
 	return self._attributes[name]
 end
+function Methods.GetAttributeChangedSignal(self, name)
+	return self:GetPropertyChangedSignal(`@{name}`)
+end
 function Methods.SetAttribute(self, name, value)
+	local before = self._attributes[name]
 	self._attributes[name] = value
+	if before ~= value and self._changed[`@{name}`] then
+		self._changed[`@{name}`].fire()
+	end
 end
 function Methods.GetAttributes(self)
 	return table.clone(self._attributes)
@@ -324,7 +331,18 @@ function Methods.GetPropertyChangedSignal(self, key)
 	return self._changed[key]
 end
 function Methods.PivotTo(self, cframe)
-	self.HumanoidRootPart.CFrame = cframe
+	local root = self:FindFirstChild("HumanoidRootPart")
+	if root then
+		root.CFrame = cframe
+		return
+	end
+	local move = cframe * (self.WorldPivot or CF.new()):Inverse()
+	for _, part in self:GetDescendants() do
+		if part._class == "Part" then
+			part.CFrame = move * part.CFrame
+		end
+	end
+	self.WorldPivot = cframe
 end
 function Methods.TakeDamage(self, amount)
 	self.Health = self.Health - amount
@@ -333,12 +351,15 @@ function Methods.Emit() end
 function Methods.ViewportPointToRay(self)
 	return { Origin = self.CFrame.Position, Direction = self.CFrame.LookVector }
 end
-function Methods.Play() end
+World.played = {} -- every sound that was started
+function Methods.Play(self)
+	table.insert(World.played, { sheet = self.Name, from = self.TimePosition, volume = self.Volume, range = self.RollOffMaxDistance, at = now })
+end
 function Methods.Stop() end
 
 -- Services -----------------------------------------------------------------------------------------------
 local services = {}
-local game = { JobId = "test", _close = {} }
+local game = { JobId = "test", PlaceId = 0, PrivateServerId = "", _close = {} }
 World.game = game
 function game.GetService(_, name)
 	services[name] = services[name] or new(name)
@@ -400,6 +421,56 @@ rawset(game:GetService("PathfindingService"), "CreatePath", function()
 end)
 World.workspace = workspace
 
+-- Other servers: MemoryStore survives in World.memory, teleports are only written down.
+World.memory = {}
+World.teleports = {}
+World.studio = true
+local function memory(name)
+	World.memory[name] = World.memory[name] or {}
+	return World.memory[name]
+end
+local memoryService = game:GetService("MemoryStoreService")
+for _, kind in { "GetSortedMap", "GetHashMap" } do
+	rawset(memoryService, kind, function(_, name)
+		return {
+			SetAsync = function(_, key, value, _, sortKey)
+				task.wait(0.05)
+				memory(name)[key] = { value = serde.decode("json", serde.encode("json", value)), sortKey = sortKey }
+			end,
+			GetAsync = function(_, key)
+				task.wait(0.05)
+				local item = memory(name)[key]
+				return item and item.value
+			end,
+			RemoveAsync = function(_, key)
+				memory(name)[key] = nil
+			end,
+			GetRangeAsync = function()
+				local list = {}
+				for key, item in memory(name) do
+					table.insert(list, { key = key, value = item.value })
+				end
+				return list
+			end,
+		}
+	end)
+end
+rawset(game:GetService("TeleportService"), "TeleportAsync", function(_, place, players, options)
+	task.wait(0.1)
+	if World.teleportError then
+		error(World.teleportError)
+	end
+	table.insert(World.teleports, { place = place, players = players, options = options })
+end)
+function Methods.SetTeleportData(self, data)
+	self.TeleportData = data
+end
+local guid = 0
+rawset(game:GetService("HttpService"), "GenerateGUID", function()
+	guid += 1
+	return `guid-{guid}`
+end)
+
 World.analytics = {}
 for _, name in { "LogOnboardingFunnelStepEvent", "LogEconomyEvent", "LogCustomEvent" } do
 	rawset(game:GetService("AnalyticsService"), name, function(_, _, ...)
@@ -417,6 +488,7 @@ rawset(game:GetService("TweenService"), "Create", function(_, object, _, goal)
 		Completed = signal(),
 	}
 end)
+rawset(game:GetService("ContentProvider"), "PreloadAsync", function() end)
 rawset(game:GetService("Debris"), "AddItem", function(_, object, seconds)
 	task.delay(seconds, function()
 		object:Destroy()
@@ -449,12 +521,15 @@ end)
 local lastUser = 0
 function World.join(userId)
 	lastUser += 1
-	local player = new("Player", { Name = `Player{lastUser}`, UserId = userId or lastUser })
+	local player = new("Player", { Name = `Player{lastUser}`, DisplayName = `Player{lastUser}`, UserId = userId or lastUser })
 	new("PlayerGui", { Parent = player })
 	rawset(player, "received", {})
 	rawset(player, "kicked", false)
 	rawset(player, "Kick", function(self, reason)
 		self.kicked = reason
+	end)
+	rawset(player, "GetJoinData", function(self)
+		return { TeleportData = self.teleportData }
 	end)
 	rawset(player, "RequestStreamAroundAsync", function()
 		task.wait(0.2)
@@ -530,6 +605,9 @@ function Methods.InvokeServer(self, ...)
 end
 -- Sends a client request as any player. Runs on the virtual clock, so it may take time.
 function World.request(player, name, ...)
+	if name == "RequestDeploy" then
+		return World.deploy(player, ...)
+	end
 	local remote = game:GetService("ReplicatedStorage").Shared.Remotes[name]
 	local result
 	local args = table.pack(...)
@@ -550,8 +628,25 @@ function World.request(player, name, ...)
 	return table.unpack(result or { nil, "NoAnswer" })
 end
 
+-- What a gate does with one player when its countdown is over.
+function World.deploy(player, request)
+	local server = services.ServerScriptService.Server
+	local result
+	local match = World.serverRun(server.Systems.MatchService)
+	spawn(function()
+		result = table.pack(match.deploy(player, request))
+	end)
+	for _ = 1, 200 do
+		if result then
+			break
+		end
+		World.advance(0.05)
+	end
+	return table.unpack(result or { nil, "NoAnswer" })
+end
+
 -- ProfileStore stand-in: keeps saves as JSON, which also proves that the data can be saved ------------------
-World.saves = {}
+World.saves = World.saves or {}
 World.locks = {}
 local ProfileStub = {}
 function ProfileStub.SetConstant() end
@@ -588,11 +683,13 @@ local function mount(node, parent)
 	for _, file in node.filePaths or {} do
 		if file:match("%.luau$") then
 			rawset(instance, "_file", file)
+			rawset(instance, "_source", fs.readFile(file)) -- now: reading later would leave the virtual clock
 		end
 	end
 	for _, child in node.children or {} do
 		-- The simulated runs always play the test block. blocks.test checks the real ones.
-		if node.name ~= "Blocks" or child.name == "Placeholder" then
+		-- The same goes for the lobby; lobby.test checks the real one.
+		if node.name ~= "Blocks" and node.name ~= "Lobby" or child.name == "Placeholder" then
 			mount(child, instance)
 		end
 	end
@@ -732,7 +829,7 @@ local function side(isServer)
 			return not isServer
 		end,
 		IsStudio = function()
-			return true
+			return World.studio
 		end,
 		BindToRenderStep = function(_, _, _, fn)
 			table.insert(steppers, fn)
@@ -816,7 +913,7 @@ local function side(isServer)
 		end
 		if cache[module] == nil then
 			local file = assert(module._file, `{module.Name} has no source`)
-			local chunk = luau.load(fs.readFile(file), { debugName = file, environment = env(module) })
+			local chunk = luau.load(module._source, { debugName = file, environment = env(module) })
 			local result = chunk()
 			cache[module] = if result == nil then false else result
 		end
@@ -828,6 +925,7 @@ end
 World.side = side
 function World.startServer()
 	local run = side(true)
+	World.serverRun = run
 	run(services.ServerScriptService.Server.Main)
 	return run
 end

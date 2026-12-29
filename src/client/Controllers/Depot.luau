@@ -1,0 +1,389 @@
+--!strict
+-- The living parts of the lobby: gate signs, gate pads, counters, the Relief Crate's lid, and its sounds.
+local Players = game:GetService("Players")
+local ProximityPromptService = game:GetService("ProximityPromptService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Blocks = require(ReplicatedStorage.Shared.Config.Blocks)
+local Crate = require(ReplicatedStorage.Shared.Config.Crate)
+local Danger = require(ReplicatedStorage.Shared.Config.Danger)
+local Game = require(ReplicatedStorage.Shared.Config.Game)
+local Gates = require(ReplicatedStorage.Shared.Config.Gates)
+local Items = require(ReplicatedStorage.Shared.Config.Items)
+local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
+local Types = require(ReplicatedStorage.Shared.Types)
+local Components = require("../UI/Components")
+local Theme = require("../UI/Theme")
+local State = require("./State")
+
+local EVERY = 0.25
+local SETTLE = 1.5 -- seconds after arriving before a gate pad reacts, so nobody lands in a menu
+local LID_ANGLE = math.rad(-72)
+local GEIGER_RANGE = 34
+
+type Sign = { title: TextLabel, maps: TextLabel, status: TextLabel }
+
+local Depot = {}
+
+local openMenu: (tab: string, gate: number?) -> ()
+local signs: { [number]: Sign } = {}
+local pads: { [number]: BasePart } = {}
+local standing: number?
+local walkedOff = false -- a pad only reacts to somebody who came from outside it
+local settled = 0
+local elapsed = 0
+local built: Instance?
+local waited = 0
+local lid: { [BasePart]: CFrame } = {}
+local hinge: BasePart?
+local lidAt, lidUntil = 0, 0
+local crateSound: Sound?
+local horns: { [number]: Sound } = {}
+local starts: { [number]: number? } = {}
+local prizeTag: BillboardGui?
+local prizeLabel: TextLabel?
+local startTag: BillboardGui?
+local me = Players.LocalPlayer
+
+local function markers(kind: string): { Instance }
+	local lobby = workspace:FindFirstChild("Lobby")
+	local all = lobby and lobby:FindFirstChild("Markers")
+	local folder = all and all:FindFirstChild(kind)
+	return if folder then folder:GetChildren() else {}
+end
+
+local function text(parent: Instance, y: number, height: number, font: Enum.Font, color: Color3): TextLabel
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency = 1
+	label.Position = UDim2.fromScale(0.03, y)
+	label.Size = UDim2.fromScale(0.94, height)
+	label.Font = font
+	label.TextScaled = true
+	label.TextColor3 = color
+	label.Text = ""
+	label.Parent = parent
+	return label
+end
+
+local function surface(part: Instance): SurfaceGui
+	local gui = Instance.new("SurfaceGui")
+	gui.Name = `Sign{part.Name}`
+	gui.Adornee = part :: BasePart
+	gui.Face = Enum.NormalId.Front
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	gui.PixelsPerStud = 40
+	gui.LightInfluence = 0.25
+	gui.MaxDistance = 160
+	gui.ResetOnSpawn = false
+	gui.Parent = me:WaitForChild("PlayerGui")
+	return gui
+end
+
+local function billboard(part: BasePart, name: string, height: number): (BillboardGui, TextLabel)
+	local gui = Instance.new("BillboardGui")
+	gui.Name = name
+	gui.Adornee = part
+	gui.Size = UDim2.fromOffset(240, 54)
+	gui.StudsOffsetWorldSpace = Vector3.new(0, height, 0)
+	gui.MaxDistance = 90
+	gui.AlwaysOnTop = true
+	gui.Enabled = false
+	gui.ResetOnSpawn = false
+	gui.Parent = me:WaitForChild("PlayerGui")
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency = 1
+	label.Size = UDim2.fromScale(1, 1)
+	label.Font = Theme.Bold
+	label.TextSize = 17
+	label.TextStrokeTransparency = 0.2
+	label.TextColor3 = Theme.Yellow
+	label.Text = ""
+	label.Parent = gui
+	return gui, label
+end
+
+local function mapNames(gate: number): string
+	local names = {}
+	for _, block in Blocks.Pool do
+		if block.danger == gate and block.weight > 0 then
+			table.insert(names, block.name)
+		end
+	end
+	table.sort(names)
+	return table.concat(names, " · ")
+end
+
+local function sound(part: Instance, id: number, volume: number, reach: number, loop: boolean): Sound?
+	if id == 0 then
+		return nil
+	end
+	local made = Instance.new("Sound")
+	made.SoundId = `rbxassetid://{id}`
+	made.Volume = volume
+	made.RollOffMaxDistance = reach
+	made.RollOffMinDistance = 6
+	made.Looped = loop
+	made.Parent = part
+	if loop then
+		made:Play()
+	end
+	return made
+end
+
+local function build(lobby: Instance)
+	built = lobby
+	for _, part in markers("Signs") do
+		local number = tonumber(part.Name)
+		local gate = number and Gates.List[number]
+		if number and gate then
+			local gui = surface(part)
+			signs[number] = {
+				title = text(gui, 0.02, 0.4, Theme.Title, gate.color),
+				maps = text(gui, 0.44, 0.24, Theme.Body, Theme.Text),
+				status = text(gui, 0.7, 0.26, Theme.Bold, Theme.Text),
+			}
+			signs[number].title.Text = `{number}  {gate.name:upper()}`
+		end
+	end
+	for _, part in markers("Gates") do
+		local number = tonumber(part.Name)
+		if number then
+			pads[number] = part :: BasePart
+			local horn = sound(part, Sounds.Horn, 0.6, 130, false)
+			if horn then
+				horns[number] = horn
+			end
+		end
+	end
+	if pads[1] then
+		local gui, label = billboard(pads[1], "StartHere", 7)
+		label.Text = "▼ Start here"
+		startTag = gui
+	end
+	for _, part in markers("CrateSign") do
+		local gui = surface(part)
+		text(gui, 0.02, 0.24, Theme.Title, Theme.Yellow).Text = "FREE ONCE A DAY"
+		for index, prize in Crate.Prizes do
+			local names = {}
+			for _, set in prize.sets do
+				local content = {}
+				for _, item in set do
+					table.insert(content, `{if item.n > 1 then `{item.n} ` else ""}{Items[item.id].name}`)
+				end
+				table.insert(names, table.concat(content, " + "))
+			end
+			local line = text(gui, 0.12 + index * 0.17, 0.15, Theme.Body, Theme.Text)
+			line.Text = `{prize.chance}%  {table.concat(names, " / ")}`
+			line.TextXAlignment = Enum.TextXAlignment.Left
+		end
+	end
+	hinge = markers("CrateHinge")[1] :: any
+	local geometry = lobby:FindFirstChild("Geometry")
+	local model = geometry and geometry:FindFirstChild("CrateLid")
+	local lidParts: { Instance } = if model then model:GetDescendants() else {}
+	for _, part in lidParts do
+		if part:IsA("BasePart") then
+			lid[part] = part.CFrame
+		end
+	end
+	local crate = markers("Crate")[1] :: any
+	if crate then
+		prizeTag, prizeLabel = billboard(crate, "CratePrize", 6)
+		crateSound = sound(crate, Sounds.Crate, 0.7, 70, false)
+	end
+	for kind, id in Sounds :: any do
+		for _, part in markers(`Sound{kind}`) do
+			sound(part, id, 0.5, 60, true)
+		end
+	end
+end
+
+-- Status of a gate as one line, for the sign and the menu.
+function Depot.status(gate: number): (string, Color3)
+	local view = State.gates and State.gates[gate] :: Types.GateView?
+	if not view then
+		return "...", Theme.Muted
+	end
+	local info, now = view.info, workspace:GetServerTimeNow()
+	if view.startsAt then
+		return `LEAVES IN {math.max(0, math.ceil(view.startsAt - now))} · {#view.waiting} waiting`, Theme.Yellow
+	elseif info.status == "Closed" then
+		return "NO DEPARTURE", Theme.Muted
+	elseif info.status == "Resetting" then
+		return "PREPARING...", Theme.Muted
+	end
+	local left = if info.endsAt then ` · {Components.clock(info.endsAt - now)} left` else ""
+	if info.status == "Late" then
+		return `TOO LATE{left}`, Theme.Red
+	elseif info.inside > 0 then
+		return `OPEN · {info.inside}/{Game.MaxPlayers} inside{left}`, Theme.Green
+	end
+	return "OPEN", Theme.Green
+end
+
+-- Which maps, and how dangerous.
+function Depot.maps(gate: number): string
+	local view = State.gates and State.gates[gate] :: Types.GateView?
+	local block = view and view.info.block and Blocks.Pool[view.info.block]
+	return if block then block.name else mapNames(gate)
+end
+
+function Depot.waiting(): (number?, Types.GateView?)
+	local gates: { Types.GateView } = State.gates or {}
+	for number, view in gates do
+		if table.find(view.waiting, me.UserId) then
+			return number, view
+		end
+	end
+	return nil, nil
+end
+
+local function onPad(position: Vector3): (number?, number)
+	local found, heat = nil, 0
+	for number, pad in pads do
+		local offset = pad.CFrame:PointToObjectSpace(position)
+		if math.abs(offset.X) < pad.Size.X / 2 and math.abs(offset.Z) < pad.Size.Z / 2 and math.abs(offset.Y) < 8 then
+			found = number
+		end
+		heat = math.max(heat, (1 - offset.Magnitude / GEIGER_RANGE) * number / #Gates.List * 0.5)
+	end
+	return found, heat
+end
+
+local function step()
+	local lobby = workspace:FindFirstChild("Lobby")
+	if lobby and lobby ~= built then
+		-- Until it has arrived completely, but not forever.
+		local size = lobby:GetAttribute("Size") :: number?
+		waited += EVERY
+		if lobby:FindFirstChild("Markers") and size and (#lobby:GetDescendants() >= size or waited > 20) then
+			build(lobby)
+		end
+	end
+	for number, sign in signs do
+		sign.maps.Text = `{Depot.maps(number)}  ☢ {Danger.Levels[number].name}`
+		local status, color = Depot.status(number)
+		sign.status.Text = status
+		sign.status.TextColor3 = color
+	end
+	local profile = State.profile
+	if startTag then
+		startTag.Enabled = State.place == "Lobby"
+			and profile ~= nil
+			and profile.stats.extractions + profile.stats.deaths == 0
+	end
+	local root = State.root()
+	State.gateHeat = 0
+	if not root or State.place ~= "Lobby" then
+		return
+	end
+	local pad, heat = onPad(root.Position)
+	State.gateHeat = heat
+	-- Two looks in a row, so the news that the player already waits here arrives first.
+	if pad and pad == standing and walkedOff then
+		walkedOff = false
+		if not Depot.waiting() then
+			openMenu("Deploy", pad)
+		end
+	elseif not pad and os.clock() > settled then
+		walkedOff = true
+	end
+	standing = pad
+end
+
+local function treat()
+	local profile = State.profile
+	if not profile then
+		return
+	elseif not profile.radSickness then
+		Components.toast("The medic says you are fine", Theme.Green)
+		return
+	end
+	for _, stack in profile.stash do
+		if stack.id == "DoctorsKit" then
+			if Components.request("TreatSickness") then
+				Components.toast("Cured. You are at full health again", Theme.Green)
+			end
+			return
+		end
+	end
+	Components.toast(`The medic needs a Doctor's Kit ({Items.DoctorsKit.price} ₽ at the trader)`, Theme.Yellow)
+end
+
+local function showPrize(view: Types.CrateView)
+	lidUntil = os.clock() + Crate.OpenSeconds
+	if crateSound then
+		crateSound:Play()
+	end
+	local names, color = {}, Theme.Text
+	for _, item in view.items do
+		local config = Items[item.id]
+		table.insert(names, `{Theme.icon(item.id, config.category)} {config.name}{if item.n > 1 then ` x{item.n}` else ""}`)
+		color = Theme.Rarity[config.rarity]
+	end
+	local list = table.concat(names, " + ")
+	if prizeTag and prizeLabel then
+		prizeLabel.Text = `{view.name}\n{list}`
+		prizeLabel.TextColor3 = color
+		prizeTag.Enabled = true
+	end
+	if view.userId == me.UserId then
+		Components.toast(`Relief Crate: {list}`, color)
+	end
+end
+
+function Depot.update(dt: number)
+	elapsed += dt
+	if elapsed >= EVERY then
+		elapsed = 0
+		step()
+	end
+	local goal = if os.clock() < lidUntil then 1 else 0
+	if goal ~= lidAt then
+		lidAt = if goal > lidAt then math.min(1, lidAt + dt * 2.2) else math.max(0, lidAt - dt * 1.4)
+		if goal == 0 and prizeTag then
+			prizeTag.Enabled = false
+		end
+		local pivot = hinge
+		if pivot then
+			local eased = 1 - (1 - lidAt) ^ 3
+			local turn = pivot.CFrame * CFrame.Angles(eased * LID_ANGLE, 0, 0) * pivot.CFrame:Inverse()
+			for part, closed in lid do
+				part.CFrame = turn * closed
+			end
+		end
+	end
+end
+
+function Depot.start(open: (tab: string, gate: number?) -> ())
+	openMenu = open
+	local function arrive()
+		settled = os.clock() + SETTLE
+		walkedOff = false
+	end
+	State.changed("place", arrive)
+	me.CharacterAdded:Connect(arrive)
+	State.changed("crate", showPrize)
+	State.changed("gates", function(views: { Types.GateView })
+		-- The horn sounds when a countdown begins.
+		for number, view in views do
+			local horn = horns[number]
+			if horn and view.startsAt and not starts[number] then
+				horn:Play()
+			end
+			starts[number] = view.startsAt
+		end
+	end)
+	ProximityPromptService.PromptTriggered:Connect(function(prompt: ProximityPrompt)
+		local what = prompt:GetAttribute("Opens")
+		if what == "Trader" then
+			openMenu("Trader")
+		elseif what == "Lockers" then
+			openMenu("Stash")
+		elseif what == "Medic" then
+			treat()
+		end
+	end)
+end
+
+return Depot

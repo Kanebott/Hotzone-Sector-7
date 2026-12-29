@@ -8,6 +8,7 @@ local Net = require(ReplicatedStorage.Shared.Net)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
 local Particles = require("./Particles")
+local Sfx = require("./Sfx")
 
 local TRACER_SECONDS = 0.05
 local TRACERS = 24
@@ -15,7 +16,7 @@ local TRACER_COLOR = Color3.fromRGB(255, 206, 130)
 local SWING_SECONDS = 0.35
 local HEARD = 600 -- studs
 
--- Built-in sounds, pitched per class, until the game has its own.
+-- Built-in sounds, pitched per class, until the files in Config/Sfx are uploaded.
 local SHOT_SOUND = "rbxasset://sounds/impact_explosion_03.mp3"
 local SWING_SOUND = "rbxasset://sounds/swordlunge.wav"
 local HIT_SOUND = "rbxasset://sounds/hit.wav"
@@ -104,20 +105,34 @@ local function show(shot: Types.Shot)
 	end
 	local parent = muzzle.Parent :: Instance
 	if shot.jam then
-		play(parent, JAM_SOUND, 0.6, 0.5)
+		if not Sfx.play("Jam", { at = parent, metres = 12 }) then
+			play(parent, JAM_SOUND, 0.6, 0.5)
+		end
 		return
 	end
 	local from = muzzle.WorldPosition
-	local melee = Weapons.Types[shot.weapon].class == "Melee"
+	local weapon = Weapons.Types[shot.weapon]
+	local melee = weapon.class == "Melee"
 	if melee then
 		swings[shooter] = os.clock()
-		play(parent, if shot.hits[1] == "flesh" then HIT_SOUND else SWING_SOUND, 0.5, 0.9)
+		if not Sfx.play("Swing", { at = parent, metres = 12 }) then
+			play(parent, if shot.hits[1] == "flesh" then HIT_SOUND else SWING_SOUND, 0.5, 0.9)
+		end
 	else
 		local aim = shot.to[1] - from
 		if aim.Magnitude > 0.1 then
 			Particles.play("Muzzle", from, aim.Unit, 12)
 		end
-		play(parent, SHOT_SOUND, 0.8, PITCH[Weapons.Types[shot.weapon].class])
+		-- A shot is heard as far as mutants hear it, and a little beyond.
+		if Sfx.play("Shot" .. weapon.class, { at = parent, metres = weapon.noise }) then
+			task.delay(0.45, function()
+				if parent.Parent then
+					Sfx.play("Casing", { at = parent, metres = 8 })
+				end
+			end)
+		else
+			play(parent, SHOT_SOUND, 0.8, PITCH[weapon.class])
+		end
 	end
 	for index, point in shot.to do
 		local path = point - from
@@ -130,8 +145,14 @@ local function show(shot: Types.Shot)
 		local hit = shot.hits[index]
 		if hit == "flesh" then
 			Particles.play("Blood", point, -path.Unit, 8)
+			if index == 1 then
+				Sfx.play("HitFlesh", { at = point, metres = 14 })
+			end
 		elseif hit == "wall" then
 			Particles.play("Wall", point, -path.Unit, 8)
+			if index == 1 then
+				Sfx.play("HitWall", { at = point, metres = 14 })
+			end
 		end
 	end
 end

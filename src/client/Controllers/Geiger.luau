@@ -1,7 +1,8 @@
 --!strict
--- Geiger clicks: random (Poisson) intervals whose rate follows vitals.heat.
+-- Geiger clicks: random (Poisson) intervals whose rate follows vitals.heat. In the depot only the gates click.
 local SoundService = game:GetService("SoundService")
 
+local Sfx = require("./Sfx")
 local State = require("./State")
 
 local QUIET_RATE = 1
@@ -30,18 +31,28 @@ end
 
 function Geiger.update(dt: number)
 	local vitals = State.vitals
-	if not vitals or not State.run then
+	local rate: number
+	if State.run then
+		if not vitals then
+			return
+		end
+		rate = QUIET_RATE + (HOT_RATE - QUIET_RATE) * math.clamp(vitals.heat, 0, 1)
+	elseif State.gateHeat > 0 then
+		rate = HOT_RATE * State.gateHeat
+	else
 		return
 	end
-	progress += (QUIET_RATE + (HOT_RATE - QUIET_RATE) * math.clamp(vitals.heat, 0, 1)) * dt
+	progress += rate * dt
 	local played = 0
 	while progress >= threshold and played < MAX_PER_FRAME do
 		progress -= threshold
 		threshold = -math.log(1 - random:NextNumber())
 		played += 1
-		index = index % POOL + 1
-		pool[index].PlaybackSpeed = random:NextNumber(0.85, 1.15)
-		pool[index]:Play()
+		if not Sfx.play("Geiger", { volume = 0.8 }) then
+			index = index % POOL + 1
+			pool[index].PlaybackSpeed = random:NextNumber(0.85, 1.15)
+			pool[index]:Play()
+		end
 	end
 	progress = math.min(progress, threshold)
 end

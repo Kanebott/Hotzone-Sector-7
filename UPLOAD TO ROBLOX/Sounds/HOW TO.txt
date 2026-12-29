@@ -1,0 +1,26 @@
+HOTZONE: SECTOR 7 - the sounds (14 files, once)
+
+1. Open the game's place in Roblox Studio, signed in to the account (or group) that owns the game.
+2. Open the Asset Manager, click Import, and choose all 14 sound files in this folder (7 .ogg and 7 .wav). Do not rename them.
+3. Wait until Roblox has checked them. Then right-click each one and choose Copy Asset ID.
+4. Send the ids in the chat with the full file name, one per line. The full name matters: HZ_Wind and HZ_SFX_Wind are different sounds.
+
+   HZ_SFX_Steps 123
+   HZ_SFX_Body 123
+   HZ_SFX_Doors 123
+   HZ_SFX_Guns 123
+   HZ_SFX_Monsters 123
+   HZ_SFX_World 123
+   HZ_SFX_Wind 123
+   HZ_Generator 123
+   HZ_Stove 123
+   HZ_Radio 123
+   HZ_Drip 123
+   HZ_Wind 123
+   HZ_Crate 123
+   HZ_Horn 123
+
+5. If the game belongs to another account or group than the sounds, give the game permission to use them
+   (Creator Dashboard > the sound > Permissions).
+
+Until then guns and the Geiger counter use Roblox's built-in sounds, and everything else is silent.

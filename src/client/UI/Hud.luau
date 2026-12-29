@@ -14,6 +14,7 @@ local State = require("../Controllers/State")
 local Components = require("./Components")
 local Inventory = require("./Inventory")
 local Loot = require("./Loot")
+local Minimap = require("./Minimap")
 local Theme = require("./Theme")
 
 local MAP = 96
@@ -104,6 +105,7 @@ local function buildInstruments()
 	map.BackgroundTransparency = 0.15
 	Components.corner(map, MAP / 2)
 	map.Parent = holder
+	Minimap.start(map)
 	local rim = Components.frame(holder, UDim2.fromScale(1, 1))
 	Components.corner(rim, MAP / 2)
 	Components.stroke(rim, 3, Theme.Trim)
@@ -524,6 +526,8 @@ function Hud.update(dt: number)
 
 	local facingX, facingY = toScreen(body.CFrame.LookVector)
 	arrow.Rotation = math.deg(math.atan2(facingX, -facingY))
+
+	Minimap.update(if match then match.block else nil, body.Position, MAP / 2 / MAP_STUDS, toScreen)
 
 	local lines: { string } = {}
 	local points: { Types.ExtractionView } = if match then match.extractions else {}

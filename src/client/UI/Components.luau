@@ -33,6 +33,14 @@ local ERRORS: { [string]: string } = {
 	NoAmmo = "Out of ammo",
 	Full = "Magazine is full",
 	Stunned = "You are stunned",
+	GateClosed = "No departure at this gate",
+	GateFull = "This run is full",
+	LeftGate = "You left the gate",
+	DepartureFailed = "The departure failed. Your gear is still in the stash",
+	CrateEmpty = "The crate is empty. Come back tomorrow",
+	HasSquad = "This player already has a squad",
+	SquadFull = "The squad is full",
+	InviteGone = "This invitation is no longer valid",
 }
 
 export type Button = {
@@ -396,6 +404,10 @@ function Components.toast(text: string, color: Color3?)
 	Components.stroke(toast, 2, color or Theme.Trim)
 	Components.label(toast, text, UDim2.fromScale(1, 1))
 	task.delay(2.5, toast.Destroy, toast)
+end
+
+function Components.refuse(code: string)
+	Components.toast(ERRORS[code] or "Something went wrong", Theme.Red)
 end
 
 -- Sends a request to the server and shows why it was refused.

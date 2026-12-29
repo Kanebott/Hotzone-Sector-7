@@ -2,9 +2,12 @@
   "name": "Hotzone-Sector-7",
   "tree": {
     "$className": "DataModel",
-    "ReplicatedStorage": { "Shared": { "$path": "src/shared" } },
+    "ReplicatedStorage": {
+      "Shared": { "$path": "src/shared" },
+      "Mutants": { "$path": { "optional": "assets/mutants" } }
+    },
     "ServerScriptService": { "Server": { "$path": "src/server" } },
-    "ServerStorage": { "Blocks": { "$path": "assets/blocks" } },
+    "ServerStorage": { "Blocks": { "$path": "assets/blocks" }, "Lobby": { "$path": "assets/lobby" } },
     "StarterPlayer": {
       "$properties": {
         "CameraMaxZoomDistance": 24,

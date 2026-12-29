@@ -120,7 +120,7 @@ end
 return function(playerGui, viewport)
 	local screens = {}
 	for index, gui in playerGui:GetChildren() do
-		if gui.Enabled then
+		if gui.Enabled and gui.ClassName == "ScreenGui" then
 			table.insert(
 				screens,
 				`<div style="position:absolute;inset:0;z-index:{gui.DisplayOrder * 100 + index}">{children(gui)}</div>`

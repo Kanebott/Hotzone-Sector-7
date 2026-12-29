@@ -31,6 +31,10 @@ def v3(v):
     return 'v(%s)' % ', '.join(num(x) for x in v)
 
 
+def row(v):
+    return ' '.join(num(x) for x in v)
+
+
 def angles(R):
     """CFrame.Angles(x, y, z) = Rx Ry Rz, in degrees"""
     y = math.asin(max(-1, min(1, R[0, 2])))
@@ -42,7 +46,7 @@ def angles(R):
 def colour(C, paint):
     key = dict(claw='claw', dark='dark', bone='bone', plate='plate', hide='hide', fur='fur', cloth='cloth', flesh='flesh', skin='skin').get(paint, 'skin')
     h = C[key]
-    return 'rgb(%d, %d, %d)' % tuple(int(int(h[i:i + 2], 16) * .82) for i in (0, 2, 4))
+    return '%d %d %d' % tuple(int(int(h[i:i + 2], 16) * .82) for i in (0, 2, 4))
 
 
 def rig(kind):
@@ -59,7 +63,7 @@ def rig(kind):
     for q in S.shapes:
         if q['paint'] == 'eye':
             out.append('\t\t\t{ bone = "%s", at = %s, size = %s },' % (q['bone'], v3(MAP @ (q['shape'].c - at[q['bone']])), num(q['shape'].r[0] * 2.1)))
-    out += ['\t\t},', '\t\tstride = { %s },' % ', '.join('%s = %s' % (k, num(v)) for k, v in MORE[kind]['stride'].items()), '\t\tpieces = {']
+    out += ['\t\t},', '\t\tstride = { %s },' % ', '.join('%s = %s' % (k, num(v)) for k, v in MORE[kind]['stride'].items()), '\t\tpieces = pieces([[']
     L = []
     for q in S.shapes:
         if q['cut'] or q['paint'] in ('eye', 'rope', 'tongue'):
@@ -86,8 +90,8 @@ def rig(kind):
     for _, q, c, size, R in sorted(L, key=lambda k: -k[0])[:PIECES]:
         # the piece's own axes: sculpt (x, y, z) -> game (x, z, -y)
         G = MAP @ R @ MAP.T
-        out.append('\t\t\t{ bone = "%s", size = %s, at = %s, turn = %s, color = %s },' % (q['bone'], v3(np.abs(MAP @ size)), v3(MAP @ (c - at[q['bone']])), 'v(%s)' % ', '.join('%d' % round(a) for a in angles(G)), colour(M.COLOURS, q['paint'])))
-    out += ['\t\t},', '\t}', 'end', '']
+        out.append(' '.join([q['bone'], row(np.abs(MAP @ size)), row(MAP @ (c - at[q['bone']])), ' '.join('%d' % round(a) for a in angles(G)), colour(M.COLOURS, q['paint'])]))
+    out += [']]),', '\t}', 'end', '']
     return out
 
 
@@ -96,7 +100,6 @@ HEAD = '''--!strict
 -- Bones carry no rotation at rest: X tilts up or swings a limb forward, Y turns, Z rolls. Sizes in studs, Z- is forward, Y 0 the ground.
 -- `pieces` is a rough body that is only drawn while the real model (ReplicatedStorage.Mutants) is missing.
 local v = Vector3.new
-local rgb = Color3.fromRGB
 
 export type Bone = { parent: string?, at: Vector3 }
 export type Piece = { bone: string, size: Vector3, at: Vector3, turn: Vector3, color: Color3 }
@@ -110,6 +113,26 @@ export type Rig = {
 
 local function bone(name: string, parent: string?, at: Vector3)
 	return { name = name, bone = { parent = parent, at = at } }
+end
+
+-- One line per piece: bone, size, place, turn in degrees, colour. As text, because the type checker gives up on this many tables.
+local function pieces(text: string): { Piece }
+	local result: { Piece } = {}
+	for line in text:gmatch("[^\\n]+") do
+		local n: { number } = {}
+		local words = line:split(" ")
+		for index = 2, 13 do
+			n[index - 1] = tonumber(words[index]) or 0
+		end
+		table.insert(result, {
+			bone = words[1],
+			size = v(n[1], n[2], n[3]),
+			at = v(n[4], n[5], n[6]),
+			turn = v(n[7], n[8], n[9]),
+			color = Color3.fromRGB(n[10], n[11], n[12]),
+		})
+	end
+	return result
 end
 '''
 try:

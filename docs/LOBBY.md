@@ -1,0 +1,44 @@
+# The lobby: Depot 7
+
+Players walk through an old factory hall between runs. It has four gates, one per danger level (`Config/Danger`).
+
+| What | Where in the code |
+|---|---|
+| Building, spawning, waking up on a bed or at a gate | `server/Systems/LobbyService` |
+| Waiting at a gate, 15 s countdown, departure | `server/Systems/GateService` |
+| Relief Crate, once a day (UTC), never for sale | `server/Systems/CrateService`, `Config/Crate`, `Logic/Relief` |
+| Squads of 2 to 3 | `server/Services/SquadService` (attribute `Squad` on the player) |
+| Lobby servers and run servers | `server/Services/Role`, `server/Services/TravelService`, `Config/Places` |
+| Signs, pads, counters, lid, sounds | `client/Controllers/Depot` |
+| Light of lobby and maps | `client/Controllers/Look` (folders `LookLobby` and `LookBlock` in ReplicatedStorage) |
+| Buttons, countdown, invites, curtain | `client/UI/LobbyHud` |
+| Menu: Deploy, Stash, Trader, Squad | `client/UI/Hideout` |
+
+The attribute `Place` on a player is `Lobby`, `Sector`, or empty while the character loads.
+Keys: M opens the menu, Y and N answer a squad invite.
+
+## One server or many
+While `Config/Places` holds zeros, and always in Studio, lobby and run share one server (`Role` = `Combined`). Then only the gate of
+the loaded map is open. With both place ids set, every group travels to a run server of its own and all four gates are open.
+
+1. A gate's countdown ends. The lobby server saves each player, blocks their stash, and writes a ticket (gate, chosen gear, squad) to MemoryStore.
+2. It teleports the group to a reserved server, or to a run of that danger level that still has room and at least 6.5 minutes left.
+3. The run server loads the save, reads the ticket, and only now takes the gear out of the stash. A failed journey costs nothing.
+4. After the run the save is written first, then the player travels back.
+
+### Switching it on
+1. In the Creator Dashboard add a second place to the experience, called for example "Run". Set its server size to 12 or more.
+2. Publish the same build to both places.
+3. Write both place ids into `src/shared/Config/Places.luau`, build, and publish to both again.
+
+## The model
+`assets/lobby/Depot7.rbxm` is written by `python run_depot.py models` in `assets/source/map` (`depot.py` holds the hall).
+`look_depot.py` takes pictures. Without the file the game uses the grey `Placeholder.luau`.
+
+Folders in `Markers`, all invisible parts: `Spawns`, `Beds`, `Gates` and `Signs` (named 1 to 4; the front of a sign faces the reader), `Crate`,
+`CrateHinge`, `CrateSign`, `Trader`, `Medic`, `Lockers`, `Walls` (solid), `SoundGenerator`, `SoundStove`, `SoundRadio`, `SoundDrip`, `SoundWind`.
+The crate's lid is the model `Geometry/CrateLid`.
+
+## Tests
+`tests/lobby.test.luau`: gates, crate, squads, and a walk through the real hall. `tests/travel.test.luau`: lobby, run and way back as three
+separate servers. Real teleports, MemoryStore and Roblox Studio have not been tried yet.

@@ -22,6 +22,9 @@ function HideoutService.start(isInRun: (Player) -> boolean)
 			if isInRun(player) then
 				return false, "InRun"
 			end
+			if DataService.isTravelling(player) then
+				return false, "Busy"
+			end
 			local ok, code = handler(player, data, ...)
 			if ok then
 				DataService.sync(player)

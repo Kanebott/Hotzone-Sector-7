@@ -1,0 +1,206 @@
+--!strict
+-- What is on screen while walking through the depot: money, the menu buttons, the countdown at a gate, squad invites,
+-- and the curtain that covers every change of place.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+
+local Gates = require(ReplicatedStorage.Shared.Config.Gates)
+local Net = require(ReplicatedStorage.Shared.Net)
+local Types = require(ReplicatedStorage.Shared.Types)
+local Depot = require("../Controllers/Depot")
+local State = require("../Controllers/State")
+local Components = require("./Components")
+local Theme = require("./Theme")
+
+local FADE_SECONDS = 0.8
+local FADE = TweenInfo.new(FADE_SECONDS)
+
+local LobbyHud = {}
+
+local gui: ScreenGui
+local money: TextLabel
+local crate: TextLabel
+local banner: Frame
+local bannerText: TextLabel
+local invite: Frame
+local inviteText: TextLabel
+local curtain: Frame
+local curtainGui: ScreenGui
+local curtainText: TextLabel
+local isMenuOpen: () -> boolean
+local inviteUntil = 0
+local elapsed = 0
+
+local function showCrate(profile: Types.ProfileView)
+	local left = profile.crateAt - os.time()
+	crate.Text = if left <= 0 then "🎁 Relief Crate is ready" else `🎁 Crate in {left // 3600}h {left % 3600 // 60}m`
+	crate.TextColor3 = if left <= 0 then Theme.Green else Theme.Muted
+end
+
+local function refresh()
+	local profile = State.profile
+	gui.Enabled = State.place == "Lobby" and profile ~= nil and not isMenuOpen()
+	if not gui.Enabled or not profile then
+		return
+	end
+	money.Text = `💰 {profile.rubles} ₽   ·   Level {profile.level}`
+	showCrate(profile)
+	invite.Visible = os.clock() < inviteUntil
+	local number, view = Depot.waiting()
+	banner.Visible = number ~= nil
+	if number and view and view.startsAt then
+		local left = math.max(0, math.ceil(view.startsAt - workspace:GetServerTimeNow()))
+		bannerText.Text = `{Gates.List[number].icon} {Gates.List[number].leaves} in {left}\n{#view.waiting} waiting`
+	end
+end
+
+local function cover()
+	local travel = State.travel
+	local waiting = State.place == nil or travel ~= nil
+	curtainText.Text = if travel then `Travelling: {travel}` elseif waiting then "Loading..." else ""
+	if waiting then
+		curtainGui.Enabled = true
+		curtain.BackgroundTransparency = 0
+	else
+		-- A short fade hides the jump of the camera.
+		curtainGui.Enabled = true
+		curtain.BackgroundTransparency = 0
+		TweenService:Create(curtain, FADE, { BackgroundTransparency = 1 }):Play()
+		task.delay(FADE_SECONDS, function()
+			if State.place ~= nil and State.travel == nil then
+				curtainGui.Enabled = false
+			end
+		end)
+	end
+end
+
+local function answer(yes: boolean)
+	inviteUntil = 0
+	refresh()
+	Components.request("AnswerSquad", yes)
+end
+
+-- The mouse may be locked to the camera, so everything on this screen has a key too.
+local function key(name: string): string
+	return if UserInputService.KeyboardEnabled then ` [{name}]` else ""
+end
+
+function LobbyHud.start(openMenu: (tab: string, gate: number?) -> (), menuIsOpen: () -> boolean, closeMenu: () -> ())
+	isMenuOpen = menuIsOpen
+	local function toggleMenu()
+		if menuIsOpen() then
+			closeMenu()
+		else
+			openMenu("Deploy", (Depot.waiting()))
+		end
+	end
+	local root, screen = Components.screen("HotzoneLobby", 3)
+	gui = screen
+	money = Components.label(root, "", UDim2.fromOffset(240, 24), UDim2.fromOffset(12, 8), 17)
+	money.TextXAlignment = Enum.TextXAlignment.Left
+	crate = Components.label(root, "", UDim2.fromOffset(240, 20), UDim2.fromOffset(12, 32), 14)
+	crate.TextXAlignment = Enum.TextXAlignment.Left
+
+	local bar = Components.frame(root, UDim2.fromOffset(404, 52), UDim2.new(0.5, 0, 1, -8))
+	bar.AnchorPoint = Vector2.new(0.5, 1)
+	local x = 0
+	local tabs: { { any } } = { { "Deploy", "DEPLOY", 128, "green" }, { "Stash", "Stash", 88, "olive" }, { "Trader", "Trader", 88, "olive" }, { "Squad", "Squad", 88, "olive" } }
+	for _, entry in tabs do
+		local tab, label, width, color = entry[1] :: string, entry[2] :: string, entry[3] :: number, entry[4] :: string
+		Components.button(bar, {
+			name = `Open{tab}`,
+			text = if tab == "Deploy" then label .. key("M") else label,
+			color = color,
+			size = UDim2.fromOffset(width, 52),
+			position = UDim2.fromOffset(x, 0),
+			textSize = if tab == "Deploy" then 20 else 15,
+			onClick = function()
+				openMenu(tab, if tab == "Deploy" then Depot.waiting() else nil)
+			end,
+		})
+		x += width + 4
+	end
+
+	local body, holder = Components.panel(root, UDim2.fromOffset(300, 60), UDim2.new(0.5, 0, 0, 8), Vector2.new(0.5, 0))
+	banner = holder
+	bannerText = Components.label(body, "", UDim2.new(1, -108, 1, -8), UDim2.fromOffset(8, 4), 15)
+	Components.button(body, {
+		name = "LeaveGate",
+		text = "Cancel",
+		color = "red",
+		size = UDim2.fromOffset(88, 44),
+		position = UDim2.new(1, -96, 0, 8),
+		onClick = function()
+			Net.event("LeaveGate"):FireServer()
+		end,
+	})
+
+	local card, cardRoot = Components.panel(root, UDim2.fromOffset(220, 92), UDim2.new(1, -8, 0.5, 0), Vector2.new(1, 0.5))
+	invite = cardRoot
+	inviteText = Components.label(card, "", UDim2.new(1, -16, 0, 30), UDim2.fromOffset(8, 6), 13)
+	for index, yes in { true, false } do
+		Components.button(card, {
+			name = if yes then "AcceptSquad" else "DeclineSquad",
+			text = if yes then "Join" .. key("Y") else "No" .. key("N"),
+			color = if yes then "green" else "red",
+			size = UDim2.new(0.5, -12, 0, 46),
+			position = UDim2.new(if index == 1 then 0 else 0.5, if index == 1 then 8 else 4, 0, 38),
+			onClick = function()
+				answer(yes)
+			end,
+		})
+	end
+
+	local coverRoot, coverGui = Components.screen("HotzoneCurtain", 20, Enum.ScreenInsets.None)
+	curtainGui = coverGui
+	curtain = Components.frame(coverRoot, UDim2.fromScale(1, 1))
+	curtain.BackgroundColor3 = Theme.Ink
+	curtain.Active = false
+	curtainText = Components.label(curtain, "", UDim2.fromScale(1, 1), nil, 24)
+
+	UserInputService.InputBegan:Connect(function(input, processed)
+		if processed or State.place ~= "Lobby" or UserInputService:GetFocusedTextBox() then
+			return
+		end
+		local code = input.KeyCode
+		if code == Enum.KeyCode.M or code == Enum.KeyCode.DPadUp then
+			toggleMenu()
+		elseif os.clock() < inviteUntil and (code == Enum.KeyCode.Y or code == Enum.KeyCode.N) then
+			answer(code == Enum.KeyCode.Y)
+		end
+	end)
+
+	State.changed("profile", refresh)
+	State.changed("gates", refresh)
+	State.changed("place", function()
+		cover()
+		refresh()
+	end)
+	State.changed("travel", cover)
+	State.changed("invite", function(view: { name: string, seconds: number })
+		inviteUntil = os.clock() + view.seconds
+		inviteText.Text = `{view.name} invites you to a squad`
+		refresh()
+	end)
+	Players.LocalPlayer:GetAttributeChangedSignal("Squad"):Connect(function()
+		State.set("squad", Players.LocalPlayer:GetAttribute("Squad"))
+	end)
+	cover()
+	refresh()
+end
+
+function LobbyHud.refresh()
+	refresh()
+end
+
+function LobbyHud.update(dt: number)
+	elapsed += dt
+	if elapsed >= 0.25 then
+		elapsed = 0
+		refresh()
+	end
+end
+
+return LobbyHud

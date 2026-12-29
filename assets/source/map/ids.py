@@ -11,6 +11,7 @@ import rbxm
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 F = os.path.join(HERE, 'ids.json')
+MAPS = os.path.join(HERE, '..', '..', '..', 'src', 'shared', 'Config', 'MapPictures.luau')
 
 
 def place(i):                                                # same grid as export.py
@@ -59,12 +60,23 @@ def main(args):
             ids[n] = q[0]
         print(os.path.basename(f), file, len(found), 'meshes, scale', round(float(k), 4), 'turn', turn, 'missing', miss)
     want = {f[:-4] for f in os.listdir(os.path.join(HERE, 'out', 'tex')) if f.endswith('.png')}
+    maps = {}
     for f in pics:
         for row in csv.reader(open(f, encoding='utf-8-sig')):
             t = ' '.join(row)
             n, i = re.search(r'HZ_\w+?_[CNR](?![A-Za-z0-9])', t), re.search(r'(?<!\d)\d{9,}(?!\d)', t)
             if n and i and n.group() in want:
                 ids[n.group()] = int(i.group())
+            m = re.search(r'HZ_Map_([A-Za-z]+?)(_Under)?(?![A-Za-z0-9_])', t)
+            if m and i:
+                maps[m[1], 'under' if m[2] else 'top'] = i.group()
+    if maps:                                                 # minimap pictures go straight into the game's config
+        c = open(MAPS, encoding='utf8').read()
+        for (b, k), i in maps.items():
+            c, n = re.subn(r'(\t%s = \{.*?\b%s = )\d+' % (b, k), r'\g<1>' + i, c)
+            assert n == 1, (b, k)
+        open(MAPS, 'w', encoding='utf8', newline='\n').write(c)
+        print('minimap pictures', len(maps), 'still missing', len(re.findall(r'(?:top|under) = 0\b', c)))
     print('pictures', len(want & set(ids)), 'of', len(want), 'missing', sorted(want - set(ids)))
     json.dump(ids, open(F, 'w'), indent=0, sort_keys=True)
 

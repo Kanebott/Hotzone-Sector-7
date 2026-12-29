@@ -50,6 +50,7 @@ local Abilities = Mutants.Abilities
 local SMOOTH = 12 -- higher follows the server faster
 local FADE = 0.14 -- seconds from one state's pose to the next
 local FLINCH = 0.35
+local FLINCH_BONES: { [string]: number } = { chest = 0.6, head = 1 }
 local FORGET = 0.6 -- seconds without news until a mutant is hidden
 local FAR = 110 -- studs from the camera: beyond it only every third frame is animated
 local WAVE_STEP = 4.5 -- studs between two rings of a wave
@@ -90,18 +91,15 @@ local function shake(position: Vector3, range: number, seconds: number)
 end
 
 local function wave(from: Vector3, speed: number, range: number, effect: string, count: number)
-	table.insert(
-		waves,
-		{
-			from = from,
-			start = os.clock(),
-			speed = speed,
-			range = range,
-			effect = effect,
-			count = count,
-			steps = 0,
-		}
-	)
+	table.insert(waves, {
+		from = from,
+		start = os.clock(),
+		speed = speed,
+		range = range,
+		effect = effect,
+		count = count,
+		steps = 0,
+	})
 end
 
 local function head(actor: Actor): Vector3
@@ -306,7 +304,7 @@ local function pose(actor: Actor, dt: number, now: number, camera: Camera?)
 			-- A hit throws the head and the shoulders back.
 			turns = table.clone(turns)
 			local kick = hurt * hurt * 22
-			for name, share in { chest = 0.6, head = 1 } do
+			for name, share in FLINCH_BONES do
 				turns[name] = (turns[name] or Vector3.zero)
 					+ Vector3.new(kick, kick * actor.hurtSide, 0) * share
 			end
