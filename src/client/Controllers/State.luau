@@ -27,7 +27,6 @@ local State = {
 	crate = nil :: Types.CrateView?,
 	invite = nil :: { name: string, seconds: number }?,
 	squad = nil :: string?,
-	gateHeat = 0, -- Geiger level in the lobby, 0..1
 	debrief = nil :: Types.Debrief?,
 	ping = nil :: { Types.PingZone }?,
 	anomaly = nil :: Types.AnomalyView?,
