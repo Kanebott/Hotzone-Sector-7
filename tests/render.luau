@@ -120,7 +120,7 @@ render = function(object, index, parent)
 			local wide = if height.X.Scale == 0 then height.X.Offset else holder.Size.X.Offset * height.X.Scale + height.X.Offset
 			local tall = if height.Y.Scale == 0 then height.Y.Offset else holder.Size.Y.Offset * height.Y.Scale + height.Y.Offset
 			local box = math.min(wide, tall)
-			inner_icon = `<div style="position:absolute;left:50%;top:50%;width:{box}px;height:{box}px;margin:{-box / 2}px;opacity:{1 - (object.ImageTransparency or 0)};background:url('file://{hud}/HZ_Hud_Icons.png') {-offset.X / 256 * box}px {-offset.Y / 256 * box}px / {4 * box}px {2 * box}px"></div>`
+			inner_icon = `<div style="position:absolute;left:50%;top:50%;width:{box}px;height:{box}px;margin:{-box / 2}px;opacity:{1 - (object.ImageTransparency or 0)};background:url('file://{hud}/HZ_Hud_Icons.png') {-offset.X / 204 * box}px {-offset.Y / 204 * box}px / {5 * box}px {4 * box}px"></div>`
 		end
 	end
 

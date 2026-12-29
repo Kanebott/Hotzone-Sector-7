@@ -7,9 +7,29 @@ local ASSETS: { [string]: number } = {
 	icons = 0, -- HZ_Hud_Icons.png
 }
 
--- Cells of 256 in the icon atlas, four to a row, in the order of tools/pack_hud.py.
-local ORDER = { "Run", "Duck", "Aim", "Bag", "Ping", "Bolt", "Reload", "Fire" }
-local CELL = 256
+-- Cells of 204 in the icon atlas, five to a row, in the order of tools/pack_hud.py.
+local ORDER = {
+	"Run",
+	"Duck",
+	"Aim",
+	"Bag",
+	"Ping",
+	"Bolt",
+	"Reload",
+	"Fire",
+	"Heart",
+	"Rad",
+	"Weight",
+	"Shield",
+	"Exit",
+	"Clock",
+	"Crate",
+	"Warn",
+	"Mask",
+	"Noise",
+	"Money",
+}
+local CELL = 204
 
 export type Icon = { image: string, offset: Vector2, size: Vector2 }
 
@@ -30,7 +50,7 @@ function HudArt.icon(name: string): Icon?
 	local i = index - 1
 	return {
 		image = image,
-		offset = Vector2.new(i % 4 * CELL, i // 4 * CELL),
+		offset = Vector2.new(i % 5 * CELL, i // 5 * CELL),
 		size = Vector2.new(CELL, CELL),
 	}
 end

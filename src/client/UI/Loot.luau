@@ -73,7 +73,7 @@ function Loot.start()
 	title = Components.label(body, "", UDim2.new(1, -70, 0, 34), UDim2.fromOffset(12, 8), 18)
 	title.TextXAlignment = Enum.TextXAlignment.Left
 	local close = Components.button(body, {
-		text = "✖",
+		text = "X",
 		color = "red",
 		size = UDim2.fromOffset(48, 48),
 		position = UDim2.new(1, -56, 0, 6),

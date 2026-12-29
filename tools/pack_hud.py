@@ -7,7 +7,10 @@ from PIL import Image, ImageDraw, ImageEnhance
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 SRC = os.path.join(ROOT, 'assets', 'source', 'icons', 'hud')
 OUT = os.path.join(ROOT, 'UPLOAD TO ROBLOX', 'HUD pictures')
-ICONS = 'Run Duck Aim Bag Ping Bolt Reload Fire'.split()
+ICONS = 'Run Duck Aim Bag Ping Bolt Reload Fire Heart Rad Weight Shield Exit Clock Crate Warn Mask Noise Money'.split()
+CELL, COLS = 204, 5
+# Pictures the inventory already has, used as they are.
+BORROWED = {'Mask': 'MaskT2', 'Noise': 'Headset', 'Money': 'OldBanknotes'}
 SIZE, CUT, UP = 256, 44, 4  # panel picture, its corner cut, supersampling
 
 
@@ -57,14 +60,15 @@ def lines(d, poly):
 
 
 def square(name):
-    im = Image.open(os.path.join(SRC, f'Hud{name}.png')).convert('RGBA')
+    path = os.path.join(SRC, '..', 'png', BORROWED[name] + '.png') if name in BORROWED else os.path.join(SRC, f'Hud{name}.png')
+    im = Image.open(path).convert('RGBA')
     im = im.crop(im.getbbox())
     alpha = im.getchannel('A')
     lit = ImageEnhance.Brightness(im.convert('RGB')).enhance(1.6 if name in ('Aim', 'Bolt') else 1.35).convert('RGBA')
     lit.putalpha(alpha)
-    lit.thumbnail((252, 252), Image.LANCZOS)
-    cell = Image.new('RGBA', (256, 256))
-    cell.paste(lit, ((256 - lit.width) // 2, (256 - lit.height) // 2))
+    lit.thumbnail((CELL - 4, CELL - 4), Image.LANCZOS)
+    cell = Image.new('RGBA', (CELL, CELL))
+    cell.paste(lit, ((CELL - lit.width) // 2, (CELL - lit.height) // 2))
     return cell
 
 
@@ -72,9 +76,9 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     panel(fill).save(os.path.join(OUT, 'HZ_Hud_PanelFill.png'), optimize=True)
     panel(lines).save(os.path.join(OUT, 'HZ_Hud_PanelLines.png'), optimize=True)
-    atlas = Image.new('RGBA', (1024, 512))
+    atlas = Image.new('RGBA', (CELL * COLS, CELL * 4))
     for i, name in enumerate(ICONS):
-        atlas.paste(square(name), (i % 4 * 256, i // 4 * 256))
+        atlas.paste(square(name), (i % COLS * CELL, i // COLS * CELL))
     atlas.save(os.path.join(OUT, 'HZ_Hud_Icons.png'), optimize=True)
 
 

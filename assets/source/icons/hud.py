@@ -253,7 +253,91 @@ def fire():
     for tilt,x,y,k in ((-0.36,-0.2,0.1,0.93),(0.36,0.2,0.1,0.93),(0,0,-0.15,1.05)):
         round_(n,(x,y,-1.05),k,tilt)
 
-JOBS={'Run':(run,0,6),'Duck':(duck,0,6),'Aim':(aim,-48,16),'Bag':(bag,20,12),'Ping':(ping,18,10),'Bolt':(bolt,0,24),'Reload':(reload,0,6),'Fire':(fire,8,8)}
+def heart():
+    n=mats(); red=r.mat('blood','7a1612','b8302a',0.35,0.2,7,0.2,40)
+    pts=[]
+    for i in range(48):
+        t=i/48*math.tau
+        pts.append((16*math.sin(t)**3/13, (13*math.cos(t)-5*math.cos(2*t)-2*math.cos(3*t)-math.cos(4*t))/13))
+    r.prism(red,pts,0.55,bev=0.22)
+    r.tube(n.white,[(-1.05,-0.34,0.05),(-0.45,-0.34,0.05),(-0.22,-0.34,0.5),(0.08,-0.34,-0.45),(0.3,-0.34,0.05),(1.05,-0.34,0.05)],0.05)
+
+def rad():
+    """A radiation plate."""
+    n=mats(); Y=(math.pi/2,0,0); yellow=r.mat('warnyellow','a8801c','d9ac30',0.45,0.4,8,0.2,40)
+    r.cyl(yellow,1.0,0.3,(0,0,0),Y,0.08,64); r.tor(n.gun,1.0,0.08,(0,-0.14,0),Y)
+    for k in range(3):
+        a0=math.radians(90+k*120-30)
+        pts=[(0.3*math.cos(a0+math.radians(i*10)),0.3*math.sin(a0+math.radians(i*10))) for i in range(7)]
+        pts+=[(0.78*math.cos(a0+math.radians(i*10)),0.78*math.sin(a0+math.radians(i*10))) for i in range(6,-1,-1)]
+        r.prism(n.black,pts,0.08,bev=0.012,y=-0.17)
+    r.cyl(n.black,0.17,0.1,(0,-0.18,0),Y,0.02)
+    for i in range(4):
+        a=math.radians(45+i*90); r.cyl(n.steel,0.06,0.08,(0.86*math.cos(a),-0.17,0.86*math.sin(a)),Y,0.015,6)
+
+def weight():
+    """A cast iron weight."""
+    n=mats()
+    r.prism(n.gun,[(-0.95,-0.9),(0.95,-0.9),(0.62,0.55),(-0.62,0.55)],0.75,bev=0.14)
+    r.tor(n.gun,0.36,0.13,(0,0,0.72),(math.pi/2,0,0))
+    r.box(n.steel,(1.5,0.8,0.16),(0,0,-0.9),bev=0.05)
+    r.text(n.white,'KG',0.55,(0,-0.4,-0.2))
+
+def shield():
+    """Safe from other players."""
+    n=mats(); green=r.mat('shieldg','2f4a26','557d42',0.5,0.3,7,0.3,45)
+    def outline(k): return [(x*k,z*k) for x,z in ((-0.95,0.85),(0,1.12),(0.95,0.85),(0.86,-0.12),(0.52,-0.74),(0,-1.15),(-0.52,-0.74),(-0.86,-0.12))]
+    r.prism(n.steel,outline(1.0),0.3,bev=0.07); r.prism(green,outline(0.83),0.16,bev=0.04,y=-0.16)
+    r.tube(n.white,[(-0.42,-0.29,0.05),(-0.12,-0.29,-0.3),(-0.1,-0.29,-0.3),(0.46,-0.29,0.4)],0.11)
+    for x,z in ((-0.8,0.74),(0.8,0.74),(0,-0.98)): r.sph(n.brass,0.07,(x,-0.17,z))
+
+def exit_():
+    """A burning signal flare on a marker pole."""
+    n=mats(); flag=r.mat('flag','8a2018','c8453f',0.8,0,9,0.6,40)
+    r.cyl(n.steel,0.07,2.4,(-0.7,0,0)); r.sph(n.brass,0.13,(-0.7,0,1.25))
+    verts=[]; faces=[]; nx,nz=24,12
+    for i in range(nx+1):
+        for j in range(nz+1):
+            u=i/nx; x=-0.66+u*1.7; z=1.12-j/nz*(1.0-0.35*u)-0.1*u
+            verts.append((x,0.16*math.sin(u*8)*u,z))
+    for i in range(nx):
+        for j in range(nz):
+            a=i*(nz+1)+j; faces.append((a,a+nz+1,a+nz+2,a+1))
+    me=bpy.data.meshes.new('f'); me.from_pydata(verts,[],faces)
+    o=bpy.data.objects.new('f',me); bpy.context.collection.objects.link(o); r.done(o,flag)
+    for p in (0.45,0.0): r.cyl(n.white,0.09,0.1,(-0.7,0,p-0.5),bev=0.01)
+    r.cyl(n.gun,0.34,0.14,(-0.7,0,-1.22),bev=0.04)
+
+def clock():
+    """A field stopwatch."""
+    n=mats(); Y=(math.pi/2,0,0)
+    r.cyl(n.steel,1.0,0.42,(0,0,0),Y,0.12,64); r.cyl(n.white,0.82,0.06,(0,-0.22,0),Y,0.01,64); r.tor(n.brass,0.86,0.05,(0,-0.23,0),Y)
+    for i in range(60):
+        a=i/60*math.tau; big=i%5==0
+        r.box(n.black,(0.035 if big else 0.015,0.02,0.15 if big else 0.07),(0.7*math.sin(a),-0.26,0.7*math.cos(a)),(0,a,0),0)
+    r.box(n.black,(0.07,0.03,0.52),(0.13,-0.29,0.2),(0,0.6,0),0.012); r.box(n.red,(0.03,0.03,0.68),(-0.2,-0.3,-0.2),(0,0.8,0),0.008)
+    r.cyl(n.black,0.08,0.1,(0,-0.31,0),Y,0.015)
+    r.cyl(n.steel,0.16,0.3,(0,0,1.13),bev=0.04); r.cyl(n.gun,0.24,0.18,(0,0,1.32),bev=0.04); r.tor(n.steel,0.22,0.05,(0,0,1.5),Y)
+    r.cyl(n.gun,0.12,0.3,(0.72,0,0.82),(0,0.72,0),0.03)
+
+def crate():
+    """The relief crate."""
+    n=mats()
+    r.box(n.olive,(2.1,1.3,1.2),(0,0,0),bev=0.08); r.box(n.olive2,(2.2,1.4,0.26),(0,0,0.7),bev=0.07)
+    for x in (-0.82,0.82):
+        r.box(n.gun,(0.14,1.44,1.52),(x,0,0.08),bev=0.035)
+        for z in (-0.4,0.1,0.55): r.sph(n.steel,0.05,(x,-0.73,z))
+    r.box(n.steel,(0.26,0.1,0.34),(0,-0.72,0.46),bev=0.035)
+    r.box(n.white,(0.66,0.04,0.66),(0,-0.67,-0.08),bev=0.03); r.cross(n,0,-0.7,-0.08,0.46,n.red)
+
+def warn():
+    n=mats(); yellow=r.mat('warnyellow2','b07a18','e0a830',0.45,0.3,8,0.2,40)
+    r.prism(n.black,[(-1.3,-0.85),(1.3,-0.85),(0,1.4)],0.3,bev=0.12)
+    r.prism(yellow,[(-1.02,-0.68),(1.02,-0.68),(0,1.1)],0.16,bev=0.04,y=-0.16)
+    r.prism(n.black,[(-0.15,0.55),(0.15,0.55),(0.08,-0.14),(-0.08,-0.14)],0.1,bev=0.03,y=-0.28)
+    r.sph(n.black,0.13,(0,-0.28,-0.42),(1,0.6,1))
+
+JOBS={'Heart':(heart,14,10),'Rad':(rad,14,8),'Weight':(weight,20,16),'Shield':(shield,14,8),'Exit':(exit_,8,6),'Clock':(clock,14,8),'Crate':(crate,28,22),'Warn':(warn,14,8),'Run':(run,0,6),'Duck':(duck,0,6),'Aim':(aim,-48,16),'Bag':(bag,20,12),'Ping':(ping,18,10),'Bolt':(bolt,0,24),'Reload':(reload,0,6),'Fire':(fire,8,8)}
 if __name__=='__main__':
     for name in (sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else list(JOBS)):
         r.reset(); random.seed(7)

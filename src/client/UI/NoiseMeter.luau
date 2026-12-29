@@ -6,6 +6,8 @@ local Noise = require(ReplicatedStorage.Shared.Config.Noise)
 local Types = require(ReplicatedStorage.Shared.Types)
 local State = require("../Controllers/State")
 local Components = require("./Components")
+local HudPanel = require("./HudPanel")
+local Tactical = require("./TacticalTheme")
 local Theme = require("./Theme")
 
 local BARS = 10
@@ -47,16 +49,18 @@ end
 function NoiseMeter.start()
 	local root, gui = Components.screen("HotzoneNoise", 2)
 	-- Under the status panel and the "No PvP" badge.
-	local panel = Components.box(root, UDim2.fromOffset(196, 32), UDim2.fromOffset(8, 174), Theme.PanelBottom, 8)
-	Components.stroke(panel, 2, Theme.Trim)
-	Components.label(panel, "👂", UDim2.fromOffset(20, 18), UDim2.fromOffset(6, 4), 14)
+	local panel = Components.frame(root, UDim2.fromOffset(196, 32), UDim2.fromOffset(8, 174))
+	HudPanel.new(panel, 8, Tactical.Bright)
+	if not HudPanel.icon(panel, "Noise", UDim2.fromOffset(26, 26), UDim2.fromOffset(4, 3)) then
+		Components.label(panel, "EAR", UDim2.fromOffset(22, 18), UDim2.fromOffset(6, 4), 9)
+	end
 	for index = 1, BARS do
 		local height = 5 + index
-		local at = UDim2.fromOffset(20 + index * STEP - STEP + 8, 21 - height)
-		bars[index] = Components.box(panel, UDim2.fromOffset(STEP - 4, height), at, Theme.Well, 2)
+		local at = UDim2.fromOffset(22 + index * STEP - STEP + 10, 21 - height)
+		bars[index] = Components.box(panel, UDim2.fromOffset(STEP - 4, height), at, Theme.Well, 0)
 	end
 	label = Components.label(panel, "", UDim2.fromOffset(46, 18), UDim2.new(1, -50, 0, 4), 12)
-	local track = Components.box(panel, UDim2.new(1, -12, 0, 4), UDim2.new(0, 6, 1, -7), Theme.Well, 2)
+	local track = Components.box(panel, UDim2.new(1, -40, 0, 3), UDim2.new(0, 32, 1, -7), Theme.Well, 0)
 	alertFill = Components.box(track, UDim2.fromScale(0, 1), nil, Theme.Red, 2)
 
 	gui.Enabled = false

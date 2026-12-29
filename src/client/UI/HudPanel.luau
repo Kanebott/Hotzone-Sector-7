@@ -71,12 +71,32 @@ local function slice(parent: Instance, image: string, cut: number, order: number
 	return label
 end
 
+-- A picture of the HUD atlas, or nil while it is not uploaded.
+function HudPanel.icon(parent: Instance, name: string, size: UDim2, position: UDim2): ImageLabel?
+	local art = HudArt.icon(name)
+	if not art then
+		return nil
+	end
+	local image = Instance.new("ImageLabel")
+	image.Name = name .. "Icon"
+	image.BackgroundTransparency = 1
+	image.Image = art.image
+	image.ImageRectOffset = art.offset
+	image.ImageRectSize = art.size
+	image.ScaleType = Enum.ScaleType.Fit
+	image.Size = size
+	image.Position = position
+	image.ZIndex = 4
+	image.Parent = parent
+	return image
+end
+
 function HudPanel.new(parent: Instance, cut: number, accent: Color3): Panel
 	local root = Instance.new("Frame")
 	root.Name = "Panel"
 	root.BackgroundTransparency = 1
 	root.Size = UDim2.fromScale(1, 1)
-	root.ZIndex = 1
+	root.ZIndex = 0 -- under whatever the panel holds
 	root.Parent = parent
 
 	local fill, lines = HudArt.image("fill"), HudArt.image("lines")
