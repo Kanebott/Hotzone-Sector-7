@@ -31,17 +31,17 @@ return table.freeze({
 	} :: { [string]: Points },
 	-- Shown until the models are uploaded.
 	StandIns = {
-		RedDot = { size = Vector3.new(0.2028, 0.2499, 0.2727), at = Vector3.new(-0.0164, 0.125, -0.0004), color = Color3.fromRGB(46, 48, 49), round = true },
-		Scope = { size = Vector3.new(0.2035, 0.2856, 1.0624), at = Vector3.new(-0.0196, 0.1428, 0.0436), color = Color3.fromRGB(46, 48, 49), round = true },
-		Suppressor = { size = Vector3.new(0.1621, 0.1621, 0.7069), at = Vector3.new(0, 0, -0.2463), color = Color3.fromRGB(46, 48, 49), round = true },
-		OilCan = { size = Vector3.new(0.2542, 0.2542, 0.5426), at = Vector3.new(0, 0, -0.1499), color = Color3.fromRGB(128, 40, 32), round = true },
-		Brake = { size = Vector3.new(0.1071, 0.1071, 0.3284), at = Vector3.new(0, 0, -0.0571), color = Color3.fromRGB(46, 48, 49), round = true },
-		VerticalGrip = { size = Vector3.new(0.1571, 0.3927, 0.2238), at = Vector3.new(-0.0071, -0.2035, 0), color = Color3.fromRGB(30, 31, 32) },
 		AngledGrip = { size = Vector3.new(0.1071, 0.1961, 0.4641), at = Vector3.new(0, -0.1052, 0.0036), color = Color3.fromRGB(30, 31, 32) },
+		Brake = { size = Vector3.new(0.1071, 0.1071, 0.3284), at = Vector3.new(0, 0, -0.0571), color = Color3.fromRGB(46, 48, 49), round = true },
 		Flashlight = { size = Vector3.new(0.1535, 0.1285, 0.4234), at = Vector3.new(-0.0732, 0, 0.0168), color = Color3.fromRGB(46, 48, 49), round = true },
 		Laser = { size = Vector3.new(0.0964, 0.1, 0.3127), at = Vector3.new(-0.0553, 0, -0.0136), color = Color3.fromRGB(78, 82, 54) },
 		LongMagazine = { size = Vector3.new(0.1108, 0.9597, 0.5669), at = Vector3.new(0, -0.3939, -0.719), color = Color3.fromRGB(92, 44, 28) },
+		OilCan = { size = Vector3.new(0.2542, 0.2542, 0.5426), at = Vector3.new(0, 0, -0.1499), color = Color3.fromRGB(128, 40, 32), round = true },
+		RedDot = { size = Vector3.new(0.2028, 0.2499, 0.2727), at = Vector3.new(-0.0164, 0.125, -0.0004), color = Color3.fromRGB(46, 48, 49), round = true },
+		Scope = { size = Vector3.new(0.2035, 0.2856, 1.0624), at = Vector3.new(-0.0196, 0.1428, 0.0436), color = Color3.fromRGB(46, 48, 49), round = true },
 		StockPad = { size = Vector3.new(0.1535, 0.457, 0.1016), at = Vector3.new(0, 0, 0.0401), color = Color3.fromRGB(28, 29, 30) },
+		Suppressor = { size = Vector3.new(0.1621, 0.1621, 0.7069), at = Vector3.new(0, 0, -0.2463), color = Color3.fromRGB(46, 48, 49), round = true },
+		VerticalGrip = { size = Vector3.new(0.1571, 0.3927, 0.2238), at = Vector3.new(-0.0071, -0.2035, 0), color = Color3.fromRGB(30, 31, 32) },
 		Wrap = { size = Vector3.new(0.2138, 0.307, 0.3793), at = Vector3.new(0.0005, 0.0178, -0.0067), color = Color3.fromRGB(150, 122, 82) },
 	} :: { [string]: StandIn },
 })

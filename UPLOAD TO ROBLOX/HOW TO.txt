@@ -1,48 +1,24 @@
-HOTZONE: SECTOR 7 - everything that still has to be uploaded
-Until a file is uploaded the game still runs: models show as plain shapes, sounds stay silent, the minimap stays plain.
-HZ_01 to HZ_27 and the 56 wall and ground pictures are already done. Do not upload them again.
+HOTZONE: SECTOR 7 - everything that still has to be uploaded for the arsenal and the new menus
+Until a file is uploaded the game still runs, the pieces in it only show as plain shapes or as names.
+Everything else in this folder is already done or belongs to another list. Do not upload it again.
 
 THE LIST
-[ ] A  2 model files   Models\HZ_28.glb  (lobby hall), Models\HZ_29.glb  (doors that open, and the walls around them)
-[ ] B  4 monster files Models\HZM_BlindOne.glb, HZM_PackHunter.glb, HZM_Ripper.glb, HZM_Burrower.glb
-[ ] C  14 sounds       folder "Sounds"
-[ ] D  16 pictures     folder "Minimap"
-[ ] E  1 weapon file   Models\HZ_Weapons.glb  (12 weapons and the hands)
-[ ] F  52 pictures     folder "Weapon pictures"
-[ ] G  2 arsenal files Models\HZ_31.glb  (arsenal room), Models\HZ_Arsenal.glb  (weapon parts, workbench, tools)
-[ ] H  15 pictures     folder "Arsenal pictures"
-[ ] I  3 pictures      folder "Menu pictures"
-The list is complete, so you can do everything in one go.
+[ ] A  2 model files   Models\HZ_31.glb  (arsenal room), Models\HZ_Arsenal.glb  (weapon parts, workbench, tools)
+[ ] B  15 pictures     folder "Arsenal pictures"
+[ ] C  3 pictures      folder "Menu pictures"
 
-A, B, E and G) MODELS
-1. Open any place in Roblox Studio, signed in to the account (or group) that will own the game.
+A) MODELS
+1. Open any place in Roblox Studio, signed in to the account (or group) that owns the game.
 2. Click Import 3D and choose the file.
 3. Leave the settings as they are. Only check: "Merge Meshes" is OFF, and if there is an "Upload to Roblox" box, it is ON.
-   For the four monsters also check: "Rig Type" is Custom (not R15 and not No Rig) and "Scale Unit" is Stud.
-4. Press Import and wait. HZ_28, HZ_29, HZ_31 and HZ_Arsenal appear as many grey pieces in a grid. That is right, they are put together later.
-   HZ_Weapons appears as 29 grey pieces. A monster appears as one model. Its colours are inside the file, there are no extra pictures.
-   If a monster appears grey, say so in the chat instead of saving it.
+4. Press Import and wait. Many grey pieces appear in a grid. That is right, they are put together later.
 5. In the Explorer, right-click the new model, choose Save to File, and save it in the folder "Saved back" under the same name
-   (HZ_28.rbxm, HZ_29.rbxm, HZ_31.rbxm, HZ_Arsenal.rbxm, HZ_Weapons.rbxm, HZM_BlindOne.rbxm and so on).
-6. Do the same with the other files, then delete the models from your place again.
+   (HZ_31.rbxm and HZ_Arsenal.rbxm).
+6. Do the same with the other file, then delete the models from your place again.
 
-C) SOUNDS
-7. Upload all 14 files. The steps and what to send back are in "Sounds\HOW TO.txt".
+B and C) PICTURES
+7. Upload all 18 pictures with the Asset Manager (bulk import). Do not rename them.
+8. Put one table with the names and ids (CSV) into "Saved back" as arsenal.csv, or send the ids in the chat, one per line,
+   for example "HZ_Bench_C 123456789".
 
-D) MINIMAP PICTURES
-8. Upload all 16 pictures in "Minimap" with the Asset Manager (bulk import). Do not rename them.
-9. Put a table with the names and ids (CSV) into "Saved back", for example minimap.csv, or send the ids in the chat, one per line,
-   for example "HZ_Map_Station 123456789". Leave the old pictures.csv as it is.
-
-F) WEAPON PICTURES
-10. Upload all 52 pictures in "Weapon pictures" the same way as the minimap. Do not rename them.
-11. Put their table with the names and ids (CSV) into "Saved back" as weapons.csv.
-
-H) ARSENAL PICTURES
-12. Upload all 15 pictures in "Arsenal pictures" the same way. Do not rename them.
-13. Put their table with the names and ids (CSV) into "Saved back" as arsenal.csv.
-
-I) MENU PICTURES
-14. Upload the 3 pictures in "Menu pictures" the same way and send their 3 ids in the chat, or save the table as menu.csv.
-
-THEN write "done" in the chat, and which parts you did. Claude does the rest and gives you the new build.
+THEN write "done" in the chat, or send the 2 .rbxm files and the table there. Claude does the rest and gives you the new build.
