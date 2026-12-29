@@ -90,7 +90,7 @@ local WAYS: { [string]: Way } = {
 	Foregrip = { hover = v(-0.15, -0.5, 0), near = v(0, -0.07, 0), seconds = 0.16, on = "Dry", off = "Take" },
 	Tactical = { hover = v(-0.6, 0, 0), near = v(-0.08, 0, 0), seconds = 0.16, on = "Dry", off = "Take" },
 	Magazine = {
-		hover = v(-0.15, -0.7, -0.12),
+		hover = v(-0.4, -0.62, 0.72),
 		near = v(0, -0.2, -0.05),
 		tilt = 12,
 		seconds = 0.2,
