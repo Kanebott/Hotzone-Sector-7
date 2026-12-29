@@ -271,6 +271,7 @@ Check.that(text("80 M  >  35 M"), "with what it changes")
 preview("bench-2-buy")
 press("MainAction")
 Check.equal(data.currencies.rubles, 1620, "the part is bought")
+preview("bench-2-owned")
 press("MainAction")
 local function mods()
 	for _, stack in DataService.stash(data) do

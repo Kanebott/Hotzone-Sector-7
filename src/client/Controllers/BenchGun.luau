@@ -492,18 +492,20 @@ function BenchGun.show(stack: Types.Stack, picked: string?, slot: string?, count
 		end
 	end
 	for key, want in wants do
-		local unit = units[key] :: Unit?
+		local unit: Unit = units[key]
 		if not unit then
 			local pieces, pivot = WeaponParts.fitted(gunId, want.id)
 			if #pieces == 0 then
 				continue
 			end
-			unit = make(key, want.id, pieces, pivot)
-			units[key] = unit
-			settle(unit, want.copy)
-			put(unit, want.where)
-			dress(unit, want.ghost)
-		elseif fresh then
+			local new = make(key, want.id, pieces, pivot)
+			units[key] = new
+			settle(new, want.copy)
+			put(new, want.where)
+			dress(new, want.ghost)
+			continue
+		end
+		if fresh then
 			put(unit, want.where)
 		elseif unit.where ~= want.where then
 			send(unit, want.where, if leaving[unit.slot] and want.where == "Seat" then 0.35 else 0)
@@ -519,6 +521,16 @@ function BenchGun.show(stack: Types.Stack, picked: string?, slot: string?, count
 		if mount then
 			local spot = at:PointToObjectSpace(lying * mount.at)
 			goal, goalNear = goal:Lerp(v(spot.X, 0, spot.Z), 0.5), 0.82
+		end
+		-- What is held in front of the gun must not be behind a panel.
+		local held = if picked then units[picked] else nil
+		if held then
+			local low, high = bounds(held.pieces, CFrame.new((stops(held))))
+			local middle, half = at:PointToObjectSpace(lying.Position).Z, span * goalNear * 0.46
+			local first, last = middle + high.Z - half, middle + low.Z + half
+			if first <= last then
+				goal = v(goal.X, 0, math.clamp(goal.Z, first, last))
+			end
 		end
 	end
 	redraw()
