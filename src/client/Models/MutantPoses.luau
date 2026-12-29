@@ -1,122 +1,440 @@
 --!strict
--- Procedural animation: bone rotations (degrees) from the state, the gait phase and the time in that state.
+-- Animation from code: bone rotations (degrees) from the state, the steps and the time in that state.
+-- X tilts up or swings a limb forward, Y turns left, Z rolls; see MutantRigs.
 export type Pose = { [string]: Vector3 }
 export type Motion = {
 	state: string,
-	phase: number, -- grows with the distance walked, one step per pi
+	phase: number, -- radians, one full cycle of steps per 2 pi
 	speed: number, -- 0..1, how much the legs swing
 	time: number, -- seconds in this state
 	clock: number,
 }
 
 local v = Vector3.new
+local sin, cos, max, abs = math.sin, math.cos, math.max, math.abs
+local PI = math.pi
 
 local function ease(x: number): number
 	x = math.clamp(x, 0, 1)
 	return x * x * (3 - 2 * x)
 end
 
-local Poses: { [string]: (Motion) -> (Pose, Vector3) } = {}
+-- 0 before `from`, 1 after `to`.
+local function ramp(time: number, from: number, to: number): number
+	return ease((time - from) / (to - from))
+end
 
--- The second result moves the whole body: X tilt in degrees, Y height in studs, Z roll in degrees.
-function Poses.BlindOne(motion: Motion): (Pose, Vector3)
-	local swing = math.sin(motion.phase) * motion.speed
-	local breath = math.sin(motion.clock * 2.2)
-	local listen = if motion.state == "Idle" then math.sin(motion.clock * 1.3) * 25 else 0
-	local pose: Pose = {
-		chest = v(breath * 2, swing * 8, 0),
-		neck = v(-breath * 2, listen, listen * 0.6),
-		jaw = v(-8 - breath * 4, 0, 0),
-		armL = v(12 + swing * 38, 0, -8),
-		armR = v(12 - swing * 38, 0, 8),
-		foreL = v(18, 0, 0),
-		foreR = v(18, 0, 0),
-		legL = v(12 - swing * 40, 0, 0),
-		legR = v(12 + swing * 40, 0, 0),
-		shinL = v(-14 - math.max(0, swing) * 35, 0, 0),
-		shinR = v(-14 - math.max(0, -swing) * 35, 0, 0),
-	}
-	if motion.state == "Attack" then
+-- Both sides: x of the right and of the left, y and z mirrored.
+local function pair(pose: Pose, name: string, right: number, left: number, y: number?, z: number?)
+	pose[name .. "R"] = v(right, y or 0, z or 0)
+	pose[name .. "L"] = v(left, -(y or 0), -(z or 0))
+end
+
+local function random(n: number): number
+	local x = sin(n * 127.1) * 43758.5453
+	return (x - math.floor(x)) * 2 - 1
+end
+
+-- Holds still, then snaps to a new angle: heads that listen do not move smoothly.
+local function snap(clock: number, every: number, quick: number): number
+	local n = math.floor(clock / every)
+	return random(n - 1) + (random(n) - random(n - 1)) * ease((clock / every - n) * every / quick)
+end
+
+-- One leg while walking: thigh and knee for a point in the cycle.
+local function walk(phase: number, swing: number, lift: number): (number, number)
+	return sin(phase) * swing, -max(0, cos(phase)) * lift
+end
+
+local Poses: { [string]: (Motion) -> (Pose, Vector3, boolean) } = {}
+
+-- Second result: X tilt in degrees, Y height in studs, Z roll in degrees of the whole body.
+-- Third result: true while the feet keep it on the ground, false in the air or below it.
+function Poses.BlindOne(motion: Motion): (Pose, Vector3, boolean)
+	local state, time, clock = motion.state, motion.time, motion.clock
+	local breath = sin(clock * 2.4)
+	local pose: Pose = {}
+	local twitch = if random(math.floor(clock * 11)) > 0.8 then random(math.floor(clock * 23)) * 7 else 0
+	if state == "Run" then
+		-- On all fours, front and back pair in turn.
+		local a, b = motion.phase, motion.phase + PI * 0.85
+		local flex = sin(a + 0.6) * 9
+		pose.hips = v(-46 + flex, 0, 0)
+		pose.spine = v(-6 - flex, 0, 0)
+		pose.chest = v(-8 - flex, 0, sin(a) * 5)
+		pose.neck = v(26, 0, 0)
+		pose.head = v(30 + flex * 0.5, twitch * 0.5, twitch)
+		pose.jaw = v(4 + breath * 4, 0, 0)
+		local armR, elbowR = walk(b, 40, 34)
+		local armL, elbowL = walk(b + 0.5, 40, 34)
+		pair(pose, "arm", 50 + armR, 50 + armL, 0, 4)
+		pair(pose, "fore", 12 - elbowR * 0.6, 12 - elbowL * 0.6)
+		pair(pose, "hand", 20 - armR * 0.5, 20 - armL * 0.5)
+		local legR, kneeR = walk(a, 40, 58)
+		local legL, kneeL = walk(a + 0.45, 40, 58)
+		pair(pose, "leg", 52 + legR, 52 + legL, 0, 5)
+		pair(pose, "shin", -14 + kneeR, -14 + kneeL)
+		pair(pose, "foot", 4 - legR * 0.4, 4 - legL * 0.4)
+		return pose, v(0, max(0, sin(a - 0.5)) * 0.35, 0), true
+	end
+
+	-- A shuffle: the right leg drags.
+	local s = motion.speed
+	local legR, kneeR = walk(motion.phase, 15 * s, 18 * s)
+	local legL, kneeL = walk(motion.phase + PI, 27 * s, 42 * s)
+	local listen = if state == "Idle" then snap(clock, 1.7, 0.16) else snap(clock, 2.6, 0.3) * 0.5
+	pose.hips = v(-3 * s, legL * 0.25, sin(motion.phase) * 4 * s)
+	pose.spine = v(-breath, 0, -sin(motion.phase) * 3 * s)
+	pose.chest = v(breath * 2, -legL * 0.4, -sin(motion.phase) * 4 * s)
+	pose.neck = v(-4 + breath, listen * 24, 0)
+	pose.head = v(4 + twitch * 0.4, listen * 30, listen * 22 + twitch)
+	pose.jaw = v(17 + breath * 4, 0, 0)
+	pair(pose, "arm", 4 - legR * 0.5 + breath, 4 - legL * 0.5 + breath, 0, 3)
+	pair(pose, "fore", 8 + sin(motion.phase - 0.7) * 7 * s, 8 - sin(motion.phase - 0.7) * 7 * s)
+	pair(pose, "hand", sin(clock * 1.3) * 8 + twitch, sin(clock * 1.7) * 8 - twitch)
+	pair(pose, "leg", legR + 3 * s, legL + 3 * s)
+	pair(pose, "shin", kneeR, kneeL)
+	pair(pose, "foot", -(legR + kneeR) * 0.6, -(legL + kneeL) * 0.6)
+
+	if state == "Attack" then
 		-- Rears up during the windup (0.45 s), then rakes down.
-		local raise = ease(motion.time / 0.4) - 1.6 * ease((motion.time - 0.42) / 0.14)
-		pose.armL = v(20 + 130 * raise, 0, -25)
-		pose.armR = v(20 + 130 * raise, 0, 25)
-		pose.chest = v(25 * raise, 0, 0)
-		pose.jaw = v(-35, 0, 0)
+		local up = ramp(time, 0, 0.3) - ramp(time, 0.38, 0.5)
+		local down = ramp(time, 0.38, 0.5) - ramp(time, 0.75, 1.1)
+		pose.hips = v(12 * up - 16 * down, 0, 0)
+		pose.spine = v(10 * up - 12 * down, 0, 0)
+		pose.chest = v(16 * up - 20 * down, 10 * up - 22 * down, 0)
+		pose.head = v(10 * up + 22 * down, 0, twitch)
+		pose.jaw = v(17 - 24 * max(up, down), 0, 0)
+		pair(pose, "arm", 10 + 138 * up + 34 * down, 10 + 112 * up + 50 * down, 0, 22 * up - 6 * down)
+		pair(pose, "fore", 10 + 34 * up + 8 * down, 10 + 40 * up + 8 * down)
+		pair(pose, "hand", 30 * up - 24 * down, 30 * up - 24 * down)
+		pair(pose, "leg", -12 * up + 26 * down, -12 * up + 4 * down)
+		pair(pose, "shin", -14 * down, -10 * down)
+	elseif state == "Shriek" then
+		-- Fills its lungs, then screams with the whole body.
+		local gasp = ramp(time, 0, 0.4) - ramp(time, 0.42, 0.52)
+		local scream = ramp(time, 0.42, 0.52) - ramp(time, 1.35, 1.6)
+		local shake = sin(clock * 71) * 2.6 * scream
+		pose.hips = v(-10 * gasp + 8 * scream, 0, shake * 0.5)
+		pose.spine = v(-10 * gasp + 9 * scream, 0, 0)
+		pose.chest = v(-12 * gasp + 18 * scream, shake, 0)
+		pose.neck = v(-10 * gasp + 16 * scream, 0, 0)
+		pose.head = v(-14 * gasp + 20 * scream + shake, shake * 1.5, shake)
+		pose.jaw = v(17 - 5 * gasp - 32 * scream, 0, 0)
+		pair(pose, "arm", 10 - 26 * scream, 10 - 26 * scream, 0, 8 * gasp + 42 * scream)
+		pair(pose, "fore", 8 + 24 * gasp + 20 * scream, 8 + 24 * gasp + 20 * scream)
+		pair(pose, "hand", -30 * scream + shake * 2, -30 * scream - shake * 2)
+		pair(pose, "leg", 12 * gasp - 6 * scream, 12 * gasp - 6 * scream, 0, 5 * scream)
+		pair(pose, "shin", -14 * gasp, -14 * gasp)
+	elseif state == "Dead" then
+		local fall = ramp(time, 0, 0.55)
+		pose = {
+			spine = v(-10, 0, 4),
+			chest = v(-12, 10, 0),
+			neck = v(-6, 14, 0),
+			head = v(6, 18, 14),
+			jaw = v(-6, 0, 0),
+		}
+		pose.armR, pose.armL = v(52 * fall, 0, -34 * fall), v(18 * fall, 0, -4)
+		pose.foreR, pose.foreL = v(24 * fall, 0, -14 * fall), v(50 * fall, 0, 0)
+		pair(pose, "leg", 58 * fall, 22 * fall)
+		pair(pose, "shin", -64 * fall, -30 * fall)
 	end
-	return pose, v(0, math.abs(math.cos(motion.phase)) * 0.12 * motion.speed, swing * 3)
+	return pose, v(0, 0, 0), true
 end
 
-function Poses.Burrower(motion: Motion): (Pose, Vector3)
-	local dig = math.sin(motion.clock * 9)
-	local breath = math.sin(motion.clock * 1.8)
-	local pose: Pose = {
-		head = v(breath * 4, math.sin(motion.clock * 0.9) * 12, 0),
-		jaw = v(-10 - breath * 5, 0, 0),
-		armL = v(0, 0, breath * 3),
-		armR = v(0, 0, -breath * 3),
-		tail = v(0, math.sin(motion.clock * 1.4) * 8, 0),
-	}
-	local lift = 0
-	local tilt = 0
-	if motion.state == "Emerge" then
-		-- Only the claws and the snout break the surface until the strike.
-		lift = -4.2 + 1.9 * ease(motion.time / 1.3)
-		tilt = 24
-		pose.armL = v(30 + dig * 25, 0, 0)
-		pose.armR = v(30 - dig * 25, 0, 0)
-		pose.head = v(10, dig * 6, 0)
-	elseif motion.state == "Attack" then
-		local rise = ease(motion.time / 0.16)
-		lift = -2.3 + 3.2 * rise - 0.9 * ease((motion.time - 0.25) / 0.25)
-		tilt = 24 + 14 * rise - 38 * ease((motion.time - 0.25) / 0.25)
-		pose.jaw = v(-45, 0, 0)
-		pose.armL = v(70 - 80 * ease((motion.time - 0.2) / 0.2), 0, -15)
-		pose.armR = v(70 - 80 * ease((motion.time - 0.2) / 0.2), 0, 15)
+function Poses.PackHunter(motion: Motion): (Pose, Vector3, boolean)
+	local state, time, clock = motion.state, motion.time, motion.clock
+	local breath = sin(clock * 5)
+	local pose: Pose = {}
+	pose.tail = v(-8 + sin(clock * 1.9) * 5, sin(clock * 2.3) * 12, 0)
+	pose.tail2 = v(6, sin(clock * 2.3 - 0.9) * 18, 0)
+	if state == "Run" then
+		-- Gathers, then stretches out; the back does half the work.
+		local a = motion.phase
+		local flex = sin(a + 0.9)
+		pose.hips = v(-flex * 11, 0, 0)
+		pose.chest = v(flex * 17, 0, 0)
+		pose.neck = v(-14 - flex * 12, 0, 0)
+		pose.head = v(8 + flex * 8, 0, 0)
+		pose.jaw = v(-4 + breath * 5, 0, 0)
+		local frontR, wristR = walk(a + PI, 48, 72)
+		local frontL, wristL = walk(a + PI + 0.55, 48, 72)
+		pair(pose, "front", frontR + 6, frontL + 6)
+		pair(pose, "frontLow", wristR, wristL)
+		pair(pose, "frontPaw", -wristR * 0.3 - frontR * 0.4, -wristL * 0.3 - frontL * 0.4)
+		local hindR, kneeR = walk(a, 46, 46)
+		local hindL, kneeL = walk(a + 0.4, 46, 46)
+		pair(pose, "hind", hindR + flex * 9, hindL + flex * 9)
+		pair(pose, "hindLow", kneeR, kneeL)
+		pair(pose, "hindPaw", -kneeR * 0.8 - hindR * 0.5, -kneeL * 0.8 - hindL * 0.5)
+		pose.tail = v(16 - flex * 14, 0, 0)
+		return pose, v(0, max(0, sin(a - 0.4)) * 0.5, 0), true
 	end
-	return pose, v(tilt, lift, 0)
-end
 
-function Poses.PackHunter(motion: Motion): (Pose, Vector3)
-	local run = motion.state == "Run"
-	local a = math.sin(motion.phase) * motion.speed
-	-- Walking moves diagonal pairs, running gathers and stretches both pairs.
-	local b = if run then math.sin(motion.phase + 0.6) * motion.speed else -a
-	local hind = if run then -a else b
-	local reach = if run then 48 else 30
-	local breath = math.sin(motion.clock * 3)
-	local pose: Pose = {
-		neck = v((if run then -14 else -4) + breath * 2, 0, 0),
-		head = v(if run then 8 else -6, if motion.state == "Idle" then math.sin(motion.clock) * 14 else 0, 0),
-		jaw = v(-10 - breath * 6, 0, 0),
-		tail = v(-28 + a * 10, math.sin(motion.clock * 2) * 8, 0),
-		frontL = v(a * reach, 0, 0),
-		frontR = v(b * reach, 0, 0),
-		hindL = v(18 + hind * reach, 0, 0),
-		hindR = v(18 + (if run then -b else a) * reach, 0, 0),
-		frontLowL = v(-math.max(0, -a) * 50, 0, 0),
-		frontLowR = v(-math.max(0, -b) * 50, 0, 0),
-		hindLowL = v(-22 - math.max(0, hind) * 40, 0, 0),
-		hindLowR = v(-22 - math.max(0, if run then -b else a) * 40, 0, 0),
-	}
-	local tilt, lift = if run then a * 7 else 0, if run then math.abs(a) * 0.35 else 0
-	if motion.state == "Howl" then
-		local up = ease(motion.time / 0.5) - ease((motion.time - 2.1) / 0.4)
-		pose.neck = v(42 * up, 0, 0)
-		pose.head = v(38 * up, 0, 0)
-		pose.jaw = v(-30 * up, 0, 0)
-	elseif motion.state == "Attack" then
+	-- Walking: head low, diagonal pairs.
+	local s = motion.speed
+	local frontR, wristR = walk(motion.phase, 24 * s, 40 * s)
+	local frontL, wristL = walk(motion.phase + PI, 24 * s, 40 * s)
+	local hindR, kneeR = walk(motion.phase + PI + 0.5, 24 * s, 26 * s)
+	local hindL, kneeL = walk(motion.phase + 0.5, 24 * s, 26 * s)
+	local look = if state == "Idle" then snap(clock, 2.2, 0.35) else 0
+	pose.hips = v(0, sin(motion.phase) * 3 * s, 0)
+	pose.chest = v(breath * 0.8, -sin(motion.phase) * 5 * s, sin(motion.phase) * 3 * s)
+	pose.neck = v(-20 + breath * 1.5, look * 26, 0)
+	pose.head = v(12, look * 24, look * 9)
+	pose.jaw = v(8 + breath * 4, 0, 0)
+	pair(pose, "front", frontR, frontL)
+	pair(pose, "frontLow", wristR, wristL)
+	pair(pose, "frontPaw", -(frontR + wristR) * 0.6, -(frontL + wristL) * 0.6)
+	pair(pose, "hind", hindR, hindL)
+	pair(pose, "hindLow", kneeR, kneeL)
+	pair(pose, "hindPaw", -(hindR + kneeR) * 0.7, -(hindL + kneeL) * 0.7)
+
+	if state == "Howl" then
+		local up = ramp(time, 0, 0.45) - ramp(time, 2.1, 2.5)
+		local shake = sin(clock * 38) * 1.5 * up
+		pose.hips = v(5 * up, 0, 0)
+		pose.chest = v(6 * up, 0, 0)
+		pose.neck = v(-20 + 58 * up, shake, 0)
+		pose.head = v(12 + 26 * up, shake, 0)
+		pose.jaw = v(8 - 22 * up, 0, 0)
+		pair(pose, "front", -10 * up, -10 * up)
+		pair(pose, "hind", -4 * up, -4 * up)
+	elseif state == "Attack" then
 		-- Crouches back, then snaps forward at 0.35 s.
-		local crouch = ease(motion.time / 0.28) - ease((motion.time - 0.3) / 0.1)
-		local snap = ease((motion.time - 0.3) / 0.1) - ease((motion.time - 0.5) / 0.3)
-		tilt = -10 * crouch + 8 * snap
-		lift = -0.45 * crouch + 0.3 * snap
-		pose.neck = v(-22 * crouch + 18 * snap, 0, 0)
-		pose.jaw = v(-15 - 30 * math.max(crouch, 0), 0, 0)
-		pose.frontL = v(-20 * crouch + 45 * snap, 0, 0)
-		pose.frontR = v(-20 * crouch + 45 * snap, 0, 0)
+		local crouch = ramp(time, 0, 0.26) - ramp(time, 0.28, 0.36)
+		local bite = ramp(time, 0.28, 0.36) - ramp(time, 0.5, 0.8)
+		pose.hips = v(-4 * crouch + 5 * bite, 0, 0)
+		pose.chest = v(-8 * crouch + 10 * bite, 0, 0)
+		pose.neck = v(-20 + 4 * crouch + 10 * bite, 0, 12 * bite)
+		pose.head = v(12 + 12 * crouch + 10 * bite, 0, 24 * bite)
+		pose.jaw = v(4 - 20 * crouch + 14 * bite, 0, 0)
+		pair(pose, "front", 32 * crouch + 26 * bite, 32 * crouch - 14 * bite)
+		pair(pose, "frontLow", -62 * crouch, -62 * crouch)
+		pair(pose, "frontPaw", 34 * crouch, 34 * crouch)
+		pair(pose, "hind", 12 * crouch - 26 * bite, 12 * crouch - 26 * bite)
+		pair(pose, "hindLow", -20 * crouch + 14 * bite, -20 * crouch + 14 * bite)
+	elseif state == "Pounce" then
+		-- 0.4 s flat on the ground, then half a second through the air (Config/Mutants, Abilities).
+		local crouch = ramp(time, 0, 0.3) - ramp(time, 0.4, 0.48)
+		local fly = ramp(time, 0.4, 0.5) - ramp(time, 0.82, 0.92)
+		local land = ramp(time, 0.82, 0.92) - ramp(time, 1.1, 1.4)
+		local wag = sin(clock * 26) * 4 * crouch
+		pose.hips = v(-2 * crouch + 8 * fly - 9 * land, wag, 0)
+		pose.chest = v(-8 * crouch + 12 * fly - 7 * land, 0, 0)
+		pose.neck = v(-20 + 18 * crouch + 14 * fly, 0, 0)
+		pose.head = v(12 + 14 * crouch + 16 * fly, 0, 0)
+		pose.jaw = v(6 - 6 * crouch - 26 * fly, 0, 0)
+		pair(
+			pose,
+			"front",
+			48 * crouch + 72 * fly + 24 * land,
+			48 * crouch + 60 * fly + 24 * land,
+			0,
+			7 * fly
+		)
+		pair(pose, "frontLow", -96 * crouch + 8 * fly - 50 * land, -96 * crouch + 14 * fly - 50 * land)
+		pair(pose, "frontPaw", 48 * crouch + 26 * fly + 26 * land, 48 * crouch + 26 * fly + 26 * land)
+		pair(pose, "hind", 42 * crouch - 62 * fly + 24 * land, 42 * crouch - 50 * fly + 24 * land)
+		pair(pose, "hindLow", -52 * crouch + 26 * fly - 30 * land, -52 * crouch + 20 * fly - 30 * land)
+		pair(pose, "hindPaw", 10 * crouch - 26 * fly + 6 * land, 10 * crouch - 26 * fly + 6 * land)
+		pose.tail = v(20 * fly, 0, 0)
+		local arc = math.clamp((time - 0.4) / 0.5, 0, 1)
+		return pose, v(0, 4 * arc * (1 - arc) * 2, 0), true
+	elseif state == "Dead" then
+		local fall = ramp(time, 0, 0.5)
+		pose = {
+			chest = v(-6, 10, 0),
+			neck = v(-24, 16, 0),
+			head = v(-10, 20, 0),
+			jaw = v(-8, 0, 0),
+			tail = v(-10, 10, 0),
+		}
+		pair(pose, "front", 28 * fall, 52 * fall)
+		pair(pose, "frontLow", -50 * fall, -24 * fall)
+		pair(pose, "hind", 30 * fall, 8 * fall)
+		pair(pose, "hindLow", -20 * fall, 10 * fall)
 	end
-	return pose, v(tilt, lift, 0)
+	return pose, v(0, 0, 0), true
+end
+
+function Poses.Ripper(motion: Motion): (Pose, Vector3, boolean)
+	local state, time, clock = motion.state, motion.time, motion.clock
+	local breath = sin(clock * 4)
+	local click = if random(math.floor(clock * 9)) > 0.55 then 9 else 0
+	local pose: Pose = {}
+	if state == "Run" or state == "Sprint" then
+		-- Throws itself forward over its blades.
+		local wild = if state == "Sprint" then 1 else 0.7
+		local a = motion.phase
+		local flex = sin(a + 0.9) * wild
+		pose.hips = v(-8 - flex * 15, 0, 0)
+		pose.spine = v(flex * 13, 0, 0)
+		pose.chest = v(-4 + flex * 14, 0, sin(a) * 5 * wild)
+		pose.neck = v(4 - flex * 9, 0, 0)
+		pose.head = v(12 - flex * 4, 0, 0)
+		pair(pose, "jaw", 0, 0, -10 - 14 * wild - click)
+		local armR, elbowR = walk(a + PI, 50 * wild, 52 * wild)
+		local armL, elbowL = walk(a + PI + 0.6, 50 * wild, 52 * wild)
+		pair(pose, "arm", armR + 12, armL + 12, 0, 6)
+		pair(pose, "fore", -elbowR * 0.9, -elbowL * 0.9)
+		pair(pose, "blade", 14 + elbowR * 0.5, 14 + elbowL * 0.5)
+		local legR, kneeR = walk(a, 52 * wild, 40 * wild)
+		local legL, kneeL = walk(a + 0.5, 52 * wild, 40 * wild)
+		pair(pose, "leg", legR + flex * 10, legL + flex * 10, 0, 4)
+		pair(pose, "shin", kneeR, kneeL)
+		pair(pose, "foot", -kneeR * 0.6 - legR * 0.35, -kneeL * 0.6 - legL * 0.35)
+		pair(pose, "toe", -legR * 0.3, -legL * 0.3)
+		return pose, v(0, max(0, sin(a - 0.4)) * 0.7 * wild, 0), true
+	end
+
+	-- Stalks upright with folded blades.
+	local s = motion.speed
+	local legR, kneeR = walk(motion.phase, 24 * s, 30 * s)
+	local legL, kneeL = walk(motion.phase + PI, 24 * s, 30 * s)
+	local look = snap(clock, 1.3, 0.12) * (if state == "Idle" then 1 else 0.35)
+	pose.hips = v(8 - 4 * s, sin(motion.phase) * 5 * s, 0)
+	pose.spine = v(4 + breath, 0, 0)
+	pose.chest = v(4 + breath * 2, -sin(motion.phase) * 8 * s, 0)
+	pose.neck = v(-12, look * 22, 0)
+	pose.head = v(-6, look * 30, look * 20)
+	pair(pose, "jaw", 0, 0, 9 - click)
+	pair(pose, "arm", 14 - legR * 0.3, 14 - legL * 0.3, 0, 5)
+	pair(pose, "fore", 34 + breath * 2, 34 - breath * 2)
+	pair(pose, "blade", 46 + click * 0.5, 46 - click * 0.5)
+	pair(pose, "leg", -10 + legR, -10 + legL)
+	pair(pose, "shin", 6 + kneeR, 6 + kneeL)
+	pair(pose, "foot", -4 - (legR + kneeR) * 0.6, -4 - (legL + kneeL) * 0.6)
+
+	if state == "Attack" then
+		-- Opens the blades (0.3 s) and closes them like scissors.
+		local open = ramp(time, 0, 0.22) - ramp(time, 0.26, 0.36)
+		local cut = ramp(time, 0.26, 0.36) - ramp(time, 0.55, 0.9)
+		pose.hips = v(8 + 6 * open - 16 * cut, 0, 0)
+		pose.chest = v(4 + 14 * open - 18 * cut, 0, 0)
+		pose.neck = v(-12 + 16 * cut, 0, 0)
+		pose.head = v(-6 + 12 * open + 12 * cut, 0, 0)
+		pair(pose, "jaw", 0, 0, 9 - 40 * open - 26 * cut)
+		pair(pose, "arm", 14 + 64 * open + 52 * cut, 14 + 64 * open + 60 * cut, 0, 62 * open - 26 * cut)
+		pair(pose, "fore", 34 - 10 * open - 12 * cut, 34 - 10 * open - 12 * cut)
+		pair(pose, "blade", 46 + 10 * open - 30 * cut, 46 + 10 * open - 30 * cut)
+		pair(pose, "leg", -10 - 6 * open + 28 * cut, -10 - 6 * open - 4 * cut)
+	elseif state == "Shriek" then
+		-- The warning before a sprint: blades wide, jaws open, then it drops low.
+		local rise = ramp(time, 0, 0.22) - ramp(time, 0.45, 0.68)
+		local low = ramp(time, 0.45, 0.68)
+		local shake = sin(clock * 62) * 3 * rise
+		pose.hips = v(8 + 14 * rise - 18 * low, 0, 0)
+		pose.spine = v(4 + 10 * rise - 4 * low, 0, 0)
+		pose.chest = v(4 + 16 * rise - 6 * low, shake, 0)
+		pose.neck = v(-12 + 18 * rise + 16 * low, 0, 0)
+		pose.head = v(-6 + 14 * rise + 14 * low, shake * 2, shake)
+		pair(pose, "jaw", 0, 0, 9 - 46 * rise - 24 * low)
+		pair(pose, "arm", 14 + 30 * rise + 14 * low, 14 + 30 * rise + 14 * low, 0, 58 * rise + 4 * low)
+		pair(pose, "fore", 34 - 6 * rise - 34 * low, 34 - 6 * rise - 34 * low)
+		pair(pose, "blade", 46 - 34 * low, 46 - 34 * low)
+		pair(pose, "leg", -10 - 12 * rise + 30 * low, -10 - 12 * rise + 6 * low)
+		pair(pose, "shin", 6 - 18 * low, 6 - 18 * low)
+	elseif state == "Tired" then
+		-- Hangs on its blades and gasps. This is the moment to shoot.
+		local down = ramp(time, 0, 0.35)
+		local gasp = sin(clock * 8.5)
+		pose.hips = v(-10 * down, 0, 0)
+		pose.spine = v(-6 * down + gasp * 3, 0, 0)
+		pose.chest = v(-8 * down + gasp * 5, 0, 0)
+		pose.neck = v(-26 * down - gasp * 3, 0, 0)
+		pose.head = v(-18 * down, 0, sin(clock * 1.7) * 8)
+		pair(pose, "jaw", 0, 0, -16 - gasp * 8)
+		pair(pose, "arm", 26 * down - gasp * 3, 26 * down - gasp * 3, 0, 14)
+		pair(pose, "fore", 0, 0)
+		pair(pose, "blade", 4, 4)
+		pair(pose, "leg", 12 * down, 12 * down, 0, 6)
+		pair(pose, "shin", -12 * down, -12 * down)
+	elseif state == "Dead" then
+		local fall = ramp(time, 0, 0.5)
+		pose = {
+			hips = v(6, 0, 0),
+			spine = v(-16, 8, 0),
+			chest = v(-14, 14, 0),
+			neck = v(-26, 18, 0),
+			head = v(-20, 24, 0),
+		}
+		pair(pose, "jaw", 0, 0, -26)
+		pair(pose, "arm", 40 * fall, 74 * fall, 0, 10)
+		pair(pose, "fore", 70 * fall, 40 * fall)
+		pair(pose, "blade", 40 * fall, 50 * fall)
+		pair(pose, "leg", 30 * fall, 4 * fall)
+		pair(pose, "shin", -26 * fall, -48 * fall)
+	end
+	return pose, v(0, 0, 0), true
+end
+
+function Poses.Burrower(motion: Motion): (Pose, Vector3, boolean)
+	local state, time, clock = motion.state, motion.time, motion.clock
+	local dig = sin(clock * 9)
+	local breath = sin(clock * 1.8)
+	local s = motion.speed
+	local stepR, stepL = sin(motion.phase) * 22 * s, -sin(motion.phase) * 22 * s
+	local pose: Pose = {
+		chest = v(breath * 1.5, 0, 0),
+		head = v(breath * 4, snap(clock, 1.9, 0.5) * 20, 0),
+		jaw = v(-3 - breath * 4, 0, 0),
+		tail = v(0, sin(clock * 1.4) * 12, 0),
+	}
+	pair(pose, "arm", 0, 0, stepR * 0.6, 2 + breath)
+	pair(pose, "fore", stepR * 0.4, stepL * 0.4)
+	pair(pose, "leg", stepL, stepR)
+	if state == "Emerge" then
+		-- Only the claws, the feelers and the thorns break the surface until the strike.
+		local up = ramp(time, 0, 1.3)
+		pose.head = v(16, dig * 7, dig * 4)
+		pose.jaw = v(-6 + dig * 6, 0, 0)
+		pair(pose, "arm", 44 + dig * 22, 44 - dig * 22, 0, 10)
+		pair(pose, "claw", 20 - dig * 26, 20 + dig * 26)
+		return pose, v(20, -4.6 + 2 * up, dig * 1.5), false
+	elseif state == "Attack" and time < 0.55 then
+		local rise, sink = ramp(time, 0, 0.16), ramp(time, 0.24, 0.5)
+		pose.head = v(16 * rise - 16 * sink, 0, 0)
+		pose.jaw = v(-24 * rise + 10 * sink, 0, 0)
+		pair(pose, "arm", 44 + 30 * rise - 74 * sink, 44 + 30 * rise - 74 * sink, 0, 16 * rise - 16 * sink)
+		pair(pose, "claw", 24 * rise - 24 * sink, 24 * rise - 24 * sink)
+		return pose, v(20 + 24 * rise - 44 * sink, -2.6 + 3.8 * rise - 1.2 * sink, 0), false
+	elseif state == "Shriek" then
+		-- Rears up: the warning before the shockwave (0.9 s).
+		local up = ramp(time, 0, 0.7)
+		local shake = sin(clock * 47) * 2 * up
+		pose.body = v(26 * up, 0, shake)
+		pose.chest = v(16 * up, 0, 0)
+		pose.head = v(12 * up, shake * 2, 0)
+		pose.jaw = v(-20 * up + shake, 0, 0)
+		pair(pose, "arm", 62 * up, 62 * up, 0, 22 * up)
+		pair(pose, "claw", 34 * up, 34 * up)
+		pair(pose, "leg", -24 * up, -24 * up)
+	elseif state == "Pounce" then
+		-- Comes down with all its weight.
+		local fall = ramp(time, 0, 0.13)
+		local press = fall - ramp(time, 0.3, 0.6)
+		local up = 1 - fall
+		pose.body = v(26 * up - 5 * press, 0, 0)
+		pose.chest = v(16 * up - 7 * press, 0, 0)
+		pose.head = v(12 * up - 6 * press, 0, 0)
+		pose.jaw = v(-20 * up - 14 * press, 0, 0)
+		pair(pose, "arm", 62 * up, 62 * up, 0, 22 * up - 4 * press)
+		pair(pose, "claw", 34 * up + 6 * press, 34 * up + 6 * press)
+		pair(pose, "leg", -24 * up + 5 * press, -24 * up + 5 * press)
+	elseif state == "Dead" then
+		local fall = ramp(time, 0, 0.7)
+		pose = {
+			chest = v(-6 * fall, 0, 0),
+			head = v(-20 * fall, 14, 10),
+			jaw = v(-16, 0, 0),
+			tail = v(-10 * fall, 20, 0),
+		}
+		pair(pose, "arm", 0, 0, -16 * fall, 24 * fall)
+		pair(pose, "leg", -30 * fall, -30 * fall, 0, 20 * fall)
+	end
+	return pose, v(0, 0, 0), true
 end
 
 return Poses

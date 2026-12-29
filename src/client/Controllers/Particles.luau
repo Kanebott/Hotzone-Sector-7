@@ -40,10 +40,24 @@ local EFFECTS: { [string]: { Layer } } = {
 		{ texture = SMOKE, colors = { rgb(112, 92, 70), rgb(66, 56, 46) }, size = { 1.2, 5 }, life = { 0.6, 1.2 }, speed = { 6, 16 }, spread = 40, drag = 3, alpha = 0.35, share = 0.7 },
 		{ texture = SMOKE, colors = { rgb(52, 42, 34) }, size = { 0.5, 0.3 }, life = { 0.5, 0.9 }, speed = { 16, 28 }, spread = 32, fall = 60, alpha = 0, share = 0.3 },
 	},
+	-- Kicked up by feet and landings.
+	Dust = {
+		{ texture = SMOKE, colors = { rgb(142, 130, 112), rgb(92, 84, 74) }, size = { 0.8, 3.4 }, life = { 0.45, 0.9 }, speed = { 4, 10 }, spread = 62, drag = 5, alpha = 0.55, share = 0.75 },
+		{ texture = SMOKE, colors = { rgb(60, 52, 44) }, size = { 0.22, 0.12 }, life = { 0.35, 0.6 }, speed = { 12, 20 }, spread = 48, fall = 55, alpha = 0, share = 0.25 },
+	},
+	-- The air of a scream: a pale veil that is gone at once, and the dust it shakes loose.
+	Echo = {
+		{ texture = SMOKE, colors = { rgb(196, 202, 206), rgb(120, 126, 132) }, size = { 1.4, 4.6 }, life = { 0.22, 0.4 }, speed = { 7, 13 }, spread = 20, drag = 2, alpha = 0.72, share = 0.7 },
+		{ texture = SMOKE, colors = { rgb(120, 110, 96) }, size = { 0.16, 0.1 }, life = { 0.4, 0.8 }, speed = { 3, 9 }, spread = 60, fall = 30, alpha = 0.1, share = 0.3 },
+	},
+	Spit = {
+		{ texture = SPARK, colors = { rgb(120, 24, 20), rgb(60, 10, 10) }, size = { 0.18, 0.06 }, life = { 0.3, 0.55 }, speed = { 10, 22 }, spread = 24, fall = 45, share = 0.6 },
+		{ texture = SMOKE, colors = { rgb(176, 168, 160) }, size = { 0.4, 1.8 }, life = { 0.25, 0.5 }, speed = { 8, 14 }, spread = 16, drag = 4, alpha = 0.7, share = 0.4 },
+	},
 }
 
 local MAX_LIFE = 1.5
-local POOL = 24
+local POOL = 64 -- a shockwave alone uses about 50
 
 type Emitters = { attachment: Attachment, emitters: { ParticleEmitter } }
 
