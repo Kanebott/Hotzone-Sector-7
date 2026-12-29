@@ -185,7 +185,7 @@ while (current.root.Position - goal).Magnitude > 0.1 and steps < 400 do
 	current.rad = 57
 	current.humanoid.Health = 82
 end
-press("📡\nPing")
+press("Ping")
 wait(0.5)
 preview("4-hud")
 crate.PrimaryPart.ProximityPrompt.Triggered.fire(player)
@@ -198,12 +198,12 @@ preview("6-loot")
 local before = #current.items
 press("Take all")
 Check.that(#current.items ~= before or current.viewing, "Take all takes loot")
-press("🎒\nBag")
+press("Bag")
 Check.that(find("TabINVENTORY"), "the bag opens")
 press(`Item{current.items[1].uid}`)
 Check.that(find("Drop"), "and an item can be dropped")
 preview("7-bag")
-press("🎒\nBag")
+press("Bag")
 
 -- A fight, with the real mutants
 MutantService.step = function(dt)
@@ -346,7 +346,7 @@ State.changed("step", function(footfall)
 end)
 live(1)
 Check.equal(steps, 0, "standing still makes no steps")
-press("🏃\nRun")
+press("Run")
 legs.MoveDirection, body.AssemblyLinearVelocity = V3.new(0, 0, -1), V3.new(0, 0, -20)
 live(2)
 Check.equal(ours.sprint, true, "the server hears about the sprint")
@@ -357,30 +357,30 @@ Check.near(camera.CFrame.LookVector.Z, -1, 0.01, "head motion does not turn the 
 live(7)
 Check.equal(ours.sprint, false, "out of breath: no more sprinting")
 Check.that(text("OUT OF BREATH"), "and the bar says so")
-press("🏃\nRun")
+press("Run")
 legs.MoveDirection, body.AssemblyLinearVelocity = V3.zero, V3.zero
 live(14)
 Check.near(State.stamina, 1, 0.01, "standing still brings it back")
-press("🔻\nDuck")
+press("Duck")
 live(1)
 Check.equal(ours.crouch, true, "the Duck button ducks")
 Check.near(legs.HipHeight, 0.8, 0.01, "the eyes are lower")
 World.raycast = function(from, reach)
 	return if reach.Y > 0 then { Position = from + reach * 0.5 } else nil
 end
-press("🔻\nDuck")
+press("Duck")
 live(1)
 Check.equal(ours.crouch, true, "no standing up under a low ceiling")
 World.raycast = nil
 live(1)
 Check.equal(ours.crouch, false, "but as soon as there is room")
 Check.near(legs.HipHeight, 2, 0.01, "at full height")
-press("🔭\nAim")
+press("Aim")
 live(1)
 Check.equal(ours.aim, true, "the Aim button aims")
 Check.that(camera.FieldOfView < 60, "and zooms in")
 Check.that(not find("Crosshair"), "the sights replace the crosshair")
-press("🔭\nAim")
+press("Aim")
 live(1)
 Check.equal(ours.aim, false, "and stops")
 

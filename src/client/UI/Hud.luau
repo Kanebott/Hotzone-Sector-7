@@ -5,15 +5,19 @@ local UserInputService = game:GetService("UserInputService")
 
 local Extraction = require(ReplicatedStorage.Shared.Config.Extraction)
 local Game = require(ReplicatedStorage.Shared.Config.Game)
+local HudArt = require(ReplicatedStorage.Shared.Config.HudArt)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Zones = require(ReplicatedStorage.Shared.Config.Zones)
+local Icons = require(ReplicatedStorage.Shared.Config.Icons)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Combat = require("../Controllers/Combat")
 local Input = require("../Controllers/Input")
 local Movement = require("../Controllers/Movement")
 local State = require("../Controllers/State")
 local Components = require("./Components")
+local HudPanel = require("./HudPanel")
 local Minimap = require("./Minimap")
+local Tactical = require("./TacticalTheme")
 local Theme = require("./Theme")
 
 local MAP = 96
@@ -21,8 +25,9 @@ local OTHER_LEVEL = 9 -- studs up or down before an exit gets an arrow
 local MAP_STUDS = Zones.PingRange * Game.StudsPerMeter -- from the centre to the rim
 local DIAL = 72
 local QUICK_SLOTS = 4
-local FIRE = 72
-local RELOAD = 52
+local FIRE = Vector2.new(104, 74)
+local RELOAD = Vector2.new(56, 54)
+local WEAPON = Vector2.new(146, 66)
 local QUICK_ORDER: { [string]: number } = { radaway = 1, medicine = 2, filter = 3 }
 
 local Hud = {}
@@ -49,6 +54,7 @@ local touchPad: Frame
 local hint: TextLabel
 local weaponPanel: TextButton
 local weaponIcon: TextLabel
+local weaponArt: ImageLabel
 local weaponName: TextLabel
 local ammoLabel: TextLabel
 local weaponKey: TextLabel
@@ -56,7 +62,8 @@ local jamLabel: TextLabel
 local wearTrack: Frame
 local wearFill: Frame
 local fire: TextButton
-local reload: Components.Button
+local reload: HudPanel.Button
+local firePanel: HudPanel.Panel
 local safeBadge: Frame
 local stunLabel: TextLabel
 local crosshair: Frame
@@ -174,26 +181,39 @@ local function buildWeapon()
 	weaponPanel.AutoButtonColor = false
 	weaponPanel.Selectable = false -- gamepads switch with Y
 	weaponPanel.AnchorPoint = Vector2.new(1, 1)
-	weaponPanel.Size = UDim2.fromOffset(152, 54)
-	weaponPanel.BackgroundColor3 = Theme.PanelBottom
-	Components.corner(weaponPanel, 8)
-	Components.stroke(weaponPanel, 2, Theme.Trim)
+	weaponPanel.Size = UDim2.fromOffset(WEAPON.X, WEAPON.Y)
+	weaponPanel.BackgroundTransparency = 1
 	weaponPanel.Parent = root
 	weaponPanel.Activated:Connect(Combat.nextWeapon)
+	HudPanel.new(weaponPanel, 10, Tactical.Hazard)
 
-	weaponIcon = Components.label(weaponPanel, "", UDim2.fromOffset(32, 42), UDim2.fromOffset(3, 2), 24)
-	weaponName = Components.label(weaponPanel, "", UDim2.new(1, -40, 0, 18), UDim2.fromOffset(36, 4), 11)
+	local code = HudPanel.text(weaponPanel, "WP-00 // WEAPON", UDim2.fromOffset(90, 8), UDim2.fromOffset(14, 3), 7)
+	code.TextXAlignment = Enum.TextXAlignment.Left
+	code.TextColor3 = Tactical.Hazard
+	weaponName = HudPanel.text(weaponPanel, "", UDim2.new(1, -18, 0, 16), UDim2.fromOffset(10, 13), 13)
 	weaponName.TextXAlignment = Enum.TextXAlignment.Left
-	weaponName.TextWrapped = false
 	weaponName.TextTruncate = Enum.TextTruncate.AtEnd
-	ammoLabel = Components.label(weaponPanel, "", UDim2.fromOffset(84, 20), UDim2.fromOffset(36, 23), 15)
-	ammoLabel.TextXAlignment = Enum.TextXAlignment.Left
-	ammoLabel.Font = Theme.Bold
-	weaponKey = Components.label(weaponPanel, "", UDim2.fromOffset(28, 20), UDim2.new(1, -32, 0, 23), 14)
-	jamLabel = Components.label(weaponPanel, "⚠ JAMMING", UDim2.new(1, 0, 0, 16), UDim2.fromOffset(0, -18), 13)
+	-- The gun's picture from the menu atlas; until that is uploaded, the symbol of its kind.
+	weaponIcon = HudPanel.text(weaponPanel, "", UDim2.fromOffset(62, 24), UDim2.fromOffset(8, 30), 20)
+	weaponArt = Instance.new("ImageLabel")
+	weaponArt.BackgroundTransparency = 1
+	weaponArt.ScaleType = Enum.ScaleType.Fit
+	weaponArt.Position = UDim2.fromOffset(8, 30)
+	weaponArt.Size = UDim2.fromOffset(68, 24)
+	weaponArt.ZIndex = 5
+	weaponArt.Parent = weaponPanel
+	ammoLabel = HudPanel.text(weaponPanel, "", UDim2.fromOffset(62, 24), UDim2.new(1, -70, 0, 30), 20)
+	ammoLabel.TextXAlignment = Enum.TextXAlignment.Right
+	weaponKey = HudPanel.text(weaponPanel, "", UDim2.fromOffset(24, 12), UDim2.new(1, -62, 0, 2), 11)
+	jamLabel = HudPanel.text(weaponPanel, "⚠ JAMMING", UDim2.new(1, 0, 0, 16), UDim2.fromOffset(0, -18), 13)
 	jamLabel.TextColor3 = Theme.Red
-	wearTrack = Components.box(weaponPanel, UDim2.new(1, -12, 0, 4), UDim2.new(0, 6, 1, -8), Theme.Well, 2)
-	wearFill = Components.box(wearTrack, UDim2.fromScale(1, 1), nil, Theme.Green, 2)
+	wearTrack = Components.box(weaponPanel, UDim2.new(1, -30, 0, 4), UDim2.new(0, 14, 1, -10), Tactical.Line, 0)
+	wearTrack.ZIndex = 5
+	wearFill = Components.box(wearTrack, UDim2.fromScale(1, 1), nil, Theme.Green, 0)
+	for index = 1, 11 do
+		local gap = Components.box(wearTrack, UDim2.new(0, 2, 1, 0), UDim2.new(index / 12, -1, 0, 0), Tactical.Bg, 0)
+		gap.ZIndex = 2
+	end
 
 	fire = Instance.new("TextButton")
 	fire.Name = "Fire"
@@ -201,23 +221,38 @@ local function buildWeapon()
 	fire.AutoButtonColor = false
 	fire.Selectable = false
 	fire.AnchorPoint = Vector2.new(1, 1)
-	fire.Size = UDim2.fromOffset(FIRE, FIRE)
-	fire.BackgroundColor3 = Theme.Button.red.face
-	Components.corner(fire, FIRE / 2)
-	Components.stroke(fire, 3, Theme.Trim)
+	fire.Size = UDim2.fromOffset(FIRE.X, FIRE.Y)
+	fire.BackgroundTransparency = 1
 	fire.Parent = root
-	Components.label(fire, "🎯\nFire", UDim2.fromScale(1, 1), nil, 16).Font = Theme.Bold
+	firePanel = HudPanel.new(fire, 15, Tactical.Red)
+	local fireCode = HudPanel.text(fire, "WP-03 // TRIGGER", UDim2.fromOffset(70, 8), UDim2.fromOffset(19, 4), 7)
+	fireCode.TextXAlignment = Enum.TextXAlignment.Left
+	fireCode.TextColor3 = Tactical.Red
+	local art = HudArt.icon("Fire")
+	if art then
+		local picture = Instance.new("ImageLabel")
+		picture.BackgroundTransparency = 1
+		picture.Image = art.image
+		picture.ImageRectOffset = art.offset
+		picture.ImageRectSize = art.size
+		picture.ScaleType = Enum.ScaleType.Fit
+		picture.Position = UDim2.fromOffset(0, 11)
+		picture.Size = UDim2.new(1, 0, 1, -30)
+		picture.ZIndex = 4
+		picture.Parent = fire
+	end
+	HudPanel.text(fire, "FIRE", UDim2.new(1, 0, 0, 20), if art then UDim2.new(0, 0, 1, -22) else UDim2.new(0, 0, 0.5, -10), 19)
 	fire.InputBegan:Connect(function(input)
 		local kind = input.UserInputType
 		if not fireInput and (kind == Enum.UserInputType.Touch or kind == Enum.UserInputType.MouseButton1) then
 			fireInput = input
-			fire.BackgroundColor3 = Theme.Button.red.lip
+			firePanel.paint(Tactical.Red, 0.6)
 			Combat.setTrigger(true)
 		end
 	end)
 	local function ended(input: InputObject)
 		if input == fireInput then
-			fire.BackgroundColor3 = Theme.Button.red.face
+			firePanel.paint(Tactical.Red, 0.14)
 			releaseFire()
 		end
 	end
@@ -225,12 +260,14 @@ local function buildWeapon()
 	-- A finger that slid off the button still ends here.
 	UserInputService.InputEnded:Connect(ended)
 
-	reload = Components.button(root, {
+	reload = HudPanel.button(root, {
 		name = "Reload",
-		text = "🔄\nReload",
-		size = UDim2.fromOffset(RELOAD, RELOAD),
+		label = "RELOAD",
+		icon = "Reload",
+		code = "WP-02",
+		accent = Tactical.Orange,
+		size = UDim2.fromOffset(RELOAD.X, RELOAD.Y),
 		anchorPoint = Vector2.new(1, 1),
-		textSize = 11,
 		onClick = Combat.reload,
 	})
 
@@ -268,10 +305,11 @@ local function showWeapon()
 	local run = State.run
 	local gun = weapon ~= nil and weapon.magazine ~= nil
 	reload.setEnabled(gun)
-	fire.BackgroundTransparency = if weapon then 0 else 0.5
+	firePanel.paint(if weapon then Tactical.Red else Tactical.Bright, if weapon then 0.14 else 0.04)
 	wearTrack.Visible = stack ~= nil
 	if not stack or not run then
 		weaponIcon.Text = "✋"
+		weaponArt.Visible = false
 		weaponName.Text = "Unarmed"
 		ammoLabel.Text = ""
 		jamLabel.Visible = false
@@ -279,40 +317,63 @@ local function showWeapon()
 	end
 	local item = Items[stack.id]
 	local wear = stack.dur or 100
-	weaponIcon.Text = Theme.icon(stack.id, item.category)
+	local art = Icons.get(stack.id)
+	weaponArt.Visible = art ~= nil
+	if art then
+		weaponArt.Image = art.image
+		weaponArt.ImageRectOffset = art.offset
+		weaponArt.ImageRectSize = art.size
+	end
+	weaponIcon.Text = if art then "" else Theme.icon(stack.id, item.category)
 	weaponName.Text = item.name
 	ammoLabel.Text = if gun then `{run.magazine} / {run.ammo}` else "Melee"
 	jamLabel.Visible = wear <= 0
 	wearFill.Size = UDim2.fromScale(math.clamp(wear / 100, 0, 1), 1)
 	wearFill.BackgroundColor3 = if wear < 25 then Theme.Red else Theme.Green
 	-- An empty bar still has to read as broken.
-	wearTrack.BackgroundColor3 = if wear < 25 then Theme.Button.red.lip else Theme.Well
+	wearTrack.BackgroundColor3 = if wear < 25 then Theme.Button.red.lip else Tactical.Line
 end
 
 local function buildControls(toggleInventory: () -> ())
 	touchPad = Components.frame(root, UDim2.fromOffset(110, 168), nil)
 	touchPad.AnchorPoint = Vector2.new(1, 1)
-	local function pad(text: string, x: number, y: number, onClick: () -> ()): Components.Button
-		return Components.button(touchPad, {
-			text = text,
+	local function pad(
+		name: string,
+		code: string,
+		accent: Color3,
+		x: number,
+		y: number,
+		onClick: () -> ()
+	): HudPanel.Button
+		return HudPanel.button(touchPad, {
+			name = name,
+			label = name:upper(),
+			icon = name,
+			code = code,
+			accent = accent,
 			size = UDim2.fromOffset(52, 52),
 			position = UDim2.fromOffset(x, y),
-			textSize = 13,
 			onClick = onClick,
 		})
 	end
-	local function switch(text: string, x: number, y: number, key: string, onClick: () -> ())
-		local button = pad(text, x, y, onClick)
-		State.changed(key, function(on)
-			button.setColor(if on then "yellow" else "olive")
-		end)
+	local function switch(
+		name: string,
+		code: string,
+		accent: Color3,
+		x: number,
+		y: number,
+		key: string,
+		onClick: () -> ()
+	)
+		local button = pad(name, code, accent, x, y, onClick)
+		State.changed(key, button.setOn)
 	end
-	switch("🏃\nRun", 0, 0, "wantSprint", Movement.toggleSprint)
-	switch("🔻\nDuck", 58, 0, "crouch", Movement.toggleDuck)
-	switch("🔭\nAim", 0, 58, "aim", Movement.toggleAim)
-	pad("🎒\nBag", 58, 58, toggleInventory)
-	pad("📡\nPing", 0, 116, Input.ping)
-	pad("🔩\nBolt", 58, 116, Input.throwBolt)
+	switch("Run", "MV-01", Tactical.Green, 0, 0, "wantSprint", Movement.toggleSprint)
+	switch("Duck", "MV-02", Tactical.Green, 58, 0, "crouch", Movement.toggleDuck)
+	switch("Aim", "WP-01", Tactical.Orange, 0, 58, "aim", Movement.toggleAim)
+	pad("Bag", "KT-01", Tactical.Hazard, 58, 58, toggleInventory)
+	pad("Ping", "KT-02", Tactical.Green, 0, 116, Input.ping)
+	pad("Bolt", "KT-03", Tactical.Muted, 58, 116, Input.throwBolt)
 
 	hint = Components.label(root, "", UDim2.fromOffset(240, 68), UDim2.new(1, -8, 1, -4), 12)
 	hint.AnchorPoint = Vector2.new(1, 1)
@@ -346,9 +407,9 @@ local function layoutControls()
 		releaseFire()
 	end
 	fire.Position = UDim2.new(1, -right, 1, -bottom)
-	reload.root.Position = UDim2.new(1, -right - 21, 1, -bottom - FIRE - 8)
+	reload.root.Position = UDim2.new(1, -right - 24, 1, -bottom - FIRE.Y - 8)
 	weaponPanel.Position = if touch
-		then UDim2.new(1, -right - 79, 1, -bottom - 86)
+		then UDim2.new(1, -right - 24 - RELOAD.X - 6, 1, -bottom - FIRE.Y - 4)
 		else UDim2.new(1, -8, 1, -76) -- above the key hints
 end
 
@@ -401,16 +462,41 @@ local function showRun(run: Types.RunView)
 				break
 			end
 			local item = Items[id]
-			Components.button(quick, {
+			local accent = if item.category == "medicine"
+				then Tactical.Red
+				elseif item.category == "radaway" then Tactical.Hazard
+				else Tactical.Muted
+			local slot = HudPanel.button(quick, {
 				name = id,
-				text = `{Theme.icon(id, item.category)}\n{if UserInputService.KeyboardEnabled then `{Components.key(tostring(index))} ` else ""}x{totals[id]}`,
+				accent = accent,
 				size = UDim2.fromOffset(52, 54),
 				layoutOrder = index,
-				textSize = 14,
 				onClick = function()
 					Hud.useQuick(index)
 				end,
 			})
+			local art = Icons.get(id)
+			if art then
+				local picture = Instance.new("ImageLabel")
+				picture.BackgroundTransparency = 1
+				picture.Image = art.image
+				picture.ImageRectOffset = art.offset
+				picture.ImageRectSize = art.size
+				picture.ScaleType = Enum.ScaleType.Fit
+				picture.Position = UDim2.fromOffset(8, 10)
+				picture.Size = UDim2.fromOffset(36, 36)
+				picture.ZIndex = 4
+				picture.Parent = slot.face
+			else
+				HudPanel.text(slot.face, Theme.icon(id, item.category), UDim2.fromScale(1, 1), UDim2.new(), 20)
+			end
+			if UserInputService.KeyboardEnabled then
+				local key = HudPanel.text(slot.face, Components.key(tostring(index)), UDim2.fromOffset(20, 10), UDim2.fromOffset(9, 3), 9)
+				key.TextXAlignment = Enum.TextXAlignment.Left
+				key.TextColor3 = accent
+			end
+			local count = HudPanel.text(slot.face, `x{totals[id]}`, UDim2.fromOffset(30, 14), UDim2.new(1, -36, 1, -18), 13)
+			count.TextXAlignment = Enum.TextXAlignment.Right
 		end
 	end)
 end

@@ -85,7 +85,7 @@ render = function(object, index, parent)
 
 	-- The menu atlases, when the preview is run with their folder (ids 1, 2 and 3 stand for the three of them).
 	local atlas = process.env.ATLAS_DIR
-	if object.ClassName == "ImageLabel" and atlas then
+	if object.ClassName == "ImageLabel" and atlas and (tonumber(object.Image:match("%d+")) or 0) <= 3 then
 		local file = `{atlas}/HZ_Menu_{({ "Items", "Weapons", "Art" })[tonumber(object.Image:match("%d+"))]}.png`
 		local offset, size = object.ImageRectOffset, object.ImageRectSize
 		local sx, sy = object.Size.X.Offset / size.X, object.Size.Y.Offset / size.Y
@@ -98,6 +98,32 @@ render = function(object, index, parent)
 		end
 	end
 
+	local inner_icon = ""
+	-- The HUD pictures, when run with their folder: ids 4, 5 and 6 are PanelFill, PanelLines and Icons.
+	local hud = process.env.HUD_DIR
+	if object.ClassName == "ImageLabel" and hud then
+		local id = tonumber(object.Image:match("%d+"))
+		if id == 4 or id == 5 then
+			local file = `{hud}/HZ_Hud_Panel{if id == 4 then "Fill" else "Lines"}.png`
+			local tint = if object.ImageColor3 then css(object.ImageColor3) else "white"
+			local fade = object:FindFirstChildOfClass("UIGradient")
+			local alpha = 1 - (object.ImageTransparency or 0)
+			if fade and fade.Transparency then
+				alpha = 1 - (fade.Transparency.Keypoints[1].Value + fade.Transparency.Keypoints[2].Value) / 2
+			end
+			add(`opacity:{alpha};background:{tint};-webkit-mask-box-image:url('file://{file}') 108 / {108 * object.SliceScale}px stretch`)
+		elseif id == 6 then
+			local offset = object.ImageRectOffset
+			local width, height = object.Parent.Size, object.Size
+			-- The picture fills a button (a face, then the button that has the size) or the Fire button itself.
+			local holder = if width.X.Offset > 0 then object.Parent else object.Parent.Parent
+			local wide = if height.X.Scale == 0 then height.X.Offset else holder.Size.X.Offset * height.X.Scale + height.X.Offset
+			local tall = if height.Y.Scale == 0 then height.Y.Offset else holder.Size.Y.Offset * height.Y.Scale + height.Y.Offset
+			local box = math.min(wide, tall)
+			inner_icon = `<div style="position:absolute;left:50%;top:50%;width:{box}px;height:{box}px;margin:{-box / 2}px;opacity:{1 - (object.ImageTransparency or 0)};background:url('file://{hud}/HZ_Hud_Icons.png') {-offset.X / 256 * box}px {-offset.Y / 256 * box}px / {4 * box}px {2 * box}px"></div>`
+		end
+	end
+
 	local text = ""
 	if object.Text ~= "" and (object.ClassName == "TextLabel" or object.ClassName == "TextButton") then
 		local x = ALIGN[name(object.TextXAlignment, "Center")]
@@ -107,7 +133,7 @@ render = function(object, index, parent)
 			.. `font-size:{object.TextSize}px;line-height:1.15;color:{css(object.TextColor3)}{textStroke};white-space:{if object.TextWrapped == false then "nowrap" else "normal"}"><span>{escape(object.Text)}</span></div>`
 	end
 
-	local inner = children(object)
+	local inner = inner_icon .. children(object)
 	local ownList = object:FindFirstChildOfClass("UIListLayout")
 	local ownGrid = object:FindFirstChildOfClass("UIGridLayout")
 	if ownList or ownGrid then
