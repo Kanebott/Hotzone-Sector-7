@@ -60,6 +60,9 @@ local CATEGORY_ICONS: { [string]: string } = {
 
 local ITEM_ICONS: { [string]: string } = {
 	Knife = "🔪",
+	ScrapMetal = "⚙️",
+	Toolset = "🧰",
+	RepairKit = "🛠️",
 	Medkit = "⛑️",
 	DoctorsKit = "⚕️",
 	OldBanknotes = "💵",

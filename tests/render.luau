@@ -1,4 +1,6 @@
 -- Turns the simulated UI into HTML, for a rough look at the screens without Studio. Fonts and emoji differ from Roblox.
+local process = require("@lune/process")
+
 local function css(color, transparency)
 	local r, g, b = math.floor(color.R * 255 + 0.5), math.floor(color.G * 255 + 0.5), math.floor(color.B * 255 + 0.5)
 	return `rgba({r},{g},{b},{1 - (transparency or 0)})`
@@ -88,9 +90,13 @@ render = function(object, index, parent)
 		local y = ALIGN[name(object.TextYAlignment, "Center")]
 		local align = name(object.TextXAlignment, "Center"):lower()
 		text = `<div style="position:absolute;inset:0;display:flex;justify-content:{x};align-items:{y};text-align:{align};`
-			.. `font-size:{object.TextSize}px;line-height:1.15;color:{css(object.TextColor3)}{textStroke};white-space:{if object.TextWrapped == false then "nowrap" else "normal"}"><span>{escape(object.Text)}</span></div>`
+			.. `font-size:{object.TextSize}px;{if object.FontFace then "font-family:'Roboto Condensed','DejaVu Sans',sans-serif;font-weight:600;" else ""}line-height:1.15;color:{css(object.TextColor3)}{textStroke};white-space:{if object.TextWrapped == false then "nowrap" else "normal"}"><span>{escape(object.Text)}</span></div>`
 	end
 
+	if object.ClassName == "ViewportFrame" then
+		-- PREVIEW_ART: a folder with <ItemId>.png for things the game draws in 3D
+		text = `<img src="{process.env.PREVIEW_ART or "."}/{object.Name}.png" style="width:100%;height:100%;object-fit:contain">`
+	end
 	local inner = children(object)
 	local ownList = object:FindFirstChildOfClass("UIListLayout")
 	local ownGrid = object:FindFirstChildOfClass("UIGridLayout")

@@ -109,6 +109,7 @@ local BASE = {
 	Part = "BasePart",
 	MeshPart = "BasePart",
 	Frame = "GuiObject",
+	ViewportFrame = "GuiObject",
 	CanvasGroup = "GuiObject",
 	TextLabel = "GuiObject",
 	TextButton = "GuiObject",

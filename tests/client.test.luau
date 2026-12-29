@@ -1,5 +1,5 @@
 -- Runs the real client scripts together with the server and plays one run by pressing the real buttons.
--- With PREVIEW_DIR set, it also writes each screen as HTML (see render.luau).
+-- With PREVIEW_DIR set, it also writes each screen as HTML (see render.luau); PREVIEW_SIZE=1672x941 changes the screen.
 local fs = require("@lune/fs")
 local process = require("@lune/process")
 local roblox = require("@lune/roblox")
@@ -10,6 +10,10 @@ local render = require("./render")
 local V3, CF = roblox.Vector3, roblox.CFrame
 World.mount(process.args[1])
 World.flat = true
+if process.env.PREVIEW_SIZE then
+	local wide, high = process.env.PREVIEW_SIZE:match("(%d+)x(%d+)")
+	World.viewport = roblox.Vector2.new(tonumber(wide), tonumber(high))
+end
 local run = World.startServer()
 local server = World.game:GetService("ServerScriptService").Server
 local Runs = run(server.Systems.Runs)

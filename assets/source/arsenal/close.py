@@ -126,6 +126,6 @@ if __name__ == '__main__':
     a = sys.argv[1:] + [''] * 6
     scene_(a[1], [m for m in a[2].split(',') if m])
     cpu(int(a[5] or 24))
-    cam((-60, -960, 660), (-60, 420, 262), 32, (int(a[3] or 836), int(a[4] or 470)), ex=.3, shift=-.20)
+    cam((-454, -982, 607), (-454, 390, 201), 31.2, (int(a[3] or 836), int(a[4] or 470)), ex=.3)      # EYE and TARGET of UI/Workbench.luau
     bpy.context.scene.render.filepath = os.path.abspath(a[0])
     bpy.ops.render.render(write_still=True)

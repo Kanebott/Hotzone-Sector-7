@@ -31,7 +31,7 @@ local CLASSES: { [string]: { string } } = {
 local FILTERS = { "ALL", "RIFLES", "PISTOLS", "HEAVY" }
 local SHORT: { [string]: string } = { Optic = "OPTIC", Muzzle = "MUZZLE", Foregrip = "GRIP", Tactical = "TAC", Magazine = "MAG", Stock = "STOCK" }
 -- Seen from the grip of the gun in the stand; -Z is the muzzle, which is on the left of the screen.
-local EYE, TARGET = Vector3.new(-4.9, 1.25, -1.2), Vector3.new(0, -0.2, -1.2)
+local EYE, TARGET = Vector3.new(-4.9, 1.25, -1.55), Vector3.new(0, -0.2, -1.55)
 local FOV = 36
 
 local Workbench = {}
@@ -128,6 +128,7 @@ local function picture(parent: Instance, x: number, y: number, w: number, h: num
 		return
 	end
 	local view = Instance.new("ViewportFrame")
+	view.Name = id
 	view.BackgroundTransparency = 1
 	view.Position = UDim2.fromOffset(x, y)
 	view.Size = UDim2.fromOffset(w, h)
@@ -435,7 +436,7 @@ local function panel(title: string, sub: string, tabs: { string }, on: string, p
 	text(body, 0, 52, 444, 40, sub, 18, Look.Orange)
 	local width = 440 / #tabs
 	for index, name in tabs do
-		button(body, `Tab{name}`, 2 + (index - 1) * width, 95, width - 2, 34, name, { size = 15, on = name == on, color = Look.Muted }, function()
+		button(body, `Tab{name}`, 2 + (index - 1) * width, 95, width - 2, 34, name, { size = 15, on = name == on, color = if name == on then nil else Look.Muted }, function()
 			pick(name)
 		end)
 	end
@@ -461,16 +462,18 @@ local function tiles(parent: Frame, list: { Tile })
 		else
 			picture(face, 22, 10, 88, 78, tile.id, nil, tile.locked)
 		end
-		text(face, 4, 92, 124, 20, tile.name:upper(), 14, if tile.locked then Look.Red else nil)
+		text(face, 4, 86, 124, 32, tile.name:upper(), 14, if tile.locked then Look.Red else nil)
 		if tile.note then
-			text(face, 4, 112, 124, 24, tile.note, 13, tile.noteColor or Look.Muted)
+			text(face, 4, 119, 124, 20, tile.note, 13, tile.noteColor or Look.Muted)
 		end
 	end
 end
 
-local function card(id: string, kind: string, words: string, head: string, rows: { Row }, foot: string?, price: string, mods: Mods?)
-	local height = 312 + #rows * 25 + (if foot then 34 else 10)
-	local body = box(stage, 508, 84, 320, height, Look.Bg, { stroke = Look.Bright, name = "Card" })
+-- Under the tiles, or with a picture beside a panel that is full.
+local function card(beside: boolean, id: string, kind: string, words: string, head: string, rows: { Row }, foot: string?, price: string, mods: Mods?)
+	local up = if beside then 0 else 126 -- without the picture, which the tile above shows already
+	local height = 312 - up + #rows * 25 + (if foot then 34 else 10)
+	local body = box(stage, if beside then 508 else 110, if beside then 84 else 412, 320, height, Look.Bg, { stroke = Look.Bright, name = "Card" })
 	body.Active = true
 	box(body, 0, 0, 320, 34, Look.Head)
 	text(body, 12, 0, 160, 34, kind:upper(), 15, Look.Muted, Enum.TextXAlignment.Left)
@@ -478,17 +481,15 @@ local function card(id: string, kind: string, words: string, head: string, rows:
 	text(body, 12, 40, 296, 28, Items[id].name:upper(), 22, nil, Enum.TextXAlignment.Left, true)
 	local note = text(body, 12, 70, 296, 38, words, 14, Look.Muted, Enum.TextXAlignment.Left)
 	note.TextYAlignment = Enum.TextYAlignment.Top
-	if Items[id].category == "weapon" then
-		picture(body, 16, 116, 288, 116, id, mods)
-	else
+	if beside then
 		picture(body, 60, 112, 200, 122, id)
 	end
-	box(body, 0, 240, 320, 34, Look.Head)
-	text(body, 0, 240, 160, 34, price, 17)
-	text(body, 160, 240, 160, 34, string.format("%.1f KG", Inventory.weight({ { uid = 0, id = id, n = 1, mods = mods } })), 17)
-	text(body, 12, 280, 296, 24, head, 16, nil, Enum.TextXAlignment.Left, true)
+	box(body, 0, 240 - up, 320, 34, Look.Head)
+	text(body, 0, 240 - up, 160, 34, price, 17)
+	text(body, 160, 240 - up, 160, 34, string.format("%.1f KG", Inventory.weight({ { uid = 0, id = id, n = 1, mods = mods } })), 17)
+	text(body, 12, 280 - up, 296, 24, head, 16, nil, Enum.TextXAlignment.Left, true)
 	for index, row in rows do
-		local y = 306 + (index - 1) * 25
+		local y = 306 - up + (index - 1) * 25
 		text(body, 12, y, 150, 24, row.name, 15, Look.Muted, Enum.TextXAlignment.Left)
 		local value = if row.to then (if row.from == "" then row.to else `{row.from}  >  {row.to}`) else row.from
 		text(body, 140, y, 168, 24, value, 15, if row.to then (if row.good then Look.Green else Look.Red) else nil, Enum.TextXAlignment.Right)
@@ -639,6 +640,7 @@ local function pageGuns()
 		return
 	end
 	card(
+		false,
 		chosen.id,
 		Weapons.Types[chosen.id].class,
 		`Takes parts in {#Attachments.slots(chosen.id)} places. Pick one below the gun.`,
@@ -693,7 +695,7 @@ local function pageSlot(profile: Types.ProfileView, stack: Types.Stack)
 		(without :: Mods)[slot] = nil
 	end
 	local with = Attachments.with(stack.id, stack.mods, id)
-	card(id, slot, Parts.Types[id].text, "WHAT CHANGES", numbers(stack.id, without, with, true), Parts.Types[id].fits, `{money(price)} ₽`)
+	card(false, id, slot, Parts.Types[id].text, "WHAT CHANGES", numbers(stack.id, without, with, true), Parts.Types[id].fits, `{money(price)} ₽`)
 	local n, uid = spare(id)
 	local main, usable, act = "FIT PART", true, nil :: (() -> ())?
 	if fitted == id then
@@ -772,7 +774,7 @@ local function pageCraft(profile: Types.ProfileView)
 
 	local id = part or Parts.Order[1]
 	local config = Parts.Types[id]
-	card(id, config.slot, config.text, "WHAT CHANGES", effects(id), config.fits, `{money(Items[id].price :: number)} ₽`)
+	card(true, id, config.slot, config.text, "WHAT CHANGES", effects(id), config.fits, `{money(Items[id].price :: number)} ₽`)
 	local needs: { Chip } = {}
 	local enough = true
 	for _, need in config.needs do
