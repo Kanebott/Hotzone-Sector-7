@@ -13,6 +13,7 @@ Players walk through an old factory hall between runs. It has four gates, one pe
 | Light of lobby and maps | `client/Controllers/Look` (folders `LookLobby` and `LookBlock` in ReplicatedStorage) |
 | Buttons, countdown, invites, curtain | `client/UI/LobbyHud` |
 | Menu: Deploy, Squad | `client/UI/Hideout` |
+| Arsenal table: the menu, and the gun with its parts on the table | `client/UI/Workbench`, `client/Controllers/BenchGun` |
 | Trading post: Magpie buys what is in the backpack, Anvil sells equipment | `client/UI/Post`, requests `SellItems` and `BuyItems` in `server/Services/HideoutService` |
 
 The attribute `Place` on a player is `Lobby`, `Sector`, or empty while the character loads.
@@ -38,9 +39,10 @@ the servers afterwards. "Maps" needs a server size of 12 or more. Saves and Memo
 `look_depot.py` takes pictures. Without the file the game uses the grey `Placeholder.luau`.
 
 Folders in `Markers`, all invisible parts: `Spawns`, `Beds`, `Gates` and `Signs` (named 1 to 4; the front of a sign faces the reader), `Crate`,
-`CrateHinge`, `CrateSign`, `Sell` and `Buy` (the two counters), `SellView` and `BuyView` (the camera: `Eye` looks at `Aim`), `Medic`, `Lockers`, `Walls` (solid), `SoundGenerator`, `SoundStove`, `SoundRadio`, `SoundDrip`, `SoundWind`.
+`CrateHinge`, `CrateSign`, `Sell` and `Buy` (the two counters), `SellView` and `BuyView` (the camera: `Eye` looks at `Aim`), `Medic`, `Lockers`, `Arsenal` (the table in the middle of the arsenal), `ArsenalGun` (middle of its mat; -Z is the left of the screen, +X the far edge), `Walls` (solid), `SoundGenerator`, `SoundStove`, `SoundRadio`, `SoundDrip`, `SoundWind`.
 The crate's lid is the model `Geometry/CrateLid`.
 
 ## Tests
+`tests/bench.test.luau`: every part of every gun goes from the arsenal table onto the gun and back.
 `tests/lobby.test.luau`: gates, crate, squads, and a walk through the real hall. `tests/travel.test.luau`: lobby, run and way back as three
 separate servers. Real teleports, MemoryStore and Roblox Studio have not been tried yet.

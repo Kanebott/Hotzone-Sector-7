@@ -289,6 +289,10 @@ for kind, least in { Spawns = 6, Beds = 3, Gates = 4, Signs = 4, Crate = 1, Crat
 	local folder = marks:FindFirstChild(kind)
 	Check.that(folder and #folder:GetChildren() >= least, `Depot7 has {least} {kind}`)
 end
+local mat = depot:FindFirstChild("TableMat", true)
+local grip = marks.ArsenalGun:GetChildren()[1].CFrame
+Check.that(mat and math.abs(mat.CFrame.Y + mat.Size.Y / 2 - grip.Y) < 0.02, "a gun lies on the mat of the arsenal table")
+Check.that((marks.Arsenal:GetChildren()[1].CFrame.Position - grip.Position).Magnitude < 1, "and is customised there")
 Check.that(depot:FindFirstChild("Lighting"), "Depot7 has its own light")
 local lidParts = depot.Geometry:FindFirstChild("CrateLid")
 Check.that(lidParts and #lidParts:GetDescendants() > 0, "the lid can move on its own")
