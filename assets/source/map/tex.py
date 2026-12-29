@@ -607,7 +607,24 @@ def mural():
     save('Mural', col, .5 * m * (1 - gone) + .15 * g, .45 + .4 * gone + .15 * (1 - m), 2.6)
 
 
-ALL = (panel, concrete, brick, stone, stucco, asphalt, walk, ground, rust, wood, parquet, paper, tiles, felt, glass, leaf, decal, sheet, mural, puddle, water)
+def pegboard():
+    """dark steel sheet with punched slots, 4 studs, 32 x 32, every second row shifted"""
+    g, big, fine = spec(1.2, 6, 200), spec(1.9, 1, 14), spec(.6, 60, 512)
+    y, x = np.mgrid[0:N, 0:N].astype(float)
+    c = N / 32
+    row = np.floor(y / c)
+    fx, fy = (x + (row % 2) * c / 2) % c - c / 2, y % c - c / 2
+    d = np.hypot(np.maximum(abs(fx) - c * .12, 0), fy) / c          # rounded slots
+    hole, lip = 1 - step(d, .19, .215), step(d, .19, .22) * (1 - step(d, .23, .30))
+    scr = step(.004 - abs(spec(1.9, 2, 60, 1, 7) - .5), 0, .004) * step(big, .45, .6)
+    rust = step(big + .45 * (g - .5), .78, .92)
+    col = grey(.235 + .07 * (g - .5) + .05 * (big - .5) + .09 * lip * step(g, .4, .7) + .16 * scr, -.05)
+    col = mix(col, mix(C(.24, .13, .07), C(.36, .20, .10), g), rust * .6)
+    col = mix(col, C(.012, .012, .013), hole)
+    save('Pegboard', col, .8 * (1 - hole) + .12 * lip + .05 * fine, .50 + .14 * (g - .5) + .3 * rust + .4 * hole, 3.4)
+
+
+ALL = (panel, concrete, brick, stone, stucco, asphalt, walk, ground, rust, wood, parquet, paper, tiles, felt, glass, leaf, decal, sheet, mural, puddle, water, pegboard)
 
 
 def run(only=None):
