@@ -175,7 +175,9 @@ local function step()
 		if gate.leaving or #gate.party == 0 then
 			continue
 		end
-		if backend.view(number).status ~= "Open" then
+		local status = backend.view(number).status
+		-- While the map is made ready for the next run they keep their place; isReady holds the departure back.
+		if status ~= "Open" and not (status == "Resetting" and backend.isReady) then
 			for _, passenger in table.clone(gate.party) do
 				NetService.send(passenger.player, "Notice", "GateClosed")
 				GateService.remove(passenger.player)

@@ -1,10 +1,8 @@
 --!strict
 local Players = game:GetService("Players")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Services = script.Parent.Services
 local Systems = script.Parent.Systems
 
-local Types = require(ReplicatedStorage.Shared.Types)
 local NetService = require(Services.NetService)
 local DataService = require(Services.DataService)
 local HideoutService = require(Services.HideoutService)

@@ -110,7 +110,7 @@ local function reset()
 		return -- everybody goes home and the server closes
 	end
 	clearBlock()
-	loadBlock()
+	loadBlock(wanted) -- whoever waited during the run gets a map of the same gate
 end
 
 -- Loads the block for the gate that is wanted, if it is not there yet. Only while nobody is inside.

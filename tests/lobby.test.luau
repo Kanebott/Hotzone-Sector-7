@@ -116,6 +116,22 @@ for number = 1, 4 do
 	Check.equal(gate(b, number).info.status, "Open", `then gate {number} is open`)
 end
 
+-- Somebody waits for the running map when its last player leaves
+World.advance(2)
+request(a, "JoinGate", 4, ROOKIE)
+World.advance(17)
+Check.that(Runs.get(a), "a plays behind gate 4")
+Check.that(request(b, "JoinGate", 4, ROOKIE), "b waits to join")
+World.advance(2)
+RunEnd.finish(Runs.get(a), "Extracted")
+World.advance(22)
+Check.that(Runs.get(b), "b still departs, with a fresh map")
+Check.equal((MatchService.gate()), 4, "of the same gate")
+if Runs.get(b) then
+	RunEnd.finish(Runs.get(b), "Extracted")
+end
+World.advance(10)
+
 -- A map that never comes
 loads, slow = {}, 200
 local other = (MatchService.gate()) % 4 + 1
