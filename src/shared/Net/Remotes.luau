@@ -22,6 +22,7 @@ local Remotes: { [string]: Remote } = {
 	EquipWeapon = { class = "RemoteFunction", args = { "int" }, limit = { calls = 4, per = 1 } }, -- uid
 	Reload = { class = "RemoteFunction", args = {}, limit = { calls = 3, per = 1 } },
 	Attack = { class = "RemoteEvent", args = { "vector3" }, limit = { calls = 16, per = 1 } }, -- world point aimed at
+	SetCrouch = { class = "RemoteEvent", args = { "boolean" }, limit = { calls = 8, per = 1 } },
 	SetSprint = { class = "RemoteEvent", args = { "boolean" }, limit = { calls = 8, per = 1 } },
 
 	-- server -> client (payload types in Types.luau)
@@ -29,6 +30,7 @@ local Remotes: { [string]: Remote } = {
 	MatchSync = { class = "RemoteEvent" }, -- MatchView
 	RunSync = { class = "RemoteEvent" }, -- RunView? (nil = not in a run)
 	VitalsSync = { class = "UnreliableRemoteEvent" }, -- Vitals, 4x per second
+	StealthSync = { class = "UnreliableRemoteEvent" }, -- Stealth, 4x per second and at every rush
 	ChannelSync = { class = "RemoteEvent" }, -- ChannelView? (nil = finished or interrupted)
 	ContainerSync = { class = "RemoteEvent" }, -- ContainerView? (nil = close the loot window)
 	GeigerPing = { class = "RemoteEvent" }, -- { PingZone }

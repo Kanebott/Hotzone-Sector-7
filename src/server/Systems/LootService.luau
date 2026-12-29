@@ -81,8 +81,20 @@ local function open(player: Player, container: Container)
 		return
 	end
 	local current: Runs.Run = run
-	NoiseService.emit(container.part.Position, Noise.OpenContainer)
-	Runs.startChannel(run, "open", container.name, container.seconds, function()
+	-- Crouched when the search starts: slower, and quiet as long as the player stays down.
+	local quiet = run.crouch == true
+	local nextNoise = 0
+	local function rummage()
+		local now = os.clock()
+		if now >= nextNoise then
+			nextNoise = now + Noise.SearchEvery
+			local metres = if quiet and current.crouch then Noise.SearchQuiet else Noise.SearchLoud
+			NoiseService.emit(current.root.Position, metres)
+		end
+	end
+	rummage()
+	Runs.startChannel(run, "open", container.name, container.seconds * (if quiet then Noise.QuietSearchTime else 1), function()
+		rummage()
 		return inRange(current, container)
 	end, function()
 		if not container.opened then
@@ -95,7 +107,7 @@ local function open(player: Player, container: Container)
 		Analytics.onboarding(player, "first_container_opened")
 		current.viewing = container.id
 		show(current, container)
-	end)
+	end, quiet)
 end
 
 local function register(part: BasePart, type: string, name: string, seconds: number, items: { Stack }, temporary: boolean): Container

@@ -39,25 +39,36 @@ local Types: { [string]: Mutant } = {
 return table.freeze({
 	Types = Types,
 	Order = { "BlindOne", "Burrower", "PackHunter" }, -- index = id on the wire
-	States = { "Idle", "Walk", "Run", "Attack", "Howl", "Emerge", "Dead" },
+	States = { "Idle", "Walk", "Run", "Attack", "Howl", "Emerge", "Dead", "Shriek", "Pounce", "Sprint", "Tired" },
 
 	Tick = 0.1,
 	ShowRange = 90, -- mutants farther away are not sent to a player
 	CorpseSeconds = 4,
 
-	BlindOne = { touch = 5, search = 4, patrol = 30 }, -- touch in studs: closer than this it notices you without noise
-	Burrower = { sense = 25, surfaced = 4, stun = 2 },
-	PackHunter = { sight = 35, howl = 2.5, howlRange = 60, giveUp = 70, circle = 14, attackers = 2 },
+	-- touch in studs: closer than this it notices you without noise; sneakTouch when you are crouched
+	BlindOne = { touch = 5, sneakTouch = 3, search = 4, patrol = 20 },
+	-- Feels steps through the ground: always within `sense`, farther the louder you are (loudness x hearing), up to `far`.
+	Burrower = { sense = 7, sneakSense = 4, hearing = 1.5, far = 40, surfaced = 4, stun = 2 },
+	-- Kinds without their own rules hunt alone by sight and sound.
+	Hunter = { sight = 30, sneakSight = 11, giveUp = 60, search = 5, patrol = 20 },
+	PackHunter = { sight = 35, sneakSight = 13, howl = 2.5, howlRange = 60, giveUp = 70, circle = 14, attackers = 2 },
 
 	Director = {
-		every = 8, -- seconds between decisions
-		base = 4,
-		perPlayer = 3,
+		every = 4, -- seconds between decisions
+		base = 8,
+		perPlayer = 5,
 		perMinute = 0.8,
-		cap = 24,
-		calm = 20, -- no new spawns for this long after a mutant hurt someone
+		cap = 40,
+		calm = 8, -- no new spawns for this long after a mutant hurt someone
 		near = 20, -- never spawns closer to a player than this
 		far = 75, -- nor farther away than this
 		despawn = 110,
+		-- Houses: Blind Ones lurk next to the containers, one or two at a time.
+		indoors = 0.55, -- share of the groups that appear inside
+		nearIndoors = 9,
+		lurkers = 2,
 	},
+
+	-- A player who was too loud is hunted: everything within `range` runs to them, and a new group joins in.
+	Rush = { range = 55, near = 12, far = 70, extra = 2, seconds = 12, overCap = 6 },
 })

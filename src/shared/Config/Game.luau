@@ -13,6 +13,8 @@ return table.freeze({
 
 	WalkSpeed = 14,
 	SprintSpeed = 20,
+	CrouchSpeed = 7,
+	CrouchDrop = 1.2, -- studs the root part sinks while crouched
 	OverweightSpeed = 0.8,
 	-- MovementGuard: horizontal speed above SprintSpeed * this is pulled back.
 	SpeedTolerance = 1.8,
