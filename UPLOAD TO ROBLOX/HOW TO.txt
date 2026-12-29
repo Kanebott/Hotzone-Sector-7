@@ -1,11 +1,10 @@
-HOTZONE: SECTOR 7 - everything that still has to be uploaded for the arsenal and the new menus
-Until a file is uploaded the game still runs, the pieces in it only show as plain shapes or as names.
+HOTZONE: SECTOR 7 - everything that still has to be uploaded for the arsenal
+Until a file is uploaded the game still runs, the pieces in it only show as plain shapes.
 Everything else in this folder is already done or belongs to another list. Do not upload it again.
 
 THE LIST
 [ ] A  2 model files   Models\HZ_31.glb  (arsenal room), Models\HZ_Arsenal.glb  (weapon parts, workbench, tools)
 [ ] B  15 pictures     folder "Arsenal pictures"
-[ ] C  3 pictures      folder "Menu pictures"
 
 A) MODELS
 1. Open any place in Roblox Studio, signed in to the account (or group) that owns the game.
@@ -16,8 +15,8 @@ A) MODELS
    (HZ_31.rbxm and HZ_Arsenal.rbxm).
 6. Do the same with the other file, then delete the models from your place again.
 
-B and C) PICTURES
-7. Upload all 18 pictures with the Asset Manager (bulk import). Do not rename them.
+B) PICTURES
+7. Upload all 15 pictures in "Arsenal pictures" with the Asset Manager (bulk import). Do not rename them.
 8. Put one table with the names and ids (CSV) into "Saved back" as arsenal.csv, or send the ids in the chat, one per line,
    for example "HZ_Bench_C 123456789".
 
