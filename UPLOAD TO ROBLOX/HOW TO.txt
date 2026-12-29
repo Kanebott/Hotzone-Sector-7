@@ -36,3 +36,5 @@ F) WEAPON PICTURES
 11. Put their table with the names and ids (CSV) into "Saved back" as weapons.csv.
 
 THEN write "done" in the chat, and which parts you did. Claude does the rest and gives you the new build.
+
+The full map and the new minimap need 25 more pictures: see "Full map\HOW TO.txt".

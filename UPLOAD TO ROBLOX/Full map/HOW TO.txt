@@ -1,0 +1,11 @@
+The new map pictures: 25 files to upload (Roblox Studio > Asset Manager > Bulk Import).
+
+  Full map      HZ_Full_<map>.jpg            8 files, this folder
+  Icons         HZ_MapIcons.png              1 file, this folder
+  Minimap, grey HZ_Map_<map>_Gray.png        8 files, ../Minimap
+  Tunnels, grey HZ_Map_<map>_Under_Gray.png  8 files, ../Minimap
+
+Then send back a table with one line per picture: name and number, for example
+  HZ_Full_Market,123456789012
+The numbers go into src/shared/Config/MapPictures.luau (assets/source/map/ids.py --csv <table> does it).
+Until then the game shows the colour minimap pictures, dimmed, and plain characters as icons.

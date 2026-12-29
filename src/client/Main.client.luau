@@ -26,6 +26,7 @@ local Hideout = require("./UI/Hideout")
 local Hud = require("./UI/Hud")
 local Inventory = require("./UI/Inventory")
 local LobbyHud = require("./UI/LobbyHud")
+local MapScreen = require("./UI/MapScreen")
 local Loot = require("./UI/Loot")
 local NoiseMeter = require("./UI/NoiseMeter")
 
@@ -36,7 +37,16 @@ StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, false)
 
 local function toggleInventory()
 	Loot.close()
+	MapScreen.close()
 	Inventory.toggle()
+end
+
+local function toggleMap()
+	Loot.close()
+	if Inventory.isOpen() then
+		Inventory.close()
+	end
+	MapScreen.toggle()
 end
 
 -- UI and effects subscribe first, so nothing the server sends is missed.
@@ -55,6 +65,7 @@ Hud.start(toggleInventory)
 NoiseMeter.start()
 Loot.start()
 Inventory.start()
+MapScreen.start()
 Look.start()
 Depot.start(Hideout.open)
 Hideout.start(LobbyHud.refresh)
@@ -65,15 +76,18 @@ Debrief.start(function()
 		Net.event("ReturnToLobby"):FireServer()
 	end
 end)
-for _, isOpen in { Hideout.isOpen, Inventory.isOpen, Loot.isOpen, Debrief.isOpen } do
+for _, isOpen in { Hideout.isOpen, Inventory.isOpen, Loot.isOpen, Debrief.isOpen, MapScreen.isOpen } do
 	Components.menu(isOpen)
 end
 Net.event("Notice").OnClientEvent:Connect(Components.refuse)
 Input.start({
 	toggleInventory = toggleInventory,
+	toggleMap = toggleMap,
 	quickItem = Hud.useQuick,
 	back = function()
-		if Inventory.isOpen() then
+		if MapScreen.isOpen() then
+			MapScreen.close()
+		elseif Inventory.isOpen() then
 			Inventory.close()
 		elseif Loot.isOpen() then
 			Loot.close()

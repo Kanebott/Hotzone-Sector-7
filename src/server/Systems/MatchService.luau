@@ -7,6 +7,7 @@ local Shared = ReplicatedStorage.Shared
 local Blocks = require(Shared.Config.Blocks)
 local Game = require(Shared.Config.Game)
 local Zones = require(Shared.Config.Zones)
+local MapIntel = require(Shared.Logic.MapIntel)
 local Weapons = require(Shared.Config.Weapons)
 local Extraction = require(Shared.Config.Extraction)
 local Mutants = require(Shared.Config.Mutants)
@@ -46,6 +47,7 @@ local swapping = false
 local endsAt: number?
 local extractions: { Types.ExtractionView } = {}
 local spawns: { BasePart } = {}
+local intel: Types.MapIntel? -- loot, places and lairs of this run
 local shownCanDeploy = false
 local single = false -- a run server: one run, no next block
 local squadSpawns: { [string]: { spawn: BasePart, at: number, used: number } } = {}
@@ -65,6 +67,7 @@ local function view(): Types.MatchView
 		canDeploy = canDeploy(),
 		alive = Runs.count(),
 		extractions = extractions,
+		intel = intel,
 	}
 end
 
@@ -75,6 +78,19 @@ end
 
 function MatchService.sync(player: Player)
 	NetService.send(player, "MatchSync", view())
+end
+
+local function positions(list: { Instance }?): { Vector3 }
+	local found: { Vector3 } = {}
+	for _, marker in list or {} do
+		if marker:IsA("BasePart") then
+			table.insert(found, marker.Position)
+		elseif marker:IsA("Model") then
+			local primary = marker.PrimaryPart
+			table.insert(found, if primary then primary.Position else marker:GetPivot().Position)
+		end
+	end
+	return found
 end
 
 local function loadBlock(gate: number?)
@@ -89,6 +105,7 @@ local function loadBlock(gate: number?)
 	AnomalyService.setup(markers)
 	extractions = ExtractionService.setup(markers)
 	MutantService.setup(markers)
+	intel = MapIntel.build(RadiationService.areas(), positions(markers.Containers), positions(markers.MutantSpawns))
 	DoorService.setup(markers)
 	endsAt = nil
 	status = "Ready"
@@ -99,6 +116,7 @@ local function clearBlock()
 	LootService.clear()
 	DoorService.clear()
 	BlockLoader.unload()
+	intel = nil
 end
 
 local function reset()

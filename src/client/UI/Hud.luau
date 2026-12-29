@@ -3,8 +3,6 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
-local Extraction = require(ReplicatedStorage.Shared.Config.Extraction)
-local Game = require(ReplicatedStorage.Shared.Config.Game)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Zones = require(ReplicatedStorage.Shared.Config.Zones)
 local Types = require(ReplicatedStorage.Shared.Types)
@@ -15,10 +13,9 @@ local State = require("../Controllers/State")
 local Components = require("./Components")
 local Minimap = require("./Minimap")
 local Theme = require("./Theme")
+local MapScreen = require("./MapScreen")
+local Tactical = require("./TacticalTheme")
 
-local MAP = 96
-local OTHER_LEVEL = 9 -- studs up or down before an exit gets an arrow
-local MAP_STUDS = Zones.PingRange * Game.StudsPerMeter -- from the centre to the rim
 local DIAL = 72
 local QUICK_SLOTS = 4
 local FIRE = 72
@@ -36,10 +33,9 @@ local maskLabel: TextLabel
 local weightLabel: TextLabel
 local warning: TextLabel
 local needle: Frame
-local map: CanvasGroup
-local arrow: TextLabel
+local dial: Frame
+local minimapWidth = 150 -- in the units of the HUD
 local timer: TextLabel
-local extractions: TextLabel
 local countdown: TextLabel
 local channelBar: Components.Bar
 local staminaBar: Components.Bar
@@ -62,8 +58,8 @@ local stunLabel: TextLabel
 local crosshair: Frame
 local fireInput: InputObject? -- the finger or click holding Fire
 
-local dots: { Frame } = {}
-local zoneFrames: { { frame: Frame, zone: Types.PingZone } } = {}
+local shownBlock: string?
+local pointsKey: string?
 local zonesUntil = 0
 local channelStarted = 0
 local needleAngle = 180
@@ -99,22 +95,9 @@ local function buildStatus(toggleInventory: () -> ())
 end
 
 local function buildInstruments()
-	local holder = Components.frame(root, UDim2.fromOffset(MAP, MAP), UDim2.new(1, -MAP - 8, 0, 4))
-	map = Instance.new("CanvasGroup")
-	map.Size = UDim2.fromScale(1, 1)
-	map.BackgroundColor3 = Theme.Well
-	map.BackgroundTransparency = 0.15
-	Components.corner(map, MAP / 2)
-	map.Parent = holder
-	Minimap.start(map)
-	local rim = Components.frame(holder, UDim2.fromScale(1, 1))
-	Components.corner(rim, MAP / 2)
-	Components.stroke(rim, 3, Theme.Trim)
-	arrow = Components.label(holder, "▲", UDim2.fromOffset(20, 20), UDim2.fromScale(0.5, 0.5), 16)
-	arrow.AnchorPoint = Vector2.new(0.5, 0.5)
-	arrow.ZIndex = 3
+	Minimap.start(root, MapScreen.toggle)
 
-	local dial = Components.box(root, UDim2.fromOffset(DIAL, DIAL), UDim2.new(1, -MAP - DIAL - 16, 0, 4), Theme.PanelBottom, DIAL / 2)
+	dial = Components.box(root, UDim2.fromOffset(DIAL, DIAL), UDim2.new(1, -DIAL - 16, 0, 4), Theme.PanelBottom, DIAL / 2)
 	Components.stroke(dial, 3, Theme.Trim)
 	Components.label(dial, "☢", UDim2.fromScale(1, 0.4), UDim2.fromScale(0, 0.55), 18).TextColor3 = Theme.Yellow
 	needle = Components.frame(dial, UDim2.fromScale(1, 1))
@@ -128,8 +111,6 @@ local function buildCentre()
 	Components.stroke(pill, 2, Theme.Trim)
 	timer = Components.label(pill, "", UDim2.fromScale(1, 1), nil, 18)
 	timer.Font = Theme.Title
-	extractions = Components.label(root, "", UDim2.fromOffset(200, 54), UDim2.new(0.5, -100, 0, 36), 13)
-	extractions.TextYAlignment = Enum.TextYAlignment.Top
 
 	countdown = Components.label(root, "", UDim2.fromOffset(400, 44), UDim2.new(0.5, -200, 0, 98), 34)
 	countdown.Font = Theme.Title
@@ -318,8 +299,18 @@ local function layoutControls()
 	weaponKey.Text = if touch or Components.usingGamepad() then "" else Components.key("Q")
 	hint.Visible = not touch
 	hint.Text = if Components.usingGamepad()
-		then "R2 Fire · L2 Aim · R1 Reload\nL3 Run · B Duck · Y Weapon\n↑ Ping · ↓ Bolt · ← Bag"
-		else "LMB Fire · RMB Aim · R Reload\nShift Run · C Duck · Q Weapon\nG Ping · B Bolt · Tab Bag\nV Free mouse"
+		then "R2 Fire · L2 Aim · R1 Reload\nL3 Run · B Duck · Y Weapon\n↑ Ping · ↓ Bolt · ← Bag · → Map"
+		else "LMB Fire · RMB Aim · R Reload\nShift Run · C Duck · Q Weapon\nG Ping · B Bolt · Tab Bag\nM Map · V Free mouse"
+
+	-- The minimap takes a share of the screen; the Geiger dial sits left of it.
+	local screen = gui.AbsoluteSize
+	local hudScale = (root:FindFirstChildOfClass("UIScale") :: UIScale).Scale
+	local jumpRoom = if math.min(screen.X, screen.Y) <= 500 then 100 else 220
+	local room = screen.Y - jumpRoom - touchPad.Size.Y.Offset * hudScale - 8
+	local pixels, compact = Minimap.screenWidth(screen, touch, room)
+	minimapWidth = pixels / hudScale
+	Minimap.resize(minimapWidth, Minimap.key(), compact, DIAL + 12)
+	dial.Position = UDim2.new(1, -minimapWidth - DIAL - 16, 0, 4)
 
 	-- Stay above Roblox's jump button, which is larger on big screens.
 	local size = gui.AbsoluteSize
@@ -426,33 +417,45 @@ local function showVitals(vitals: Types.Vitals)
 end
 
 local function showZones(zones: { Types.PingZone }?)
-	for _, entry in zoneFrames do
-		entry.frame:Destroy()
-	end
-	table.clear(zoneFrames)
-	if not zones then
-		return
-	end
-	zonesUntil = os.clock() + Zones.PingShowSeconds
-	for _, zone in zones do
-		local frame = Components.frame(map, UDim2.new())
-		frame.AnchorPoint = Vector2.new(0.5, 0.5)
-		frame.BackgroundTransparency = 0.45
-		frame.BackgroundColor3 = Theme.Zone[zone.level]
-		frame.BorderSizePixel = 0
-		-- Higher levels win where zones overlap.
-		frame.ZIndex = table.find(Zones.Order, zone.level) or 1
-		table.insert(zoneFrames, { frame = frame, zone = zone })
-	end
+	zonesUntil = if zones then os.clock() + Zones.PingShowSeconds else 0
+	Minimap.setPing(zones or {})
 end
 
-local function addDot(): Frame
-	local dot = Components.box(map.Parent :: Instance, UDim2.fromOffset(10, 10), nil, Theme.Green, 5)
-	dot.AnchorPoint = Vector2.new(0.5, 0.5)
-	dot.ZIndex = 2
-	Components.stroke(dot, 1.5)
-	table.insert(dots, dot)
-	return dot
+-- What the minimap marks: ways out, high radiation, lairs, loot and the marker set on the full map.
+local function showPoints()
+	local match = State.match
+	local intel = match and match.intel
+	local waypoint = MapScreen.waypoint()
+	local exits: { Types.ExtractionView } = if match then match.extractions else {}
+	local key = `{intel} {waypoint} {#exits}`
+	if key == pointsKey then
+		return
+	end
+	pointsKey = key
+	local points: { Minimap.Point } = {}
+	local function add(position: Vector3, icon: any, color: Color3, fill: Color3, edge: boolean)
+		table.insert(points, { position = position, icon = icon, color = color, fill = fill, edge = edge })
+	end
+	if intel then
+		for _, loot in intel.loot do
+			add(loot.position, "loot", Tactical.Text, Tactical.Slot, false)
+		end
+		for _, area in intel.areas do
+			if area.level == "Red" then
+				add(area.cframe.Position, "rad", Tactical.Orange, Tactical.Bg, false)
+			end
+		end
+		for _, lair in intel.danger do
+			add(lair.position, "danger", Tactical.Red, Tactical.RedBg, false)
+		end
+	end
+	for _, exit in exits do
+		add(exit.position, "exit", Tactical.Green, Tactical.GreenBg, true)
+	end
+	if waypoint then
+		add(waypoint, "you", Tactical.Hazard, Tactical.Bg, true)
+	end
+	Minimap.setPoints(points)
 end
 
 function Hud.start(toggleInventory: () -> ())
@@ -528,7 +531,7 @@ function Hud.update(dt: number)
 		return
 	end
 
-	-- The map and the needle turn with the camera: up is where you look.
+	-- The needle turns with the camera: up is where you look. The map keeps north up.
 	local look = workspace.CurrentCamera.CFrame.LookVector
 	local forward = Vector3.new(look.X, 0, look.Z)
 	forward = if forward.Magnitude > 0.01 then forward.Unit else Vector3.new(0, 0, -1)
@@ -546,45 +549,17 @@ function Hud.update(dt: number)
 	needleAngle += ((target - needleAngle + 180) % 360 - 180) * math.min(1, dt * 8)
 	needle.Rotation = needleAngle
 
-	local facingX, facingY = toScreen(body.CFrame.LookVector)
-	arrow.Rotation = math.deg(math.atan2(facingX, -facingY))
-
-	Minimap.update(if match then match.block else nil, body.Position, MAP / 2 / MAP_STUDS, toScreen)
-
-	local lines: { string } = {}
-	local points: { Types.ExtractionView } = if match then match.extractions else {}
-	for index, point in points do
-		local offset = point.position - body.Position
-		local kind = (Extraction.Kinds :: any)[point.kind] or point.kind
-		-- Exits can be on another level, for example a tunnel under the street.
-		local level = if offset.Y > OTHER_LEVEL then " ▲" elseif offset.Y < -OTHER_LEVEL then " ▼" else ""
-		table.insert(lines, `🚩 {kind}  {math.floor(offset.Magnitude / Game.StudsPerMeter)} m{level}`)
-
-		local dot = dots[index] or addDot()
-		local x, y = toScreen(offset)
-		local length = math.max(math.sqrt(x * x + y * y), 0.01)
-		local reach = math.min(length / MAP_STUDS * MAP / 2, MAP / 2 - 6)
-		dot.Position = UDim2.new(0.5, x / length * reach, 0.5, y / length * reach)
-		dot.Visible = true
+	local block = if match then match.block else nil
+	if block ~= shownBlock then
+		shownBlock = block
+		MapScreen.newBlock()
 	end
-	for index = #points + 1, #dots do
-		dots[index].Visible = false
-	end
-	extractions.Text = table.concat(lines, "\n")
+	showPoints()
+	Minimap.update(block, body.Position, body.CFrame.LookVector, if match then match.extractions else {})
+	MapScreen.update()
 
-	if #zoneFrames > 0 then
-		if os.clock() > zonesUntil then
-			showZones(nil)
-		end
-		local scale = MAP / 2 / MAP_STUDS
-		for _, entry in zoneFrames do
-			local zone = entry.zone
-			local x, y = toScreen(zone.cframe.Position - body.Position)
-			local axisX, axisY = toScreen(zone.cframe.RightVector)
-			entry.frame.Position = UDim2.new(0.5, x * scale, 0.5, y * scale)
-			entry.frame.Size = UDim2.fromOffset(zone.size.X * scale, zone.size.Z * scale)
-			entry.frame.Rotation = math.deg(math.atan2(axisY, axisX))
-		end
+	if zonesUntil > 0 and os.clock() > zonesUntil then
+		showZones(nil)
 	end
 end
 

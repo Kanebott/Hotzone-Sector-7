@@ -61,6 +61,11 @@ export type RunView = {
 	ammo: number, -- rounds in the bag
 }
 export type ExtractionView = { id: number, kind: string, position: Vector3, size: Vector3 }
+-- A named place of the block and its radiation in this run.
+export type MapArea = { name: string, cframe: CFrame, size: Vector3, level: "Green" | "Yellow" | "Red" }
+export type MapLoot = { name: string, position: Vector3, count: number, area: number? } -- area: index into areas
+export type MapDanger = { position: Vector3, level: "Yellow" | "Red" }
+export type MapIntel = { areas: { MapArea }, loot: { MapLoot }, danger: { MapDanger } }
 export type MatchView = {
 	status: "Ready" | "Active" | "Resetting", -- Ready: block loaded, the clock starts with the first deployment
 	block: string,
@@ -68,6 +73,7 @@ export type MatchView = {
 	canDeploy: boolean,
 	alive: number,
 	extractions: { ExtractionView },
+	intel: MapIntel?,
 }
 export type Vitals = {
 	rad: number,

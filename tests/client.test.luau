@@ -156,6 +156,22 @@ end
 press("📡\nPing")
 wait(0.5)
 preview("4-hud")
+-- The minimap and the full map
+Check.that(find("Minimap"), "the minimap is on the HUD")
+press(if find("OpenMapButton") then "OpenMapButton" else "OpenMap") -- on a phone the map itself is the button
+Check.that(find("MapView") and text("LOOT POINT") and text("EXTRACT"), "the button opens the full map")
+preview("4-map")
+local intel = clientState.match.intel
+Check.that(intel and #intel.loot > 0, "the server says where the loot is")
+press("Pickloot")
+Check.that(text("Containers") and text("SET MARKER"), "a loot point shows what is there")
+press("SetMarker")
+Check.that(text("REMOVE MARKER") and find("Waypoint"), "a marker can be set")
+press("Showloot")
+Check.that(not find("Pickloot"), "the legend hides loot points")
+press("Showloot")
+press("CloseMap")
+Check.that(not find("MapView"), "Close shuts the map")
 crate.PrimaryPart.ProximityPrompt.Triggered.fire(player)
 wait(1)
 World.game:GetService("ReplicatedStorage").Shared.Remotes.StealthSync:FireClient(player, { noise = 40, alert = 0.7, rush = true })
@@ -369,4 +385,29 @@ Check.equal(State.shake, 0, "for a moment")
 for _, err in World.errors do
 	Check.that(false, err)
 end
+-- the map: places on the full-map picture as Blender drew them, loot grouped by place, lairs only in radiation
+local MapIntel = run(World.game:GetService("ReplicatedStorage").Shared.Logic.MapIntel)
+local camera = {
+	tilt = 34,
+	distance = 2380,
+	target = V3.new(0, 0, 60),
+	focal = 58 / 36 * 1672,
+	width = 1672,
+	height = 941,
+}
+for _, mark in
+	{
+		{ V3.new(-230, 0, 330), 558, 741 },
+		{ V3.new(524, 7, -172), 1399.7, 259.4 },
+		{ V3.new(0, 18, -62), 836, 347.4 },
+		{ V3.new(-372, 56, -260), 437.2, 152.5 },
+		{ V3.new(400, 20, 330), 1323, 729.4 },
+	}
+do
+	local u, v = MapIntel.project(camera, mark[1])
+	Check.near(u, mark[2], 1, "map picture, across")
+	Check.near(v, mark[3], 1, "map picture, down")
+end
+Check.equal(MapIntel.title("House3North"), "House 3 North", "place names read well")
+Check.equal(MapIntel.title("DepartmentStore"), "Department Store", "place names have spaces")
 Check.finish("client")

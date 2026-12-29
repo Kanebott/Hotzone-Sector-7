@@ -1,0 +1,116 @@
+--!strict
+-- What the map knows about a run, and where a point of the world lands on its pictures. No instances in here.
+local Types = require("../Types")
+local Box = require("./Box")
+
+local NEAR_AREA = 100 -- studs from a named place within which a container still belongs to it
+local LAIR = 90 -- mutant spawns closer than this are one danger point
+local CELL = 120 -- containers far from every named place are grouped by squares of this size
+
+export type Spot = { cframe: CFrame }
+
+local MapIntel = {}
+
+-- "DepartmentStore" -> "Department Store", "House3North" -> "House 3 North"
+function MapIntel.title(name: string): string
+	local spaced = name:gsub("(%l)(%u)", "%1 %2"):gsub("(%a)(%d)", "%1 %2"):gsub("(%d)(%u)", "%1 %2")
+	return spaced
+end
+
+local function flatDistance(cframe: CFrame, size: Vector3, position: Vector3): number
+	return Box.distance(cframe, size, Vector3.new(position.X, cframe.Position.Y, position.Z))
+end
+
+local function loot(areas: { Types.MapArea }, containers: { Vector3 }): { Types.MapLoot }
+	local groups: { [string]: { name: string, sum: Vector3, count: number, area: number? } } = {}
+	local order: { string } = {}
+	for _, position in containers do
+		-- Nearest by distance to the box; between boxes that both hold it, the nearest middle on the same level.
+		local best: number? = nil
+		local bestScore = math.huge
+		for index, area in areas do
+			local outside = flatDistance(area.cframe, area.size, position)
+			if outside <= NEAR_AREA then
+				local score = outside * 1000 + (area.cframe.Position - position).Magnitude
+				if score < bestScore then
+					best, bestScore = index, score
+				end
+			end
+		end
+		local key = if best
+			then areas[best].name
+			else `{math.floor(position.X / CELL)}:{math.floor(position.Z / CELL)}`
+		local group = groups[key]
+		if not group then
+			group = { name = if best then areas[best].name else "Stash", sum = Vector3.zero, count = 0, area = best }
+			groups[key] = group
+			table.insert(order, key)
+		end
+		group.sum += position
+		group.count += 1
+	end
+	table.sort(order)
+	local list: { Types.MapLoot } = {}
+	for _, key in order do
+		local group = groups[key]
+		-- A lonely container away from every named place is not worth a marker.
+		if group.area or group.count >= 3 then
+			table.insert(list, {
+				name = group.name,
+				position = group.sum / group.count,
+				count = group.count,
+				area = group.area,
+			})
+		end
+	end
+	return list
+end
+
+-- Places where mutants can turn up in radiation. It names no live mutant.
+local function danger(areas: { Types.MapArea }, spawns: { Vector3 }): { Types.MapDanger }
+	local list: { Types.MapDanger } = {}
+	for _, position in spawns do
+		local level: ("Yellow" | "Red")? = nil
+		for _, area in areas do
+			if area.level ~= "Green" and Box.distance(area.cframe, area.size, position) < 4 then
+				level = if area.level == "Red" or level == "Red" then "Red" else "Yellow"
+			end
+		end
+		if level then
+			local near = false
+			for _, other in list do
+				if (other.position - position).Magnitude < LAIR then
+					near = true
+					if level == "Red" then
+						other.level = "Red"
+					end
+					break
+				end
+			end
+			if not near then
+				table.insert(list, { position = position, level = level })
+			end
+		end
+	end
+	return list
+end
+
+function MapIntel.build(areas: { Types.MapArea }, containers: { Vector3 }, spawns: { Vector3 }): Types.MapIntel
+	return { areas = areas, loot = loot(areas, containers), danger = danger(areas, spawns) }
+end
+
+-- The full-map picture is taken at an angle. These numbers are the camera of assets/source/map/mapshot.py.
+export type Camera = { tilt: number, distance: number, target: Vector3, focal: number, width: number, height: number }
+
+-- Pixel of the picture on which a point of the world appears.
+function MapIntel.project(camera: Camera, position: Vector3): (number, number)
+	local sin, cos = math.sin(math.rad(camera.tilt)), math.cos(math.rad(camera.tilt))
+	local eye = camera.target + Vector3.new(0, cos, sin) * camera.distance
+	local offset = position - eye
+	local forward = Vector3.new(0, -cos, -sin)
+	local up = Vector3.new(0, sin, -cos)
+	local depth = math.max(offset:Dot(forward), 1)
+	return camera.width / 2 + camera.focal * offset.X / depth, camera.height / 2 - camera.focal * offset:Dot(up) / depth
+end
+
+return MapIntel

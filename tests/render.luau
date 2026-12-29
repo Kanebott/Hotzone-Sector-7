@@ -15,6 +15,7 @@ local function name(enum, default)
 end
 
 local render
+local images = {} -- asset id -> picture file, when the caller has them
 local function children(object)
 	local parts = {}
 	for index, child in object:GetChildren() do
@@ -47,7 +48,9 @@ render = function(object, index, parent)
 	end
 	local scale = object:FindFirstChildOfClass("UIScale")
 	local anchor = object.AnchorPoint
-	add(`transform-origin:{if scale then "0 0" else "center"}`)
+	-- A UIScale grows from the anchor point.
+	local origin = if scale then `{anchor.X * 100}% {anchor.Y * 100}%` else "center"
+	add(`transform-origin:{origin}`)
 	add(
 		`transform:translate({-anchor.X * 100}%,{-anchor.Y * 100}%) rotate({object.Rotation}deg) scale({if scale
 			then scale.Scale
@@ -78,11 +81,15 @@ render = function(object, index, parent)
 			end
 		end
 	end
-	if object.ClassName == "ScrollingFrame" or object.ClassName == "CanvasGroup" then
+	if object.ClipsDescendants or object.ClassName == "ScrollingFrame" or object.ClassName == "CanvasGroup" then
 		add("overflow:hidden")
 	end
 
 	local text = ""
+	if object.ClassName == "ImageLabel" and images[object.Image] then
+		local tint = if object.ImageColor3 then object.ImageColor3.R else 1
+		text = `<img src="{images[object.Image]}" style="position:absolute;width:100%;height:100%;opacity:{1 - (object.ImageTransparency or 0)};filter:brightness({tint})">`
+	end
 	if object.Text ~= "" and (object.ClassName == "TextLabel" or object.ClassName == "TextButton") then
 		local x = ALIGN[name(object.TextXAlignment, "Center")]
 		local y = ALIGN[name(object.TextYAlignment, "Center")]
@@ -117,7 +124,8 @@ render = function(object, index, parent)
 	return `<div style="{table.concat(style, ";")}">{text}{inner}</div>`
 end
 
-return function(playerGui, viewport)
+return function(playerGui, viewport, pictures)
+	images = pictures or {}
 	local screens = {}
 	for index, gui in playerGui:GetChildren() do
 		if gui.Enabled and gui.ClassName == "ScreenGui" then
