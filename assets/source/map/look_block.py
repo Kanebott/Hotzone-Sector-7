@@ -1,6 +1,7 @@
 """Show a whole block in Blender and take pictures. load(module) once, then shots()."""
 import bpy
 import numpy as np
+import export
 import scene
 
 
@@ -12,6 +13,7 @@ def load(mod):
     for p in mod.ground(B['foot']):
         B['P'][p.name] = p
         B['puts'].append((p.name, 0., 0., 0., 0., 'Ground'))
+    export.doors(B)
     used = {q[0] for q in B['puts']}
     for n in used:
         scene.show(B['P'][n])
@@ -19,7 +21,6 @@ def load(mod):
         scene.put(q[0], *q[1:5])
     scene.light()
     if B.get('reach'):                                       # dark block: the lamps have to give light
-        import export
         T, C = {}, bpy.context.scene.collection
         for n, x, y, z, r, *_ in B['puts']:
             if n not in T:

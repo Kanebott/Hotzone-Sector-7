@@ -3,23 +3,23 @@ Until a file is uploaded the game still runs: models show as plain shapes, sound
 HZ_01 to HZ_27 and the 56 wall and ground pictures are already done. Do not upload them again.
 
 THE LIST
-[ ] A  1 model file    Models\HZ_28.glb  (lobby hall)
+[ ] A  2 model files   Models\HZ_28.glb  (lobby hall), Models\HZ_29.glb  (doors that open, and the walls around them)
 [ ] B  4 monster files Models\HZM_BlindOne.glb, HZM_PackHunter.glb, HZM_Ripper.glb, HZM_Burrower.glb
 [ ] C  14 sounds       folder "Sounds"
 [ ] D  16 pictures     folder "Minimap"
-Still being made, will be added to this list: the doors (HZ_29) and the weapons (HZ_Weapons and their pictures).
-If you wait for those, you can do everything in one go.
+Still being made, will be added to this list: the weapons (HZ_Weapons and their pictures).
+If you wait for them, you can do everything in one go.
 
 A and B) MODELS
 1. Open any place in Roblox Studio, signed in to the account (or group) that will own the game.
 2. Click Import 3D and choose the file.
 3. Leave the settings as they are. Only check: "Merge Meshes" is OFF, and if there is an "Upload to Roblox" box, it is ON.
    For the four monsters also check: "Rig Type" is Custom (not R15 and not No Rig) and "Scale Unit" is Stud.
-4. Press Import and wait. HZ_28 appears as many grey pieces in a grid. That is right, they are put together later.
+4. Press Import and wait. HZ_28 and HZ_29 appear as many grey pieces in a grid. That is right, they are put together later.
    A monster appears as one model. Its colours are inside the file, there are no extra pictures.
    If it appears grey, say so in the chat instead of saving it.
 5. In the Explorer, right-click the new model, choose Save to File, and save it in the folder "Saved back" under the same name
-   (HZ_28.rbxm, HZM_BlindOne.rbxm and so on).
+   (HZ_28.rbxm, HZ_29.rbxm, HZM_BlindOne.rbxm and so on).
 6. Do the same with the other files, then delete the models from your place again.
 
 C) SOUNDS
