@@ -124,7 +124,9 @@ end
 
 function Components.corner(object: GuiObject, radius: number?)
 	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, radius or 10)
+	-- Flat military look: corners stay nearly square. Big radii are kept for round things.
+	local round = radius or 10
+	corner.CornerRadius = UDim.new(0, if round > 16 then round else math.min(round, 2))
 	corner.Parent = object
 end
 

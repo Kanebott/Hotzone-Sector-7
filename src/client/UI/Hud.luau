@@ -96,6 +96,15 @@ local function buildStatus(toggleInventory: () -> ())
 	open.Size = UDim2.fromScale(1, 1)
 	open.Parent = body
 	open.Activated:Connect(toggleInventory)
+
+	Components.button(root, {
+		name = "Backpack",
+		text = `BACKPACK {Components.key("Tab")}`,
+		size = UDim2.fromOffset(116, 44),
+		position = UDim2.fromOffset(212, 4),
+		textSize = 13,
+		onClick = toggleInventory,
+	})
 end
 
 local function buildInstruments()
@@ -319,7 +328,7 @@ local function layoutControls()
 	hint.Visible = not touch
 	hint.Text = if Components.usingGamepad()
 		then "R2 Fire · L2 Aim · R1 Reload\nL3 Run · B Duck · Y Weapon\n↑ Ping · ↓ Bolt · ← Bag"
-		else "LMB Fire · RMB Aim · R Reload\nShift Run · C Duck · Q Weapon\nG Ping · B Bolt · Tab Bag\nV Free mouse"
+		else "LMB Fire · RMB Aim · R Reload\nShift Run · C Duck · Q Weapon\nG Ping · B Bolt · Tab Backpack\nV Free mouse"
 
 	-- Stay above Roblox's jump button, which is larger on big screens.
 	local size = gui.AbsoluteSize

@@ -9,6 +9,7 @@ local Game = require(ReplicatedStorage.Shared.Config.Game)
 local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
 local Spring = require(ReplicatedStorage.Shared.Logic.Spring)
 local Components = require("../UI/Components")
+local Settings = require("./Settings")
 local State = require("./State")
 
 type Gait = "Walk" | "Sprint" | "Crouch"
@@ -173,7 +174,7 @@ local function look(dt: number)
 	end
 	local _, weapon = State.held()
 	local aimed = if weapon and weapon.class == "Pistol" then PISTOL_FOV else AIM_FOV
-	local open = FOV + (SPRINT_FOV - FOV) * motion.sprint
+	local open = Settings.fov + (SPRINT_FOV - FOV) * motion.sprint
 	camera.FieldOfView = open + (aimed - open) * motion.aim
 end
 

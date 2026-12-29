@@ -1,4 +1,5 @@
 -- Turns the simulated UI into HTML, for a rough look at the screens without Studio. Fonts and emoji differ from Roblox.
+local process = require("@lune/process")
 local function css(color, transparency)
 	local r, g, b = math.floor(color.R * 255 + 0.5), math.floor(color.G * 255 + 0.5), math.floor(color.B * 255 + 0.5)
 	return `rgba({r},{g},{b},{1 - (transparency or 0)})`
@@ -47,7 +48,7 @@ render = function(object, index, parent)
 	end
 	local scale = object:FindFirstChildOfClass("UIScale")
 	local anchor = object.AnchorPoint
-	add(`transform-origin:{if scale then "0 0" else "center"}`)
+	add(`transform-origin:{if scale then `{anchor.X * 100}% {anchor.Y * 100}%` else "center"}`)
 	add(
 		`transform:translate({-anchor.X * 100}%,{-anchor.Y * 100}%) rotate({object.Rotation}deg) scale({if scale
 			then scale.Scale
@@ -80,6 +81,21 @@ render = function(object, index, parent)
 	end
 	if object.ClassName == "ScrollingFrame" or object.ClassName == "CanvasGroup" then
 		add("overflow:hidden")
+	end
+
+	-- The menu atlases, when the preview is run with their folder (ids 1, 2 and 3 stand for the three of them).
+	local atlas = process.env.ATLAS_DIR
+	if object.ClassName == "ImageLabel" and atlas then
+		local file = `{atlas}/HZ_Menu_{({ "Items", "Weapons", "Art" })[tonumber(object.Image:match("%d+"))]}.png`
+		local offset, size = object.ImageRectOffset, object.ImageRectSize
+		local sx, sy = object.Size.X.Offset / size.X, object.Size.Y.Offset / size.Y
+		local sheet = `url('file://{file}') {-offset.X * sx}px {-offset.Y * sy}px / {1024 * sx}px {1024 * sy}px no-repeat`
+		local tint = object.ImageColor3
+		if tint and tint.G < 0.99 then
+			add(`background:{css(tint)};-webkit-mask:{sheet}`)
+		else
+			add(`background:{sheet}`)
+		end
 	end
 
 	local text = ""
@@ -127,6 +143,6 @@ return function(playerGui, viewport)
 			)
 		end
 	end
-	return `<!DOCTYPE html><meta charset="utf-8"><body style="margin:0;font-family:Montserrat,Poppins,'DejaVu Sans',sans-serif;font-weight:800">`
+	return `<!DOCTYPE html><meta charset="utf-8"><body style="margin:0;font-family:'Roboto Condensed',Montserrat,Poppins,'DejaVu Sans',sans-serif;font-weight:800">`
 		.. `<div style="position:relative;width:{viewport.X}px;height:{viewport.Y}px;overflow:hidden;background:linear-gradient(#b98a5a,#5b5344 55%,#3a3a35)">{table.concat(screens)}</div>`
 end
