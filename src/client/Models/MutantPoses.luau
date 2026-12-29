@@ -135,8 +135,8 @@ function Poses.BlindOne(motion: Motion): (Pose, Vector3, boolean)
 			head = v(6, 18, 14),
 			jaw = v(-6, 0, 0),
 		}
-		pose.armR, pose.armL = v(52 * fall, 0, -34 * fall), v(18 * fall, 0, -4)
-		pose.foreR, pose.foreL = v(24 * fall, 0, -14 * fall), v(50 * fall, 0, 0)
+		pose.armR, pose.armL = v(52 * fall, 0, -34 * fall), v(62 * fall, 0, 30 * fall)
+		pose.foreR, pose.foreL = v(24 * fall, 0, -14 * fall), v(46 * fall, 0, 22 * fall)
 		pair(pose, "leg", 58 * fall, 22 * fall)
 		pair(pose, "shin", -64 * fall, -30 * fall)
 	end
@@ -364,6 +364,8 @@ function Poses.Ripper(motion: Motion): (Pose, Vector3, boolean)
 		pair(pose, "arm", 40 * fall, 74 * fall, 0, 10)
 		pair(pose, "fore", 70 * fall, 40 * fall)
 		pair(pose, "blade", 40 * fall, 50 * fall)
+		-- The arm below is tucked in, or the body would rest on its elbow.
+		pose.armL, pose.foreL = v(60 * fall, 0, 60 * fall), v(50 * fall, 0, 30 * fall)
 		pair(pose, "leg", 30 * fall, 4 * fall)
 		pair(pose, "shin", -26 * fall, -48 * fall)
 	end

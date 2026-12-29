@@ -80,31 +80,37 @@ def turn(k):
     return np.stack([r, u, np.cross(r, u)], 1)
 
 
-def meshparts(path):
-    """[{Name, MeshId, CFrame: (position, 3 x 3), InitialSize, size}]"""
-    kinds, out = {}, {}
+def numbers(d, i, n):                                        # running sums of signed numbers
+    w, i = words(d, i, n)
+    w = w.astype(np.int64)
+    return np.cumsum((w >> 1) ^ -(w & 1)).tolist(), i
+
+
+def tree(path):
+    """every instance as {class, Name, parent, children, ...} with its text, links, sizes and CFrames: (position, 3 x 3)"""
+    kinds, refs = {}, {}
     for kind, d in chunks(open(path, 'rb').read()):
         if kind == 'INST':
             c = struct.unpack('<I', d[:4])[0]
             (name,), i = strings(d, 4, 1)
-            kinds[c] = name.decode(), struct.unpack('<I', d[i + 1:i + 5])[0]
+            n = struct.unpack('<I', d[i + 1:i + 5])[0]
+            kinds[c] = [{'class': name.decode(), 'parent': None, 'children': []} for _ in range(n)]
+            refs.update(zip(numbers(d, i + 5, n)[0], kinds[c]))
         elif kind == 'PROP':
-            c = struct.unpack('<I', d[:4])[0]
-            cls, n = kinds[c]
-            if cls != 'MeshPart':
-                continue
+            L = kinds[struct.unpack('<I', d[:4])[0]]
+            n = len(L)
             (p,), i = strings(d, 4, 1)
             p, t, i = p.decode(), d[i], i + 1
-            if t == 1 and p in ('Name', 'MeshId'):
+            if t == 1 and (p == 'Name' or p.endswith(('Id', 'Map'))):
                 v = [s.decode() for s in strings(d, i, n)[0]]
-            elif t == 0x22 and p in ('MeshContent', 'MeshId'):
+            elif t == 0x22:
                 src, i = words(d, i, n)
                 m = struct.unpack('<I', d[i:i + 4])[0]
                 u = iter(strings(d, i + 4, m)[0])
                 v = [next(u).decode() if s == 2 else '' for s in src]        # 1 = link, stored doubled
-            elif t == 0x0e and p in ('InitialSize', 'size'):
+            elif t == 0x0e:
                 v = list(vectors(d, i, n)[0])
-            elif t == 0x10 and p == 'CFrame':
+            elif t == 0x10:
                 R = []
                 for _ in range(n):
                     k, i = d[i], i + 1
@@ -116,6 +122,22 @@ def meshparts(path):
                 v = list(zip(vectors(d, i, n)[0], R))
             else:
                 continue
-            for q, x in zip(out.setdefault(c, [{} for _ in range(n)]), v):
-                q['MeshId' if p == 'MeshContent' else p] = x
-    return [q for L in out.values() for q in L]
+            for q, x in zip(L, v):
+                q[p] = x
+        elif kind == 'PRNT':
+            n = struct.unpack('<I', d[1:5])[0]
+            a, i = numbers(d, 5, n)
+            b, i = numbers(d, i, n)
+            for x, y in zip(a, b):
+                if y in refs:
+                    refs[x]['parent'] = refs[y]
+                    refs[y]['children'].append(refs[x])
+    return list(refs.values())
+
+
+def meshparts(path):
+    """[{Name, MeshId, CFrame: (position, 3 x 3), InitialSize, size}]"""
+    L = [q for q in tree(path) if q['class'] == 'MeshPart']
+    for q in L:
+        q['MeshId'] = q.get('MeshContent') or q.get('MeshId', '')
+    return L

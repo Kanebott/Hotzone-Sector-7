@@ -21,3 +21,11 @@ D) NEW FOR THE LOBBY (December 29)
 9. Model file: only Models\HZ_28.glb is new. Do steps 1 to 5 with it and save it as "Saved back\HZ_28.rbxm".
    No new pictures are needed.
 10. Sounds: upload all 14 files in the folder "Sounds". The steps and what to send back are in "Sounds\HOW TO.txt".
+
+E) NEW MONSTERS (December 29)
+11. Four files, each is one monster with its skeleton and textures inside, so there are no pictures to upload:
+    Models\HZM_BlindOne.glb, HZM_PackHunter.glb, HZM_Ripper.glb, HZM_Burrower.glb.
+12. Import 3D, choose one file, leave the settings as they are. Only check that "Upload to Roblox" is ON if that box is there.
+    Do not change the scale or the rig type. You should see one textured monster, not grey pieces.
+13. Right-click the new model in the Explorer, Save to File, same name (HZM_BlindOne.rbxm) in the folder "Saved back". Then the next one.
+    Until these four are back, the game shows rough bodies made of rounded shapes.

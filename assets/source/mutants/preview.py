@@ -8,8 +8,25 @@ import traceback
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import bpy
+import numpy as np
 from mathutils import Matrix
 import stage
+
+
+def fit(view, lens=60, ratio=1.):
+    """the same direction as `view`, but with the whole posed body in the picture"""
+    d = bpy.context.evaluated_depsgraph_get()
+    P = np.concatenate([np.array([o.matrix_world @ v.co for v in o.evaluated_get(d).data.vertices]) for o in bpy.data.objects if o.type == 'MESH' and o.find_armature()])
+    z = np.array(view[0], float) - view[1]
+    z /= np.linalg.norm(z)
+    x = np.cross((0, 0, 1.), z)
+    x /= np.linalg.norm(x)
+    y, half = np.cross(z, x), 18 / lens * .92                # Blender's sensor is 36 mm wide
+    u, v, w = P @ x, P @ y, P @ z
+    cu, cv = (u.min() + u.max()) / 2, (v.min() + v.max()) / 2
+    far = max((w + np.abs(u - cu) / half).max(), (w + np.abs(v - cv) / half / ratio).max())
+    to = x * cu + y * cv
+    return tuple(to + z * far), tuple(to), lens, ratio
 
 
 def main(kind, out, px, views, poses=None, samples='64'):
@@ -35,7 +52,7 @@ def main(kind, out, px, views, poses=None, samples='64'):
                     arm.pose.bones[b.name].matrix = W @ rest[b.name]
                     bpy.context.view_layer.update()
         for v in views.split(','):
-            stage.shot(os.path.join(out, 'game_%s_%s_%s.jpg' % (kind, name, v)), M.VIEWS[v], int(px), int(samples))
+            stage.shot(os.path.join(out, 'game_%s_%s_%s.jpg' % (kind, name, v)), fit(M.VIEWS[v]) if pose else M.VIEWS[v], int(px), int(samples))
 
 
 try:
