@@ -134,7 +134,19 @@ ALL = dict(RedDot=(red_dot, 'Optic', 'Red Dot Sight'), Scope=(scope, 'Optic', 'M
            VerticalGrip=(vertical, 'Foregrip', 'Vertical Grip'), AngledGrip=(angled, 'Foregrip', 'Angled Grip'), Flashlight=(light, 'Tactical', 'Flashlight'), Laser=(laser, 'Tactical', 'Laser Pointer'),
            LongMagazine=(longmag, 'Magazine', 'Extended Magazine'), StockPad=(pad, 'Stock', 'Recoil Pad'), Wrap=(wrap, 'Stock', 'Cord and Tape Wrap'))
 
-# where each slot sits on each gun: (x, y, z)
+# where each slot sits on each gun in mm: (x, y, z[, scale[, roll in degrees round the barrel]]). An id instead of a slot is for that part alone.
+# A gun with a list for Magazine keeps its own: a second one is pushed out of it by that much, which makes it look longer.
 MOUNT = dict(
     AssaultRifle=dict(Optic=(96, 0, 78), Muzzle=(560, 0, 53), Foregrip=(350, 0, 19), Tactical=(425, 8, 74), Magazine=(0, 0, 0), Stock=(-290, 0, -26), Wrap=(345, 0, 48)),
+    LightMachineGun=dict(Optic=(96, 0, 78), Muzzle=(778, 0, 53), Foregrip=(350, 0, 14), Tactical=(425, 8, 74), Stock=(-291, 0, -26), Wrap=(345, 0, 45, 1.13)),
+    BoltRifle=dict(Optic=(100, 0, 61), Muzzle=(706, 0, 44), Tactical=(490, 13, 36), Stock=(-305, 0, -37, .96), Wrap=(450, 0, 32, .66)),
+    Carbine=dict(Optic=(120, 0, 69), Muzzle=(655, 0, 46), Tactical=(440, 9, 46), Stock=(-291, 0, -40, .95), Wrap=(370, 0, 43.5, .8)),
+    Shotgun=dict(Optic=(110, 0, 65), Muzzle=(690, 0, 50), Tactical=(560, 11, 38), Stock=(-318, 0, -45, .97)),
+    DoubleBarrel=dict(Stock=(-317, 0, -48, .99)),
+    ServicePistol=dict(Muzzle=(138, 0, 34, .62), Tactical=(108, 0, 9, .6, -90), Magazine=[-6, 0, -22]),
+    MachinePistol=dict(Optic=(50, 0, 64, .85), Muzzle=(232, 0, 50, .7), Tactical=(70, 13, 45, .7), Magazine=[8, 0, -40]),
+    Revolver=dict(Optic=(40, 0, 62, .8)),
 )
+
+# points of the parts themselves in mm: `eye` = the line of sight through an optic, `tip` = where shots come out, `beam` = where light comes out
+POINTS = dict(RedDot=dict(eye=(0, 0, 36)), Scope=dict(eye=(0, 0, 44)), Suppressor=dict(tip=(168, 0, 0)), OilCan=dict(tip=(118, 0, 0)), Brake=dict(tip=(62, 0, 0)), Flashlight=dict(beam=(55, 24, 0)), Laser=dict(beam=(48, 19, 0)))

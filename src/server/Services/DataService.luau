@@ -6,6 +6,7 @@ local Shared = ReplicatedStorage.Shared
 local Game = require(Shared.Config.Game)
 local Progression = require(Shared.Config.Progression)
 local Items = require(Shared.Config.Items)
+local Attachments = require(Shared.Logic.Attachments)
 local Inventory = require(Shared.Logic.Inventory)
 local Levels = require(Shared.Logic.Levels)
 local Relief = require(Shared.Logic.Relief)
@@ -24,6 +25,8 @@ local TEMPLATE: Data = {
 	inventory = { weapons = {}, armor = {}, consumables = {}, artifacts = {}, misc = {} },
 	nextUid = 1,
 	progression = { level = 1, xp = 0, blueprints = {}, securePouchSlots = 0, stashTabs = 2, hideoutLevel = 1 },
+	loadout = {},
+	crafting = {},
 	radSickness = false,
 	run = nil,
 	daily = { lastClaimDay = 0, streak = 0 },
@@ -89,6 +92,12 @@ function DataService.setStash(data: Data, stacks: { Stack })
 		table.insert(inventory[BUCKETS[Items[stack.id].category] or "misc"], stack)
 	end
 	data.inventory = inventory
+	-- What left the stash is not packed any more.
+	for index = #data.loadout, 1, -1 do
+		if not Inventory.find(stacks, data.loadout[index]) then
+			table.remove(data.loadout, index)
+		end
+	end
 end
 
 -- Loot is never destroyed for lack of space: the stash may overflow, but then no new run starts until it fits.
@@ -97,7 +106,7 @@ function DataService.store(data: Data, stacks: { Stack })
 	local nextUid = DataService.uids(data)
 	for _, stack in stacks do
 		if not stack.bound then
-			Inventory.add(stash, nextUid, stack.id, stack.n, stack.dur)
+			Inventory.add(stash, nextUid, stack.id, stack.n, stack.dur, nil, stack.mods)
 		end
 	end
 	DataService.setStash(data, stash)
@@ -125,6 +134,10 @@ function DataService.sync(player: Player)
 		radSickness = data.radSickness,
 		blueprints = progression.blueprints,
 		stats = { extractions = data.stats.extractions, deaths = data.stats.deaths },
+		loadout = data.loadout,
+		crafting = data.crafting,
+		craftSlots = Attachments.queueOpen(progression.hideoutLevel),
+		time = os.time(),
 		crateAt = Relief.readyAt(data.daily.lastClaimDay, os.time()),
 	}
 	NetService.send(player, "ProfileSync", view)
@@ -150,6 +163,18 @@ function DataService.saveNow(player: Player)
 	end
 end
 
+local function clean(stacks: { Stack })
+	for index = #stacks, 1, -1 do
+		local stack = stacks[index]
+		if not Items[stack.id] then
+			warn(`[Data] dropped unknown item {stack.id}`)
+			table.remove(stacks, index)
+		elseif stack.mods then
+			stack.mods = Attachments.clean(stack.id, stack.mods)
+		end
+	end
+end
+
 local function prepare(data: Data)
 	while data.version < VERSION do
 		MIGRATIONS[data.version](data)
@@ -157,10 +182,10 @@ local function prepare(data: Data)
 	end
 	-- Items removed from the game would break every weight calculation.
 	local stash = DataService.stash(data)
-	for index = #stash, 1, -1 do
-		if not Items[stash[index].id] then
-			warn(`[Data] dropped unknown item {stash[index].id}`)
-			table.remove(stash, index)
+	clean(stash)
+	for index = #data.crafting, 1, -1 do
+		if not Items[data.crafting[index].id] then
+			table.remove(data.crafting, index)
 		end
 	end
 	DataService.setStash(data, stash)
@@ -168,11 +193,7 @@ local function prepare(data: Data)
 	if data.run then
 		local gear = data.run.items
 		data.run = nil
-		for index = #gear, 1, -1 do
-			if not Items[gear[index].id] then
-				table.remove(gear, index)
-			end
-		end
+		clean(gear)
 		DataService.store(data, gear)
 	end
 	if data.stats.firstJoin == 0 then

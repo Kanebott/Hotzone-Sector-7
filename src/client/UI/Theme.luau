@@ -55,6 +55,7 @@ local CATEGORY_ICONS: { [string]: string } = {
 	valuable = "💍",
 	blueprint = "📜",
 	artifact = "💠",
+	attachment = "🔩",
 }
 
 local ITEM_ICONS: { [string]: string } = {

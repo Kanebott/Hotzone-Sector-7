@@ -1,6 +1,7 @@
 --!strict
 -- Checks values that come from a client. Anything unexpected is rejected, never repaired.
 local Items = require("../Config/Items")
+local Attachments = require("../Config/Attachments")
 
 local MAX_LOADOUT = 40
 
@@ -17,6 +18,13 @@ local checks: { [string]: (any) -> boolean } = {
 	end,
 	id = function(value)
 		return type(value) == "string" and Items[value] ~= nil
+	end,
+	-- a slot of a gun, or "All"
+	slot = function(value)
+		return value == "All" or table.find(Attachments.Slots, value) ~= nil
+	end,
+	part = function(value)
+		return type(value) == "string" and Attachments.Types[value] ~= nil
 	end,
 	vector3 = function(value)
 		if typeof(value) ~= "Vector3" then

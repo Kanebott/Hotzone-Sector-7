@@ -50,13 +50,22 @@ def made(k, M=Matrix()):
     return group(k.name, list(k.finish().values()), M)
 
 
+def mount(name, m):
+    q = parts.MOUNT[name].get(m) or parts.MOUNT[name][parts.ALL[m][1]]
+    x, y, z, k, roll = (*q, *(1, 0)[len(q) - 3:])
+    return Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(roll), 4, 'X') @ Matrix.Scale(k, 4)
+
+
 def fitted(name, mods, M):
     """a gun with its attachments"""
-    skip = ('Magazine',) if any(parts.ALL[m][1] == 'Magazine' for m in mods) else ()
-    gun(name, M, skip)
+    longer = [m for m in mods if parts.ALL[m][1] == 'Magazine']
+    own = longer and isinstance(parts.MOUNT[name]['Magazine'], list)
+    gun(name, M, ('Magazine',) if longer and not own else ())
+    if own:
+        gun(name, M @ Matrix.Translation(parts.MOUNT[name]['Magazine']), ('Body', 'Bolt'))
     for m in mods:
-        f, slot, _ = parts.ALL[m]
-        made(f(), M @ Matrix.Translation(parts.MOUNT[name].get(m) or parts.MOUNT[name][slot]))
+        if m not in longer or not own:
+            made(parts.ALL[m][0](), M @ mount(name, m))
 
 
 def rack(M):

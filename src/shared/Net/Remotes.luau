@@ -17,6 +17,11 @@ local Remotes: { [string]: Remote } = {
 	LeaveSquad = { class = "RemoteFunction", args = {}, limit = { calls = 2, per = 1 } },
 	SellItem = { class = "RemoteFunction", args = { "int", "int" }, limit = { calls = 8, per = 1 } }, -- uid, count
 	BuyItem = { class = "RemoteFunction", args = { "id", "int" }, limit = { calls = 8, per = 1 } }, -- item id, count
+	SetLoadout = { class = "RemoteFunction", args = { "int", "boolean" }, limit = { calls = 8, per = 1 } }, -- stash uid, packed or not
+	FitPart = { class = "RemoteFunction", args = { "int", "int" }, limit = { calls = 5, per = 1 } }, -- gun uid, attachment uid
+	RemovePart = { class = "RemoteFunction", args = { "int", "slot" }, limit = { calls = 5, per = 1 } }, -- gun uid, slot or "All"
+	CraftPart = { class = "RemoteFunction", args = { "part" }, limit = { calls = 5, per = 1 } },
+	ClaimParts = { class = "RemoteFunction", args = {}, limit = { calls = 3, per = 1 } }, -- everything that is finished
 	TreatSickness = { class = "RemoteFunction", args = {}, limit = { calls = 1, per = 1 } }, -- uses a Doctor's Kit from the stash
 	TakeLoot = { class = "RemoteFunction", args = { "int", "int" }, limit = { calls = 8, per = 1 } }, -- container id, stack uid (0 = all)
 	DropItem = { class = "RemoteFunction", args = { "int" }, limit = { calls = 5, per = 1 } }, -- uid

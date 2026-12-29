@@ -127,7 +127,7 @@ local function show(shot: Types.Shot)
 			Particles.play("Muzzle", from, aim.Unit, 12)
 		end
 		-- A shot is heard as far as mutants hear it, and a little beyond.
-		if Sfx.play("Shot" .. weapon.class, { at = parent, metres = weapon.noise }) then
+		if Sfx.play("Shot" .. weapon.class, { at = parent, metres = shot.noise or weapon.noise }) then
 			task.delay(0.45, function()
 				if parent.Parent then
 					Sfx.play("Casing", { at = parent, metres = 8 })

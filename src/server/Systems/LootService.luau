@@ -170,7 +170,7 @@ function LootService.spawn(kind: "Bag" | "Remains" | "Artifact", position: Vecto
 		for _, container in containers do
 			if container.type == "Bag" and (container.part.Position - position).Magnitude <= BAG_MERGE_DISTANCE then
 				for _, stack in items do
-					Inventory.add(container.items, nextUid, stack.id, stack.n, stack.dur, stack.bound)
+					Inventory.add(container.items, nextUid, stack.id, stack.n, stack.dur, stack.bound, stack.mods)
 				end
 				return container
 			end
@@ -178,7 +178,7 @@ function LootService.spawn(kind: "Bag" | "Remains" | "Artifact", position: Vecto
 	end
 	local own: { Stack } = {}
 	for _, stack in items do
-		Inventory.add(own, nextUid, stack.id, stack.n, stack.dur, stack.bound)
+		Inventory.add(own, nextUid, stack.id, stack.n, stack.dur, stack.bound, stack.mods)
 	end
 	local part = Instance.new("Part")
 	part.Name = kind
@@ -202,12 +202,12 @@ function LootService.step(run: Runs.Run)
 end
 
 local function moveTo(run: Runs.Run, container: Container, stack: Stack): boolean
-	local n = Inventory.fits(run.items, run.baseKg, stack.id, stack.n)
+	local n = Inventory.fits(run.items, run.baseKg, stack)
 	if n == 0 then
 		return false
 	end
 	local taken = Inventory.take(container.items, stack.uid, n) :: Stack
-	Inventory.add(run.items, run.nextUid, taken.id, taken.n, taken.dur, taken.bound)
+	Inventory.add(run.items, run.nextUid, taken.id, taken.n, taken.dur, taken.bound, taken.mods)
 	return true
 end
 

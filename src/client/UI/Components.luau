@@ -40,6 +40,11 @@ local ERRORS: { [string]: string } = {
 	CrateEmpty = "The crate is empty. Come back tomorrow",
 	HasSquad = "This player already has a squad",
 	SquadFull = "The squad is full",
+	DoesNotFit = "That part does not fit this gun",
+	NotPacked = "Put the gun in your backpack first",
+	NoBlueprint = "You need the blueprint first",
+	QueueFull = "The crafting queue is full",
+	NoMaterials = "You are missing materials",
 	InviteGone = "This invitation is no longer valid",
 }
 

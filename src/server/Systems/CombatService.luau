@@ -3,6 +3,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Game = require(Shared.Config.Game)
+local Attachments = require(Shared.Logic.Attachments)
 local Weapons = require(Shared.Config.Weapons)
 local Zones = require(Shared.Config.Zones)
 local Items = require(Shared.Config.Items)
@@ -72,11 +73,11 @@ local function attack(run: Runs.Run, aim: Vector3)
 		return
 	end
 	local direction = (aim - from).Unit
-	local weapon = Weapons.Types[held.id]
+	local weapon = Attachments.weapon(held) :: Weapons.Weapon
 	local broken = (held.dur or 0) <= 0
 	run.nextAttack = math.max(now, run.nextAttack) + weapon.interval
 
-	local shot: Types.Shot = { shooter = run.player.UserId, weapon = held.id, to = {}, hits = {} }
+	local shot: Types.Shot = { shooter = run.player.UserId, weapon = held.id, noise = if held.mods then weapon.noise else nil, to = {}, hits = {} }
 	if weapon.magazine then
 		local magazine = run.magazines[held.uid]
 		if not magazine or magazine.own + magazine.bound == 0 then
@@ -114,7 +115,7 @@ local function attack(run: Runs.Run, aim: Vector3)
 		table.insert(shot.hits, if next(dealt) then "flesh" else "none")
 	else
 		local range = weapon.range * METRE
-		local steady = if run.aim then Weapons.AimSpread else 1
+		local steady = if run.aim then Weapons.AimSpread * (weapon.aimSpread or 1) else 1
 		local spread = (weapon.spread or 0) * steady + (if run.rad >= Zones.SickAt then Weapons.SickSpread else 0)
 		for _ = 1, weapon.pellets or 1 do
 			local path = Hit.spread(direction, spread, math.random)
@@ -184,7 +185,7 @@ function CombatService.start()
 		end
 		local run: Runs.Run = found
 		local held = Runs.held(run)
-		local weapon = if held then Weapons.Types[held.id] else nil
+		local weapon = if held then Attachments.weapon(held) else nil
 		if not held or not weapon or not weapon.magazine or not weapon.reload then
 			return false, "NotAllowed"
 		end

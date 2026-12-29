@@ -12,6 +12,9 @@ export type Weapon = {
 	reload: number?,
 	pellets: number?,
 	spread: number?, -- degrees
+	-- Only set by attachments, 1 without them:
+	aimSpread: number?, -- on the spread that is left while aiming
+	kick: number?, -- on the climb of the view with every shot
 }
 
 local Weapons: { [string]: Weapon } = {
