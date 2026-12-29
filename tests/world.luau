@@ -117,7 +117,7 @@ local SIGNALS = {
 	Triggered = true, Died = true, HealthChanged = true, Activated = true, MouseButton1Down = true, MouseButton1Up = true,
 	MouseLeave = true, MouseEnter = true, OnServerEvent = true, OnClientEvent = true, PlayerAdded = true, PlayerRemoving = true,
 	CharacterAdded = true, InputBegan = true, InputEnded = true, WindowFocusReleased = true, LastInputTypeChanged = true, RenderStepped = true,
-	Heartbeat = true, CharacterRemoving = true, Destroying = true, ChildAdded = true, Completed = true, Ended = true,
+	Heartbeat = true, CharacterRemoving = true, TeleportInitFailed = true, PromptTriggered = true, Destroying = true, ChildAdded = true, Completed = true, Ended = true,
 }
 local DEFAULTS = {
 	Part = function()
@@ -324,7 +324,18 @@ function Methods.GetPropertyChangedSignal(self, key)
 	return self._changed[key]
 end
 function Methods.PivotTo(self, cframe)
-	self.HumanoidRootPart.CFrame = cframe
+	local root = self:FindFirstChild("HumanoidRootPart")
+	if root then
+		root.CFrame = cframe
+		return
+	end
+	local move = cframe * (self.WorldPivot or CF.new()):Inverse()
+	for _, part in self:GetDescendants() do
+		if part._class == "Part" then
+			part.CFrame = move * part.CFrame
+		end
+	end
+	self.WorldPivot = cframe
 end
 function Methods.TakeDamage(self, amount)
 	self.Health = self.Health - amount
@@ -338,7 +349,7 @@ function Methods.Stop() end
 
 -- Services -----------------------------------------------------------------------------------------------
 local services = {}
-local game = { JobId = "test", _close = {} }
+local game = { JobId = "test", PlaceId = 0, PrivateServerId = "", _close = {} }
 World.game = game
 function game.GetService(_, name)
 	services[name] = services[name] or new(name)
@@ -400,6 +411,56 @@ rawset(game:GetService("PathfindingService"), "CreatePath", function()
 end)
 World.workspace = workspace
 
+-- Other servers: MemoryStore survives in World.memory, teleports are only written down.
+World.memory = {}
+World.teleports = {}
+World.studio = true
+local function memory(name)
+	World.memory[name] = World.memory[name] or {}
+	return World.memory[name]
+end
+local memoryService = game:GetService("MemoryStoreService")
+for _, kind in { "GetSortedMap", "GetHashMap" } do
+	rawset(memoryService, kind, function(_, name)
+		return {
+			SetAsync = function(_, key, value, _, sortKey)
+				task.wait(0.05)
+				memory(name)[key] = { value = serde.decode("json", serde.encode("json", value)), sortKey = sortKey }
+			end,
+			GetAsync = function(_, key)
+				task.wait(0.05)
+				local item = memory(name)[key]
+				return item and item.value
+			end,
+			RemoveAsync = function(_, key)
+				memory(name)[key] = nil
+			end,
+			GetRangeAsync = function()
+				local list = {}
+				for key, item in memory(name) do
+					table.insert(list, { key = key, value = item.value })
+				end
+				return list
+			end,
+		}
+	end)
+end
+rawset(game:GetService("TeleportService"), "TeleportAsync", function(_, place, players, options)
+	task.wait(0.1)
+	if World.teleportError then
+		error(World.teleportError)
+	end
+	table.insert(World.teleports, { place = place, players = players, options = options })
+end)
+function Methods.SetTeleportData(self, data)
+	self.TeleportData = data
+end
+local guid = 0
+rawset(game:GetService("HttpService"), "GenerateGUID", function()
+	guid += 1
+	return `guid-{guid}`
+end)
+
 World.analytics = {}
 for _, name in { "LogOnboardingFunnelStepEvent", "LogEconomyEvent", "LogCustomEvent" } do
 	rawset(game:GetService("AnalyticsService"), name, function(_, _, ...)
@@ -449,12 +510,15 @@ end)
 local lastUser = 0
 function World.join(userId)
 	lastUser += 1
-	local player = new("Player", { Name = `Player{lastUser}`, UserId = userId or lastUser })
+	local player = new("Player", { Name = `Player{lastUser}`, DisplayName = `Player{lastUser}`, UserId = userId or lastUser })
 	new("PlayerGui", { Parent = player })
 	rawset(player, "received", {})
 	rawset(player, "kicked", false)
 	rawset(player, "Kick", function(self, reason)
 		self.kicked = reason
+	end)
+	rawset(player, "GetJoinData", function(self)
+		return { TeleportData = self.teleportData }
 	end)
 	rawset(player, "RequestStreamAroundAsync", function()
 		task.wait(0.2)
@@ -530,6 +594,9 @@ function Methods.InvokeServer(self, ...)
 end
 -- Sends a client request as any player. Runs on the virtual clock, so it may take time.
 function World.request(player, name, ...)
+	if name == "RequestDeploy" then
+		return World.deploy(player, ...)
+	end
 	local remote = game:GetService("ReplicatedStorage").Shared.Remotes[name]
 	local result
 	local args = table.pack(...)
@@ -540,6 +607,23 @@ function World.request(player, name, ...)
 			remote.OnServerEvent.fire(player, table.unpack(args, 1, args.n))
 			result = {}
 		end
+	end)
+	for _ = 1, 200 do
+		if result then
+			break
+		end
+		World.advance(0.05)
+	end
+	return table.unpack(result or { nil, "NoAnswer" })
+end
+
+-- What a gate does with one player when its countdown is over.
+function World.deploy(player, request)
+	local server = services.ServerScriptService.Server
+	local result
+	local match = World.serverRun(server.Systems.MatchService)
+	spawn(function()
+		result = table.pack(match.deploy(player, request))
 	end)
 	for _ = 1, 200 do
 		if result then
@@ -732,7 +816,7 @@ local function side(isServer)
 			return not isServer
 		end,
 		IsStudio = function()
-			return true
+			return World.studio
 		end,
 		BindToRenderStep = function(_, _, _, fn)
 			table.insert(steppers, fn)
@@ -828,6 +912,7 @@ end
 World.side = side
 function World.startServer()
 	local run = side(true)
+	World.serverRun = run
 	run(services.ServerScriptService.Server.Main)
 	return run
 end

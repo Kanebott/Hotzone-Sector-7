@@ -30,11 +30,15 @@ function CombatService.isSafe(run: Runs.Run): boolean
 		or ExtractionService.isNear(run.root.Position, Weapons.TruceRange * METRE)
 end
 
+local function mates(a: Runs.Run, b: Runs.Run): boolean
+	return a.squad ~= nil and a.squad == b.squad
+end
+
 local function victims(attacker: Runs.Run): { Victim }
 	local list: { Victim } = MutantService.targets() :: any
 	if not CombatService.isSafe(attacker) then
 		for _, run in Runs.all() do
-			if run ~= attacker and run.spawned and run.humanoid.Health > 0 and not CombatService.isSafe(run) then
+			if run ~= attacker and not mates(run, attacker) and run.spawned and run.humanoid.Health > 0 and not CombatService.isSafe(run) then
 				table.insert(list, { position = run.root.Position, radius = PLAYER_RADIUS, run = run })
 			end
 		end

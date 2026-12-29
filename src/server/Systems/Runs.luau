@@ -22,6 +22,7 @@ export type Channel = {
 export type Magazine = { own: number, bound: number }
 export type Run = {
 	player: Player,
+	squad: string?,
 	startedAt: number,
 	open: boolean, -- false once the run was settled, exactly once, by RunEnd
 	spawned: boolean,

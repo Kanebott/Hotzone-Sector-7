@@ -9,7 +9,12 @@ export type Remote = {
 local Remotes: { [string]: Remote } = {
 	-- client -> server
 	ClientReady = { class = "RemoteEvent", args = {}, limit = { calls = 2, per = 10 } }, -- asks for a full sync
-	RequestDeploy = { class = "RemoteFunction", args = { "loadout" }, limit = { calls = 1, per = 2 } },
+	JoinGate = { class = "RemoteFunction", args = { "int", "loadout" }, limit = { calls = 2, per = 1 } }, -- gate number
+	LeaveGate = { class = "RemoteEvent", args = {}, limit = { calls = 4, per = 1 } },
+	ReturnToLobby = { class = "RemoteEvent", args = {}, limit = { calls = 1, per = 2 } }, -- after a run on a run server
+	InviteSquad = { class = "RemoteFunction", args = { "int" }, limit = { calls = 3, per = 5 } }, -- UserId
+	AnswerSquad = { class = "RemoteFunction", args = { "boolean" }, limit = { calls = 2, per = 1 } },
+	LeaveSquad = { class = "RemoteFunction", args = {}, limit = { calls = 2, per = 1 } },
 	SellItem = { class = "RemoteFunction", args = { "int", "int" }, limit = { calls = 8, per = 1 } }, -- uid, count
 	BuyItem = { class = "RemoteFunction", args = { "id", "int" }, limit = { calls = 8, per = 1 } }, -- item id, count
 	TreatSickness = { class = "RemoteFunction", args = {}, limit = { calls = 1, per = 1 } }, -- uses a Doctor's Kit from the stash
@@ -27,6 +32,11 @@ local Remotes: { [string]: Remote } = {
 	-- server -> client (payload types in Types.luau)
 	ProfileSync = { class = "RemoteEvent" }, -- ProfileView
 	MatchSync = { class = "RemoteEvent" }, -- MatchView
+	GateSync = { class = "RemoteEvent" }, -- { GateView }, by gate number
+	CrateOpened = { class = "RemoteEvent" }, -- CrateView
+	SquadInvite = { class = "RemoteEvent" }, -- { name: string, seconds: number }
+	Notice = { class = "RemoteEvent" }, -- an error code, shown like a refused request
+	Travel = { class = "RemoteEvent" }, -- string? (where to; nil = the journey was called off)
 	RunSync = { class = "RemoteEvent" }, -- RunView? (nil = not in a run)
 	VitalsSync = { class = "UnreliableRemoteEvent" }, -- Vitals, 4x per second
 	ChannelSync = { class = "RemoteEvent" }, -- ChannelView? (nil = finished or interrupted)

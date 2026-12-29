@@ -1,12 +1,20 @@
 --!strict
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Services = script.Parent.Services
 local Systems = script.Parent.Systems
 
+local Types = require(ReplicatedStorage.Shared.Types)
 local NetService = require(Services.NetService)
 local DataService = require(Services.DataService)
 local HideoutService = require(Services.HideoutService)
+local SquadService = require(Services.SquadService)
+local TravelService = require(Services.TravelService)
 local Analytics = require(Services.Analytics)
+local Role = require(Services.Role)
+local LobbyService = require(Systems.LobbyService)
+local GateService = require(Systems.GateService)
+local CrateService = require(Systems.CrateService)
 local MatchService = require(Systems.MatchService)
 local LootService = require(Systems.LootService)
 local AnomalyService = require(Systems.AnomalyService)
@@ -14,26 +22,131 @@ local RadiationService = require(Systems.RadiationService)
 local ConsumableService = require(Systems.ConsumableService)
 local CombatService = require(Systems.CombatService)
 local MutantService = require(Systems.MutantService)
+local RunEnd = require(Systems.RunEnd)
+
+local READY_TIMEOUT = 20
+local HOME_AFTER = 45 -- seconds on the result screen before a run server sends a player home by itself
+
+local hasLobby, hasRun = Role ~= "Run", Role ~= "Lobby"
+workspace:SetAttribute("Role", Role)
+
+local ready: { [Player]: boolean } = {}
+local came: { [Player]: { gate: number, died: boolean } } = {} -- run servers: how a player's run went
 
 -- The client asks for a sync once its listeners exist; data may finish loading before or after that.
 NetService.on("ClientReady", function(player)
-	MatchService.sync(player)
+	ready[player] = true
+	if hasRun then
+		MatchService.sync(player)
+	end
+	if hasLobby then
+		GateService.sync(player)
+	end
 	DataService.sync(player)
 end)
 
-LootService.start()
-AnomalyService.start()
-RadiationService.start()
-ConsumableService.start()
-CombatService.start()
-MutantService.start()
+local function isAway(player: Player): boolean
+	return MatchService.isInRun(player) or DataService.isTravelling(player)
+end
+
 HideoutService.start(MatchService.isInRun)
-MatchService.start()
+SquadService.start(function(player)
+	return hasLobby and not isAway(player)
+end)
+if hasRun then
+	LootService.start()
+	AnomalyService.start()
+	RadiationService.start()
+	ConsumableService.start()
+	CombatService.start()
+	MutantService.start()
+	MatchService.start(Role == "Run")
+end
+if hasLobby then
+	LobbyService.start()
+	CrateService.start()
+end
+
+if Role == "Combined" then
+	-- One block at a time: only the gate that leads to it is open.
+	GateService.start({
+		view = function(gate): Types.GateInfo
+			local number, info = MatchService.gate()
+			return if gate == number then info else { status = "Closed", inside = 0 }
+		end,
+		depart = function(gate, party)
+			for _, passenger in party do
+				task.spawn(function()
+					local ok, code = MatchService.deploy(passenger.player, passenger.request)
+					if not ok and passenger.player.Parent == Players then
+						NetService.send(passenger.player, "Notice", code)
+					end
+				end)
+			end
+		end,
+	})
+	RunEnd.closed = function(player, died)
+		local gate = MatchService.gate()
+		LobbyService.spawn(player, if died then "Beds" else gate)
+	end
+elseif Role == "Lobby" then
+	TravelService.startLobby()
+	GateService.start({ view = TravelService.view, depart = TravelService.depart })
+else
+	local function home(player: Player)
+		local how = came[player]
+		if how and not MatchService.isInRun(player) then
+			TravelService.sendHome(player, how.gate, how.died)
+		end
+	end
+	RunEnd.closed = function(player, died)
+		if came[player] then
+			came[player].died = died
+		end
+		task.delay(HOME_AFTER, home, player)
+	end
+	NetService.on("ReturnToLobby", home)
+	TravelService.startRun(function()
+		local gate, info = MatchService.gate()
+		local endsAt = info.endsAt
+		if info.status ~= "Open" or not endsAt then
+			return nil, nil
+		end
+		return gate, { inside = info.inside, endsAt = endsAt, block = info.block }
+	end)
+end
+
+-- A player who arrives on a run server goes straight into the block.
+local function arrive(player: Player)
+	local ticket = TravelService.ticket(player)
+	if not ticket then
+		TravelService.sendHome(player)
+		return
+	end
+	came[player] = { gate = ticket.gate, died = false }
+	SquadService.set(player, ticket.squad)
+	MatchService.open(ticket.gate)
+	local waited = 0
+	while not ready[player] and waited < READY_TIMEOUT do
+		waited += task.wait(0.2)
+	end
+	local ok, code = MatchService.deploy(player, ticket.request)
+	if not ok and player.Parent == Players then
+		NetService.send(player, "Notice", code)
+		TravelService.sendHome(player, ticket.gate)
+	end
+end
 
 local function join(player: Player)
-	if DataService.load(player) then
-		Analytics.onboarding(player, "join")
-		DataService.sync(player)
+	if not DataService.load(player) then
+		return
+	end
+	Analytics.onboarding(player, "join")
+	DataService.sync(player)
+	if Role == "Run" then
+		arrive(player)
+	else
+		LobbyService.spawn(player, if Role == "Lobby" then TravelService.cameFrom(player) else nil)
 	end
 end
 
@@ -42,6 +155,12 @@ for _, player in Players:GetPlayers() do
 	task.spawn(join, player)
 end
 Players.PlayerRemoving:Connect(function(player)
+	if hasLobby then
+		GateService.remove(player)
+		LobbyService.leave(player)
+	end
 	MatchService.leave(player)
 	DataService.release(player)
+	ready[player] = nil
+	came[player] = nil
 end)
