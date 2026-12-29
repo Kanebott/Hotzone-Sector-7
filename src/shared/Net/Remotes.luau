@@ -27,6 +27,7 @@ local Remotes: { [string]: Remote } = {
 	EquipWeapon = { class = "RemoteFunction", args = { "int" }, limit = { calls = 4, per = 1 } }, -- uid
 	Reload = { class = "RemoteFunction", args = {}, limit = { calls = 3, per = 1 } },
 	Attack = { class = "RemoteEvent", args = { "vector3" }, limit = { calls = 16, per = 1 } }, -- world point aimed at
+	SetAim = { class = "RemoteEvent", args = { "boolean" }, limit = { calls = 8, per = 1 } },
 	SetCrouch = { class = "RemoteEvent", args = { "boolean" }, limit = { calls = 8, per = 1 } },
 	SetSprint = { class = "RemoteEvent", args = { "boolean" }, limit = { calls = 8, per = 1 } },
 

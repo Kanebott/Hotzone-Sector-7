@@ -114,7 +114,8 @@ local function attack(run: Runs.Run, aim: Vector3)
 		table.insert(shot.hits, if next(dealt) then "flesh" else "none")
 	else
 		local range = weapon.range * METRE
-		local spread = (weapon.spread or 0) + (if run.rad >= Zones.SickAt then Weapons.SickSpread else 0)
+		local steady = if run.aim then Weapons.AimSpread else 1
+		local spread = (weapon.spread or 0) * steady + (if run.rad >= Zones.SickAt then Weapons.SickSpread else 0)
 		for _ = 1, weapon.pellets or 1 do
 			local path = Hit.spread(direction, spread, math.random)
 			local stop = wall(from, path, range)
@@ -148,6 +149,14 @@ function CombatService.start()
 		local run = Runs.get(player)
 		if run then
 			attack(run, aim)
+		end
+	end)
+
+	NetService.on("SetAim", function(player, aim: boolean)
+		local run = Runs.get(player)
+		if run then
+			run.aim = aim
+			Runs.applySpeed(run)
 		end
 	end)
 

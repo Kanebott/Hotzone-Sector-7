@@ -2,7 +2,7 @@
   "name": "Hotzone-Sector-7",
   "tree": {
     "$className": "DataModel",
-    "ReplicatedStorage": { "Shared": { "$path": "src/shared" } },
+    "ReplicatedStorage": { "Shared": { "$path": "src/shared" }, "Weapons": { "$path": "assets/weapons/Weapons.rbxm" } },
     "ServerScriptService": { "Server": { "$path": "src/server" } },
     "ServerStorage": { "Blocks": { "$path": "assets/blocks" }, "Lobby": { "$path": "assets/lobby" } },
     "StarterPlayer": {

@@ -31,7 +31,19 @@ The server decides everything. The client shows state and sends requests.
   rules in `MutantService` hunt alone by sight and sound.
 - The director (`Logic/Director` and `direct()` in `MutantService`) decides how many mutants there are. Tuning: `Config/Mutants`.
 - Rookie ammo is `bound`. Magazines count free and real rounds apart, so free rounds never become real ones.
-- Weapon models (`WeaponModels`) and creature bodies are stand-ins made from built-in parts.
+- `WeaponModels` puts the weapon into the character's hand for the others; `Controllers/Viewmodel` shows the own one. Both take the parts
+  from `Models/WeaponParts`: `assets/weapons/Weapons.rbxm`, or simple stand-ins while a weapon has no asset ids yet.
+
+## First person
+
+- `Controllers/Movement` decides what sprinting, ducking and aiming are possible and sends `SetSprint`, `SetCrouch` and `SetAim`.
+  `Logic/Stamina` counts the breath (numbers in `Config/Game`). The server does not check stamina, only speed.
+- `Controllers/FirstPerson` moves the camera: steps, breath, landing, leaning, recoil. Shots always go through the middle of the picture.
+- `State.changed`: "step" (one per footfall), "land" (fall speed), "crouch", "aim", "exhausted", "shot".
+- First person locks the mouse. A new window has to be added to the `Components.menu` list in `Main`, which frees it while the window is open.
+- `Controllers/Viewmodel` holds all poses. `assets/source/weapons/view.py` renders them without Studio.
+- Weapons: `guns.py` (shapes), `make.py` (build and bake), `look_hands.py -- bake` (gloves), `export.py` (model file, pictures, `Config/WeaponRigs`,
+  `Weapons.rbxm`). After an upload: `ids.py`, then `export.py` again.
 
 ## Sounds
 
@@ -71,5 +83,5 @@ streaming, rendering or real DataStore in it, so those need a test in Studio.
 
 ## Not built yet
 
-Final weapon and creature models, contracts, crafting, artifact slots,
+Contracts, crafting, artifact slots,
 hideout upgrades, offline production, shop.

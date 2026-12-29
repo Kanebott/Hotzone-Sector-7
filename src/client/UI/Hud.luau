@@ -10,10 +10,9 @@ local Zones = require(ReplicatedStorage.Shared.Config.Zones)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Combat = require("../Controllers/Combat")
 local Input = require("../Controllers/Input")
+local Movement = require("../Controllers/Movement")
 local State = require("../Controllers/State")
 local Components = require("./Components")
-local Inventory = require("./Inventory")
-local Loot = require("./Loot")
 local Minimap = require("./Minimap")
 local Theme = require("./Theme")
 
@@ -43,7 +42,9 @@ local timer: TextLabel
 local extractions: TextLabel
 local countdown: TextLabel
 local channelBar: Components.Bar
+local staminaBar: Components.Bar
 local quick: Frame
+local quickIds: { string } = {}
 local touchPad: Frame
 local hint: TextLabel
 local weaponPanel: TextButton
@@ -58,7 +59,6 @@ local reload: Components.Button
 local safeBadge: Frame
 local stunLabel: TextLabel
 local crosshair: Frame
-local cursorHidden = false
 local fireInput: InputObject? -- the finger or click holding Fire
 
 local dots: { Frame } = {}
@@ -135,8 +135,10 @@ local function buildCentre()
 	countdown.TextColor3 = Theme.Green
 	countdown.Visible = false
 
-	channelBar = Components.bar(root, UDim2.fromOffset(240, 24), UDim2.new(0.5, -120, 1, -92), Theme.Yellow)
+	channelBar = Components.bar(root, UDim2.fromOffset(240, 24), UDim2.new(0.5, -120, 1, -108), Theme.Yellow)
 	channelBar.root.Visible = false
+	staminaBar = Components.bar(root, UDim2.fromOffset(240, 14), UDim2.new(0.5, -120, 1, -80), Theme.Yellow)
+	staminaBar.root.Name = "Stamina"
 
 	quick = Components.frame(root, UDim2.fromOffset(QUICK_SLOTS * 58, 54), UDim2.new(0.5, 0, 1, -6))
 	quick.AnchorPoint = Vector2.new(0.5, 1)
@@ -237,6 +239,7 @@ local function buildWeapon()
 	crosshair = Components.frame(screen, UDim2.fromOffset(18, 18))
 	crosshair.Name = "Crosshair"
 	crosshair.AnchorPoint = Vector2.new(0.5, 0.5)
+	crosshair.Position = UDim2.fromScale(0.5, 0.5)
 	crosshair.Visible = false
 	local function tick(x: number, y: number, width: number, height: number)
 		local mark = Components.box(crosshair, UDim2.fromOffset(width, height), UDim2.fromOffset(x, y), Theme.Text, 1)
@@ -250,7 +253,7 @@ local function buildWeapon()
 end
 
 local function showWeapon()
-	local stack, weapon = Combat.held()
+	local stack, weapon = State.held()
 	local run = State.run
 	local gun = weapon ~= nil and weapon.magazine ~= nil
 	reload.setEnabled(gun)
@@ -276,7 +279,7 @@ local function showWeapon()
 end
 
 local function buildControls(toggleInventory: () -> ())
-	touchPad = Components.frame(root, UDim2.fromOffset(110, 110), nil)
+	touchPad = Components.frame(root, UDim2.fromOffset(110, 168), nil)
 	touchPad.AnchorPoint = Vector2.new(1, 1)
 	local function pad(text: string, x: number, y: number, onClick: () -> ()): Components.Button
 		return Components.button(touchPad, {
@@ -287,17 +290,20 @@ local function buildControls(toggleInventory: () -> ())
 			onClick = onClick,
 		})
 	end
-	local sprint = pad("🏃\nRun", 0, 0, function()
-		Input.setSprint(not State.sprint)
-	end)
-	pad("📡\nPing", 58, 0, Input.ping)
-	pad("🔩\nBolt", 0, 58, Input.throwBolt)
+	local function switch(text: string, x: number, y: number, key: string, onClick: () -> ())
+		local button = pad(text, x, y, onClick)
+		State.changed(key, function(on)
+			button.setColor(if on then "yellow" else "olive")
+		end)
+	end
+	switch("🏃\nRun", 0, 0, "wantSprint", Movement.toggleSprint)
+	switch("🔻\nDuck", 58, 0, "crouch", Movement.toggleDuck)
+	switch("🔭\nAim", 0, 58, "aim", Movement.toggleAim)
 	pad("🎒\nBag", 58, 58, toggleInventory)
-	State.changed("sprint", function(on)
-		sprint.setColor(if on then "yellow" else "olive")
-	end)
+	pad("📡\nPing", 0, 116, Input.ping)
+	pad("🔩\nBolt", 58, 116, Input.throwBolt)
 
-	hint = Components.label(root, "", UDim2.fromOffset(220, 52), UDim2.new(1, -8, 1, -8), 12)
+	hint = Components.label(root, "", UDim2.fromOffset(240, 64), UDim2.new(1, -8, 1, -8), 12)
 	hint.AnchorPoint = Vector2.new(1, 1)
 	hint.TextXAlignment = Enum.TextXAlignment.Right
 	hint.TextColor3 = Theme.Muted
@@ -309,8 +315,8 @@ local function layoutControls()
 	touchPad.Visible = touch
 	hint.Visible = not touch
 	hint.Text = if Components.usingGamepad()
-		then "R2 Fire · R1 Reload · Y Weapon\nL3 Run · ↑ Ping\n↓ Bolt · ← Bag"
-		else "LMB Fire · R Reload · Q Weapon\nShift Run · G Ping\nB Bolt · Tab Bag"
+		then "R2 Fire · L2 Aim · R1 Reload\nL3 Run · B Duck · Y Weapon\n↑ Ping · ↓ Bolt · ← Bag"
+		else "LMB Fire · RMB Aim · R Reload\nShift Run · C Duck · Q Weapon\nG Ping · B Bolt · Tab Bag"
 
 	-- Stay above Roblox's jump button, which is larger on big screens.
 	local size = gui.AbsoluteSize
@@ -331,7 +337,27 @@ local function layoutControls()
 	reload.root.Position = UDim2.new(1, -right - 21, 1, -bottom - FIRE - 8)
 	weaponPanel.Position = if touch
 		then UDim2.new(1, -right - 79, 1, -bottom - 86)
-		else UDim2.new(1, -8, 1, -64) -- above the key hints
+		else UDim2.new(1, -8, 1, -76) -- above the key hints
+end
+
+-- The keys 1 to 4 do the same as the buttons: first person has no mouse pointer.
+function Hud.useQuick(slot: number)
+	local run = State.run
+	local id = quickIds[slot]
+	if not run or not id or slot > QUICK_SLOTS or Components.menuOpen() then
+		return
+	end
+	for _, stack in run.items do
+		if stack.id == id then
+			Components.request("UseConsumable", stack.uid)
+			return
+		end
+	end
+end
+
+local function showStamina()
+	local worn = State.exhausted
+	staminaBar.set(State.stamina, if worn then "OUT OF BREATH" else "STAMINA", if worn then Theme.Red else Theme.Yellow)
 end
 
 local function showRun(run: Types.RunView)
@@ -340,12 +366,10 @@ local function showRun(run: Types.RunView)
 
 	-- One button per usable item kind.
 	local totals: { [string]: number } = {}
-	local first: { [string]: Types.Stack } = {}
 	local ids: { string } = {}
 	for _, stack in run.items do
 		if Items[stack.id].use then
-			if not first[stack.id] then
-				first[stack.id] = stack
+			if not totals[stack.id] then
 				table.insert(ids, stack.id)
 			end
 			totals[stack.id] = (totals[stack.id] or 0) + stack.n
@@ -357,6 +381,8 @@ local function showRun(run: Types.RunView)
 		return if left == right then a < b else left < right
 	end)
 
+	quickIds = ids
+
 	Components.rebuild(quick, function()
 		for index, id in ids do
 			if index > QUICK_SLOTS then
@@ -365,12 +391,12 @@ local function showRun(run: Types.RunView)
 			local item = Items[id]
 			Components.button(quick, {
 				name = id,
-				text = `{Theme.icon(id, item.category)}\nx{totals[id]}`,
+				text = `{Theme.icon(id, item.category)}\n{if UserInputService.KeyboardEnabled then `[{index}] ` else ""}x{totals[id]}`,
 				size = UDim2.fromOffset(52, 54),
 				layoutOrder = index,
 				textSize = 14,
 				onClick = function()
-					Components.request("UseConsumable", first[id].uid)
+					Hud.useQuick(index)
 				end,
 			})
 		end
@@ -439,6 +465,9 @@ function Hud.start(toggleInventory: () -> ())
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutControls)
 	UserInputService.LastInputTypeChanged:Connect(layoutControls)
 
+	showStamina()
+	State.changed("stamina", showStamina)
+	State.changed("exhausted", showStamina)
 	State.changed("magazine", showWeapon)
 	State.changed("run", function(run: Types.RunView?)
 		gui.Enabled = run ~= nil
@@ -468,21 +497,11 @@ function Hud.start(toggleInventory: () -> ())
 	end)
 end
 
--- The crosshair replaces the mouse icon while aiming is possible.
+-- Always in the middle, where the shots go. Down the sights the weapon shows it itself.
 local function showCrosshair()
-	local aiming = State.run ~= nil and not Inventory.isOpen() and not Loot.isOpen()
-	crosshair.Visible = aiming
-	if aiming then
-		local point = Combat.aimScreenPoint()
-		crosshair.Position = UDim2.fromOffset(point.X, point.Y)
-	end
-	local hide = aiming and not Combat.usesCentre()
-	if hide then
-		UserInputService.MouseIconEnabled = false
-	elseif cursorHidden then
-		UserInputService.MouseIconEnabled = true
-	end
-	cursorHidden = hide
+	local menu = Components.menuOpen()
+	crosshair.Visible = State.run ~= nil and not menu and not State.aim
+	UserInputService.MouseIconEnabled = menu
 end
 
 function Hud.update(dt: number)

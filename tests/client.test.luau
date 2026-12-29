@@ -237,29 +237,67 @@ World.game:GetService("ReplicatedStorage").Shared.Remotes.StealthSync:FireClient
 Check.that(text("LOUD"), "the meter shows a loud noise")
 Check.that(text("They heard you!"), "and warns of the rush")
 
--- The camera stops at walls -------------------------------------------------------------------------------
-local camera = World.workspace.CurrentCamera
-local head = Runs.get(player).root.Position + V3.new(0, 1.5, 0)
-local wallAt = 6
+-- First person: sprinting, ducking, aiming ------------------------------------------------------------------
+local State = run(World.game:GetService("StarterPlayer").StarterPlayerScripts.Client.Controllers.State)
+camera = World.workspace.CurrentCamera
+local ours = Runs.get(player)
+local body, legs = ours.root, ours.humanoid
+local head = body.Position + V3.new(0, 1.5, 0)
+local function live(seconds)
+	for _ = 1, math.ceil(seconds / 0.05) do
+		camera.CFrame = camera.CFrame.Rotation + head -- the engine's camera script: keeps the look, resets the place
+		World.advance(0.05)
+		World.frame(0.05)
+	end
+end
+camera.CFrame = CF.new(head)
+Check.equal(player.CameraMode, roblox.Enum.CameraMode.LockFirstPerson, "the game is first person")
+live(0.5)
+Check.that(camera:FindFirstChild("HotzoneViewmodel"), "the weapon is in the player's own hands")
+local steps, gait = 0, nil
+State.changed("step", function(footfall)
+	steps += 1
+	gait = footfall.gait
+end)
+live(1)
+Check.equal(steps, 0, "standing still makes no steps")
+press("🏃\nRun")
+legs.MoveDirection, body.AssemblyLinearVelocity = V3.new(0, 0, -1), V3.new(0, 0, -20)
+live(2)
+Check.equal(ours.sprint, true, "the server hears about the sprint")
+Check.equal(gait, "Sprint", "the steps are running steps")
+Check.that(steps >= 4 and steps <= 7, `about 2.7 steps a second, got {steps} in 2 s`)
+Check.that(State.stamina < 0.85 and State.stamina > 0.6, `sprinting costs breath, {State.stamina} left`)
+Check.near(camera.CFrame.LookVector.Z, -1, 0.01, "head motion does not turn the player")
+live(7)
+Check.equal(ours.sprint, false, "out of breath: no more sprinting")
+Check.that(text("OUT OF BREATH"), "and the bar says so")
+press("🏃\nRun")
+legs.MoveDirection, body.AssemblyLinearVelocity = V3.zero, V3.zero
+live(14)
+Check.near(State.stamina, 1, 0.01, "standing still brings it back")
+press("🔻\nDuck")
+live(1)
+Check.equal(ours.crouch, true, "the Duck button ducks")
+Check.near(legs.HipHeight, 0.8, 0.01, "the eyes are lower")
 World.raycast = function(from, reach)
-	-- A wall behind the player.
-	local t = (head.Z + wallAt - from.Z) / reach.Z
-	return if reach.Z > 0 and t >= 0 and t <= 1 then { Position = from + reach * t } else nil
+	return if reach.Y > 0 then { Position = from + reach * 0.5 } else nil
 end
-local function look()
-	camera.Focus = CF.new(head)
-	camera.CFrame = CF.new(head + V3.new(0, 0, 12))
-	World.frame()
-	return camera.CFrame.Position.Z - head.Z
-end
-Check.near(look(), 5.4, 0.01, "the camera stays on this side of the wall")
-Check.equal(player.Character.RightHand.LocalTransparencyModifier, nil, "the character is visible")
-wallAt = 1.5
-Check.near(look(), 0.9, 0.01, "close to a wall")
-Check.equal(player.Character.RightHand.LocalTransparencyModifier, 1, "then the character does not block the view")
+press("🔻\nDuck")
+live(1)
+Check.equal(ours.crouch, true, "no standing up under a low ceiling")
 World.raycast = nil
-Check.near(look(), 12, 0.01, "without a wall it goes back")
-Check.equal(player.Character.RightHand.LocalTransparencyModifier, 0, "and the character is back")
+live(1)
+Check.equal(ours.crouch, false, "but as soon as there is room")
+Check.near(legs.HipHeight, 2, 0.01, "at full height")
+press("🔭\nAim")
+live(1)
+Check.equal(ours.aim, true, "the Aim button aims")
+Check.that(camera.FieldOfView < 60, "and zooms in")
+Check.that(not find("Crosshair"), "the sights replace the crosshair")
+press("🔭\nAim")
+live(1)
+Check.equal(ours.aim, false, "and stops")
 
 for _, err in World.errors do
 	Check.that(false, err)

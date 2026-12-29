@@ -116,15 +116,15 @@ local BASE = {
 local SIGNALS = {
 	Triggered = true, PromptTriggered = true, DescendantAdded = true, Died = true, HealthChanged = true, Activated = true, MouseButton1Down = true, MouseButton1Up = true,
 	MouseLeave = true, MouseEnter = true, OnServerEvent = true, OnClientEvent = true, PlayerAdded = true, PlayerRemoving = true,
-	CharacterAdded = true, InputBegan = true, InputEnded = true, WindowFocusReleased = true, LastInputTypeChanged = true, RenderStepped = true,
+	CharacterAdded = true, InputBegan = true, InputEnded = true, JumpRequest = true, WindowFocusReleased = true, LastInputTypeChanged = true, RenderStepped = true,
 	Heartbeat = true, CharacterRemoving = true, TeleportInitFailed = true, PromptTriggered = true, Destroying = true, ChildAdded = true, Completed = true, Ended = true,
 }
 local DEFAULTS = {
 	Part = function()
-		return { Size = V3.new(4, 1, 2), CFrame = CF.new(), Transparency = 0, CanCollide = true }
+		return { Size = V3.new(4, 1, 2), CFrame = CF.new(), Transparency = 0, CanCollide = true, AssemblyLinearVelocity = V3.zero }
 	end,
 	Humanoid = function()
-		return { Health = 100, MaxHealth = 100, WalkSpeed = 16, CameraOffset = V3.zero }
+		return { Health = 100, MaxHealth = 100, WalkSpeed = 16, CameraOffset = V3.zero, HipHeight = 2, MoveDirection = V3.zero }
 	end,
 	GuiObject = function()
 		return {
@@ -140,7 +140,7 @@ local DEFAULTS = {
 		return { FogEnd = 100000, FogColor = C3.new(), ClockTime = 14, Brightness = 2 }
 	end,
 	Camera = function()
-		return { CFrame = CF.new(), Focus = CF.new(), ViewportSize = World.viewport }
+		return { CFrame = CF.new(), Focus = CF.new(), ViewportSize = World.viewport, FieldOfView = 70 }
 	end,
 }
 World.viewport = V2.new(844, 390)

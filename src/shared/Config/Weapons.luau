@@ -36,6 +36,7 @@ return table.freeze({
 	Types = Weapons,
 	JamChance = 0.5, -- at 0 % durability
 	BrokenDamage = 0.6,
+	AimSpread = 0.4, -- share of the spread that is left while aiming down the sights
 	SickSpread = 3, -- extra degrees while radiation makes the hands shake
 	SpawnProtection = 60, -- seconds without PvP after spawning, both ways
 	TruceRange = 10, -- metres around active extraction points without PvP

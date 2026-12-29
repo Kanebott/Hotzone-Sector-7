@@ -3,6 +3,8 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
+local Stacks = require(ReplicatedStorage.Shared.Logic.Inventory)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Types = require(ReplicatedStorage.Shared.Types)
 
@@ -29,7 +31,13 @@ local State = {
 	ping = nil :: { Types.PingZone }?,
 	anomaly = nil :: Types.AnomalyView?,
 	health = nil :: Health?,
+	-- Set by Movement every frame. Events without a value here: "step", "land", "shot".
 	sprint = false,
+	wantSprint = false,
+	crouch = false,
+	aim = false, -- down the sights
+	stamina = 1,
+	exhausted = false,
 }
 
 local listeners: { [string]: { (any) -> () } } = {}
@@ -54,6 +62,17 @@ end
 function State.root(): BasePart?
 	local character = player.Character
 	return character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+end
+
+-- The weapon stack in hand and how it fights.
+function State.held(): (Types.Stack?, Weapons.Weapon?)
+	local run = State.run
+	local uid = run and run.weapon
+	local stack = if run and uid then (Stacks.find(run.items, uid)) else nil
+	if not stack then
+		return nil, nil
+	end
+	return stack, Weapons.Types[stack.id]
 end
 
 local healthConnections: { RBXScriptConnection } = {}

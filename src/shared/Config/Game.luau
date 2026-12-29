@@ -16,6 +16,15 @@ return table.freeze({
 	CrouchSpeed = 7,
 	CrouchDrop = 1.2, -- studs the root part sinks while crouched
 	OverweightSpeed = 0.8,
+	AimSpeed = 0.65, -- share of the speed while aiming down the sights
+	Stamina = table.freeze({
+		SprintSeconds = 8, -- a full bar lasts this long
+		RecoverSeconds = 10, -- from empty to full while standing
+		WalkingShare = 0.6, -- how much of that while moving
+		Pause = 0.8, -- seconds after a sprint before breath comes back
+		ExhaustedPause = 2,
+		BackAt = 0.3, -- exhausted until this much is back
+	}),
 	-- MovementGuard: horizontal speed above SprintSpeed * this is pulled back.
 	SpeedTolerance = 1.8,
 

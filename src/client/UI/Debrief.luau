@@ -33,6 +33,10 @@ local grid: ScrollingFrame
 local proceed: Components.Button
 local pending: thread?
 
+function Debrief.isOpen(): boolean
+	return content.Enabled
+end
+
 local function hide()
 	if pending then
 		task.cancel(pending)

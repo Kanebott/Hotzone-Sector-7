@@ -42,6 +42,7 @@ export type Run = {
 	extracting: boolean,
 	sprint: boolean,
 	crouch: boolean?,
+	aim: boolean?, -- down the sights
 	channel: Channel?,
 	viewing: number?, -- container id
 	weapon: number?, -- uid of the weapon in hand
@@ -88,6 +89,9 @@ function Runs.applySpeed(run: Run)
 		then Game.CrouchSpeed
 		elseif run.sprint and not overweight then Game.SprintSpeed
 		else Game.WalkSpeed
+	if run.aim then
+		speed *= Game.AimSpeed
+	end
 	if overweight then
 		speed *= Game.OverweightSpeed
 	end

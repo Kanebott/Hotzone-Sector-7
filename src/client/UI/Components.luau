@@ -65,6 +65,22 @@ export type Bar = { root: Frame, set: (alpha: number, text: string, color: Color
 
 local Components = {}
 
+-- Windows that need the mouse. First person locks it, so it is only free while one of them is open.
+local menus: { () -> boolean } = {}
+
+function Components.menu(isOpen: () -> boolean)
+	table.insert(menus, isOpen)
+end
+
+function Components.menuOpen(): boolean
+	for _, isOpen in menus do
+		if isOpen() then
+			return true
+		end
+	end
+	return false
+end
+
 local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui") :: PlayerGui
 
 -- A ScreenGui with a root frame that is scaled up on large screens. 667x375 is scale 1.

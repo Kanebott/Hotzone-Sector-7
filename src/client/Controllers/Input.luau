@@ -1,25 +1,23 @@
 --!strict
 -- Keyboard and gamepad bindings, plus the actions that the HUD's touch buttons share with them.
 local GuiService = game:GetService("GuiService")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
-local Net = require(ReplicatedStorage.Shared.Net)
 local Components = require("../UI/Components")
 local Combat = require("./Combat")
+local Movement = require("./Movement")
 local State = require("./State")
 
-export type Windows = { toggleInventory: () -> (), back: () -> () }
+export type Windows = { toggleInventory: () -> (), back: () -> (), quickItem: (slot: number) -> () }
+
+local SLOTS: { [Enum.KeyCode]: number } = {
+	[Enum.KeyCode.One] = 1,
+	[Enum.KeyCode.Two] = 2,
+	[Enum.KeyCode.Three] = 3,
+	[Enum.KeyCode.Four] = 4,
+}
 
 local Input = {}
-
-function Input.setSprint(sprint: boolean)
-	sprint = sprint and State.run ~= nil
-	if sprint ~= State.sprint then
-		State.set("sprint", sprint)
-		Net.event("SetSprint"):FireServer(sprint)
-	end
-end
 
 function Input.ping()
 	if State.run then
@@ -42,13 +40,28 @@ function Input.start(windows: Windows)
 		-- With a GUI selection the D-pad moves it instead of triggering actions.
 		local taken = processed
 			or GuiService.SelectedObject ~= nil and input.UserInputType == Enum.UserInputType.Gamepad1
-		-- Shift and Tab are also used by Roblox itself, so `taken` is ignored for them.
+		-- Shift, Control and Tab are also used by Roblox itself, so `taken` is ignored for them.
 		if key == Enum.KeyCode.LeftShift then
-			Input.setSprint(true)
+			Movement.sprint(true)
+		elseif key == Enum.KeyCode.LeftControl then
+			Movement.duck(true)
+		elseif not taken and key == Enum.KeyCode.C then
+			Movement.toggleDuck()
+		elseif
+			not processed and input.UserInputType == Enum.UserInputType.MouseButton2
+			or not taken and key == Enum.KeyCode.ButtonL2
+		then
+			Movement.aim(true)
+		elseif not taken and SLOTS[key] then
+			windows.quickItem(SLOTS[key])
 		elseif key == Enum.KeyCode.ButtonB then
-			windows.back()
+			if Components.menuOpen() then
+				windows.back()
+			else
+				Movement.toggleDuck()
+			end
 		elseif key == Enum.KeyCode.ButtonL3 then
-			Input.setSprint(not State.sprint)
+			Movement.toggleSprint()
 		elseif key == Enum.KeyCode.Tab or not taken and (key == Enum.KeyCode.I or key == Enum.KeyCode.DPadLeft) then
 			windows.toggleInventory()
 		elseif not taken and (key == Enum.KeyCode.G or key == Enum.KeyCode.DPadUp) then
@@ -68,23 +81,18 @@ function Input.start(windows: Windows)
 	end)
 	UserInputService.InputEnded:Connect(function(input)
 		if input.KeyCode == Enum.KeyCode.LeftShift then
-			Input.setSprint(false)
+			Movement.sprint(false)
+		elseif input.KeyCode == Enum.KeyCode.LeftControl then
+			Movement.duck(false)
+		elseif input.UserInputType == Enum.UserInputType.MouseButton2 or input.KeyCode == Enum.KeyCode.ButtonL2 then
+			Movement.aim(false)
 		elseif input.UserInputType == Enum.UserInputType.MouseButton1 or input.KeyCode == Enum.KeyCode.ButtonR2 then
 			Combat.setTrigger(false)
 		end
 	end)
 	UserInputService.WindowFocusReleased:Connect(function()
-		Input.setSprint(false)
+		Movement.reset()
 		Combat.setTrigger(false)
-	end)
-	-- The server forgets sprinting when a run ends.
-	State.changed("run", function(run)
-		if not run then
-			Combat.setTrigger(false)
-		end
-		if not run and State.sprint then
-			State.set("sprint", false)
-		end
 	end)
 end
 

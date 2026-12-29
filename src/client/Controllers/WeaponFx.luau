@@ -9,12 +9,14 @@ local Types = require(ReplicatedStorage.Shared.Types)
 local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
 local Particles = require("./Particles")
 local Sfx = require("./Sfx")
+local Viewmodel = require("./Viewmodel")
 
 local TRACER_SECONDS = 0.05
 local TRACERS = 24
 local TRACER_COLOR = Color3.fromRGB(255, 206, 130)
 local SWING_SECONDS = 0.35
 local HEARD = 600 -- studs
+local SIDES: { [string]: number } = { Left = 1, Right = -1 }
 
 -- Built-in sounds, pitched per class, until the files in Config/Sfx are uploaded.
 local SHOT_SOUND = "rbxasset://sounds/impact_explosion_03.mp3"
@@ -110,7 +112,8 @@ local function show(shot: Types.Shot)
 		end
 		return
 	end
-	local from = muzzle.WorldPosition
+	local own = if shooter == Players.LocalPlayer then Viewmodel.muzzle() else nil
+	local from = own or muzzle.WorldPosition
 	local weapon = Weapons.Types[shot.weapon]
 	local melee = weapon.class == "Melee"
 	if melee then
@@ -157,19 +160,47 @@ local function show(shot: Types.Shot)
 	end
 end
 
--- Weapons are held along the arm, so the arm has to point forward. Runs after the animations of each frame.
-local function poseArms()
+local function turn(character: Instance, limb: string, joint: string, transform: CFrame)
+	local part = character:FindFirstChild(limb)
+	local motor = part and part:FindFirstChild(joint)
+	if motor and motor:IsA("Motor6D") then
+		motor.Transform = transform
+	end
+end
+
+local function pitch(degrees: number): CFrame
+	return CFrame.Angles(math.rad(degrees), 0, 0)
+end
+
+-- Weapons are held along the arm, so the arm has to point forward; the other hand goes to the gun, and whoever ducks
+-- bends the knees. Runs after the animations of each frame.
+local function pose()
 	for _, player in Players:GetPlayers() do
 		local character = player.Character
-		local arm = character and character:FindFirstChild("RightUpperArm")
-		local shoulder = arm and arm:FindFirstChild("RightShoulder")
-		if character and shoulder and shoulder:IsA("Motor6D") and character:FindFirstChild("HeldWeapon") then
+		if not character or player == Players.LocalPlayer then
+			continue -- nobody sees their own body in first person
+		end
+		local held = character:FindFirstChild("HeldWeapon")
+		if held then
 			local angle = 90
 			local since = os.clock() - (swings[player] or -10)
 			if since < SWING_SECONDS then
 				angle = 90 + 80 * math.cos(since / SWING_SECONDS * math.pi) -- from overhead to low
 			end
-			shoulder.Transform = CFrame.Angles(math.rad(angle), 0, 0)
+			turn(character, "RightUpperArm", "RightShoulder", pitch(angle))
+			if since >= SWING_SECONDS and held:GetAttribute("TwoHands") then
+				turn(character, "LeftUpperArm", "LeftShoulder", CFrame.Angles(0, math.rad(-38), 0) * pitch(82))
+			end
+		end
+		if character:GetAttribute("Crouch") then
+			local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
+			local speed = if root then root.AssemblyLinearVelocity.Magnitude else 0
+			local swing = 16 * math.sin(os.clock() * 5.3) * math.min(1, speed / 4)
+			for side, way in SIDES do
+				turn(character, side .. "UpperLeg", side .. "Hip", pitch(60 + swing * way))
+				turn(character, side .. "LowerLeg", side .. "Knee", pitch(-120))
+				turn(character, side .. "Foot", side .. "Ankle", pitch(60 - swing * way))
+			end
 		end
 	end
 end
@@ -177,7 +208,7 @@ end
 function WeaponFx.start()
 	buildTracers()
 	Net.event("ShotFx").OnClientEvent:Connect(show)
-	RunService.PreSimulation:Connect(poseArms)
+	RunService.PreSimulation:Connect(pose)
 	Players.PlayerRemoving:Connect(function(player)
 		swings[player] = nil
 	end)
