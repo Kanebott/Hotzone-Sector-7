@@ -6,6 +6,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Game = require(Shared.Config.Game)
 local Mutants = require(Shared.Config.Mutants)
+local Blocks = require(Shared.Config.Blocks)
+local Danger = require(Shared.Config.Danger)
 local Director = require(Shared.Logic.Director)
 local MutantCodec = require(Shared.Net.MutantCodec)
 local NetService = require(script.Parent.Parent.Services.NetService)
@@ -13,6 +15,8 @@ local ProgressionService = require(script.Parent.Parent.Services.ProgressionServ
 local DataService = require(script.Parent.Parent.Services.DataService)
 local BlockLoader = require(script.Parent.BlockLoader)
 local NoiseService = require(script.Parent.NoiseService)
+local MutantAbilities = require(script.Parent.MutantAbilities)
+local StealthService = require(script.Parent.StealthService)
 local RadiationService = require(script.Parent.RadiationService)
 local Runs = require(script.Parent.Runs)
 
@@ -37,6 +41,8 @@ export type Mutant = {
 	mode: string, -- what it is doing, per kind
 	modeUntil: number,
 	target: Runs.Run?,
+	huntUntil: number, -- until then it knows where `prey` is
+	prey: Runs.Run?,
 	goal: Vector3?,
 	heard: { position: Vector3, strength: number, at: number }?,
 	nextAttack: number,
@@ -51,7 +57,10 @@ export type Mutant = {
 local MutantService = {}
 
 local mutants: { [number]: Mutant } = {}
-local spots: { { position: Vector3, only: string? } } = {}
+type Spot = { position: Vector3, only: string? }
+local spots: { Spot } = {}
+local nests: { Spot } = {} -- inside houses, next to containers
+local crowd = 1 -- times as many mutants, from the danger of the map
 local lastId = 0
 local nextDecision = 0
 local calmUntil = 0
@@ -96,7 +105,7 @@ local function clear(from: Vector3, to: Vector3): boolean
 end
 
 local function feet(run: Runs.Run): Vector3
-	return run.root.Position - Vector3.new(0, 3, 0)
+	return run.root.Position - Vector3.new(0, if run.crouch then 3 - Game.CrouchDrop else 3, 0)
 end
 
 local function alive(run: Runs.Run?): boolean
@@ -115,6 +124,22 @@ local function nearestRun(position: Vector3, range: number): (Runs.Run?, number)
 		end
 	end
 	return best, bestDistance
+end
+
+-- The nearest player it can see. Crouched players are only seen from close by.
+local function nearestSeen(position: Vector3, rules: { sight: number, sneakSight: number }): Runs.Run?
+	local best: Runs.Run?
+	local bestDistance = math.huge
+	for _, run in Runs.all() do
+		if alive(run) then
+			local distance = (feet(run) - position).Magnitude
+			local sight = (if run.crouch then rules.sneakSight else rules.sight) * METRE
+			if distance <= sight and distance < bestDistance and clear(position, feet(run)) then
+				best, bestDistance = run, distance
+			end
+		end
+	end
+	return best
 end
 
 -- Movement -----------------------------------------------------------------------------------------------
@@ -248,12 +273,28 @@ end
 
 -- Kinds --------------------------------------------------------------------------------------------------
 
+-- The player this mutant was sent after by a rush.
+local function hunted(mutant: Mutant): Runs.Run?
+	local prey = mutant.prey
+	return if prey and os.clock() < mutant.huntUntil and alive(prey) then prey else nil
+end
+
 -- Blind: only knows where the last noise was. Standing still is safe, unless it walks into you.
 local function thinkBlindOne(mutant: Mutant, dt: number)
 	local rules = Mutants.BlindOne
-	local touching = nearestRun(mutant.position, rules.touch)
+	local touching, distance = nearestRun(mutant.position, rules.touch)
+	if touching and touching.crouch and distance > rules.sneakTouch then
+		touching = nil
+	end
 	local heard = mutant.heard
-	if heard then
+	local prey = hunted(mutant)
+	if prey then
+		if mutant.mode ~= "chase" then
+			setMode(mutant, "chase")
+		end
+		mutant.heard = nil
+		mutant.goal = feet(prey)
+	elseif heard then
 		mutant.heard = nil
 		if mutant.mode ~= "chase" then
 			setMode(mutant, "chase")
@@ -266,6 +307,8 @@ local function thinkBlindOne(mutant: Mutant, dt: number)
 	end
 	if mutant.mode == "chase" and mutant.goal then
 		if travel(mutant, mutant.goal, mutant.config.run, dt) or lost(mutant) then
+			-- It stays around the place where it last heard something.
+			mutant.home = mutant.position
 			setMode(mutant, "search", rules.search)
 		end
 	elseif mutant.mode == "search" and os.clock() < mutant.modeUntil then
@@ -303,7 +346,24 @@ local function thinkBurrower(mutant: Mutant, dt: number)
 		end
 	else
 		mutant.state = "Walk"
-		local prey, distance = nearestRun(mutant.position, rules.sense * METRE)
+		mutant.heard = nil
+		local prey: Runs.Run?
+		local distance = math.huge
+		for _, run in Runs.all() do
+			if alive(run) then
+				local reach = if hunted(mutant) == run
+					then Mutants.Rush.far
+					else math.clamp(
+						StealthService.loudness(run) * rules.hearing,
+						if run.crouch then rules.sneakSense else rules.sense,
+						rules.far
+					)
+				local away = (feet(run) - mutant.position).Magnitude
+				if away <= reach * METRE and away < distance then
+					prey, distance = run, away
+				end
+			end
+		end
 		if prey and math.abs(feet(prey).Y - mutant.position.Y) < 6 then
 			if distance <= mutant.config.reach * 0.6 and now >= mutant.nextAttack then
 				setMode(mutant, "emerge", mutant.config.windup)
@@ -326,7 +386,7 @@ end
 
 local function alertPack(leader: Mutant, target: Runs.Run)
 	for _, other in mutants do
-		if other.type == "PackHunter" and other.health > 0 and other.mode == "patrol" then
+		if other.type == "PackHunter" and other.health > 0 and (other.mode == "patrol" or other.mode == "investigate") then
 			if other.group == leader.group or (other.position - leader.position).Magnitude <= Mutants.PackHunter.howlRange * METRE then
 				other.target = target
 				setMode(other, "howl", Mutants.PackHunter.howl)
@@ -341,14 +401,18 @@ end
 local function thinkPackHunter(mutant: Mutant, dt: number)
 	local rules = Mutants.PackHunter
 	local now = os.clock()
-	if mutant.mode == "patrol" then
-		local seen = nearestRun(mutant.position, rules.sight * METRE)
-		if seen and (mutant.heard or clear(mutant.position, feet(seen))) then
+	if mutant.mode == "patrol" or mutant.mode == "investigate" then
+		local seen = hunted(mutant) or nearestSeen(mutant.position, rules)
+		if seen then
 			alertPack(mutant, seen)
 		elseif mutant.heard then
+			setMode(mutant, "investigate")
 			mutant.goal = mutant.heard.position
-			travel(mutant, mutant.heard.position, mutant.config.run, dt)
 			mutant.home = mutant.heard.position
+		elseif mutant.mode == "investigate" and mutant.goal then
+			if travel(mutant, mutant.goal, mutant.config.run, dt) or lost(mutant) then
+				setMode(mutant, "patrol", 2)
+			end
 		else
 			patrol(mutant, 20 * METRE, dt)
 		end
@@ -385,6 +449,44 @@ local function thinkPackHunter(mutant: Mutant, dt: number)
 	end
 end
 
+-- Any other kind: alone, by sight and sound.
+local function thinkHunter(mutant: Mutant, dt: number)
+	local rules = Mutants.Hunter
+	local seen = hunted(mutant) or nearestSeen(mutant.position, rules)
+	local heard = mutant.heard
+	mutant.heard = nil
+	if seen then
+		mutant.target = seen
+		if mutant.mode ~= "chase" then
+			setMode(mutant, "chase")
+		end
+		mutant.goal = feet(seen)
+	elseif heard then
+		if mutant.mode ~= "chase" then
+			setMode(mutant, "chase")
+		end
+		mutant.goal = heard.position
+	end
+	local close = nearestRun(mutant.position, mutant.config.reach)
+	if close and (seen or not close.crouch) and tryAttack(mutant, close) then
+		return
+	end
+	if mutant.mode == "chase" and mutant.goal then
+		if travel(mutant, mutant.goal, mutant.config.run, dt) or lost(mutant) then
+			mutant.home = mutant.position
+			mutant.target = nil
+			setMode(mutant, "search", rules.search)
+		end
+	elseif mutant.mode == "search" and os.clock() < mutant.modeUntil then
+		mutant.state = "Idle"
+	else
+		if mutant.mode ~= "patrol" then
+			setMode(mutant, "patrol")
+		end
+		patrol(mutant, rules.patrol * METRE, dt)
+	end
+end
+
 local THINK: { [string]: (Mutant, number) -> () } =
 	{ BlindOne = thinkBlindOne, Burrower = thinkBurrower, PackHunter = thinkPackHunter }
 
@@ -403,7 +505,7 @@ end
 
 -- Director -----------------------------------------------------------------------------------------------
 
-function MutantService.spawn(type: string, at: Vector3, size: number)
+function MutantService.spawn(type: string, at: Vector3, size: number): { Mutant }
 	local config = Mutants.Types[type]
 	local group: { Mutant } = {}
 	for index = 1, size do
@@ -427,10 +529,90 @@ function MutantService.spawn(type: string, at: Vector3, size: number)
 			pathing = false,
 			nextPath = 0,
 			detourUntil = 0,
+			huntUntil = 0,
 		}
 		table.insert(group, mutant)
 		mutants[lastId] = mutant
 	end
+	return group
+end
+
+local function hidden(position: Vector3): boolean
+	for _, run in Runs.all() do
+		if alive(run) and clear(position, feet(run)) then
+			return false
+		end
+	end
+	return true
+end
+
+-- Places to stand under a roof, next to a container.
+local function findNests(containers: { Instance })
+	table.clear(nests)
+	for _, marker in containers do
+		local part = if marker:IsA("Model") then marker.PrimaryPart else marker
+		if not part or not part:IsA("BasePart") then
+			continue
+		end
+		local from = part.Position + Vector3.new(0, part.Size.Y / 2 + 0.5, 0)
+		local first = math.random(8)
+		for turn = 1, 8 do
+			local angle = (first + turn) / 8 * 2 * math.pi
+			local way = Vector3.new(math.cos(angle), 0, math.sin(angle)) * 6
+			local floor = if workspace:Raycast(from, way, params) then nil else findGround(from + way - Vector3.new(0, 2, 0))
+			if floor and math.abs(floor.Y - part.Position.Y) < 5 then
+				local above = workspace:Raycast(floor + Vector3.new(0, 0.2, 0), Vector3.new(0, 30, 0), params)
+				if above and above.Position.Y - floor.Y > 6 then
+					table.insert(nests, { position = floor, only = "BlindOne" })
+					break
+				end
+			end
+		end
+	end
+end
+
+local function sum(): number
+	local used = 0
+	for _, mutant in mutants do
+		used += if mutant.health > 0 then mutant.config.cost else 0
+	end
+	return used
+end
+
+-- Too loud: everything nearby runs to the player, and a new group comes out of the nearest hiding place.
+local function rush(run: Runs.Run): boolean
+	local rules = Mutants.Rush
+	local place = feet(run)
+	local now = os.clock()
+	local coming = false
+	local function send(mutant: Mutant)
+		mutant.prey = run
+		mutant.huntUntil = now + rules.seconds
+		coming = true
+	end
+	for _, mutant in mutants do
+		if mutant.health > 0 and (mutant.position - place).Magnitude <= rules.range * METRE then
+			send(mutant)
+		end
+	end
+	local best: Spot?
+	local bestDistance = rules.far * METRE
+	for _, list in { spots, nests } do
+		for _, spot in list do
+			local distance = (spot.position - place).Magnitude
+			local wrongLevel = math.abs(spot.position.Y - place.Y) > 25
+			if distance > rules.near * METRE and distance < bestDistance and not wrongLevel and hidden(spot.position) then
+				best, bestDistance = spot, distance
+			end
+		end
+	end
+	local room = Mutants.Director.cap + rules.overCap - sum()
+	if best and room >= rules.extra then
+		for _, mutant in MutantService.spawn("BlindOne", best.position, rules.extra) do
+			send(mutant)
+		end
+	end
+	return coming
 end
 
 local function direct(seconds: number)
@@ -451,15 +633,28 @@ local function direct(seconds: number)
 			end
 		end
 	end
-	local room = Director.wanted(Runs.count(), seconds, RadiationService.redShare()) - used
+	local room = Director.wanted(Runs.count(), seconds, RadiationService.redShare(), crowd) - used
 	if room < 1 or now < calmUntil then
 		return
 	end
 
 	local options = {}
-	for _, spot in spots do
+	if #nests > 0 and math.random() < config.indoors then
+		for _, spot in nests do
+			local _, distance = nearestRun(spot.position, config.far * METRE)
+			local taken = false
+			for _, mutant in mutants do
+				taken = taken or (mutant.position - spot.position).Magnitude < 25
+			end
+			if not taken and distance > config.nearIndoors * METRE and distance < config.far * METRE and hidden(spot.position) then
+				table.insert(options, { type = "BlindOne", size = math.min(math.floor(room), math.random(config.lurkers)), position = spot.position })
+			end
+		end
+	end
+	local outside: { Spot } = if #options > 0 then {} else spots
+	for _, spot in outside do
 		local _, distance = nearestRun(spot.position, config.far * METRE)
-		if distance > config.near * METRE and distance < config.far * METRE then
+		if distance > config.near * METRE and distance < config.far * METRE and hidden(spot.position) then
 			for _, type in Director.allowed(RadiationService.levelAt(spot.position + Vector3.new(0, 2, 0)), seconds, spot.only) do
 				local size = Director.groupSize(type, room, math.random)
 				if size > 0 then
@@ -479,6 +674,9 @@ end
 function MutantService.setup(markers: BlockLoader.Markers)
 	MutantService.clear()
 	table.clear(spots)
+	params = rayParams()
+	findNests(markers.Containers or {})
+	crowd = Danger.Levels[Blocks.dangerOf((markers.MutantSpawns or markers.RadZones or {})[1])].mutants
 	local list: { Instance } = markers.MutantSpawns or {}
 	if #list == 0 then
 		list = markers.RadZones or {}
@@ -568,14 +766,15 @@ end
 
 function MutantService.step(dt: number, seconds: number)
 	params = rayParams()
+	StealthService.step(dt, rush)
 	direct(seconds)
 	for id, mutant in mutants do
 		if mutant.health <= 0 then
 			if os.clock() >= mutant.modeUntil then
 				mutants[id] = nil
 			end
-		elseif not finishAttack(mutant) then
-			THINK[mutant.type](mutant, dt)
+		elseif not MutantAbilities.step(mutant, mutant.target or hunted(mutant), dt) and not finishAttack(mutant) then
+			(THINK[mutant.type] or thinkHunter)(mutant, dt)
 			if mutant.mode ~= "buried" then
 				keepApart(mutant)
 			end
@@ -585,6 +784,11 @@ function MutantService.step(dt: number, seconds: number)
 end
 
 function MutantService.start()
+	StealthService.start()
+	local abilities: any = MutantAbilities
+	if abilities.setup then
+		abilities.setup({ travel = travel, clear = clear, feet = feet, bite = bite, nearestRun = nearestRun })
+	end
 	NoiseService.listen(function(position, studs)
 		local now = os.clock()
 		for _, mutant in mutants do

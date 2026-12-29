@@ -33,9 +33,12 @@ function MovementGuard.step(run: Runs.Run, dt: number)
 	track.budget -= distance
 	-- Footsteps: how far they carry depends on how fast the player really moves.
 	local speed = distance / dt
-	if speed > Game.WalkSpeed / 2 and os.clock() >= run.nextStep then
+	if speed > 1.5 and os.clock() >= run.nextStep then
 		run.nextStep = os.clock() + Noise.StepEvery
-		NoiseService.emit(cframe.Position, if speed > Game.WalkSpeed * 1.15 then Noise.Sprint else Noise.Walk)
+		NoiseService.emit(cframe.Position, if speed <= Game.CrouchSpeed * 1.3
+			then Noise.Sneak
+			elseif speed > Game.WalkSpeed * 1.15 then Noise.Sprint
+			else Noise.Walk)
 	end
 	track.cframe = cframe
 end

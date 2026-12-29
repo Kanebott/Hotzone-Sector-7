@@ -41,6 +41,7 @@ export type Run = {
 	extract: number, -- seconds stood in an extraction point
 	extracting: boolean,
 	sprint: boolean,
+	crouch: boolean?,
 	channel: Channel?,
 	viewing: number?, -- container id
 	weapon: number?, -- uid of the weapon in hand
@@ -83,7 +84,10 @@ end
 
 function Runs.applySpeed(run: Run)
 	local overweight = Inventory.weight(run.items) > Inventory.capacity(run.items, run.baseKg)
-	local speed = if run.sprint and not overweight then Game.SprintSpeed else Game.WalkSpeed
+	local speed = if run.crouch
+		then Game.CrouchSpeed
+		elseif run.sprint and not overweight then Game.SprintSpeed
+		else Game.WalkSpeed
 	if overweight then
 		speed *= Game.OverweightSpeed
 	end
@@ -191,9 +195,9 @@ function Runs.hurt(run: Run, amount: number, cause: string)
 end
 
 -- One timed action at a time: opening a container or using an item. It stops when `check` fails.
-function Runs.startChannel(run: Run, kind: "open" | "use" | "reload", label: string, seconds: number, check: () -> boolean, done: () -> ())
+function Runs.startChannel(run: Run, kind: "open" | "use" | "reload", label: string, seconds: number, check: () -> boolean, done: () -> (), quiet: boolean?)
 	run.channel = { endsAt = os.clock() + seconds, check = check, done = done }
-	NetService.send(run.player, "ChannelSync", { kind = kind, label = label, seconds = seconds } :: Types.ChannelView)
+	NetService.send(run.player, "ChannelSync", { kind = kind, label = label, seconds = seconds, quiet = quiet } :: Types.ChannelView)
 end
 
 function Runs.stepChannel(run: Run)

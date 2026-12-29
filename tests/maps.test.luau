@@ -187,9 +187,50 @@ for index, id in ids do
 			Check.that(worst < 4.5, `{id}: a {kind} from {spot.Name} is {worst} studs above the floor at {problem}`)
 		end
 	end
+	-- The real director for a minute next to a few containers: how many monsters, and how many of them indoors.
+	-- In a fresh run, because the one before may be out of time.
+	MutantService.clear()
+	if Runs.get(player) then
+		me.humanoid.Health = 0
+	end
+	World.advance(30)
+	Check.that(World.request(player, "RequestDeploy", { rookie = true, items = {} }), `{id}: deploy again`)
+	me = Runs.get(player)
+	AnomalyService.setup({})
+	ExtractionService.setup({})
+	markers = {}
+	for _, folder in World.workspace[id].Markers:GetChildren() do
+		markers[folder.Name] = folder:GetChildren()
+	end
+	MutantService.setup(markers)
+	local most, inside, visits = 0, 0, 0
+	for visit = 1, 6 do
+		local marker = markers.Containers[math.random(#markers.Containers)]
+		me.root.CFrame = CF.new(marker.PrimaryPart.Position + V3.new(0, 3, 0))
+		MutantService.clear()
+		for _ = 1, 240 do
+			me.humanoid.Health, me.rad = 100, 0
+			World.advance(0.25)
+			mutantStep(0.25, 200)
+		end
+		local alive = 0
+		for _, mutant in MutantService.all() do
+			alive += 1
+			local roof = World.raycast(mutant.position + V3.new(0, 1, 0), V3.new(0, 30, 0))
+			inside += if roof then 1 else 0
+		end
+		most += alive
+		visits += 1
+	end
+	Check.that(most / visits >= 8, `{id}: enough monsters, {most / visits}`)
+	Check.that(inside > 0, `{id}: some are indoors`)
+	if process.env.SHOW_LOOT then
+		print(string.format("%s: %.1f monsters around the player after a minute, %.0f %% indoors", id, most / visits, inside / most * 100))
+	end
 	Check.that(travelled > 1000, `{id}: the mutants moved, {travelled} studs`)
 	MutantService.clear()
 
+	player.received.RunEnded = nil
 	-- Every way out works, one run each.
 	for number, exit in markers.Extractions do
 		if number > 1 then
@@ -212,6 +253,8 @@ for index, id in ids do
 			me.humanoid.Health, me.rad = 100, 0
 			World.advance(1)
 		end
+		Check.equal(player.received.RunEnded and player.received.RunEnded.outcome, "Extracted", `{id}: {exit.Name} extracts`)
+		player.received.RunEnded = nil
 		Check.equal(Runs.get(player), nil, `{id}: {exit.Name} lets the player out`)
 		World.advance(30)
 	end

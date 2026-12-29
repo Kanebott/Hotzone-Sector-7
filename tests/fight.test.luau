@@ -189,10 +189,14 @@ runA.root.CFrame = CF.new(origin)
 
 -- Burrower -----------------------------------------------------------------------------------------------
 calm()
-MutantService.spawn("Burrower", V3.new(0, 0, 150), 1)
+MutantService.spawn("Burrower", V3.new(0, 0, 160), 1)
 burrower = only()
+runA.humanoid.Health = 100
+World.advance(5)
+Check.equal((burrower.position - V3.new(0, 0, 160)).Magnitude, 0, "a Burrower does not feel someone who stands still")
 local warned = 0
 for _ = 1, 100 do
+	NoiseService.emit(origin, 9) -- walking about
 	World.advance(0.1)
 	if burrower.mode == "emerge" then
 		warned += 0.1
@@ -213,7 +217,13 @@ Check.that(runA.humanoid.WalkSpeed > 0, "the stun ends after 2 s")
 -- Pack Hunters -------------------------------------------------------------------------------------------
 calm()
 runA.humanoid.Health = 100
+request(a, "SetCrouch", true)
+Check.equal(runA.humanoid.WalkSpeed, 7, "crouched is slow")
+Check.equal(runA.root.Parent:GetAttribute("Crouch"), true, "others can see it")
 MutantService.spawn("PackHunter", V3.new(0, 0, 110), 4)
+World.advance(1)
+Check.equal(only().mode, "patrol", "a pack does not see a crouched player from 25 m")
+request(a, "SetCrouch", false)
 World.advance(0.3)
 local pack = {}
 local howling = 0
@@ -306,6 +316,10 @@ Check.equal(b.received.RunEnded.cause, "Stalker", "killed by a player")
 -- Director -----------------------------------------------------------------------------------------------
 directing = true
 seconds = 100
+World.raycast = function(from, reach)
+	-- Fog: nobody sees farther than 40 studs, so mutants can appear unseen.
+	return if reach.Magnitude > 40 and math.abs(reach.Unit.Y) < 0.5 then { Position = from + reach.Unit * 40 } else nil
+end
 MutantService.clear()
 runA.root.CFrame = CF.new(0, 3, 65)
 local highest, hunters = 0, 0
@@ -321,8 +335,73 @@ for _ = 1, 60 do
 	highest = math.max(highest, cost)
 end
 Check.that(highest > 0, "the director sends mutants")
-Check.that(highest <= 4 + 3 + 0.8 * 1.5 * 100 / 60, `but not too many, got {highest}`)
+Check.that(highest <= 8 + 5 + 0.8 * 1.5 * 100 / 60, `but not too many, got {highest}`)
 Check.equal(hunters, 0, "and no Pack Hunters in the first three minutes")
+directing = false
+
+-- Stealth ------------------------------------------------------------------------------------------------
+local Noise = run(Shared.Config.Noise)
+local crates = World.workspace.Placeholder.Markers.Containers:GetChildren()
+local function search(number, crouch)
+	calm()
+	runA.channel = nil
+	World.advance(30) -- the alert meter runs empty
+	request(a, "SetCrouch", crouch)
+	local part = crates[number].PrimaryPart
+	runA.root.CFrame = CF.new(part.Position + V3.new(0, 1, 5))
+	runA.humanoid.Health = 100
+	calm()
+	part.ProximityPrompt.Triggered.fire(a)
+	local duration = a.received.ChannelSync.seconds
+	local quiet = a.received.ChannelSync.quiet
+	local loudest, alert = 0, 0
+	for _ = 1, 80 do
+		World.advance(0.1)
+		runA.humanoid.Health, runA.rad = 100, 0
+		local view = a.received.StealthSync
+		loudest = math.max(loudest, view.noise)
+		alert = math.max(alert, view.alert)
+	end
+	return duration, quiet, loudest, alert
+end
+local fast, fastQuiet, loud, alarm = search(1, false)
+local slow, slowQuiet, soft, still = search(1, true)
+Check.near(slow / fast, Noise.QuietSearchTime, 0.01, "a crouched search takes longer")
+Check.that(slowQuiet and not fastQuiet, "the client knows which one it is")
+Check.near(loud, Noise.SearchLoud, 0.1, "searching while standing is loud")
+Check.near(soft, Noise.SearchQuiet, 0.1, "searching while crouched is quiet")
+Check.that(alarm > 0.5 and still == 0, `only the loud one alarms, got {alarm} and {still}`)
+
+-- Too loud
+calm()
+request(a, "SetCrouch", false)
+runA.root.CFrame = CF.new(0, 3, 65)
+runA.humanoid.Health = 100
+World.advance(40)
+calm()
+MutantService.spawn("BlindOne", V3.new(100, 0, 65), 1)
+local sleeper = only()
+sleeper.modeUntil = World.now() + 1000
+NoiseService.emit(runA.root.Position, 80)
+NoiseService.emit(runA.root.Position, 80)
+World.advance(0.1)
+Check.equal(a.received.StealthSync.rush, true, "the client hears about the rush")
+Check.equal(sleeper.mode, "chase", "a mutant nearby runs to the player")
+local count = 0
+for _ in MutantService.all() do
+	count += 1
+end
+Check.that(count >= 3, `and more join in, got {count}`)
+runA.root.CFrame = CF.new(0, 3, 85) -- without a sound
+World.advance(0.3)
+Check.near(sleeper.goal.Z, 85, 0.1, "during the hunt they know where the player goes")
+NoiseService.emit(runA.root.Position, 80)
+NoiseService.emit(runA.root.Position, 80)
+runA.humanoid.Health = 100
+World.advance(0.3)
+Check.that(not a.received.StealthSync.rush, "the next rush takes a while")
+World.raycast = nil
+calm()
 
 -- hits
 local Hit = run(Shared.Logic.Hit)

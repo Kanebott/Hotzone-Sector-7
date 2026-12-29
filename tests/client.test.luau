@@ -142,6 +142,7 @@ wait(0.5)
 preview("4-hud")
 crate.PrimaryPart.ProximityPrompt.Triggered.fire(player)
 wait(1)
+World.game:GetService("ReplicatedStorage").Shared.Remotes.StealthSync:FireClient(player, { noise = 40, alert = 0.7, rush = true })
 preview("5-opening")
 wait(5)
 Check.that(text("Take all"), "the loot window opens")
@@ -229,6 +230,12 @@ press("OpenDeploy")
 press("StartRun")
 wait(17)
 Check.that(Runs.get(player), "the next run starts from the same button")
+
+-- Noise meter --------------------------------------------------------------------------------------------
+Check.equal(text("QUIET"), "QUIET", "a new run starts quiet")
+World.game:GetService("ReplicatedStorage").Shared.Remotes.StealthSync:FireClient(player, { noise = 40, alert = 0.7, rush = true })
+Check.that(text("LOUD"), "the meter shows a loud noise")
+Check.that(text("They heard you!"), "and warns of the rush")
 
 -- The camera stops at walls -------------------------------------------------------------------------------
 local camera = World.workspace.CurrentCamera

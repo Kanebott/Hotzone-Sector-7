@@ -7,13 +7,14 @@ export type Danger = {
 	valueBias: number, -- 0 = every item of a kind is equally likely; higher favours the ones that sell for more
 	extraItem: number, -- chance that a container holds one item more
 	artifact: number, -- chance that an anomaly holds an artifact
+	mutants: number, -- times as many mutants as on the easiest maps
 }
 
 local Levels: { Danger } = {
-	{ name = "Low to medium", luck = 1, valueBias = 0, extraItem = 0, artifact = 0.6 },
-	{ name = "Medium", luck = 1.12, valueBias = 0.4, extraItem = 0.05, artifact = 0.7 },
-	{ name = "High", luck = 1.45, valueBias = 1, extraItem = 0.65, artifact = 0.8 },
-	{ name = "High to very high", luck = 1.6, valueBias = 1.5, extraItem = 0.9, artifact = 0.9 },
+	{ name = "Low to medium", luck = 1, valueBias = 0, extraItem = 0, artifact = 0.6, mutants = 1 },
+	{ name = "Medium", luck = 1.12, valueBias = 0.4, extraItem = 0.05, artifact = 0.7, mutants = 1.15 },
+	{ name = "High", luck = 1.45, valueBias = 1, extraItem = 0.65, artifact = 0.8, mutants = 1.3 },
+	{ name = "High to very high", luck = 1.6, valueBias = 1.5, extraItem = 0.9, artifact = 0.9, mutants = 1.5 },
 }
 
 return table.freeze({ Levels = Levels })

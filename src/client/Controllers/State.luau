@@ -15,6 +15,7 @@ local State = {
 	match = nil :: Types.MatchView?,
 	run = nil :: Types.RunView?,
 	vitals = nil :: Types.Vitals?,
+	stealth = nil :: Types.Stealth?,
 	channel = nil :: Types.ChannelView?,
 	container = nil :: Types.ContainerView?,
 	gates = nil :: { Types.GateView }?,
@@ -83,6 +84,7 @@ function State.start()
 	receive("ProfileSync", "profile")
 	receive("MatchSync", "match")
 	receive("VitalsSync", "vitals")
+	receive("StealthSync", "stealth")
 	receive("ChannelSync", "channel")
 	receive("ContainerSync", "container")
 	receive("GateSync", "gates")
