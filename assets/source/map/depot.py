@@ -1,7 +1,11 @@
 """Depot 7, the lobby: an old factory hall with four gates. build() like a block; export.block(B, 'Depot7', folder='lobby').
 Front (spawn) at y = -48, gates in the back wall at y = 48. Gate n leads to the maps of danger level n (src/shared/Config/Gates.luau)."""
 import math
+import os
+import sys
 import numpy as np
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'arsenal'))
+import bay as bay_
 import civic, homes, interior, market, mil, rail, under  # noqa: they register their props
 import works
 from block_north import text
@@ -361,6 +365,29 @@ def board():
     return p
 
 
+def _bay(x, y, z=0.):
+    """from the frame of the arsenal bay into the hall"""
+    a = math.radians(bay_.AT[2])
+    return bay_.AT[0] + math.cos(a) * x - math.sin(a) * y, bay_.AT[1] + math.sin(a) * x + math.cos(a) * y, z + .24
+
+
+ARSENAL_LAMPS = [(*_bay(x, y, 11.1), (1., .82, .58), 1.6, 20) for x in (-9, 0, 9) for y in (-5.2, -13.5)] + [(*_bay(x, -2.6, 10.6), (1., .88, .70), 1.1, 12) for x in (-8, 0, 8)] + [(*_bay(-3., -1.6, 5.4), (1., .62, .30), .9, 7)]
+
+
+def arsenal(S):
+    """the bay where guns are customised, next to the lockers; the bench itself comes from assets/source/arsenal/place.py"""
+    S.add(*[f() for f in bay_.PIECES])
+    for n, x, y, r in bay_.PUTS:
+        S.put(n, *_bay(x, y), bay_.AT[2] + r)
+    S.mark('Arsenal', 'Bench', *_bay(0, -5.2, 3.2), 3, 9, 4)
+    S.mark('ArsenalGun', 'Grip', *_bay(-.0714, -2.358, 4.307), .2, .2, .2)      # where a gun lies in the stand; it points along -Z
+
+
+def bench_set(X):
+    import place
+    place.write(X, _bay(0, 0), bay_.AT[2])
+
+
 def build():
     S = Site('Depot', 7, whole=('Hall', 'CrateLid', 'Outside'))
     P = S.put
@@ -404,13 +431,14 @@ def build():
     P('IVStand', -74, -14), P('MedShelf', -81, -4, 0, 90), P('Screen', -70, -4.4), P('Desk', -70, -33, 0, 180), P('DepotMedic', -70, -36.2, 0, 180)
     S.sign('DepotSignMedic', ['MEDIC'], 10, 2.4, 'Rust:white', 'Rust:red', size=1.5), P('DepotSignMedic', -82.4, -18, 8.6, 90)
     S.mark('Medic', 'Medic', -70, -33, 3, 6, 4, 5)
-    # right: lockers, work bench, notice board, generator
+    # right: lockers, notice board, arsenal; generator at the back wall
     for y in (4, 10.2, 16.4, 22.6):
         P('Lockers', 80.5, y, 0, -90)
     S.sign('DepotSignLockers', ['LOCKERS'], 14, 2.6, 'Rust:teal', 'Rust:white', size=1.6), P('DepotSignLockers', 81.8, 13.5, 8.4, -90)
     S.mark('Lockers', 'Lockers', 78, 13.3, 3, 4, 22, 5)
-    P('WorkBench', 78, -8, 0, -90), P('Toolbox', 72, -13, 0, 40), P('DepotBoard', 82.4, -24, 0, -90), P('DepotGenerator', 74, -40, 0, 0), P('Drums', 62, -42)
-    S.sign('DepotSignBoard', ['NOTICES'], 9, 1.8, 'Rust:dark', 'Rust:yellow', size=1.1), P('DepotSignBoard', 82.0, -24, 9.6, -90)
+    P('DepotBoard', 82.4, -7.5, 0, -90), P('DepotGenerator', 44, -42, 0, 0), P('Drums', 54, -44)
+    arsenal(S)
+    S.sign('DepotSignBoard', ['NOTICES'], 9, 1.8, 'Rust:dark', 'Rust:yellow', size=1.1), P('DepotSignBoard', 82.0, -7.5, 9.6, -90)
     for q in [(-66, 14, 15), (-72, -18, 15), (70, 14, 15), (70, -18, 15), (0, 2, 17), (-24, -10, 16), (24, -12, 16), (-40, 28, 17), (0, 30, 17), (40, 28, 17)]:
         P('DepotLamp', *q, g='Hall')
     for i in range(8):
@@ -421,8 +449,8 @@ def build():
     for x in (-84, -41, 41, 84):
         S.mark('Walls', 'Wall', x, 55, 10, 1, 13, 24)
     S.mark('Walls', 'Wall', -20, 55.6, 10, 40, 1, 24)
-    for k, x, y, z in (('Generator', 74, -40, 2), ('Stove', -24, -8, 2), ('Radio', -14, -9, 3), ('Drip', 20, 66, 5), ('Wind', -60, 66, 8), ('Wind', 60, 66, 8)):
+    for k, x, y, z in (('Generator', 44, -42, 2), ('Stove', -24, -8, 2), ('Radio', -14, -9, 3), ('Drip', 20, 66, 5), ('Wind', -60, 66, 8), ('Wind', 60, 66, 8)):
         S.mark('Sound' + k, k, x, y, z, 1, 1, 1)
     return dict(P=S.P, puts=S.puts, marks=S.marks, foot=[], whole=S.whole, site=S, reach=dict(DepotLamp=34, DepotCounter=16, DepotGenerator=7, DepotRadio=6, Campfire=20, DepotMetro=24), tint=dict(DepotMetro=GLOW[1], **{'DepotGate%d' % (i + 1): c for i, c in enumerate(GLOW)}),
-                lamps=[(-20, 58, 12, GLOW[1], 2.2, 34), (20, 58, 8, GLOW[2], 2, 30), (20, 88, 8, GLOW[2], 1.6, 34), (60, 53, 12, GLOW[3], 1.6, 26), (-60, 53, 12, GLOW[0], 1.6, 28)],
+                extra=bench_set, lamps=ARSENAL_LAMPS + [(-20, 58, 12, GLOW[1], 2.2, 34), (20, 58, 8, GLOW[2], 2, 30), (20, 88, 8, GLOW[2], 1.6, 34), (60, 53, 12, GLOW[3], 1.6, 26), (-60, 53, 12, GLOW[0], 1.6, 28)],
                 lighting=dict(ClockTime=17.35, GeographicLatitude=48., Brightness=2.2, Ambient=(.20, .18, .18), OutdoorAmbient=(.36, .32, .32), ColorShift_Top=(1., .80, .56), EnvironmentDiffuseScale=.55, EnvironmentSpecularScale=1., ExposureCompensation=.15, ShadowSoftness=.2))

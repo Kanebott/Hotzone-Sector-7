@@ -11,7 +11,7 @@ import parts
 from bench import kit
 
 OUT = os.environ.get('HZ_OUT', os.path.join(H, 'out'))
-SETS = dict(Attachments=[v[0] for v in parts.ALL.values()], Bench=[bench.bench], Kit=[bench.stand, bench.case, bench.clutter, bench.lamp, bench.tools])
+SETS = dict(Attachments=[v[0] for v in parts.ALL.values()], Bench=[bench.bench], Kit=[bench.stand, bench.case, bench.clutter, bench.lamp, bench.tools, bench.hooks])
 
 
 def cpu():

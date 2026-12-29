@@ -70,19 +70,10 @@ def fitted(name, mods, M):
 
 def rack(M):
     """the guns and tools on the punched wall; M = the bench frame"""
-    G = [(100, 545, 'Carbine'), (-790, 600, 'MachinePistol'), (130, 960, 'Shotgun'), (-1000, 1000, 'LightMachineGun'), (100, 1270, 'BoltRifle'), (-1000, 1330, 'AssaultRifle'), (100, 1560, 'DoubleBarrel'), (-1000, 1600, 'Carbine'),
-         (-1750, 640, 'Revolver'), (-2250, 640, 'ServicePistol'), (1250, 1330, 'BoltRifle'), (1250, 1600, 'AssaultRifle')]
-    for s, L in ((-2250, ('Shotgun', 'BoltRifle', 'DoubleBarrel')), (2450, ('AssaultRifle', 'Carbine', 'LightMachineGun', 'Shotgun')), (-3400, ('BoltRifle', 'Shotgun', 'Carbine'))):
-        G += [(s, 1000 + 290 * i, n) for i, n in enumerate(L)]
-    for x, z, n in G:
-        W = M @ Matrix.Translation((x, 1010, z)) @ FLIP
-        gun(n, W)
-    k = kit.Kit('Hooks')
-    for x, z, n in G:
-        for q in ((-120, 60) if n in ('Revolver', 'ServicePistol') else (-330, 110)):
-            k.wire([(x + q, 1048, z + 2), (x + q, 985, z + 2), (x + q, 978, z + 14)], 4, 'red', n=8)
-    made(k, M)
-    made(bench.tools(), M @ Matrix.Translation((760, 1040, 1000)))
+    for x, z, n in bench.RACK:
+        gun(n, M @ Matrix.Translation((x, 1010, z)) @ FLIP)
+    made(bench.hooks(), M)
+    made(bench.tools(), M @ Matrix.Translation(bench.TOOLS))
 
 
 def area(at, to, size, power, col):

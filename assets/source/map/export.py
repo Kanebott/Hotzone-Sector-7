@@ -107,8 +107,8 @@ def doors(B):
             B['puts'].append((n, q[1] + math.cos(a) * x - math.sin(a) * y, q[2] + math.sin(a) * x + math.cos(a) * y, q[3] + z, (q[4] + rot) % 360, 'Doors', swing, 'Wood' if mat.startswith('Wood') else 'Metal', w, h))
 
 
-def models(B):
-    """add the meshes of a block to the upload files; returns {file: count}. Before the first upload everything may still be renumbered"""
+def models(B, first=0):
+    """`first`: lowest number for a new file, when another branch already took the next one. Add the meshes of a block to the upload files; returns {file: count}. Before the first upload everything may still be renumbered"""
     reg, ids = load('meshes.json'), load('ids.json')
     new, geo = [], {}
     for n in sorted({q[0] for q in B['puts']}):
@@ -129,7 +129,7 @@ def models(B):
         if r['file']:
             files.setdefault(r['file'], {})[r['i']] = n
     fresh = [n for n in new if not reg[n]['file']]
-    k = len(files) + 1
+    k = max([len(files) + 1, first])
     for s in range(0, len(fresh), PER_FILE):
         f = 'HZ_%02d.glb' % (k + s // PER_FILE)
         for i, n in enumerate(fresh[s:s + PER_FILE]):
@@ -316,6 +316,8 @@ def block(B, bid, ids=None, folder='blocks'):
             X.item('PointLight', 'Light', C3('Color', c) + Fl('Brightness', b) + Fl('Range', r) + Bo('Shadows', False))
             X.close()
         X.close()
+    if B.get('extra'):                                       # things that come from other exporters
+        B['extra'](X)
     X.close()
     # markers
     X.open('Folder', 'Markers')
