@@ -65,7 +65,7 @@ def build():
     for (x, y), k in STAIRS.items():
         q = 1 if k == 1 else -1
         X, Y = x * C, y * C + 7 * q
-        s.put('SewerStairs', X, Y, 0, 0 if q > 0 else 180, 'Under_Stairs'), s.holes.append((X - 5.5, min(Y, Y + 34 * q), X + 5.5, max(Y, Y + 34 * q)))
+        s.put('SewerStairs', X, Y, 0, 0 if q > 0 else 180, 'Under_Stairs'), s.holes.append((X - 5.5, min(Y, Y + 34 * q), X + 5.5, max(Y, Y + 34 * q))), s.lids.append((X - 5.5, min(Y, Y + 8 * q), X + 5.5, max(Y, Y + 8 * q)))
         s.put('SignSewer', X, Y + 36.1 * q, 8.5, 180 if q > 0 else 0, 'Under_Stairs'), s.solid.append((X, Y + 20 * q, 22))
     s.holes.append((-20, -9 * C - 20, 20, -9 * C + 20)), s.solid.append((0, -9 * C, 34))
     s.U(0, 1)

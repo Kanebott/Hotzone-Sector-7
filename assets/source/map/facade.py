@@ -26,13 +26,15 @@ def cells(u0, u1, z0, z1, ops=()):
     return [(a, b, c, d) for a, b, free in run for c, d in free]
 
 
-def block(p, mat, u0, u1, z0, z1, y0, y1, ch=.15, off=(0, 0), sides=True, skip=''):
+def block(p, mat, u0, u1, z0, z1, y0, y1, ch=.15, off=(0, 0), sides=True, skip='', back=False):
     """stone with a broken edge, standing out from y0 to y1 (y1 < y0). sides False: the slope runs all the way back.
-    skip: l r b t leaves out the left, right, bottom or top edge"""
+    skip: l r b t leaves out the left, right, bottom or top edge. back: also close the side at y0, for a cap that can be seen from behind"""
     e = {k: 0 if k in skip else ch for k in 'lrbt'}
     a, b, c, d = u0 + e['l'], u1 - e['r'], z0 + e['b'], z1 - e['t']
     p.poly(mat, [(a, y1, c), (b, y1, c), (b, y1, d), (a, y1, d)], (0, -1, 0), off=off)
     ym = y1 + ch if sides else y0
+    if back:
+        p.poly(mat, [(u0, y0, z0), (u1, y0, z0), (u1, y0, z1), (u0, y0, z1)], (0, 1, 0), off=off)
     for k, q, n, s in (('b', ((a, y1, c), (b, y1, c), (u1, ym, z0), (u0, ym, z0)), (0, -1, -1), ((u0, ym, z0), (u1, ym, z0), (u1, y0, z0), (u0, y0, z0))),
                        ('t', ((a, y1, d), (b, y1, d), (u1, ym, z1), (u0, ym, z1)), (0, -1, 1), ((u0, ym, z1), (u1, ym, z1), (u1, y0, z1), (u0, y0, z1))),
                        ('l', ((a, y1, c), (a, y1, d), (u0, ym, z1), (u0, ym, z0)), (-1, -1, 0), ((u0, ym, z0), (u0, ym, z1), (u0, y0, z1), (u0, y0, z0))),
@@ -659,7 +661,7 @@ def foot(p, style, v, rng, entry=True):
     for i in range(round(-lob / .5)):
         a, z = y0 + i, lob + .5 * (i + 1)
         p.poly('Concrete', [(-6.6, a, z - .5), (0, a, z - .5), (0, a, z), (-6.6, a, z)], (0, -1, 0))
-        p.rect('Concrete', -6.6, a, 0, a + 1, z)
+        p.rect('Concrete', -6.6, a, 0, a + 1, z), p.poly('Concrete', [(0, a, z - .5), (0, a, z), (0, a + 1, z)], (1, 0, 0))
     p.poly(S, [(0, y0, lob), (0, -7, lob), (0, -7, 0)], (1, 0, 0))
     p.ramp(-6.8, y0, lob, 0, -7, 0, '+y')
     for i in range(6):                                       # letter boxes
@@ -798,12 +800,20 @@ def quoins(p, side, end, n, rng):
         p.poly(M, [q(X, 22.5 - B, lo + c), q(X, 22.5 - B, hi - c), q(28, 22.5 - B, hi - c), q(28, 22.5 - B, lo + c)], (0, -end, 0), off=off)
 
 
-def slab(p, stair=True):
-    """floor plate with the stair hole; its underside is the ceiling of the storey below"""
+def slab(p, side=None):
+    """floor plate with the stair hole; its underside is the ceiling of the storey below.
+    side = paint of the stairwell: closes the edges of the hole, level with the walls above and below"""
     for a, b, c, d in ((-28, -22, -7, 22), (7, -22, 28, 22), (-7, -7, 7, 22)):
         p.rect('Stucco:white', a, b, c, d, -1, -1)
         p.solid(a, b, -1, c, d, 0)
     p.poly('Concrete', [(-7, -7, -1), (7, -7, -1), (7, -7, 0), (-7, -7, 0)], (0, -1, 0))
+    if side:
+        hole_edges(p, side, -21.5, -7)
+
+
+def hole_edges(p, m, y0, y1, x=6.6):
+    for s in (-1, 1):
+        p.poly(m, [(s * x, y0, -1), (s * x, y1, -1), (s * x, y1, 0), (s * x, y0, 0)], (-s, 0, 0))
 
 
 def cornice(p, x0, x1, y, z, rng, ends=True):
@@ -879,7 +889,7 @@ def chimney(p, x, y, h, rng):
 def roof(name, style, ends=(False, False)):
     """top of a section, z 0 = top floor plate; the stairs come out in a small house on the roof"""
     p, rng = Piece(name), np.random.default_rng(5)
-    slab(p)
+    slab(p, 'Stucco:white')
     brick = style == 'brick'
     for a, b, c, d in ((-28, -22, -7, 22), (7, -22, 28, 22), (-7, -2, 7, 22)):
         p.rect('Felt', a, b, c, d, .05)
@@ -888,6 +898,7 @@ def roof(name, style, ends=(False, False)):
     p.wall('x', -22, 1, -7, 7, 5, 9, (), wall if brick else 'Stucco:dark', S)
     for s in (-1, 1):
         p.wall('y', s * 7, .8, -22, -2, 0, 9, (), wall if s < 0 else S, S if s < 0 else wall)
+        p.ends(wall, *((-7.4, -2, -7, -1.6) if s < 0 else (7, -2, 7.4, -1.6)), 0, 9, 'xY' if s < 0 else 'XY')
     p.rect('Concrete', -6.6, -7, 6.6, -2.4, .04)
     with p.at(-5.1, -2, 0):
         door(p, 4.2, 7.6, 'Rust:brown', 120, 'Rust:brown')
@@ -898,7 +909,7 @@ def roof(name, style, ends=(False, False)):
                     p.wall('x', -22, 1, a, b, -1, 3.4, (), 'Brick:white', 'Brick:white', off=(0, 1))
                     cornice(p, a, b, OUT, -1, rng), mansard(p, a, b, d, rng)
         # middle: attic with a round window, higher than the roof
-        cornice(p, -8, 8, OUT, 9, rng), p.box('Brick:white', -8, -22.6, 9, 8, -1.2, 13.4, 'z', True), p.box('Rust:zinc', -8.6, -26.2, 13.4, 8.6, -.8, 13.7)
+        cornice(p, -8, 8, OUT, 9, rng), p.box('Brick:white', -8, -22.6, 9, 8, -1.2, 13.4, '', True), p.box('Rust:zinc', -8.6, -26.2, 13.4, 8.6, -.8, 13.7)
         for s in (-1, 1):
             a, b = sorted((s * 6.2, s * 8))
             block(p, 'Brick:white', a, b, -1, 9, OUT, OUT - .55, .05, (0, 1), skip='bt')
@@ -916,7 +927,7 @@ def roof(name, style, ends=(False, False)):
         for x in (-18, 18):
             chimney(p, x, 4, 17, rng)
     else:
-        block(p, 'Concrete', -8, 8, 9, 9.8, -1.2, -24.6, .15, U(rng)), p.solid(-8, -23, 9, 8, -1.2, 9.8), p.rect('Felt', -7.9, -24.5, 7.9, -1.2, 9.83)
+        block(p, 'Concrete', -8, 8, 9, 9.8, -1.2, -24.6, .15, U(rng), back=True), p.solid(-8, -23, 9, 8, -1.2, 9.8), p.rect('Felt', -7.9, -24.5, 7.9, -1.2, 9.83)
         plate(p, -7, 7, 5, 9, (), 'Panel:red', rng)
         # low attic with air slots, overhanging edge
         for r in (0, 180):
@@ -928,7 +939,7 @@ def roof(name, style, ends=(False, False)):
                         c, d = a + (b - a) * i / n, a + (b - a) * (i + 1) / n
                         m = (c + d) / 2
                         plate(p, c, d, -1, 3.4, [(m - 1.6, m - .3, .7, 1.7), (m + .3, m + 1.6, .7, 1.7)], 'Panel:grey', rng)
-                    block(p, 'Concrete', a, b, 3.4, 4.0, -21.3, -24.1, .12, U(rng))
+                    block(p, 'Concrete', a, b, 3.4, 4.0, -21.3, -24.1, .12, U(rng), back=True)
                     p.box('Rust:zinc', a, -24.2, 3.95, b, -21.2, 4.1, 'z'), shade(p, (a + b) / 2, OUT - .7, 3.4, (b - a) / 2, .9)
     for s, e in zip((-1, 1), ends):
         if e:
@@ -940,7 +951,7 @@ def roof(name, style, ends=(False, False)):
                     p.wall('x', .5, 1, -21.5, 21.5, -1, 3.4, (), 'Stucco:dark', 'Concrete')
                     for i in range(3):
                         plate(p, -23.1 + i * 15.4, -7.7 + i * 15.4, -1, 3.4, (), 'Panel:grey', rng, -.62, back=0)
-                    block(p, 'Concrete', -24, 24, 3.4, 4., 1.2, -1.6, .12, U(rng)), p.box('Rust:zinc', -24, -1.7, 3.95, 24, 1.3, 4.1, 'z')
+                    block(p, 'Concrete', -24, 24, 3.4, 4., 1.2, -1.6, .12, U(rng), back=True), p.box('Rust:zinc', -24, -1.7, 3.95, 24, 1.3, 4.1, 'z')
     for x in (-18, 18) if not brick else ():                 # vents
         p.box('Brick:white', x - 1.6, 4, 0, x + 1.6, 9, 5, 'z', True)
         p.box('Concrete', x - 2.1, 3.5, 5.6, x + 2.1, 9.5, 6.1)

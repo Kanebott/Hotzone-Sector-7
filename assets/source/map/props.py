@@ -492,7 +492,8 @@ def ArmyTruck(p, rng):
     for (a, b), (c, d) in zip(arc, arc[1:]):
         for s in (1, -1):
             p.poly('Stucco:olive', [(a, -2.2, b), (c, -2.2, d), (c, 11.6, d), (a, 11.6, b)], (s * (b - d) * -1 if 0 else s * (a + c), 0, s * (b + d - 17)))
-    p.poly('Stucco:olive', [(a, -2.2, b) for a, b in arc], (0, -1, 0))
+    for n in (-1, 1):                                        # front of the hood, also from inside
+        p.poly('Stucco:olive', [(a, -2.2, b) for a, b in arc], (0, n, 0))
     p.solid(-4.2, -12, 0, 4.2, -2.4, 9.4), p.solid(-4.2, -2.4, 3.4, 4.2, 12, 4.2), p.solid(-4.3, -2.4, 4.2, -4, 12, 11), p.solid(4, -2.4, 4.2, 4.3, 12, 11)
     p.ramp(-3, 12, 0, 3, 17, 4.2, '-y')
     with p.at(0, 12, 4.1, tilt=-39.5):
@@ -904,6 +905,12 @@ def Stove(p, rng):
 @prop
 def Fridge(p, rng):
     p.box('Rust:white', -1.3, -1, .2, 1.3, 1.2, 5.4, 'zy'), p.poly('Rust:white', [(-1.1, .6, .3), (1.1, .6, .3), (1.1, .6, 5.2), (-1.1, .6, 5.2)], (0, -1, 0))
+    for q in (-1, 1):
+        p.poly('Rust:white', [(q * 1.1, -1, .3), (q * 1.1, .6, .3), (q * 1.1, .6, 5.2), (q * 1.1, -1, 5.2)], (-q, 0, 0))
+        p.poly('Rust:white', [(q * 1.1, -1, .2), (q * 1.3, -1, .2), (q * 1.3, -1, 5.4), (q * 1.1, -1, 5.4)], (0, -1, 0))
+    for z, e, n in ((.3, .2, 1), (5.2, 5.4, -1)):
+        p.poly('Rust:white', [(-1.1, -1, z), (1.1, -1, z), (1.1, .6, z), (-1.1, .6, z)], (0, 0, n))
+        p.poly('Rust:white', [(-1.1, -1, z), (1.1, -1, z), (1.1, -1, e), (-1.1, -1, e)], (0, -1, 0))
     with p.at(1.3, -1, 0, -58):
         p.box('Rust:white', -2.6, -.3, .2, 0, 0, 5.4), p.box('Rust:steel', -2.4, -.5, 2.6, -2.2, -.3, 4)
     p.solid(-1.3, -1, 0, 1.3, 1.2, 5.4)
@@ -1066,8 +1073,12 @@ def SewerRoom(p, rng):
     p.wall('y', h, 1, -h, h, z0, z1, [(-7, 7, z0, -6.5, 5.5)], B, '-', B)
     p.wall('y', -h, 1, -h, h, z0, z1, [(-7, 7, z0, -6.5, 5.5)], '-', B, B)
     p.wall('x', h, 1, -h, h, z0, z1, [(-5, 5, z0, -9)], B, '-', B)
+    p.poly(B, [(-5, h + .5, -9), (5, h + .5, -9), (5, h + .5, z1), (-5, h + .5, z1)], (0, 1, 0))      # above the opening, seen from the stairs
     p.wall('x', -h, 1, -h, h, z0, z1, (), '-', B, B)
-    p.poly('Stucco:dark', [(-h - 6, -8, z0), (-h - 6, 8, z0), (-h - 6, 8, -5), (-h - 6, -8, -5)], (1, 0, 0))
+    a, b = -h - 6, -h - .5                                                             # dead end behind the bars
+    p.poly('Stucco:dark', [(a, -7.2, z0), (a, 7.2, z0), (a, 7.2, z1), (a, -7.2, z1)], (1, 0, 0)), p.rect(K, a, -7.2, -h, 7.2, z0), p.poly(K, [(-h, -5, z0 - 1.6), (-h, 5, z0 - 1.6), (-h, 5, z0), (-h, -5, z0)], (1, 0, 0)), p.rect(K, a, -7.2, b, 7.2, z1, -1)
+    for q in (-7.2, 7.2):
+        p.poly(B, [(a, q, z0), (b, q, z0), (b, q, z1), (a, q, z1)], (0, -q, 0))
     for y in (-4.5, -3, -1.5, 0, 1.5, 3, 4.5):
         p.tube('Rust:steel', [(-h, y, z0), (-h, y, -7 - abs(y) * .35)], .2, 5, False)
     p.solid(-h - .5, -7, z0, -h + .5, 7, z1)
@@ -1102,7 +1113,7 @@ def SewerStairs(p, rng):
     for s in (-1, 1):
         m = ('-', 'Brick:white') if s < 0 else ('Brick:white', '-')
         p.wall('y', s * 5.5, 1, 0, 36, z0, 0, (), *m)
-        p.wall('y', s * 5.5, 1, 8, 36, 0, 10, (), 'Brick:white', 'Brick:white')
+        p.wall('y', s * 5.5, 1, 8, 36, 0, 10, (), 'Brick:white', 'Brick:white'), p.ends('Brick:white', min(s * 5, s * 6), 8, max(s * 5, s * 6), 36, 0, 10, 'yY')
         p.tube('Rust:steel', [(s * 4.7, 1, z0 + 3.5), (s * 4.7, 32, 3.2)], .15, 5)
     p.wall('x', 8.5, 1, -5, 5, -4.6, 10, (), 'Brick:white', 'Brick:white')
     p.wall('x', 35.5, 1, -5, 5, 0, 10, [(-3, 3, 0, 8)], 'Brick:white', 'Brick:white', 'Concrete')

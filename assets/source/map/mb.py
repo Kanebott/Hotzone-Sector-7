@@ -229,6 +229,10 @@ class Piece:
         if top:
             s.poly(reveal, [pt(u0, w0, z1), pt(u1, w0, z1), pt(u1, w1, z1), pt(u0, w1, z1)], (0, 0, 1))
 
+    def ends(s, m, x0, y0, x1, y1, z0, z1, show):
+        """closes the open ends where two walls meet: an upright block with only the sides named in show (x X y Y)"""
+        s.box(m, x0, y0, z0, x1, y1, z1, ''.join(k for k in 'xXyYzZ' if k not in show))
+
     # ---------- result ----------
     def tris(s):
         return sum(len(f[0]) - 2 for F in s.faces.values() for f in F)

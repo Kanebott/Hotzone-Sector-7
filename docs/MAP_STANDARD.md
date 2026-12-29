@@ -39,6 +39,7 @@ The files are in `UPLOAD TO ROBLOX`, see `HOW TO.txt` there. When the ids are ba
 | HZ_26 to HZ_27 | Sewers |
 | HZ_28 | Lobby (Depot 7), see LOBBY.md |
 | HZ_29 | Doors that open, and the pieces of houses they were cut out of (all blocks) |
+| HZ_30 | Closed floor plates, stairs, roof edges, doorways and sewer entrances (all blocks) |
 
 Blocks share pieces, so all files are needed for all blocks to look right.
 

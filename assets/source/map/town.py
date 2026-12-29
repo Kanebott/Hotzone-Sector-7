@@ -110,6 +110,7 @@ def bighall(name, w, d, h, skin, inner, floor, style, ways=(), door_x=0, through
                 ops.append((door_x - 4, door_x + 4, 0, 8.4) if gate else ((a + b) / 2 - 2.2, (a + b) / 2 + 2.2, 6, 21, 2.2) if plain else (a + 2, b - 2, 5, h - 3))
             ops = [o for o in ops if o[2] == 0 or not blind]
             p.wall('x', -D2 + .5, 1, -W2, W2, -1, h, ops, skin, inner, 'Concrete', off=(0, 1))
+            p.ends(skin, -W2, -D2, W2, -D2 + 1, -1, h, 'xX')
             for a, b, c, e, *r in ops:
                 if r:                                        # narrow arched window
                     x, z = (a + b) / 2, e - r[0]

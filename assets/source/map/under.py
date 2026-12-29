@@ -91,6 +91,7 @@ def node(sig):
                 p.rect(K, 2.6, -2.6, 7, 2.6, F), p.poly(K, [(2.6, -2.6, F - 1.6), (2.6, 2.6, F - 1.6), (2.6, 2.6, F), (2.6, -2.6, F)], (-1, 0, 0)), p.solid(2.6, -2.6, F - 1, 7, 2.6, F)
                 if c == 'd':
                     p.wall('y', 7.5, 1, -7, 7, F, C, [(-5, 5, F, -9)], B, '-', K)
+                    p.poly(B, [(8, -5, -9), (8, 5, -9), (8, 5, -4.6), (8, -5, -4.6)], (1, 0, 0))      # above the opening, seen from the stairs
                     p.box('Rust:yellow', 6.9, -4, -8.4, 7, 4, -7, 'x')
                 elif c == 'g':                               # outfall: round mouth with bars and daylight far behind
                     p.wall('y', 7.5, 1, -7, 7, F, C, [(-5, 5, F, -8, 4.9)], B, B, 'Stone')
