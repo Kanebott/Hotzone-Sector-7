@@ -33,7 +33,7 @@ return table.freeze({
 	welcomeBuy = "Look, do not touch. Then pay, then touch.",
 	empty = "Empty hands? Come back when they are full.",
 	sold = "A pleasure. No refunds.",
-	bought = "Good choice. It is on its way to your stash.",
+	bought = "Good choice. Do not get it taken off you.",
 	about = function(counter: "Sell" | "Buy", id: string): string
 		if id == "SealedDossier" and counter == "Sell" then
 			return "A sealed one? Do not tell me where you found it."

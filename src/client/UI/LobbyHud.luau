@@ -19,11 +19,6 @@ local Theme = require("./Theme")
 local FADE_SECONDS = 0.8
 local FADE = TweenInfo.new(FADE_SECONDS)
 
-local TAB_KEYS: { [Enum.KeyCode]: string } = {
-	[Enum.KeyCode.P] = "Squad",
-	[Enum.KeyCode.O] = "Shop", -- I and O zoom the camera, which first person does not use
-}
-
 local LobbyHud = {}
 
 local gui: ScreenGui
@@ -229,22 +224,25 @@ function LobbyHud.start(
 
 	UserInputService.InputBegan:Connect(function(input, processed)
 		local code = input.KeyCode
-		-- Roblox's camera takes I (zoom in) and Tab for itself, so both arrive as already used.
-		local ours = code == Enum.KeyCode.I or code == Enum.KeyCode.Tab
+		-- Roblox takes I and O (camera zoom, which first person does not use) and Tab for itself, so they arrive as
+		-- already used.
+		local ours = code == Enum.KeyCode.I or code == Enum.KeyCode.O or code == Enum.KeyCode.Tab
 		if (processed and not ours) or State.place ~= "Lobby" or UserInputService:GetFocusedTextBox() then
 			return
 		end
 		if pageIsOpen() then
-			-- The page on top takes the keys; the bag key closes it again.
-			if code == Enum.KeyCode.I or code == Enum.KeyCode.Tab then
+			-- The page on top takes the keys; the bag key or the shop key closes it again.
+			if code == Enum.KeyCode.I or code == Enum.KeyCode.O or code == Enum.KeyCode.Tab then
 				closePage()
 			end
 		elseif code == Enum.KeyCode.M or code == Enum.KeyCode.DPadUp then
 			toggleMenu()
 		elseif code == Enum.KeyCode.I or code == Enum.KeyCode.Tab or code == Enum.KeyCode.DPadLeft then
 			show("Backpack")
-		elseif TAB_KEYS[code] then
-			show(TAB_KEYS[code])
+		elseif code == Enum.KeyCode.P then
+			show("Squad")
+		elseif code == Enum.KeyCode.O then
+			show("Shop")
 		elseif code == Enum.KeyCode.X and Depot.waiting() then
 			leaveGate()
 		elseif os.clock() < inviteUntil and (code == Enum.KeyCode.Y or code == Enum.KeyCode.N) then

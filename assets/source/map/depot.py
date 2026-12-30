@@ -581,7 +581,7 @@ def build():
     for q in [(-66, 14, 15), (-72, -18, 15), (70, 14, 15), (70, -18, 15), (0, 2, 17), (-24, -10, 16), (24, -12, 16), (-40, 28, 17), (0, 30, 17), (40, 28, 17)]:
         P('DepotLamp', *q, g='Hall')
     for i in range(8):
-        S.mark('Spawns', 'Spawn', -6 + (i % 4) * 9.3, -40 + (i // 4) * 6, .5, 3, 3, 1)
+        S.mark('Spawns', 'Spawn', -2 + (i % 4) * 8.4, -40 + (i // 4) * 6, .5, 3, 3, 1)
     # invisible walls where a gate leads out of the building
     for a, b, y in ((-84, -41, 62), (12, 28, 60), (41, 84, 62)):
         S.mark('Walls', 'Wall', (a + b) / 2, y, 10, b - a, 1, 24)

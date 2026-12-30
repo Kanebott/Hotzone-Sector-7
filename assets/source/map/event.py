@@ -6,7 +6,7 @@ import numpy as np
 from block_north import text
 from mb import Piece
 
-AT = (-24, -46.7, 180)                                     # x, y, rotation in the hall: the wall behind the campfire
+AT = (-16, -46.7, 180)                                     # x, y, rotation in the hall: the wall behind the campfire, clear of the trade booths
 FLOOR = .5                                                 # top of the platform
 CORE = (0, -3.3, 7.7)                                      # middle of the valve
 SIGN = (0, -4.35, 14.0, 13.4, 3.5)                         # middle, width, height of the face
