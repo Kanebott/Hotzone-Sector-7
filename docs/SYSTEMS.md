@@ -27,6 +27,9 @@ The server decides everything. The client shows state and sends requests.
 - Abilities: Blind One screams and hears whoever moves (state Shriek), Pack Hunter leaps (Pounce), Burrower rears up
   (Shriek) and sends a wave through the ground (Pounce), Ripper warns (Shriek), sprints (Sprint) and is out of breath
   (Tired). Times, ranges and damage: `Abilities` in `Config/Mutants`. Effects: `BEATS` in `Controllers/Mutants`.
+- Attacks take turns between two swings (`variant` in `MutantPoses`), drawn to their end by `Controllers/Mutants`.
+  Whoever is hit gets `Struck`, and `Controllers/FirstPerson` (`BLOWS`) knocks the head about to match.
+- Other players hold their gun and duck by `Models/SurvivorPose`, which works from the rig's own joints.
 - Everything audible goes through `NoiseService.emit(position, metres)`. Blind Ones follow only that; packs react to it too.
 - `StealthService` gives every noise to the player next to it. It fills that player's alert meter (`Config/Noise`), and a
   full meter calls a rush: mutants nearby know where the player is for some seconds and a new group joins in.

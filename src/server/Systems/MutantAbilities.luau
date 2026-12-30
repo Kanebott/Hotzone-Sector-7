@@ -14,6 +14,7 @@ export type Tools = {
 	clear: (from: Vector3, to: Vector3) -> boolean,
 	feet: (run: Runs.Run) -> Vector3,
 	bite: (mutant: any, victim: Runs.Run) -> (),
+	struck: (mutant: any, victim: Runs.Run, move: string) -> (),
 	nearestRun: (position: Vector3, range: number) -> (Runs.Run?, number),
 }
 -- What a mutant is doing. It lives apart from the mutant, and goes away with it.
@@ -211,6 +212,7 @@ local function burrower(mutant: any, act: Act): boolean
 				if onGround and distance > before and distance <= act.reach then
 					run.stunnedUntil = math.max(run.stunnedUntil, now + rules.stun)
 					Runs.hurt(run, rules.damage, mutant.type)
+					tools.struck(mutant, run, "Wave")
 				end
 			end
 		end

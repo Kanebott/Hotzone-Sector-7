@@ -33,6 +33,7 @@ type Actor = {
 	pose: Poses.Pose,
 	fadeFrom: Poses.Pose?,
 	hurtAt: number,
+	attacks: number, -- how many swings it has started: left and right take turns
 	hurtSide: number,
 	skipped: number,
 }
@@ -51,6 +52,9 @@ local SMOOTH = 12 -- higher follows the server faster
 local FADE = 0.14 -- seconds from one state's pose to the next
 local FLINCH = 0.35
 local FLINCH_BONES: { [string]: number } = { chest = 0.6, head = 1 }
+-- The server moves on as soon as the blow has landed; the swing is drawn to its end.
+local SWING: { [string]: number } = { BlindOne = 1.1, PackHunter = 0.8, Ripper = 0.9, Burrower = 0.55 }
+local AFTER_SWING = { Idle = true, Walk = true, Run = true }
 local FORGET = 0.6 -- seconds without news until a mutant is hidden
 local FAR = 110 -- studs from the camera: beyond it only every third frame is animated
 local WAVE_STEP = 4.5 -- studs between two rings of a wave
@@ -192,6 +196,9 @@ local function enter(actor: Actor, state: string)
 	actor.state = state
 	actor.stateSince = os.clock()
 	actor.beats = 0
+	if state == "Attack" then
+		actor.attacks += 1
+	end
 	actor.fadeFrom = if before ~= "" then actor.pose else nil
 	State.set("mutantState", { mutant = actor, before = before })
 	if state == "Howl" then
@@ -230,6 +237,7 @@ local function receive(data: buffer)
 				beats = 0,
 				pose = {},
 				hurtAt = 0,
+				attacks = view.id,
 				hurtSide = 1,
 				skipped = 0,
 			}
@@ -243,10 +251,26 @@ local function receive(data: buffer)
 		end
 		actor.health = view.health
 		actor.seen = now
-		if view.state ~= actor.state then
+		local swinging = actor.state == "Attack"
+			and AFTER_SWING[view.state]
+			and now - actor.stateSince < SWING[actor.type]
+		if view.state ~= actor.state and not swinging then
 			enter(actor, view.state)
 		end
 	end
+end
+
+-- A blow on the player: the head goes the way the swing went.
+local function struck(hit: { id: number, type: string, move: string })
+	local actor = actors[hit.id]
+	local variant = if actor then actor.attacks % 2 else 0
+	local side = 0 -- which side of the view the blow comes from: -1 left, 1 right
+	local camera = workspace.CurrentCamera
+	if actor and camera then
+		local offset = actor.position - camera.CFrame.Position
+		side = math.clamp(offset:Dot(camera.CFrame.RightVector) / math.max(1, offset.Magnitude) * 2, -1, 1)
+	end
+	State.set("struck", { key = `{hit.type}:{hit.move}`, variant = variant, side = side })
 end
 
 local parts: { BasePart } = {}
@@ -288,6 +312,7 @@ local function pose(actor: Actor, dt: number, now: number, camera: Camera?)
 			speed = actor.speed,
 			time = time,
 			clock = now + actor.id * 0.7, -- so a group does not breathe in step
+			variant = actor.attacks % 2,
 		})
 		if actor.fadeFrom then
 			if time < FADE then
@@ -398,6 +423,7 @@ function Controller.start()
 	folder.Name = "Mutants"
 	folder.Parent = workspace
 	Net.event("MutantSync").OnClientEvent:Connect(receive)
+	Net.event("Struck").OnClientEvent:Connect(struck)
 	State.changed("run", function(run)
 		if not run then
 			for _, actor in actors do

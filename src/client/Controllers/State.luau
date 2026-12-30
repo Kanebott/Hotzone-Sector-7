@@ -33,7 +33,7 @@ local State = {
 	ping = nil :: { Types.PingZone }?,
 	anomaly = nil :: Types.AnomalyView?,
 	health = nil :: Health?,
-	-- Set by Movement every frame. Events without a value here: "step", "land", "shot".
+	-- Set by Movement every frame. Events without a value here: "step", "land", "shot", "struck".
 	sprint = false,
 	wantSprint = false,
 	crouch = false,

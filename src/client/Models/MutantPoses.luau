@@ -8,6 +8,7 @@ export type Motion = {
 	speed: number, -- 0..1, how much the legs swing
 	time: number, -- seconds in this state
 	clock: number,
+	variant: number?, -- attacks take turns between two swings
 }
 
 local v = Vector3.new
@@ -97,19 +98,41 @@ function Poses.BlindOne(motion: Motion): (Pose, Vector3, boolean)
 	pair(pose, "foot", -(legR + kneeR) * 0.6, -(legL + kneeL) * 0.6)
 
 	if state == "Attack" then
-		-- Rears up during the windup (0.45 s), then rakes down.
-		local up = ramp(time, 0, 0.3) - ramp(time, 0.38, 0.5)
-		local down = ramp(time, 0.38, 0.5) - ramp(time, 0.75, 1.1)
-		pose.hips = v(12 * up - 16 * down, 0, 0)
-		pose.spine = v(10 * up - 12 * down, 0, 0)
-		pose.chest = v(16 * up - 20 * down, 10 * up - 22 * down, 0)
-		pose.head = v(10 * up + 22 * down, 0, twitch)
-		pose.jaw = v(17 - 24 * max(up, down), 0, 0)
-		pair(pose, "arm", 10 + 138 * up + 34 * down, 10 + 112 * up + 50 * down, 0, 22 * up - 6 * down)
-		pair(pose, "fore", 10 + 34 * up + 8 * down, 10 + 40 * up + 8 * down)
-		pair(pose, "hand", 30 * up - 24 * down, 30 * up - 24 * down)
-		pair(pose, "leg", -12 * up + 26 * down, -12 * up + 4 * down)
-		pair(pose, "shin", -14 * down, -10 * down)
+		-- The blow lands at 0.45 s (Config/Mutants), and is followed through.
+		if motion.variant == 1 then
+			-- Stretches up to its full height, then brings both claws down on the head.
+			local up = ramp(time, 0, 0.3) - ramp(time, 0.37, 0.46)
+			local down = ramp(time, 0.37, 0.46) - ramp(time, 0.75, 1.1)
+			local shiver = sin(clock * 55) * 3 * up
+			pose.hips = v(14 * up - 24 * down, 0, 0)
+			pose.spine = v(14 * up - 18 * down, shiver, 0)
+			pose.chest = v(20 * up - 26 * down, 0, 0)
+			pose.neck = v(-4 - 14 * up + 14 * down, 0, 0)
+			pose.head = v(-6 * up + 26 * down, shiver * 2, twitch)
+			pose.jaw = v(17 - 36 * max(up, down), 0, 0)
+			pair(pose, "arm", 4 + 168 * up + 62 * down, 4 + 160 * up + 56 * down, 0, 26 * up - 10 * down)
+			pair(pose, "fore", 8 + 46 * up - 4 * down, 8 + 50 * up - 4 * down)
+			pair(pose, "hand", 40 * up - 38 * down, 40 * up - 38 * down)
+			pair(pose, "leg", -8 * up + 34 * down, -8 * up + 20 * down)
+			pair(pose, "shin", -44 * down, -40 * down)
+		else
+			-- Winds up far out to the right and tears across.
+			local wind = ramp(time, 0, 0.3) - ramp(time, 0.35, 0.49)
+			local cut = ramp(time, 0.35, 0.49) - ramp(time, 0.72, 1.1)
+			pose.hips = v(6 * wind - 12 * cut, -16 * wind + 18 * cut, 0)
+			pose.spine = v(4 * wind - 8 * cut, -20 * wind + 24 * cut, 0)
+			pose.chest = v(8 * wind - 14 * cut, -26 * wind + 34 * cut, 10 * wind - 14 * cut)
+			pose.neck = v(-4, 24 * wind - 26 * cut, 0)
+			pose.head = v(6 + 12 * cut, 28 * wind - 34 * cut, -20 * wind + 24 * cut + twitch)
+			pose.jaw = v(17 - 30 * max(wind, cut), 0, 0)
+			pose.armR = v(4 + 72 * wind + 98 * cut, -30 * wind + 36 * cut, 3 + 92 * wind - 42 * cut)
+			pose.foreR = v(8 + 52 * wind + 6 * cut, 0, 0)
+			pose.handR = v(34 * wind - 30 * cut, 0, 0)
+			pose.armL = v(4 - 22 * wind + 30 * cut, 0, -3 - 26 * wind - 34 * cut)
+			pose.foreL = v(8 + 40 * wind + 34 * cut, 0, 0)
+			pair(pose, "leg", -6 * wind + 30 * cut, 10 * wind - 8 * cut)
+			pair(pose, "shin", -10 * wind - 30 * cut, -12 * cut)
+		end
 	elseif state == "Shriek" then
 		-- Fills its lungs, then screams with the whole body.
 		local gasp = ramp(time, 0, 0.4) - ramp(time, 0.42, 0.52)
@@ -202,19 +225,46 @@ function Poses.PackHunter(motion: Motion): (Pose, Vector3, boolean)
 		pair(pose, "front", -10 * up, -10 * up)
 		pair(pose, "hind", -4 * up, -4 * up)
 	elseif state == "Attack" then
-		-- Crouches back, then snaps forward at 0.35 s.
+		-- The blow lands at 0.35 s.
+		if motion.variant == 1 then
+			-- Rears up on its hind legs and slashes across with a paw.
+			local rear = ramp(time, 0, 0.26) - ramp(time, 0.42, 0.72)
+			local slash = ramp(time, 0.29, 0.38) - ramp(time, 0.55, 0.8)
+			pose.hips = v(4 * rear, -10 * rear + 14 * slash, 0)
+			pose.chest = v(10 * rear - 8 * slash, -20 * rear + 30 * slash, 0)
+			pose.neck = v(-20 - 6 * rear, 18 * rear - 24 * slash, 0)
+			pose.head = v(12 - 8 * rear + 10 * slash, 0, -22 * slash)
+			pose.jaw = v(8 - 30 * rear, 0, 0)
+			pose.frontR = v(132 * rear - 92 * slash, 0, 40 * rear - 74 * slash)
+			pose.frontLowR = v(-46 * rear + 30 * slash, 0, 0)
+			pose.frontPawR = v(30 * rear - 40 * slash, 0, 0)
+			pose.frontL = v(58 * rear, 0, -10 * rear)
+			pose.frontLowL = v(-84 * rear, 0, 0)
+			pose.frontPawL = v(30 * rear, 0, 0)
+			pair(pose, "hind", -30 * rear, -26 * rear)
+			pair(pose, "hindLow", -14 * rear, -10 * rear)
+			pair(pose, "hindPaw", 10 * rear, 10 * rear)
+			pose.tail = v(-24 * rear, 0, 0)
+			return pose, v(32 * rear - 10 * slash, 0.2 * rear, -8 * slash), true
+		end
+		-- Gathers itself flat, then snaps forward and shakes what it has got hold of.
 		local crouch = ramp(time, 0, 0.26) - ramp(time, 0.28, 0.36)
-		local bite = ramp(time, 0.28, 0.36) - ramp(time, 0.5, 0.8)
-		pose.hips = v(-4 * crouch + 5 * bite, 0, 0)
-		pose.chest = v(-8 * crouch + 10 * bite, 0, 0)
-		pose.neck = v(-20 + 4 * crouch + 10 * bite, 0, 12 * bite)
-		pose.head = v(12 + 12 * crouch + 10 * bite, 0, 24 * bite)
-		pose.jaw = v(4 - 20 * crouch + 14 * bite, 0, 0)
-		pair(pose, "front", 32 * crouch + 26 * bite, 32 * crouch - 14 * bite)
-		pair(pose, "frontLow", -62 * crouch, -62 * crouch)
-		pair(pose, "frontPaw", 34 * crouch, 34 * crouch)
-		pair(pose, "hind", 12 * crouch - 26 * bite, 12 * crouch - 26 * bite)
-		pair(pose, "hindLow", -20 * crouch + 14 * bite, -20 * crouch + 14 * bite)
+		local bite = ramp(time, 0.28, 0.36) - ramp(time, 0.55, 0.8)
+		local shake = sin(clock * 34) * ramp(time, 0.36, 0.42) * bite
+		pose.hips = v(-4 * crouch - 3 * bite, 0, 0)
+		pose.chest = v(-14 * crouch - 4 * bite, shake * 9, 0)
+		pose.neck = v(-20 + 2 * crouch + 8 * bite, shake * 18, 14 * bite)
+		pose.head = v(12 + 18 * crouch - 6 * bite, shake * 14, 24 * bite + shake * 16)
+		local open = ramp(time, 0.1, 0.3) - ramp(time, 0.34, 0.4)
+		pose.jaw = v(4 - 40 * open + 14 * bite, 0, 0)
+		pair(pose, "front", 40 * crouch + 36 * bite, 40 * crouch + 16 * bite)
+		pair(pose, "frontLow", -78 * crouch - 10 * bite, -78 * crouch - 10 * bite)
+		pair(pose, "frontPaw", 40 * crouch - 20 * bite, 40 * crouch)
+		pair(pose, "hind", 30 * crouch - 40 * bite, 30 * crouch - 40 * bite)
+		pair(pose, "hindLow", -44 * crouch + 18 * bite, -44 * crouch + 18 * bite)
+		pair(pose, "hindPaw", 14 * crouch, 14 * crouch)
+		pose.tail = v(18 * bite, shake * 14, 0)
+		return pose, v(-5 * bite, max(0, sin(math.clamp((time - 0.27) / 0.3, 0, 1) * PI)) * 0.55, 0), true
 	elseif state == "Pounce" then
 		-- 0.4 s flat on the ground, then half a second through the air (Config/Mutants, Abilities).
 		local crouch = ramp(time, 0, 0.3) - ramp(time, 0.4, 0.48)
@@ -308,18 +358,41 @@ function Poses.Ripper(motion: Motion): (Pose, Vector3, boolean)
 	pair(pose, "foot", -4 - (legR + kneeR) * 0.6, -4 - (legL + kneeL) * 0.6)
 
 	if state == "Attack" then
-		-- Opens the blades (0.3 s) and closes them like scissors.
-		local open = ramp(time, 0, 0.22) - ramp(time, 0.26, 0.36)
-		local cut = ramp(time, 0.26, 0.36) - ramp(time, 0.55, 0.9)
-		pose.hips = v(8 + 6 * open - 16 * cut, 0, 0)
-		pose.chest = v(4 + 14 * open - 18 * cut, 0, 0)
-		pose.neck = v(-12 + 16 * cut, 0, 0)
-		pose.head = v(-6 + 12 * open + 12 * cut, 0, 0)
-		pair(pose, "jaw", 0, 0, 9 - 40 * open - 26 * cut)
-		pair(pose, "arm", 14 + 64 * open + 52 * cut, 14 + 64 * open + 60 * cut, 0, 62 * open - 26 * cut)
-		pair(pose, "fore", 34 - 10 * open - 12 * cut, 34 - 10 * open - 12 * cut)
-		pair(pose, "blade", 46 + 10 * open - 30 * cut, 46 + 10 * open - 30 * cut)
-		pair(pose, "leg", -10 - 6 * open + 28 * cut, -10 - 6 * open - 4 * cut)
+		-- The blow lands at 0.3 s.
+		if motion.variant == 1 then
+			-- One blade from high over the right shoulder down across, then the other comes back the opposite way.
+			local first = ramp(time, 0, 0.2) - ramp(time, 0.24, 0.34)
+			local cut = ramp(time, 0.24, 0.34) - ramp(time, 0.42, 0.56)
+			local back = ramp(time, 0.42, 0.54) - ramp(time, 0.66, 0.9)
+			pose.hips = v(8 - 12 * cut - 10 * back, -14 * first + 18 * cut - 16 * back, 0)
+			pose.chest = v(4 + 10 * first - 16 * cut - 12 * back, -30 * first + 38 * cut - 36 * back, 12 * first - 14 * cut)
+			pose.neck = v(-12 + 10 * cut, 22 * first - 28 * cut + 24 * back, 0)
+			pose.head = v(-6 + 10 * cut, 0, -18 * cut + 18 * back)
+			pair(pose, "jaw", 0, 0, 9 - 40 * max(first, cut) - 20 * back)
+			pose.armR = v(14 + 134 * first + 40 * cut + 20 * back, 30 * cut, 5 + 58 * first - 40 * cut)
+			pose.foreR = v(34 - 4 * first - 24 * cut, 0, 0)
+			pose.bladeR = v(46 + 24 * first - 46 * cut, 0, 0)
+			pose.armL = v(14 + 10 * first + 40 * cut + 92 * back, -30 * back, -5 - 30 * first - 72 * cut + 30 * back)
+			pose.foreL = v(34 + 20 * cut - 26 * back, 0, 0)
+			pose.bladeL = v(46 - 36 * back, 0, 0)
+			pair(pose, "leg", -10 + 30 * cut - 8 * back, -10 - 8 * first + 30 * back)
+			pair(pose, "shin", 6 - 16 * cut, 6 - 16 * back)
+			return pose, v(0, 0, 0), true
+		end
+		-- Opens the blades wide and high, then closes them like scissors and falls in behind them.
+		local open = ramp(time, 0, 0.22) - ramp(time, 0.25, 0.34)
+		local cut = ramp(time, 0.25, 0.34) - ramp(time, 0.55, 0.9)
+		pose.hips = v(8 + 8 * open - 20 * cut, 0, 0)
+		pose.spine = v(4 + 8 * open - 8 * cut, 0, 0)
+		pose.chest = v(4 + 18 * open - 22 * cut, 0, 0)
+		pose.neck = v(-12 + 22 * cut, 0, 0)
+		pose.head = v(-6 + 14 * open + 14 * cut, 0, sin(clock * 29) * 5 * cut)
+		pair(pose, "jaw", 0, 0, 9 - 48 * open - 30 * cut)
+		pair(pose, "arm", 14 + 96 * open + 56 * cut, 14 + 96 * open + 70 * cut, 0, 76 * open - 34 * cut)
+		pair(pose, "fore", 34 - 18 * open - 12 * cut, 34 - 18 * open - 12 * cut)
+		pair(pose, "blade", 46 + 20 * open - 36 * cut, 46 + 20 * open - 36 * cut)
+		pair(pose, "leg", -10 - 10 * open + 40 * cut, -10 - 10 * open - 8 * cut)
+		pair(pose, "shin", 6 - 24 * cut, 6 - 4 * cut)
 	elseif state == "Shriek" then
 		-- The warning before a sprint: blades wide, jaws open, then it drops low.
 		local rise = ramp(time, 0, 0.22) - ramp(time, 0.45, 0.68)

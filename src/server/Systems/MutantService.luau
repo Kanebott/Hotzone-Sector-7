@@ -248,9 +248,15 @@ end
 
 -- Attacks ------------------------------------------------------------------------------------------------
 
+-- The victim's screen reacts to how it was hit.
+local function struck(mutant: Mutant, victim: Runs.Run, move: string)
+	NetService.send(victim.player, "Struck", { id = mutant.id % 65536, type = mutant.type, move = move })
+end
+
 local function bite(mutant: Mutant, victim: Runs.Run)
 	calmUntil = os.clock() + Mutants.Director.calm
 	Runs.hurt(victim, mutant.config.damage, mutant.type)
+	struck(mutant, victim, mutant.state)
 end
 
 -- Starts an attack when the target is close. The hit lands after the windup, so stepping back avoids it.
@@ -801,7 +807,7 @@ function MutantService.start()
 	StealthService.start()
 	local abilities: any = MutantAbilities
 	if abilities.setup then
-		abilities.setup({ travel = travel, clear = clear, feet = feet, bite = bite, nearestRun = nearestRun })
+		abilities.setup({ travel = travel, clear = clear, feet = feet, bite = bite, struck = struck, nearestRun = nearestRun })
 	end
 	NoiseService.listen(function(position, studs)
 		local now = os.clock()
