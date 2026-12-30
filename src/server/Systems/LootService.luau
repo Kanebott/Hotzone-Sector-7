@@ -174,6 +174,7 @@ end
 local function register(part: BasePart, type: string, name: string, seconds: number, items: { Stack }, temporary: boolean): Container
 	lastId += 1
 	local prompt = Instance.new("ProximityPrompt")
+	prompt.Style = Enum.ProximityPromptStyle.Custom -- drawn by the client's UI/Prompts
 	prompt.ObjectText = name
 	prompt.ActionText = "Search"
 	prompt.RequiresLineOfSight = false

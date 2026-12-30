@@ -14,6 +14,7 @@ local NetService = require(script.Parent.Parent.Services.NetService)
 local ExtractionService = require(script.Parent.ExtractionService)
 local MutantService = require(script.Parent.MutantService)
 local NoiseService = require(script.Parent.NoiseService)
+local WeaponModels = require(script.Parent.WeaponModels)
 local Runs = require(script.Parent.Runs)
 
 local METRE = Game.StudsPerMeter
@@ -177,6 +178,16 @@ function CombatService.start()
 				Runs.pose(run)
 			end
 			Runs.applySpeed(run)
+		end
+	end)
+
+	NetService.on("SetTactical", function(player, on: boolean)
+		local run = Runs.get(player)
+		if run then
+			run.lightOff = not on
+			if run.root.Parent then
+				WeaponModels.light(run.root.Parent, on)
+			end
 		end
 	end)
 

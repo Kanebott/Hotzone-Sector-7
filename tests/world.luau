@@ -140,8 +140,15 @@ local SIGNALS = {
 	MouseLeave = true, MouseEnter = true, OnServerEvent = true, OnClientEvent = true, PlayerAdded = true, PlayerRemoving = true,
 	CharacterAdded = true, InputBegan = true, InputChanged = true, InputEnded = true, JumpRequest = true, WindowFocusReleased = true, LastInputTypeChanged = true, RenderStepped = true,
 	Heartbeat = true, CharacterRemoving = true, TeleportInitFailed = true, PromptTriggered = true, Destroying = true, ChildAdded = true, Completed = true, Ended = true,
+	PromptShown = true, PromptHidden = true, PromptButtonHoldBegan = true, PromptButtonHoldEnded = true,
 }
 local DEFAULTS = {
+	ProximityPrompt = function()
+		return {
+			Enabled = true, ActionText = "Interact", ObjectText = "", HoldDuration = 0, ClickablePrompt = true,
+			UIOffset = V2.zero, KeyboardKeyCode = roblox.Enum.KeyCode.E, GamepadKeyCode = roblox.Enum.KeyCode.ButtonX,
+		}
+	end,
 	Part = function()
 		return { Size = V3.new(4, 1, 2), CFrame = CF.new(), Transparency = 0, CanCollide = true, AssemblyLinearVelocity = V3.zero }
 	end,

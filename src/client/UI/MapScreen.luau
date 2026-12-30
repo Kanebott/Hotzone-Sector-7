@@ -24,6 +24,8 @@ local VIEW_W, VIEW_H = 1264, 827
 local ANGLED = VIEW_H / MapPictures.Camera.height -- the angled picture fills the view from top to bottom
 local ABOVE = VIEW_H / 1200 -- pixels per stud of the view from straight above
 local DASHES = 40
+local STREET = 3 -- the height of a marker set on open ground
+local LIFT = 30 -- pixels the diamond of a marked place stands above its sign
 
 local HOSTILES: { [string]: string } = {
 	Green = "Blind Ones",
@@ -31,7 +33,8 @@ local HOSTILES: { [string]: string } = {
 	Red = "Burrowers, Rippers, Pack Hunters",
 }
 type Kind = "loot" | "danger" | "rad" | "exit"
-type Picked = { kind: Kind, name: string, position: Vector3, area: Types.MapArea?, count: number?, odds: { number }? }
+-- "point" is a free spot of the map that the player clicked.
+type Picked = { kind: Kind | "point", name: string, position: Vector3, area: Types.MapArea?, count: number?, odds: { number }? }
 
 local MapScreen = {}
 
@@ -58,6 +61,9 @@ local scaleBar: Frame
 local scaleText: TextLabel
 local selected: Picked?
 local waypoint: Vector3?
+local lift = 0
+local legendBox: Frame
+local titleBox: Frame
 local mates: { GuiObject } = {}
 local angled = false
 local drawn: any -- the intel on screen
@@ -114,6 +120,36 @@ local function spanOf(position: Vector3, width: number, depth: number): (number,
 	return math.abs(right - left), math.abs(near - far)
 end
 
+-- The reverse of toView, at height y.
+local function toWorld(x: number, y: number, height: number): Vector3
+	local at: Vector3
+	if angled then
+		local u = (x - (VIEW_W - MapPictures.Camera.width * ANGLED) / 2) / ANGLED
+		at = MapIntel.unproject(MapPictures.Camera, u, y / ANGLED, height)
+	else
+		at = Vector3.new((x - VIEW_W / 2) / ABOVE, height, (y - VIEW_H / 2) / ABOVE)
+	end
+	local edge = MapPictures.Side / 2 -- nothing outside the block can be marked
+	return Vector3.new(math.clamp(at.X, -edge, edge), height, math.clamp(at.Z, -edge, edge))
+end
+
+-- The radiation area a point lies in; red wins where areas overlap.
+local function areaAt(position: Vector3): Types.MapArea?
+	local match = State.match
+	local intel = match and match.intel
+	local best: Types.MapArea? = nil
+	local areas: { Types.MapArea } = if intel then intel.areas else {}
+	for _, area in areas do
+		local away = area.cframe:PointToObjectSpace(position)
+		if math.abs(away.X) <= area.size.X / 2 and math.abs(away.Z) <= area.size.Z / 2 then
+			if not best or area.level == "Red" then
+				best = area
+			end
+		end
+	end
+	return best
+end
+
 local function empty(parent: Instance)
 	for _, child in parent:GetChildren() do
 		if child:IsA("GuiObject") then
@@ -140,6 +176,7 @@ local function setMarker()
 		return
 	end
 	waypoint = if waypoint == picked.position then nil else picked.position
+	lift = if picked.kind == "point" then 0 else LIFT
 	showDetails()
 end
 
@@ -154,7 +191,9 @@ showDetails = function()
 	end
 	local level = levelOf(picked)
 	MapUi.text(details, MapIntel.title(picked.name):upper(), 18, 58, 308, 32).TextTruncate = Enum.TextTruncate.AtEnd
-	local about = if picked.kind == "exit"
+	local about = if picked.kind == "point"
+		then "Your own marker. The line on the minimap leads to it."
+		elseif picked.kind == "exit"
 		then `Stay inside for {Extraction.HoldSeconds} seconds to get out.`
 		elseif picked.kind == "danger" then "Mutants gather here in the radiation."
 		elseif picked.kind == "rad" then "High radiation in this raid. Watch your mask filter."
@@ -182,7 +221,7 @@ showDetails = function()
 	MapUi.text(details, "Hostiles", 18, 266, 130, 20)
 	MapUi.text(details, HOSTILES[level], 18, 290, 308, 18, Tactical.Red)
 
-	if picked.kind ~= "exit" then
+	if picked.kind ~= "exit" and picked.kind ~= "point" then
 		MapUi.frame(details, 18, 316, 308, 2, Tactical.Line)
 		MapUi.text(details, "LOOT ODDS", 18, 328, 200, 20, Tactical.Green)
 		-- A loot area knows its own chances; other places go by their radiation and the danger of the map.
@@ -217,7 +256,7 @@ local function addMarker(
 	label: string?,
 	aside: number?
 )
-	local holder = MapUi.marker(layers[picked.kind], icon, 36, color, fill, 6)
+	local holder = MapUi.marker(layers[picked.kind :: Kind], icon, 36, color, fill, 6)
 	holder.Name = picked.kind
 	local x, y = toView(picked.position)
 	holder.Position = UDim2.fromOffset(x + (aside or 0) * markerScale, y)
@@ -326,18 +365,6 @@ local function draw()
 	titleThreat.Text = if config then `SECTOR 7 · THREAT: {Danger.Levels[config.danger].name:upper()}` else "SECTOR 7"
 
 	local areas: { Types.MapArea } = if intel then intel.areas else {}
-	local function areaAt(position: Vector3): Types.MapArea?
-		local best: Types.MapArea? = nil
-		for _, area in areas do
-			local away = area.cframe:PointToObjectSpace(position)
-			if math.abs(away.X) <= area.size.X / 2 and math.abs(away.Z) <= area.size.Z / 2 then
-				if not best or area.level == "Red" then
-					best = area
-				end
-			end
-		end
-		return best
-	end
 	-- A red place carries one name: the count of its containers joins the name of its radiation marker.
 	local counts: { [number]: Types.MapLoot } = {}
 	local spots: { Types.MapLoot } = if intel then intel.loot else {}
@@ -424,6 +451,30 @@ local function draw()
 	showDetails()
 end
 
+-- A click on the map itself, not on a sign: the marker goes to that very spot.
+local function markAt(screen: Vector2)
+	local size = view.AbsoluteSize
+	if size.X <= 0 or size.Y <= 0 then
+		return
+	end
+	local x = (screen.X - view.AbsolutePosition.X) / size.X * VIEW_W
+	local y = (screen.Y - view.AbsolutePosition.Y) / size.Y * VIEW_H
+	-- The legend and the title lie on the map; a click on them marks nothing.
+	for _, box in { legendBox, titleBox } do
+		local at, span = box.Position, box.Size
+		if x >= at.X.Offset and x <= at.X.Offset + span.X.Offset and y >= at.Y.Offset and y <= at.Y.Offset + span.Y.Offset then
+			return
+		end
+	end
+	local body = State.root()
+	-- The picture shows the player's own level: the street, or the tunnels.
+	local position = toWorld(x, y, if body and below() then body.Position.Y else STREET)
+	selected = { kind = "point", name = "Marker", position = position, area = areaAt(position) }
+	waypoint, lift = position, 0
+	showDetails()
+	MapScreen.update()
+end
+
 local function fit()
 	local size = gui.AbsoluteSize
 	local scale = math.max(math.min(size.X / WIDTH, size.Y / HEIGHT), 0.1)
@@ -462,6 +513,7 @@ end
 local function legend()
 	local box = MapUi.frame(view, 16, 28, 232, 344, Tactical.Panel, Tactical.Line)
 	box.ZIndex = 20
+	legendBox = box
 	local head = MapUi.frame(box, 0, 0, 232, 46, Tactical.Head, Tactical.Line)
 	MapUi.text(head, "LEGEND", 16, 5, 200, 30)
 	local rows: { { icon: MapUi.Icon, name: string, color: Color3, kind: Kind? } } = {
@@ -583,6 +635,21 @@ function MapScreen.start()
 		MapUi.text(view, tostring(i), 8, (i - 1) * VIEW_H / 7 + 48, 16, 16, Tactical.Muted).ZIndex = 2
 	end
 
+	-- Under the signs: a click that hits none of them marks the spot.
+	local ground = MapUi.frame(view, 0, 0, VIEW_W, VIEW_H)
+	ground.ZIndex = 2
+	local click = Instance.new("TextButton")
+	click.Name = "MapGround"
+	click.Text = ""
+	click.AutoButtonColor = false
+	click.Selectable = false
+	click.BackgroundTransparency = 1
+	click.Size = UDim2.fromScale(1, 1)
+	click.Activated:Connect(function(input: InputObject)
+		markAt(Vector2.new(input.Position.X, input.Position.Y))
+	end)
+	click.Parent = ground
+
 	-- Zones and markers, one layer for each kind so the legend can switch it off.
 	for index, kind in { "rad", "danger", "loot", "exit" } :: { Kind } do
 		local layer = MapUi.frame(view, 0, 0, VIEW_W, VIEW_H)
@@ -615,6 +682,7 @@ function MapScreen.start()
 	legend()
 	local title = MapUi.frame(view, 434, 26, 396, 58, Tactical.Panel, Tactical.Bright)
 	title.ZIndex = 20
+	titleBox = title
 	titleName = MapUi.text(title, "", 0, 2, 396, 30, nil, Enum.TextXAlignment.Center)
 	titleThreat = MapUi.text(title, "", 0, 34, 396, 16, Tactical.Orange, Enum.TextXAlignment.Center)
 	scaleBar = MapUi.frame(view, 0, 0, 100, 4, Tactical.Text)
@@ -677,13 +745,13 @@ function MapScreen.update()
 
 	local body = State.root()
 	local marked = MapScreen.waypoint()
-	local target: Vector3? = marked
+	local target: Vector3? = nil
 	if body then
 		local x, y = toView(body.Position)
 		you.Position = UDim2.fromOffset(x, y)
 		local ax, ay = toView(body.Position + body.CFrame.LookVector * 10)
 		youIcon.Rotation = math.deg(math.atan2(ax - x, y - ay))
-		if not target and match then
+		if not marked and match then
 			local best = math.huge
 			for _, exit in MapIntel.guide(match.extractions, match.entrances, body.Position) do
 				local distance = (exit.position - body.Position).Magnitude
@@ -698,10 +766,10 @@ function MapScreen.update()
 	waypointFrame.Visible = marked ~= nil
 	if marked then
 		local x, y = toView(marked)
-		waypointFrame.Position = UDim2.fromOffset(x, y - 30)
+		waypointFrame.Position = UDim2.fromOffset(x, y - lift)
 	end
 
-	-- The dashed line to your marker, or else to the nearest way out.
+	-- The dashed line to the nearest way out. To your own marker only the minimap draws a line.
 	local count, fromX, fromY, stepX, stepY, turn = 0, 0, 0, 0, 0, 0
 	if body and target then
 		fromX, fromY = toView(body.Position)

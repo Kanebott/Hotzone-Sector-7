@@ -46,6 +46,7 @@ export type Run = {
 	crouch: boolean?,
 	aim: boolean?, -- down the sights
 	lean: number?, -- -1 left, 1 right
+	lightOff: boolean?, -- the torch or laser on the gun is switched off
 	channel: Channel?,
 	viewing: number?, -- container id
 	weapon: number?, -- uid of the weapon in hand
@@ -137,7 +138,7 @@ function Runs.equip(run: Run, uid: number?)
 	run.weapon = uid
 	local held = Runs.held(run)
 	if run.root.Parent then
-		WeaponModels.hold(run.root.Parent, if held then held.id else nil, if held then held.mods else nil)
+		WeaponModels.hold(run.root.Parent, if held then held.id else nil, if held then held.mods else nil, run.lightOff)
 	end
 end
 
