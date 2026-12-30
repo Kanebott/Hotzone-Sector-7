@@ -9,7 +9,17 @@ local LEAN = math.rad(-35) -- a hand weapon leans forward in the raised hand
 
 local WeaponModels = {}
 
-function WeaponModels.hold(character: Instance, id: string?, mods: { [string]: string }?)
+-- Switches the torch on the held weapon, as everybody else sees it.
+function WeaponModels.light(character: Instance, on: boolean)
+	local held = character:FindFirstChild(NAME)
+	for _, child in (if held then held:GetDescendants() else {}) :: { Instance } do
+		if child:IsA("SpotLight") then
+			child.Enabled = on
+		end
+	end
+end
+
+function WeaponModels.hold(character: Instance, id: string?, mods: { [string]: string }?, lightOff: boolean?)
 	local old = character:FindFirstChild(NAME)
 	if old then
 		old:Destroy()
@@ -49,7 +59,7 @@ function WeaponModels.hold(character: Instance, id: string?, mods: { [string]: s
 	end
 	local beam = WeaponParts.point(id, mods, "beam")
 	if beam and first and mods and mods.Tactical == "Flashlight" then
-		WeaponParts.light(first, hand.CFrame * grip * CFrame.new(beam))
+		WeaponParts.light(first, hand.CFrame * grip * CFrame.new(beam)).Enabled = not lightOff
 	end
 	model.Parent = character
 end

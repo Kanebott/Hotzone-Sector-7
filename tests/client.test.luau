@@ -435,8 +435,8 @@ press("Showloot")
 press(if find("CloseMap") then "CloseMap" else "CloseMenu")
 Check.that(not find("MapView"), "Close shuts the map")
 wait(0.3)
-local beam = World.workspace.Terrain:FindFirstChild("WaypointBeam")
-Check.that(beam and beam.Enabled, "a line leads to the marker after the map is closed")
+Check.that(not World.workspace.Terrain:FindFirstChild("WaypointBeam"), "no line in the world leads to the marker")
+Check.that(find("MarkerLine"), "the minimap draws the line to the marker")
 walk(V3.new(-4, 0, 0))
 
 -- Right click on an item: use or drop.
@@ -896,6 +896,82 @@ Check.that(State.shake > 0, "a hit shakes the view")
 live(1)
 Check.equal(State.shake, 0, "for a moment")
 
+-- F switches the torch on the gun off and on, for this player and for those who see them.
+do
+	local kept, holding = table.clone(ours.items), ours.weapon
+	Inventory.add(ours.items, ours.nextUid, "AssaultRifle", 1, 100, false, { Tactical = "Flashlight" })
+	local rifle = ours.items[#ours.items]
+	Runs.equip(ours, rifle.uid)
+	Runs.sync(ours)
+	live(0.8)
+	local function torches()
+		local lit = {}
+		for _, object in { camera:FindFirstChild("HotzoneViewmodel"), ours.root.Parent:FindFirstChild("HeldWeapon") } do
+			for _, child in object:GetDescendants() do
+				if child.ClassName == "SpotLight" then
+					table.insert(lit, child.Enabled ~= false)
+				end
+			end
+		end
+		return lit
+	end
+	local lit = torches()
+	Check.that(#lit == 2 and lit[1] and lit[2], "the torch is on in the hands and on the body")
+	key("F")
+	lit = torches()
+	Check.that(#lit == 2 and not lit[1] and not lit[2], "F switches both off")
+	wait(1.2)
+	key("F")
+	lit = torches()
+	Check.that(#lit == 2 and lit[1] and lit[2], "and on again")
+	table.clear(ours.items)
+	table.move(kept, 1, #kept, 1, ours.items)
+	ours.weapon = holding
+	Runs.sync(ours)
+	live(0.3)
+end
+
+-- The ring of noise, on the minimap only.
+State.set("stealth", { noise = 20, alert = 0, rush = false })
+live(1)
+local ring = find("NoiseRing")
+Check.that(ring and ring.Size.X.Offset > 60, "a sprint draws a wide ring on the minimap")
+preview("5-noise")
+State.set("stealth", { noise = 0, alert = 0, rush = false })
+live(1)
+Check.that(not find("NoiseRing"), "silence takes it away")
+
+-- A click anywhere on the full map sets the marker on that spot; no dashes run to it.
+key("M")
+local ground = find("MapGround")
+Check.that(ground and not find("NoiseRing"), "the full map opens and draws no ring")
+local mapView = find("MapView")
+mapView.AbsoluteSize = roblox.Vector2.new(1264, 827)
+mapView.AbsolutePosition = roblox.Vector2.new(0, 0)
+ground.Activated.fire({ Position = V3.new(900, 500, 0) })
+wait(0.3)
+Check.that(find("Waypoint") and text("MARKER") and text("REMOVE MARKER"), "a free spot can be marked")
+local spot = find("Waypoint").Position
+Check.near(spot.X.Offset, 900, 1, "the diamond sits where the click was, across")
+Check.near(spot.Y.Offset, 500, 1, "and down")
+preview("6-map-marker")
+press("SetMarker")
+Check.that(not find("Waypoint"), "and removed again")
+key("M")
+
+-- The panel over things that can be used.
+do
+	local prompt = roblox.Instance.new("ProximityPrompt")
+	local made = World.workspace.Placeholder.Markers.Containers:GetChildren()[1].PrimaryPart.ProximityPrompt
+	Check.equal(made.Style, roblox.Enum.ProximityPromptStyle.Custom, "prompts are drawn by the game, not by Roblox")
+	prompts.PromptShown.fire(made, roblox.Enum.ProximityPromptInputType.Keyboard)
+	wait(0.2)
+	Check.that(text("SEARCH") and text("^E$") and text(made.ObjectText:upper()), "the panel names the key, the action and the thing")
+	preview("7-prompt")
+	prompts.PromptHidden.fire(made)
+	Check.that(not find("PromptFace"), "and leaves with the prompt")
+end
+
 for _, err in World.errors do
 	Check.that(false, err)
 end
@@ -921,6 +997,12 @@ do
 	local u, v = MapIntel.project(camera, mark[1])
 	Check.near(u, mark[2], 1, "map picture, across")
 	Check.near(v, mark[3], 1, "map picture, down")
+end
+for _, height in { 3, 0 } do
+	local u, v = MapIntel.project(camera, V3.new(212, height, -340))
+	local back = MapIntel.unproject(camera, u, v, height)
+	Check.near(back.X, 212, 0.01, "a click on the map picture, across")
+	Check.near(back.Z, -340, 0.01, "a click on the map picture, down")
 end
 local ways = { V3.new(100, 0, 0), V3.new(-100, 0, 0) }
 local street, tunnel = V3.new(80, 3, 0), V3.new(90, -18, 0)

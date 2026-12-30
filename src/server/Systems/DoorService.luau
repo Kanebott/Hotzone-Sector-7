@@ -83,6 +83,7 @@ function DoorService.setup(markers: BlockLoader.Markers)
 			continue
 		end
 		local prompt = Instance.new("ProximityPrompt")
+		prompt.Style = Enum.ProximityPromptStyle.Custom
 		prompt.ObjectText = "Door (duck: quiet)"
 		prompt.RequiresLineOfSight = false
 		prompt.MaxActivationDistance = Game.InteractDistance

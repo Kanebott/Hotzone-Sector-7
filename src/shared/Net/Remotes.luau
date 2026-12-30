@@ -38,6 +38,7 @@ local Remotes: { [string]: Remote } = {
 	Attack = { class = "RemoteEvent", args = { "vector3" }, limit = { calls = 16, per = 1 } }, -- world point aimed at
 	SetAim = { class = "RemoteEvent", args = { "boolean" }, limit = { calls = 8, per = 1 } },
 	SetLean = { class = "RemoteEvent", args = { "int" }, limit = { calls = 8, per = 1 } }, -- 0 upright, 1 left, 2 right
+	SetTactical = { class = "RemoteEvent", args = { "boolean" }, limit = { calls = 8, per = 1 } }, -- torch or laser on
 	SetCrouch = { class = "RemoteEvent", args = { "boolean" }, limit = { calls = 8, per = 1 } },
 	SetSprint = { class = "RemoteEvent", args = { "boolean" }, limit = { calls = 8, per = 1 } },
 

@@ -175,4 +175,14 @@ function MapIntel.project(camera: Camera, position: Vector3): (number, number)
 	return camera.width / 2 + camera.focal * offset.X / depth, camera.height / 2 - camera.focal * offset:Dot(up) / depth
 end
 
+-- The point at height `y` that a pixel of the picture shows; the reverse of `project`.
+function MapIntel.unproject(camera: Camera, u: number, v: number, y: number): Vector3
+	local sin, cos = math.sin(math.rad(camera.tilt)), math.cos(math.rad(camera.tilt))
+	local eye = camera.target + Vector3.new(0, cos, sin) * camera.distance
+	local a = (u - camera.width / 2) / camera.focal
+	local b = (camera.height / 2 - v) / camera.focal
+	local ray = Vector3.new(a, -cos + b * sin, -sin - b * cos)
+	return eye + ray * ((y - eye.Y) / ray.Y)
+end
+
 return MapIntel

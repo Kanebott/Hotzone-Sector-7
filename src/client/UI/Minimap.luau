@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
 local Extraction = require(ReplicatedStorage.Shared.Config.Extraction)
+local Noise = require(ReplicatedStorage.Shared.Config.Noise)
 local Game = require(ReplicatedStorage.Shared.Config.Game)
 local MapPictures = require(ReplicatedStorage.Shared.Config.MapPictures)
 local Zones = require(ReplicatedStorage.Shared.Config.Zones)
@@ -36,6 +37,10 @@ local view: Frame
 local top: ImageLabel
 local under: ImageLabel
 local arrow: GuiObject
+local ring: Frame -- how far the player can be heard right now
+local ringEdge: UIStroke
+local noise = 0 -- metres
+local reach = 0 -- the radius of the ring on screen; it follows the noise smoothly
 local toMarker: Frame -- the line from the player to their own marker
 local coords: TextLabel
 local keyBox: Frame
@@ -93,6 +98,22 @@ function Minimap.start(parent: GuiObject, open: () -> ())
 		across.ZIndex = 3
 	end
 	MapUi.text(view, "N", VIEW / 2 - 15, 4, 30, 24, nil, Enum.TextXAlignment.Center).ZIndex = 8
+	ring = MapUi.zone(view, 0, 0, Tactical.Green, 4)
+	ring.Name = "NoiseRing"
+	ring.Position = UDim2.fromScale(0.5, 0.5)
+	ring.BackgroundTransparency = 0.86
+	ringEdge = ring:FindFirstChildOfClass("UIStroke") :: UIStroke
+	ringEdge.Thickness = 3
+	ring.Visible = false
+	State.changed("stealth", function(stealth: Types.Stealth?)
+		noise = if stealth then stealth.noise else 0
+	end)
+	State.changed("run", function(run)
+		if not run then
+			noise, reach = 0, 0
+			ring.Visible = false
+		end
+	end)
 	arrow = MapUi.icon(view, "you", 0, 0, 26, Color3.new(1, 1, 1))
 	arrow.Name = "You"
 	arrow.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -226,6 +247,20 @@ local function showMates(position: Vector3, scale: number)
 	end
 end
 
+-- The circle around the player that noise reaches, to the scale of the map. A shot carries further than the minimap
+-- shows: the ring then stays at the rim.
+local function showNoise(scale: number)
+	local radius = if noise > 0 then math.clamp(noise * Game.StudsPerMeter * scale, 16, VIEW / 2 - 4) else 0
+	reach += (radius - reach) * 0.25
+	ring.Visible = reach > 3
+	ring.Size = UDim2.fromOffset(reach * 2, reach * 2)
+	local color = if noise <= Noise.SearchQuiet then Tactical.Green elseif noise < Noise.Sprint then Tactical.Orange else Tactical.Red
+	if noise > 0 then -- while it shrinks it keeps the colour it had
+		ring.BackgroundColor3 = color
+		ringEdge.Color = color
+	end
+end
+
 -- The radiation a Geiger ping found.
 function Minimap.setPing(zones: { Types.PingZone })
 	for _, entry in pings do
@@ -306,6 +341,7 @@ function Minimap.update(
 		entry.zone.Size = UDim2.fromOffset(loot.radius * 2 * scale, loot.radius * 2 * scale)
 		entry.bar.Position = UDim2.fromOffset(x - 32, y - 4)
 	end
+	showNoise(scale)
 	showLoot(position)
 	showMates(position, scale)
 	for _, entry in pings do

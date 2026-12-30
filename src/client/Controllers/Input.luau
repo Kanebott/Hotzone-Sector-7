@@ -8,6 +8,7 @@ local Combat = require("./Combat")
 local FirstPerson = require("./FirstPerson")
 local Movement = require("./Movement")
 local State = require("./State")
+local Viewmodel = require("./Viewmodel")
 
 export type Windows = {
 	toggleInventory: () -> (),
@@ -78,6 +79,8 @@ function Input.start(windows: Windows)
 			windows.toggleInventory()
 		elseif not taken and (key == Enum.KeyCode.M or key == Enum.KeyCode.DPadRight) then
 			windows.toggleMap()
+		elseif not taken and key == Enum.KeyCode.F then
+			Viewmodel.toggleTactical()
 		elseif not taken and (key == Enum.KeyCode.G or key == Enum.KeyCode.DPadUp) then
 			Input.ping()
 		elseif not taken and (key == Enum.KeyCode.B or key == Enum.KeyCode.DPadDown) then

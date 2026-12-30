@@ -8,6 +8,7 @@ local RunService = game:GetService("RunService")
 local Attachments = require(ReplicatedStorage.Shared.Config.Attachments)
 local Rigs = require(ReplicatedStorage.Shared.Config.WeaponRigs)
 local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
+local Net = require(ReplicatedStorage.Shared.Net)
 local Aim = require(ReplicatedStorage.Shared.Logic.Aim)
 local Spring = require(ReplicatedStorage.Shared.Logic.Spring)
 local WeaponParts = require(ReplicatedStorage.Shared.Models.WeaponParts)
@@ -72,6 +73,8 @@ local aimed: CFrame? -- the grip while looking through the sights
 local grip = CFrame.new() -- in the world, of the last frame
 local drawn = 0
 local lastShot = -10
+local tacticalOn = true -- the torch or laser, switched with F
+local lamp: SpotLight? -- the torch of the weapon on screen
 local drum = 0 -- degrees
 local lowered = 0
 local retreat = 0
@@ -97,6 +100,7 @@ local function clear()
 		model = nil
 	end
 	shownId, shownMods = nil, nil
+	lamp = nil
 	bigger, gone = 1, false
 	table.clear(pieces)
 	table.clear(list)
@@ -150,7 +154,9 @@ local function build(id: string, mods: { [string]: string }?)
 		holder.Transparency = 1
 		holder.CanCollide, holder.CanQuery, holder.CanTouch = false, false, false
 		add({ part = holder, at = CFrame.new(beam), group = "Body" }, CFrame.new(beam), "Body", new)
-		WeaponParts.light(holder, holder.CFrame)
+		local light = WeaponParts.light(holder, holder.CFrame)
+		light.Enabled = tacticalOn
+		lamp = light
 	end
 	aimed = nil
 	local eye = WeaponParts.point(id, mods, "eye")
@@ -372,7 +378,25 @@ function Viewmodel.muzzle(): Vector3?
 	return if shownId then grip * (tip * bigger) else nil
 end
 
+-- F: the torch or laser of the weapon in hand, off and on again. Nothing happens without one.
+function Viewmodel.toggleTactical()
+	if not (model and shownMods and shownMods.Tactical) then
+		return
+	end
+	tacticalOn = not tacticalOn
+	if lamp then
+		lamp.Enabled = tacticalOn
+	end
+	Net.event("SetTactical"):FireServer(tacticalOn)
+end
+
 function Viewmodel.start()
+	-- Every raid begins with it switched on, as the server does.
+	State.changed("run", function(run)
+		if not run then
+			tacticalOn = true
+		end
+	end)
 	State.changed("shot", shoot)
 	State.changed("channel", function(channel: Types.ChannelView?)
 		if channel and channel.kind == "reload" then
@@ -382,7 +406,7 @@ function Viewmodel.start()
 	-- After the first person camera of the same frame.
 	RunService:BindToRenderStep("HotzoneViewmodel", Enum.RenderPriority.Camera.Value + 2, function(dt)
 		show(dt)
-		point(model ~= nil and shownMods ~= nil and shownMods.Tactical == "Laser" and lowered < 0.5)
+		point(model ~= nil and shownMods ~= nil and shownMods.Tactical == "Laser" and tacticalOn and lowered < 0.5)
 	end)
 end
 

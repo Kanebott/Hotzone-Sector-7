@@ -29,6 +29,7 @@ local function prompt(name: string, action: string, object: string, hold: number
 	for _, part in parts do
 		local made = Instance.new("ProximityPrompt")
 		made.Name = `Open{name}`
+		made.Style = Enum.ProximityPromptStyle.Custom
 		made.ActionText = action
 		made.ObjectText = object
 		made.HoldDuration = hold or 0
