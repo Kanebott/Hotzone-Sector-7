@@ -16,6 +16,8 @@ local Settings = {
 	geiger = 1, -- 0..1
 }
 
+local slower = 1 -- share of the mouse speed that is left while zoomed in
+
 local groups: { [string]: SoundGroup } = {}
 
 local APPLY: { [string]: (value: any) -> () } = {
@@ -30,7 +32,7 @@ local APPLY: { [string]: (value: any) -> () } = {
 		end
 	end,
 	sensitivity = function(value)
-		UserInputService.MouseDeltaSensitivity = value
+		UserInputService.MouseDeltaSensitivity = value * slower
 	end,
 	brightness = function(value)
 		Lighting.ExposureCompensation = (value - 1) * 1.6
@@ -49,6 +51,13 @@ function Settings.set(key: string, value: any)
 		apply(value)
 	end
 	State.set("settings", key)
+end
+
+function Settings.steady(share: number)
+	if math.abs(share - slower) > 1e-3 then
+		slower = share
+		UserInputService.MouseDeltaSensitivity = Settings.sensitivity * share
+	end
 end
 
 function Settings.reset()

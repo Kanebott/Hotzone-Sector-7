@@ -48,6 +48,36 @@ def band(x, lo=0., hi=None, soft=.35):
     return np.fft.irfft(X, n)[:len(x)]
 
 
+def tilt(x, low, high, at=900, soft=.6):
+    """low and high in dB: how much quieter or louder everything below and above `at` gets"""
+    n = len(x) + SR // 10
+    f, X = np.fft.rfftfreq(n, 1 / SR), np.fft.rfft(x, n)
+    w = 1 / (1 + np.exp(-(np.log2(np.maximum(f, 1)) - np.log2(at)) / soft * 2))
+    return np.fft.irfft(X * 10 ** ((low + (high - low) * w) / 20), n)[:len(x)]
+
+
+def stretch(x, k):
+    """k times as long at the same pitch; only for breath and other noise, because it shuffles the phases"""
+    N, H = 1024, 256
+    x = np.concatenate([np.zeros(N), x, np.zeros(N)])
+    w = np.hanning(N)
+    A = np.array([np.abs(np.fft.rfft(x[i:i + N] * w)) for i in range(0, len(x) - N, H)])
+    m = int(len(A) * k)
+    y, at = np.zeros(m * H + N), np.linspace(0, len(A) - 1.001, m)
+    for i, t in enumerate(at):
+        j = int(t)
+        M = A[j] * (1 - t + j) + A[j + 1] * (t - j)
+        y[i * H:i * H + N] += np.fft.irfft(M * np.exp(2j * np.pi * rng.random(len(M))), N) * w
+    return trim(y, -38)
+
+
+def airy(x, amount, lo=4500):
+    """adds the fine hiss of open air that the recordings have lost: noise as loud as the sound at every moment"""
+    w = int(.012 * SR)
+    e = np.sqrt(np.convolve(x * x, np.hanning(w) / np.hanning(w).sum(), 'same'))
+    return unit(x) + unit(band(noise(len(x) / SR + .01)[:len(x)] * e, lo, 15000)) * amount
+
+
 def fade(x, a=.002, b=.02):
     x, a, b = x.copy(), min(len(x), max(1, int(a * SR))), min(len(x), max(1, int(b * SR)))
     x[:a] *= np.linspace(0, 1, a)
@@ -179,6 +209,29 @@ def doors():
     add('Doors', 'Take', mix((raw('handleSmallLeather'), .8, 0), (raw('cloth2'), .7, .08)), -20, .08)
 
 
+# ---------- the same body and hands without a mask over the ears and mouth ----------
+def fresh():
+    """Open and close. Same names with Fresh behind them, in a file of their own, so the sounds with a mask stay as they are."""
+    out, inn, more = raw('breath-1'), raw('breath-2'), raw('breath-3')
+    for x, k, r in ((out, 1.6, 1.0), (out, 1.9, .94), (cut(more, .12, .62), 1.6, 1.25), (cut(more, 2.5, 3.1), 1.5, 1.2)):
+        y = tilt(band(stretch(speed(x, r), k), 260, 15000), -5, 5, 1500)
+        add('Fresh', 'ExhaleFresh', fade(airy(y, .22), .04, .2), -18, .16)
+    for x, k, r in ((inn, 2.1, 1.0), (inn, 2.4, .94), (cut(more, 1.32, 1.76), 1.4, 1.3), (inn, 1.9, 1.06)):
+        y = tilt(band(stretch(speed(x, r), k), 500, 15000), -5, 5, 1800)
+        add('Fresh', 'InhaleFresh', fade(airy(y, .28, 5000), .08, .07), -21, .07)
+    for g in ('gasp-1', 'gasp-2'):
+        add('Fresh', 'GaspFresh', airy(tilt(raw(g), -5, 7, 1200), .12), -16, .1)
+    cloth = [raw('cloth%d' % i) for i in (1, 2, 3, 4)]
+    clear = lambda x, a=.1: airy(tilt(x, -6, 6, 1100), a, 5000)
+    for i in range(2):
+        add('Fresh', 'SearchQuietFresh', clear(mix((cloth[i], .8, 0), (raw('paper-%d' % (i + 1)), .5, .6), (cloth[3 - i], .7, 1.1)), .14), -24, .1)
+        add('Fresh', 'SearchLoudFresh', clear(mix((raw('impactWood_medium_00%d' % i), .8, 0), (cloth[i], .8, .12), (raw('metalPot%d' % (i + 1)), .7, .45), (raw('dropLeather'), .8, .75), (raw('impactWood_light_00%d' % i), .9, 1.1))), -13, .1)
+        add('Fresh', 'SearchMetalFresh', tilt(mix((raw('impactTin_medium_00%d' % i), .9, 0), (raw('chain-%d' % (i + 2)), .5, .3), (raw('impactMetal_light_00%d' % i), .7, .7), (raw('metalPot3'), .7, 1.05)), -5, 2, 900), -13, .1)
+    add('Fresh', 'OpenWoodFresh', clear(mix((raw('creak1'), .6, 0), (raw('doorOpen_1'), .8, .1)), .06), -16, .1)
+    add('Fresh', 'OpenMetalFresh', tilt(mix((raw('unlock-3'), .8, 0), (raw('metalLatch'), .8, .5), (speed(raw('impactPlate_light_000'), .75), .5, .6)), -5, 2, 900), -15, .1)
+    add('Fresh', 'TakeFresh', clear(mix((raw('handleSmallLeather'), .8, 0), (raw('cloth2'), .7, .08))), -19, .08)
+
+
 # ---------- weapons ----------
 def guns():
     parts = {k: shots('gunshot-%d' % k) for k in (1, 2, 3, 4)}
@@ -277,7 +330,7 @@ def save(name, x):
 
 
 def main():
-    for make in (steps, body, doors, guns, monsters, world):
+    for make in (steps, body, doors, guns, monsters, world, fresh):  # fresh last: the files before it stay the same to the byte
         make()
     regions = {}
     for sheet, items in SHEETS.items():

@@ -370,7 +370,8 @@ function Methods.ViewportPointToRay(self)
 end
 World.played = {} -- every sound that was started
 function Methods.Play(self)
-	table.insert(World.played, { sheet = self.Name, from = self.TimePosition, volume = self.Volume, range = self.RollOffMaxDistance, at = now })
+	local tone = self:FindFirstChild("Distance")
+	table.insert(World.played, { high = if tone then tone.HighGain else 0, sheet = self.Name, from = self.TimePosition, volume = self.Volume, range = self.RollOffMaxDistance, at = now })
 end
 function Methods.Stop() end
 

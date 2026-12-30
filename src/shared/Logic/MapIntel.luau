@@ -21,8 +21,19 @@ local function flatDistance(cframe: CFrame, size: Vector3, position: Vector3): n
 	return Box.distance(cframe, size, Vector3.new(position.X, cframe.Position.Y, position.Z))
 end
 
+local function nearest(spots: { Vector3 }, to: Vector3): Vector3
+	local best = spots[1]
+	for _, spot in spots do
+		if (spot - to).Magnitude < (best - to).Magnitude then
+			best = spot
+		end
+	end
+	return best
+end
+
+-- Every group is marked on one of its containers, the one closest to their middle: the middle itself can be an empty street.
 local function loot(areas: { Types.MapArea }, containers: { Vector3 }): { Types.MapLoot }
-	local groups: { [string]: { name: string, sum: Vector3, count: number, area: number? } } = {}
+	local groups: { [string]: { name: string, spots: { Vector3 }, sum: Vector3, area: number? } } = {}
 	local order: { string } = {}
 	for _, position in containers do
 		-- Nearest by distance to the box; between boxes that both hold it, the nearest middle on the same level.
@@ -42,23 +53,24 @@ local function loot(areas: { Types.MapArea }, containers: { Vector3 }): { Types.
 			else `{math.floor(position.X / CELL)}:{math.floor(position.Z / CELL)}`
 		local group = groups[key]
 		if not group then
-			group = { name = if best then areas[best].name else "Stash", sum = Vector3.zero, count = 0, area = best }
+			group = { name = if best then areas[best].name else "Stash", spots = {}, sum = Vector3.zero, area = best }
 			groups[key] = group
 			table.insert(order, key)
 		end
 		group.sum += position
-		group.count += 1
+		table.insert(group.spots, position)
 	end
 	table.sort(order)
 	local list: { Types.MapLoot } = {}
 	for _, key in order do
 		local group = groups[key]
 		-- A lonely container away from every named place is not worth a marker.
-		if group.area or group.count >= 3 then
+		local count = #group.spots
+		if group.area or count >= 3 then
 			table.insert(list, {
 				name = group.name,
-				position = group.sum / group.count,
-				count = group.count,
+				position = nearest(group.spots, group.sum / count),
+				count = count,
 				area = group.area,
 			})
 		end
@@ -101,21 +113,27 @@ end
 
 local UNDER = -4 -- studs; everything lower is under the street
 
+-- Where to walk first to reach `to`: the place itself, or the door with the shortest way when it is on the other level.
+function MapIntel.way(entrances: { Vector3 }?, from: Vector3, to: Vector3): Vector3
+	if (from.Y < UNDER) == (to.Y < UNDER) then
+		return to
+	end
+	local best, bestLength = to, math.huge
+	for _, entrance in (entrances or {}) :: { Vector3 } do
+		local length = (entrance - from).Magnitude + (to - entrance).Magnitude
+		if length < bestLength then
+			best, bestLength = entrance, length
+		end
+	end
+	return best
+end
+
 -- Where the signs for the ways out point. An exit in a tunnel is no use as a dot on the road above it, so as long as the player is
 -- on the other level the sign leads to the door with the shortest way.
 function MapIntel.guide(exits: { Types.ExtractionView }, entrances: { Vector3 }?, from: Vector3): { Types.ExitSign }
 	local signs: { Types.ExitSign } = {}
 	for index, exit in exits do
-		local position = exit.position
-		if (from.Y < UNDER) ~= (exit.position.Y < UNDER) then
-			local best = math.huge
-			for _, entrance in (entrances or {}) :: { Vector3 } do
-				local way = (entrance - from).Magnitude + (exit.position - entrance).Magnitude
-				if way < best then
-					best, position = way, entrance
-				end
-			end
-		end
+		local position = MapIntel.way(entrances, from, exit.position)
 		signs[index] = { id = exit.id, kind = exit.kind, position = position, rise = exit.position.Y - from.Y }
 	end
 	return signs

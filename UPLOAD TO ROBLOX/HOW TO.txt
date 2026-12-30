@@ -1,5 +1,9 @@
 HOTZONE: SECTOR 7 - UPLOADS
 
-Everything has been uploaded. Nothing is waiting.
+Three files are waiting (the game works without them until then):
+1. Sights/HZ_Sights.glb        the red dot sight you can look through
+2. Sights/HZ_ScopeView.png     the edge of the scope in front of your eye
+3. Sounds/HZ_SFX_Fresh.ogg     breathing and looting without a mask
+Everything else has been uploaded.
 The saved models are in "Saved back", and the picture numbers are in the .csv files next to them.
 Other HOW TO files in the sub folders are kept as notes and may list things that are already done.

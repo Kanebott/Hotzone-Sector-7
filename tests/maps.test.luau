@@ -29,6 +29,7 @@ local AnomalyService = run(server.Systems.AnomalyService)
 local Mutants = run(shared.Config.Mutants)
 local Items = run(shared.Config.Items)
 local Loot = run(shared.Logic.Loot)
+local MapIntel = run(shared.Logic.MapIntel)
 local LootService = run(server.Systems.LootService)
 local RadiationService = run(server.Systems.RadiationService)
 local Containers = run(shared.Config.Containers)
@@ -121,6 +122,22 @@ for index, id in ids do
 	for _, spot in markers.Anomalies do
 		Check.that(floor(spot.Position, 0, 6), `{id}: {spot.Name} floats close to the floor`)
 	end
+
+	-- The map marks loot where a container stands, and every way down is a stairs that can be walked.
+	local spots, areas = {}, {}
+	for _, container in markers.Containers do
+		local kind = Containers.Types[container:GetAttribute("Type")]
+		if not kind.furniture then -- the server leaves furniture out too
+			table.insert(spots, (if container:IsA("Model") then container.PrimaryPart else container).Position)
+		end
+	end
+	for _, zone in markers.RadZones do
+		table.insert(areas, { name = zone.Name, cframe = zone.CFrame, size = zone.Size, level = "Green" })
+	end
+	for _, loot in MapIntel.build(areas, spots, {}).loot do
+		Check.that(table.find(spots, loot.position), `{id}: the loot marker of {loot.name} is on a container`)
+	end
+	Check.that(#(markers.Entrances or {}) >= 2, `{id}: has ways down`)
 
 	-- What the real containers of this map are worth, over many runs.
 	-- Furniture is counted apart, because every map has a different share of it.

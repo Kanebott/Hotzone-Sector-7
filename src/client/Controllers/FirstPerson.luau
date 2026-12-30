@@ -8,6 +8,7 @@ local RunService = game:GetService("RunService")
 local Game = require(ReplicatedStorage.Shared.Config.Game)
 local Attachments = require(ReplicatedStorage.Shared.Config.Attachments)
 local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
+local Aim = require(ReplicatedStorage.Shared.Logic.Aim)
 local Spring = require(ReplicatedStorage.Shared.Logic.Spring)
 local Components = require("../UI/Components")
 local Settings = require("./Settings")
@@ -29,6 +30,7 @@ local PANT = 0.55 -- degrees more when out of breath
 local HAND_SWAY = 0.22 -- degrees while aiming
 local LAND_FROM = 14 -- studs per second
 local SHAKE = 1.6 -- degrees at the height of a hit
+local SCOPE_UP_FOV, SCOPE_IN_FOV = 58, 34 -- when the gun is up, and when the eye has just reached the glass
 local FOV, SPRINT_FOV, AIM_FOV, PISTOL_FOV = 70, 77, 52, 58
 local CLIMB = 0.18 -- share of the recoil that stays until the player pulls down
 local STEEPEST = math.rad(80)
@@ -43,6 +45,7 @@ FirstPerson.motion = {
 	moving = 0,
 	sprint = 0,
 	aim = 0,
+	through = 0, -- how far the eye is in a scope
 	effort = 0,
 	turn = Vector2.zero,
 	drop = 0, -- studs the body gives way after a landing
@@ -54,6 +57,7 @@ local pitchKick, yawKick = Spring.new(4, 0.8), Spring.new(4, 0.7)
 local landing = Spring.new(2.2, 0.65)
 local climb = 0
 local lean = 0
+local raise = 0 -- grows evenly while the gun comes up, see Logic/Aim
 local clock = 0
 local falling = 0
 local grounded = true
@@ -131,7 +135,10 @@ local function look(dt: number)
 	local alive = humanoid.Health > 0
 	lean = Spring.ease(lean, math.clamp(-sideways / Game.WalkSpeed, -1.4, 1.4) * LEAN, 7, dt)
 	motion.sprint = Spring.ease(motion.sprint, if State.sprint and motion.moving > 0.5 then 1 else 0, 8, dt)
-	motion.aim = Spring.ease(motion.aim, if State.aim then 1 else 0, 13, dt)
+	local stack, weapon = State.held()
+	local optic = if stack and stack.mods then stack.mods.Optic else nil
+	raise = Aim.step(raise, State.aim and alive, optic, dt)
+	motion.aim, motion.through = Aim.at(raise, optic)
 	motion.effort = Spring.ease(motion.effort, if State.exhausted then 1 else 1 - State.stamina, 2, dt)
 	motion.drop = Spring.step(landing, dt)
 
@@ -177,12 +184,17 @@ local function look(dt: number)
 		local turn = CFrame.fromEulerAnglesYXZ(newPitch, cleanYaw + offsetYaw, 0)
 		camera.CFrame = turn * CFrame.new(side, 0, 0) * CFrame.Angles(0, 0, math.rad(roll)) + frame.Position + Vector3.new(0, up, 0)
 	end
-	local stack, weapon = State.held()
-	local optic = if stack and stack.mods then stack.mods.Optic else nil
 	local zoom = if optic then Attachments.Types[optic].zoom else nil
 	local aimed = if zoom then zoom elseif weapon and weapon.class == "Pistol" then PISTOL_FOV else AIM_FOV
 	local open = Settings.fov + (SPRINT_FOV - FOV) * motion.sprint
-	camera.FieldOfView = open + (aimed - open) * motion.aim
+	if optic == "Scope" then
+		-- The whole picture is what the scope shows, so it jumps closer the moment the eyepiece covers the rest.
+		aimed = if motion.through > 0 then SCOPE_IN_FOV + (aimed - SCOPE_IN_FOV) * motion.through else SCOPE_UP_FOV
+	end
+	local field = if motion.through > 0 then aimed else open + (aimed - open) * motion.aim
+	camera.FieldOfView = field
+	-- A hand movement moves the picture as far as before, however close it is.
+	Settings.steady(math.min(1, math.tan(math.rad(field / 2)) / math.tan(math.rad(open / 2))))
 end
 
 -- First person locks the mouse. A visible modal button is Roblox's way to let go of it while a window is open.

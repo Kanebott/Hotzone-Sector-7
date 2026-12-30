@@ -1,0 +1,13 @@
+THE NEW SIGHTS
+
+HZ_Sights.glb
+1. In Studio: File > Import 3D, choose the file, keep the settings and press Import.
+2. Click the new part and copy its MeshId (Properties). Send that number.
+It is untextured on purpose. It wears the HZ_Attachments pictures that are already uploaded.
+
+HZ_ScopeView.png
+1. In Studio: Asset Manager > Bulk Import, choose the file.
+2. Right click the picture > Copy ID to Clipboard. Send that number.
+
+Where the numbers go: the mesh in assets/source/arsenal/ids.json as HZ_Sights_RedDotOpen (then run export.py),
+the picture in src/shared/Config/SightArt.luau as Eyepiece.

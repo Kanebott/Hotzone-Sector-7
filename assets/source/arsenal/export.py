@@ -123,6 +123,10 @@ def main(*do):
     for n, m, s in M:
         if s == 'Attachments' and there(ids, s, n):
             part_xml(X, n.split('_')[2], ids, s, n, m, mx.CF(m['c'], turn))
+    if there(ids, 'Attachments', 'HZ_Sights_RedDotOpen'):      # made by sights.py, wears the pictures of the attachments
+        bpy.ops.wm.open_mainfile(filepath=os.path.join(H, 'baked', 'Sights.blend'))
+        m = wx.arrays(bpy.data.objects['RedDotOpen'])
+        part_xml(X, 'RedDotOpen', ids, 'Attachments', 'HZ_Sights_RedDotOpen', m, mx.CF(m['c'], turn))
     X.close(), X.out.append('</roblox>')
     O = os.path.join(H, 'out')
     os.makedirs(O, exist_ok=True)

@@ -61,7 +61,13 @@ render = function(object, index, parent)
 
 	local gradient = object:FindFirstChildOfClass("UIGradient")
 	if object.BackgroundTransparency < 1 then
-		if gradient and gradient.Color then
+		if gradient and gradient.Transparency then
+			local stops = {}
+			for _, key in gradient.Transparency.Keypoints do
+				table.insert(stops, `{css(object.BackgroundColor3, key.Value)} {key.Time * 100}%`)
+			end
+			add(`background:linear-gradient({(gradient.Rotation or 0) + 90}deg,{table.concat(stops, ",")})`)
+		elseif gradient and gradient.Color then
 			local from, to = gradient.Color.Keypoints[1].Value, gradient.Color.Keypoints[2].Value
 			add(`background:linear-gradient({gradient.Rotation + 90}deg,{css(from)},{css(to)})`)
 		else
@@ -70,13 +76,13 @@ render = function(object, index, parent)
 	end
 	local corner = object:FindFirstChildOfClass("UICorner")
 	if corner then
-		add(`border-radius:{corner.CornerRadius.Offset}px`)
+		add(`border-radius:{if corner.CornerRadius.Scale > 0 then "50%" else `{corner.CornerRadius.Offset}px`}`)
 	end
 	local textStroke = ""
 	for _, stroke in object:GetChildren() do
 		if stroke.ClassName == "UIStroke" then
-			if stroke.ApplyStrokeMode then
-				add(`box-shadow:0 0 0 {stroke.Thickness}px {css(stroke.Color)}`)
+			if stroke.ApplyStrokeMode or object.ClassName == "Frame" then
+				add(`box-shadow:0 0 0 {stroke.Thickness}px {css(stroke.Color, stroke.Transparency)}`)
 			else
 				textStroke = `;-webkit-text-stroke:{stroke.Thickness * 2}px {css(stroke.Color)};paint-order:stroke fill`
 			end

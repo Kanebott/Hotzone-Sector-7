@@ -18,6 +18,7 @@ local PAINT = Color3.fromRGB(140, 44, 34)
 type Mods = { [string]: string }
 type Piece = { size: Vector3, at: Vector3, color: Color3, wood: boolean?, round: boolean?, tilt: number? }
 local v = Vector3.new
+local SEGMENTS = 40
 
 local function gun(barrel: number, body: number, stock: boolean, wood: boolean, extra: { Piece }?): { Piece }
 	local grip = if wood then WOOD else DARK
@@ -170,8 +171,53 @@ end
 -- The pieces of a gun without any attachment.
 WeaponParts.bare = base
 
+local TUBE = Color3.fromRGB(38, 39, 41)
+
+-- The red dot sight as the player's own eye needs it: an open tube with glass in it, round the same origin.
+local function openSight(): { Placed }
+	local list: { Placed } = {}
+	local function add(shape: Enum.PartType, name: string, size: Vector3, at: CFrame): Part
+		local part = Instance.new("Part")
+		part.Name = name
+		part.Shape = shape
+		part.Size = size
+		part.Color = TUBE
+		part.Material = Enum.Material.SmoothPlastic
+		prepare(part)
+		table.insert(list, { part = part :: BasePart, at = at, group = "Optic" })
+		return part
+	end
+	local eye = (AttachmentRigs.Points.RedDot :: any).eye :: Vector3
+	local folder = ReplicatedStorage:FindFirstChild("Attachments")
+	local open = folder and folder:FindFirstChild("RedDotOpen")
+	if open and open:IsA("BasePart") then
+		local part = open:Clone()
+		prepare(part)
+		table.insert(list, { part = part, at = open.CFrame, group = "Optic" })
+	else
+		-- Until the model is uploaded: thin plates round a circle, wider at both ends of the tube.
+		for _, hoop in { { 0.0765, 0.13, -0.045, 0.0045 }, { 0.074, 0.03, 0.036, 0.011 }, { 0.079, 0.03, -0.112, 0.0075 } } do
+			local inside, long, middle, thick = hoop[1], hoop[2], hoop[3], hoop[4]
+			local wide = 2 * (inside + thick) * math.tan(math.pi / SEGMENTS) + 0.0005
+			for index = 1, SEGMENTS do
+				local turn = CFrame.Angles(0, 0, 2 * math.pi * index / SEGMENTS)
+				add(Enum.PartType.Block, "Tube", v(wide, thick, long), CFrame.new(eye + v(0, 0, middle)) * turn * CFrame.new(0, inside + thick / 2, 0))
+			end
+		end
+		add(Enum.PartType.Block, "Foot", v(0.08, 0.044, 0.2), CFrame.new(0, 0.02, 0))
+		add(Enum.PartType.Cylinder, "Knob", v(0.045, 0.075, 0.075), CFrame.new(0, eye.Y + 0.1, -0.035) * CFrame.Angles(0, 0, math.pi / 2))
+		add(Enum.PartType.Cylinder, "Knob", v(0.045, 0.075, 0.075), CFrame.new(-0.1, eye.Y, -0.035))
+	end
+	local glass = add(Enum.PartType.Cylinder, "Glass", v(0.004, 0.152, 0.152), CFrame.new(eye + v(0, 0, -0.1)) * CFrame.Angles(0, math.pi / 2, 0))
+	glass.Color = Color3.fromRGB(190, 236, 224)
+	glass.Transparency = 0.92
+	glass.Reflectance = 0.04
+	return list
+end
+
 -- An attachment as it sits on a gun, in the gun's own frame, and the point it is fastened at. Empty if it has no place there.
-function WeaponParts.fitted(gun: string, name: string): ({ Placed }, CFrame)
+-- `own`: for the hands of the player who looks through an optic, not for everybody else's eyes.
+function WeaponParts.fitted(gun: string, name: string, own: boolean?): ({ Placed }, CFrame)
 	local slot = Attachments.Types[name].slot
 	local longer = AttachmentRigs.Longer[gun]
 	if slot == "Magazine" and longer then
@@ -191,17 +237,19 @@ function WeaponParts.fitted(gun: string, name: string): ({ Placed }, CFrame)
 	if not at then
 		return {}, CFrame.identity
 	end
-	local placed = WeaponParts.attachment(name)
-	placed.part.Size *= scale
-	placed.at = at * CFrame.new(placed.at.Position * scale) * placed.at.Rotation
-	placed.group = if slot == "Magazine" or slot == "Optic" then slot else "Body"
-	return { placed }, at
+	local list: { Placed } = if own and name == "RedDot" then openSight() else { WeaponParts.attachment(name) }
+	for _, placed in list do
+		placed.part.Size *= scale
+		placed.at = at * CFrame.new(placed.at.Position * scale) * placed.at.Rotation
+		placed.group = if slot == "Magazine" or slot == "Optic" then slot else "Body"
+	end
+	return list, at
 end
 
-function WeaponParts.build(id: string, mods: Mods?): { Placed }
+function WeaponParts.build(id: string, mods: Mods?, own: boolean?): { Placed }
 	local list = base(id)
 	for slot, name in (mods or {}) :: Mods do
-		local pieces = WeaponParts.fitted(id, name)
+		local pieces = WeaponParts.fitted(id, name, own)
 		if slot == "Magazine" and #pieces > 0 then
 			for index = #list, 1, -1 do
 				if list[index].group == "Magazine" then

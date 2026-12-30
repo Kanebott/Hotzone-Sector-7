@@ -9,6 +9,7 @@ local Ids: { [string]: number } = {
 	Monsters = 100372591668452,
 	World = 96176194601634,
 	Wind = 113693990748682,
+	Fresh = 0, -- breath and searching without a mask; until it is uploaded the masked sounds are played brighter
 }
 
 return table.freeze({

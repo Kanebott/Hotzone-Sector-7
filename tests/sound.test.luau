@@ -144,25 +144,47 @@ State.run, State.vitals = running, vitalsBefore
 
 World.played = {}
 wait(3)
-Check.equal(#heard("Exhale"), 0, "a rested player is not heard breathing")
--- Sprinting until nothing is left, then a rest.
+Check.equal(#heard("Exhale") + #heard("ExhaleFresh"), 0, "a rested player is not heard breathing")
+-- Sprinting until nothing is left, then a rest: without a mask, with one, and without one while the fresh file is not uploaded.
 local Movement = client(scripts.Controllers.Movement)
+local Inventory = run(shared.Logic.Inventory)
+local ids = client(shared.Config.Sfx).Ids
 local ahead = World.workspace.CurrentCamera.CFrame.LookVector * V3.new(1, 0, 1)
-current.humanoid.MoveDirection, root.AssemblyLinearVelocity = ahead.Unit, ahead.Unit * 20
-Movement.sprint(true)
-wait(8.5)
-Check.equal(State.exhausted, true, "sprinting for 8.5 s empties the bar")
-Movement.sprint(false)
-current.humanoid.MoveDirection, root.AssemblyLinearVelocity = V3.zero, V3.zero
-World.played = {}
-wait(5)
-local tired = #heard("Exhale")
-Check.that(tired >= 3 and tired <= 6, `breaths out in 5 s when exhausted: {tired}`)
-Check.that(math.abs(#heard("Inhale") - tired) <= 1, "in and out take turns")
+for _, case in { { out = "ExhaleFresh", into = "InhaleFresh", other = "Exhale" }, { out = "Exhale", into = "Inhale", other = "ExhaleFresh", mask = true }, { out = "Exhale", into = "Inhale", other = "ExhaleFresh", missing = true } } do
+	ids.Fresh = if case.missing then 0 else 1
+	if case.mask then
+		Inventory.add(current.items, current.nextUid, "MaskT2", 1, 1130)
+	else
+		local mask = Inventory.ofCategory(current.items, "mask")
+		if mask then
+			Inventory.take(current.items, mask.uid, 1)
+		end
+	end
+	wait(10.5)
+	current.humanoid.MoveDirection, root.AssemblyLinearVelocity = ahead.Unit, ahead.Unit * 20
+	Movement.sprint(true)
+	wait(8.5)
+	Check.equal(State.exhausted, true, "sprinting for 8.5 s empties the bar")
+	Movement.sprint(false)
+	current.humanoid.MoveDirection, root.AssemblyLinearVelocity = V3.zero, V3.zero
+	World.played = {}
+	wait(5)
+	local tired = #heard(case.out)
+	Check.that(tired >= 3 and tired <= 6, `{case.out} in 5 s when exhausted: {tired}`)
+	Check.that(math.abs(#heard(case.into) - tired) <= 1, "in and out take turns")
+	Check.equal(#heard(case.other), 0, `no {case.other} with it`)
+	for _, entry in heard(case.out) do
+		Check.equal(entry.high > 0, case.missing == true, "only a stand-in for a fresh sound is brightened")
+	end
+end
+ids.Fresh = 1
+for _, name in { "Exhale", "Inhale", "Gasp", "SearchQuiet", "SearchLoud", "SearchMetal", "OpenWood", "OpenMetal", "Take" } do
+	Check.that(Regions[name .. "Fresh"], `{name} has a fresh recording`)
+end
 wait(10)
 World.played = {}
 wait(3)
-Check.equal(#heard("Exhale"), 0, "after a rest the breathing stops")
+Check.equal(#heard("Exhale") + #heard("ExhaleFresh"), 0, "after a rest the breathing stops")
 
 -- Doors
 local noises = {}
