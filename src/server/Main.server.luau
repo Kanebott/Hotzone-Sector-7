@@ -9,6 +9,7 @@ local HideoutService = require(Services.HideoutService)
 local SquadService = require(Services.SquadService)
 local TravelService = require(Services.TravelService)
 local TradeService = require(Services.TradeService)
+local FriendService = require(Services.FriendService)
 local Analytics = require(Services.Analytics)
 local ShopService = require(Services.ShopService)
 local Role = require(Services.Role)
@@ -16,6 +17,7 @@ local LobbyService = require(Systems.LobbyService)
 local GateService = require(Systems.GateService)
 local CrateService = require(Systems.CrateService)
 local CutsceneService = require(Systems.CutsceneService)
+local EventService = require(Systems.EventService)
 local MatchService = require(Systems.MatchService)
 local Outfit = require(Systems.Outfit)
 local LootService = require(Systems.LootService)
@@ -62,6 +64,7 @@ local function isAway(player: Player): boolean
 	return MatchService.isInRun(player) or DataService.isTravelling(player)
 end
 
+FriendService.start(Role == "Run")
 HideoutService.start(MatchService.isInRun)
 ShopService.start(MatchService.isInRun)
 SquadService.start(function(player)
@@ -80,6 +83,7 @@ end
 if hasLobby then
 	LobbyService.start()
 	CrateService.start()
+	EventService.start()
 	local lobby = workspace:FindFirstChild("Lobby") :: Instance
 	TradeService.start(lobby, LobbyService.origin(), function(player)
 		return LobbyService.isHere(player) and not isAway(player)

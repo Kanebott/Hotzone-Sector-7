@@ -763,8 +763,8 @@ function MutantService.hurt(id: number, amount: number, by: Runs.Run)
 	if data then
 		Quests.record(data.quests, os.time(), "kill", 1, mutant.type)
 	end
-	by.xp += mutant.config.xp
-	ProgressionService.addXp(by.player, mutant.config.xp)
+	local _, added = ProgressionService.addXp(by.player, mutant.config.xp)
+	by.xp += added
 	DataService.sync(by.player)
 end
 

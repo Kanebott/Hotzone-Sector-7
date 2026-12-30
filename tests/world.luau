@@ -76,6 +76,11 @@ end
 function World.now()
 	return now
 end
+-- What os.time() answers inside the scripts, for tests that care about the date. It keeps running from there.
+World.timeShift = 0
+function World.setUnix(unix)
+	World.timeShift = unix - os.time()
+end
 -- Runs RenderStepped listeners once.
 function World.frame(dt)
 	for _, fn in table.clone(steppers) do
@@ -613,6 +618,21 @@ rawset(input, "GetFocusedTextBox", function()
 	return nil
 end)
 
+-- Friends and the invite window. World.friends["1:2"] makes the players 1 and 2 friends.
+World.friends = {}
+World.friendChecks = 0
+World.friendDelay = 0.1
+World.friendsError = false
+World.invitesAllowed = true
+World.invited = 0
+local social = game:GetService("SocialService")
+rawset(social, "CanSendGameInviteAsync", function()
+	return World.invitesAllowed
+end)
+rawset(social, "PromptGameInvite", function()
+	World.invited += 1
+end)
+
 -- Players ------------------------------------------------------------------------------------------------
 local Players = game:GetService("Players")
 rawset(Players, "GetPlayers", function()
@@ -638,6 +658,15 @@ function World.join(userId)
 	end)
 	rawset(player, "GetJoinData", function(self)
 		return { TeleportData = self.teleportData }
+	end)
+	rawset(player, "IsFriendsWithAsync", function(self, other)
+		World.friendChecks += 1
+		local low, high = math.min(self.UserId, other), math.max(self.UserId, other)
+		task.wait(World.friendDelay)
+		if World.friendsError then
+			error("friends service is down")
+		end
+		return World.friends[`{low}:{high}`] == true
 	end)
 	rawset(player, "RequestStreamAroundAsync", function()
 		task.wait(0.2)
@@ -765,12 +794,18 @@ function ProfileStub.New(_, template)
 			local data = if World.saves[key] then serde.decode("json", World.saves[key]) else deepCopy(template)
 			local profile = { Data = data, OnSessionEnd = signal() }
 			function profile.AddUserId() end
+			-- Fills in missing keys at every depth, as the real ProfileStore does.
 			function profile.Reconcile(self)
-				for name, value in template do
-					if self.Data[name] == nil then
-						self.Data[name] = deepCopy(value)
+				local function fill(target, from)
+					for name, value in from do
+						if target[name] == nil then
+							target[name] = if type(value) == "table" then deepCopy(value) else value
+						elseif type(target[name]) == "table" and type(value) == "table" then
+							fill(target[name], value)
+						end
 					end
 				end
+				fill(self.Data, template)
 			end
 			function profile.Save(self)
 				World.saves[key] = serde.encode("json", self.Data)
@@ -839,6 +874,24 @@ function World.mount(sourcemapPath)
 	end
 	replace(shared, shared:FindFirstChild("Weapons"), "assets/weapons/Weapons.rbxm")
 	replace(shared, shared:FindFirstChild("Attachments"), "assets/weapons/Attachments.rbxm")
+end
+
+-- Marker parts the grey Placeholder lobby does not have: { Folder = { "PartName", ... } }. Call before startServer.
+function World.addLobbyMarkers(wanted)
+	local module = services.ServerStorage.Lobby.Placeholder
+	local lines = { "local build = (function()", module._source, "end)()", "return function()", "local model = build()" }
+	for kind, names in wanted do
+		table.insert(lines, `local folder = model.Markers:FindFirstChild("{kind}") or Instance.new("Folder", model.Markers)`)
+		table.insert(lines, `folder.Name = "{kind}"`)
+		for index, name in names do
+			table.insert(lines, `local part = Instance.new("Part", folder)`)
+			table.insert(lines, `part.Name = "{name}"`)
+			table.insert(lines, `part.Size = Vector3.new(2, 2, 0.2)`)
+			table.insert(lines, `part.CFrame = CFrame.new({index * 3}, 3, 20)`)
+		end
+	end
+	table.insert(lines, "return model end")
+	rawset(module, "_source", table.concat(lines, "\n"))
 end
 
 -- Real blocks --------------------------------------------------------------------------------------------
@@ -1004,7 +1057,13 @@ local function side(isServer)
 			typeof = function(value)
 				return if isInstance(value) then "Instance" else typeof(value)
 			end,
-			os = { clock = World.now, time = os.time, date = os.date },
+			os = {
+				clock = World.now,
+				time = function()
+					return os.time() + World.timeShift
+				end,
+				date = os.date,
+			},
 			warn = function(...)
 				table.insert(World.errors, `warn: {table.concat({ ... }, " ")}`)
 			end,

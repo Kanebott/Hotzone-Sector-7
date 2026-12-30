@@ -175,6 +175,8 @@ function LobbyService.start()
 	prompt("Medic", "Get treated", "Medic")
 	prompt("Lockers", "Open stash", "Stash")
 	prompt("Crate", "Open", "Relief Crate", 0.5)
+	prompt("Invite", "Invite friends", "Squad Board")
+	prompt("Event", "Open", "Dead Signal")
 	model:SetAttribute("Size", #model:GetDescendants())
 	built = true
 

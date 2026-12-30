@@ -38,6 +38,8 @@ export type QuestState = {
 }
 export type QuestEntry = { id: string, progress: number, claimed: boolean }
 export type QuestView = { daily: { QuestEntry }, contracts: { QuestEntry }, resetsAt: number }
+-- How far somebody is in the event `id`: rewards claimed, and the day of the event of the last claim.
+export type EventProgress = { id: string, claimed: number, lastDay: number }
 
 export type ProfileData = {
 	version: number,
@@ -65,6 +67,7 @@ export type ProfileData = {
 	settings: { [string]: any },
 	stats: { firstJoin: number, sessions: number, extractions: number, deaths: number },
 	cooldowns: { lastDailyClaim: number, lastContractRefresh: number },
+	event: EventProgress,
 }
 
 -- S->C payloads ------------------------------------------------------------------------------------------
@@ -90,6 +93,7 @@ export type ProfileView = {
 	time: number, -- Unix time of the server when this was sent
 	crateAt: number, -- Unix time at which the Relief Crate opens again, 0 = now
 	quests: QuestView,
+	event: EventProgress,
 }
 export type GateInfo = {
 	status: "Open" | "Closed" | "Resetting" | "Late", -- Late: the run behind it is nearly over
@@ -99,6 +103,8 @@ export type GateInfo = {
 }
 export type GateView = { info: GateInfo, waiting: { number }, startsAt: number? } -- waiting: UserIds
 export type CrateView = { userId: number, name: string, items: { { id: string, n: number } } }
+-- Somebody took a reward from the event's machine. `number` is which of the rewards it was.
+export type EventClaim = { userId: number, name: string, number: number, items: { { id: string, n: number } }, rubles: number }
 export type RunView = {
 	items: { Stack },
 	weight: number,
@@ -166,7 +172,8 @@ export type Debrief = {
 	items: { Stack }, -- what reached the stash
 	lostValue: number,
 	lootValue: number,
-	xp: number,
+	xp: number, -- really added, the friends' bonus included
+	friends: number?, -- friends who count for the bonus
 	levelUps: number,
 	rad: number,
 	kills: number, -- mutants

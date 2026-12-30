@@ -1,5 +1,6 @@
 --!strict
--- The living parts of the lobby: gate signs, gate pads, counters, the Relief Crate's lid, and its sounds.
+-- The living parts of the lobby: gate signs, gate pads, counters, the Relief Crate's lid, its sounds, the invite board
+-- and, through EventStage, the event's machine.
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -11,10 +12,14 @@ local Game = require(ReplicatedStorage.Shared.Config.Game)
 local Gates = require(ReplicatedStorage.Shared.Config.Gates)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
+local Friends = require(ReplicatedStorage.Shared.Logic.Friends)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Components = require("../UI/Components")
 local Theme = require("../UI/Theme")
+local EventStage = require("./EventStage")
 local Fire = require("./Fire")
+local Invites = require("./Invites")
+local SignFace = require("./SignFace")
 local State = require("./State")
 
 local EVERY = 0.25
@@ -29,6 +34,9 @@ local Depot = {}
 local openMenu: (tab: string, gate: number?) -> ()
 local openBench: () -> ()
 local openPost: (counter: "Sell" | "Buy") -> ()
+local openEvent: () -> ()
+local text, surface = SignFace.text, SignFace.surface
+local bonusLines: { TextLabel } = {} -- on the invite board: the player's own bonus
 local signs: { [number]: Sign } = {}
 local pads: { [number]: BasePart } = {}
 local standing: number?
@@ -62,33 +70,6 @@ local function markers(kind: string): { Instance }
 	local all = lobby and lobby:FindFirstChild("Markers")
 	local folder = all and all:FindFirstChild(kind)
 	return if folder then folder:GetChildren() else {}
-end
-
-local function text(parent: Instance, y: number, height: number, font: Enum.Font, color: Color3): TextLabel
-	local label = Instance.new("TextLabel")
-	label.BackgroundTransparency = 1
-	label.Position = UDim2.fromScale(0.03, y)
-	label.Size = UDim2.fromScale(0.94, height)
-	label.Font = font
-	label.TextScaled = true
-	label.TextColor3 = color
-	label.Text = ""
-	label.Parent = parent
-	return label
-end
-
-local function surface(part: Instance): SurfaceGui
-	local gui = Instance.new("SurfaceGui")
-	gui.Name = `Sign{part.Name}`
-	gui.Adornee = part :: BasePart
-	gui.Face = Enum.NormalId.Front
-	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-	gui.PixelsPerStud = 40
-	gui.LightInfluence = 0.25
-	gui.MaxDistance = 160
-	gui.ResetOnSpawn = false
-	gui.Parent = me:WaitForChild("PlayerGui")
-	return gui
 end
 
 local function billboard(part: BasePart, name: string, height: number): (BillboardGui, TextLabel)
@@ -189,6 +170,16 @@ local function build(lobby: Instance)
 			line.TextXAlignment = Enum.TextXAlignment.Left
 		end
 	end
+	for _, part in markers("InviteSign") do
+		local gui = surface(part)
+		text(gui, 0.03, 0.22, Theme.Title, Theme.Yellow).Text = "PLAY WITH FRIENDS"
+		for count, multiplier in Friends.all() do
+			local who = if count == #Friends.all() then `{count} or more friends` elseif count == 1 then "1 friend" else `{count} friends`
+			text(gui, 0.14 + count * 0.14, 0.12, Theme.Body, Theme.Text).Text = `{who}: XP {Friends.text(multiplier)}`
+		end
+		table.insert(bonusLines, text(gui, 0.84, 0.13, Theme.Bold, Theme.Green))
+	end
+	EventStage.build(markers)
 	hinge = markers("CrateHinge")[1] :: any
 	stashHinge = markers("StashHinge")[1] :: any
 	local geometry = lobby:FindFirstChild("Geometry")
@@ -343,6 +334,10 @@ local function step()
 		sign.status.Text = status
 		sign.status.TextColor3 = color
 	end
+	local count = (me:GetAttribute("Friends") :: number?) or 0
+	for _, line in bonusLines do
+		line.Text = if count > 0 then `YOUR BONUS NOW: XP {Friends.text(Friends.multiplier(count))}` else "YOUR BONUS NOW: NONE"
+	end
 	local profile = State.profile
 	if startTag then
 		startTag.Adornee = pads[Depot.openGate() or 1]
@@ -438,6 +433,7 @@ function Depot.update(dt: number)
 		step()
 	end
 	Fire.flicker(os.clock())
+	EventStage.update(dt)
 	local goal = if os.clock() < lidUntil then 1 else 0
 	if goal ~= lidAt then
 		lidAt = if goal > lidAt then math.min(1, lidAt + dt * 2.2) else math.max(0, lidAt - dt * 1.4)
@@ -452,9 +448,11 @@ function Depot.start(
 	open: (tab: string, gate: number?) -> (),
 	bench: () -> (),
 	post: (counter: "Sell" | "Buy") -> (),
-	joinSquad: (gate: number) -> ()
+	joinSquad: (gate: number) -> (),
+	event: () -> ()
 )
-	openMenu, openBench, openPost, join = open, bench, post, joinSquad
+	openMenu, openBench, openPost, join, openEvent = open, bench, post, joinSquad, event
+	EventStage.start()
 	local function arrive()
 		settled = os.clock() + SETTLE
 		walkedOff = false
@@ -483,6 +481,10 @@ function Depot.start(
 			openBench()
 		elseif what == "Medic" then
 			treat()
+		elseif what == "Invite" then
+			Invites.open()
+		elseif what == "Event" then
+			openEvent()
 		end
 	end)
 end

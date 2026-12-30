@@ -43,6 +43,8 @@ local Remotes: { [string]: Remote } = {
 	SetCrouch = { class = "RemoteEvent", args = { "boolean" }, limit = { calls = 8, per = 1 } },
 	SetSprint = { class = "RemoteEvent", args = { "boolean" }, limit = { calls = 8, per = 1 } },
 
+	ClaimEvent = { class = "RemoteFunction", args = {}, limit = { calls = 2, per = 1 } }, -- today's reward of the event
+
 	TradeOffer = { class = "RemoteFunction", args = { "int", "boolean" }, limit = { calls = 8, per = 1 } }, -- own stash uid, on the table or off
 	TradeAccept = { class = "RemoteFunction", args = { "boolean", "int" }, limit = { calls = 4, per = 1 } }, -- yes or no, offer version seen
 	TradeLeave = { class = "RemoteEvent", args = {}, limit = { calls = 4, per = 1 } },
@@ -62,6 +64,7 @@ local Remotes: { [string]: Remote } = {
 	CrateOpened = { class = "RemoteEvent" }, -- CrateView
 	CrateResult = { class = "RemoteEvent" }, -- { crate, key, rubles }: what a bought crate held; rubles for a duplicate
 	ExtractFx = { class = "RemoteEvent" }, -- { effect: string, position: Vector3 }
+	EventClaimed = { class = "RemoteEvent" }, -- EventClaim, to everybody: the machine reacts
 	StashOpened = { class = "RemoteEvent" }, -- BasePart: where the lid is heard
 	SquadInvite = { class = "RemoteEvent" }, -- { name: string, seconds: number }
 	Notice = { class = "RemoteEvent" }, -- an error code, shown like a refused request

@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local Items = require(ReplicatedStorage.Shared.Config.Items)
+local Friends = require(ReplicatedStorage.Shared.Logic.Friends)
 local Types = require(ReplicatedStorage.Shared.Types)
 local State = require("../Controllers/State")
 local Components = require("./Components")
@@ -60,9 +61,13 @@ local function fill(result: Types.Debrief)
 	local cause = result.cause and (CAUSES[result.cause] or result.cause)
 	subtitle.Text = `{if cause then `{cause} · ` else ""}{Components.clock(result.seconds)} in the sector · ☢ {math.floor(result.rad)}%`
 
+	local count = result.friends or 0
+	local bonus = if count > 0
+		then ` ({count} {if count == 1 then "friend" else "friends"}: {Friends.text(Friends.multiplier(count))})`
+		else ""
 	local lines = {
 		`Items saved: {#result.items} · Loot value: {result.lootValue} ₽`,
-		`+{result.xp} XP{if result.levelUps > 0 then ` · LEVEL UP x{result.levelUps}!` else ""}{if result.kills > 0
+		`+{result.xp} XP{bonus}{if result.levelUps > 0 then ` · LEVEL UP x{result.levelUps}!` else ""}{if result.kills > 0
 			then ` · Mutants killed: {result.kills}`
 			else ""}`,
 	}

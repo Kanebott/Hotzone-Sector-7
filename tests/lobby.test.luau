@@ -293,7 +293,7 @@ Check.equal(squad(a), nil, "a squad of one is no squad")
 -- The real depot ------------------------------------------------------------------------------------------
 local depot = roblox.deserializeModel(fs.readFile("assets/lobby/Depot7.rbxm"))[1]
 local marks = depot.Markers
-for kind, least in { Spawns = 6, Beds = 3, Gates = 4, Signs = 4, Crate = 1, CrateSign = 1, CrateHinge = 1, Sell = 1, SellView = 2, Buy = 1, BuyView = 2, Medic = 1, Lockers = 1, Arsenal = 1, ArsenalGun = 1, Walls = 4 } do
+for kind, least in { Spawns = 6, Beds = 3, Gates = 4, Signs = 4, Crate = 1, CrateSign = 1, CrateHinge = 1, Sell = 1, SellView = 2, Buy = 1, BuyView = 2, Medic = 1, Lockers = 1, Arsenal = 1, ArsenalGun = 1, Walls = 4, Invite = 1, InviteSign = 1, Event = 1, EventSign = 1, EventDoors = 26, EventCore = 1 } do
 	local folder = marks:FindFirstChild(kind)
 	Check.that(folder and #folder:GetChildren() >= least, `Depot7 has {least} {kind}`)
 end
@@ -358,7 +358,7 @@ local function near(marker, range)
 	end
 	return false
 end
-for _, kind in { "Beds", "Gates", "Crate", "Sell", "Buy", "Medic", "Lockers", "Arsenal" } do
+for _, kind in { "Beds", "Gates", "Crate", "Sell", "Buy", "Medic", "Lockers", "Arsenal", "Invite", "Event" } do
 	for _, marker in marks[kind]:GetChildren() do
 		Check.that(near(marker, if kind == "Beds" or kind == "Gates" then 1 else 8), `Depot7: {kind} {marker.Name} can be reached`)
 	end

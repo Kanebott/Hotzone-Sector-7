@@ -9210,6 +9210,18 @@
 "h": "f9a549014b",
 "i": 72,
 "key": "Rust:steel",
+"next": "HZ_DepotGate3__Rust_steel_v2",
+"s": [
+26.3864,
+24.6901,
+11.173
+]
+},
+"HZ_DepotGate3__Rust_steel_v2": {
+"file": "HZ_40.glb",
+"h": "31d8f074ce",
+"i": 0,
+"key": "Rust:steel",
 "s": [
 26.3864,
 24.6901,
@@ -9335,6 +9347,72 @@
 4.6,
 3.3,
 3.6
+]
+},
+"HZ_DepotInvite__Glow": {
+"file": "HZ_40.glb",
+"h": "1f1047b244",
+"i": 6,
+"key": "Glow",
+"s": [
+7.9,
+0.5,
+0.4
+]
+},
+"HZ_DepotInvite__Rust_dark": {
+"file": "HZ_40.glb",
+"h": "b8b22e5fae",
+"i": 1,
+"key": "Rust:dark",
+"s": [
+8.4,
+5.44,
+0.5706
+]
+},
+"HZ_DepotInvite__Rust_green": {
+"file": "HZ_40.glb",
+"h": "f9a2e6fe70",
+"i": 4,
+"key": "Rust:green",
+"s": [
+6.6,
+1.33,
+0.24
+]
+},
+"HZ_DepotInvite__Rust_steel": {
+"file": "HZ_40.glb",
+"h": "26de6be72f",
+"i": 2,
+"key": "Rust:steel",
+"s": [
+6.7043,
+6.2,
+0.2894
+]
+},
+"HZ_DepotInvite__Rust_white": {
+"file": "HZ_40.glb",
+"h": "4b5d6d4c74",
+"i": 5,
+"key": "Rust:white",
+"s": [
+5.8,
+0.6872,
+0.0
+]
+},
+"HZ_DepotInvite__Rust_yellow": {
+"file": "HZ_40.glb",
+"h": "2ecefa7d9f",
+"i": 3,
+"key": "Rust:yellow",
+"s": [
+8.7,
+5.37,
+0.36
 ]
 },
 "HZ_DepotLamp__Glow": {
@@ -10001,6 +10079,160 @@
 11.0,
 2.4,
 0.25
+]
+},
+"HZ_DepotSignal__Glass": {
+"file": "HZ_40.glb",
+"h": "df569cdc85",
+"i": 19,
+"key": "Glass",
+"s": [
+3.44,
+4.8,
+3.44
+]
+},
+"HZ_DepotSignal__Glow": {
+"file": "HZ_40.glb",
+"h": "9c196eb5a2",
+"i": 18,
+"key": "Glow",
+"s": [
+9.3,
+11.0374,
+3.3743
+]
+},
+"HZ_DepotSignal__Rust_cream": {
+"file": "HZ_40.glb",
+"h": "81f6c9c6ab",
+"i": 20,
+"key": "Rust:cream",
+"s": [
+3.2247,
+4.3,
+1.9239
+]
+},
+"HZ_DepotSignal__Rust_dark": {
+"file": "HZ_40.glb",
+"h": "938ab18a72",
+"i": 7,
+"key": "Rust:dark",
+"s": [
+22.45,
+16.41,
+8.43
+]
+},
+"HZ_DepotSignal__Rust_green": {
+"file": "HZ_40.glb",
+"h": "461e4d69c7",
+"i": 14,
+"key": "Rust:green",
+"s": [
+18.72,
+7.64,
+0.12
+]
+},
+"HZ_DepotSignal__Rust_olive": {
+"file": "HZ_40.glb",
+"h": "0b8da9eeab",
+"i": 11,
+"key": "Rust:olive",
+"s": [
+21.141,
+10.25,
+7.1818
+]
+},
+"HZ_DepotSignal__Rust_red": {
+"file": "HZ_40.glb",
+"h": "96e3f5908f",
+"i": 17,
+"key": "Rust:red",
+"s": [
+12.4553,
+14.3463,
+3.4766
+]
+},
+"HZ_DepotSignal__Rust_steel": {
+"file": "HZ_40.glb",
+"h": "e4a7bef29d",
+"i": 8,
+"key": "Rust:steel",
+"s": [
+22.1265,
+16.9367,
+7.55
+]
+},
+"HZ_DepotSignal__Rust_teal": {
+"file": "HZ_40.glb",
+"h": "82cbe8c51c",
+"i": 13,
+"key": "Rust:teal",
+"s": [
+18.72,
+5.69,
+0.12
+]
+},
+"HZ_DepotSignal__Rust_white": {
+"file": "HZ_40.glb",
+"h": "eba1de5202",
+"i": 12,
+"key": "Rust:white",
+"s": [
+21.138,
+15.5206,
+5.1541
+]
+},
+"HZ_DepotSignal__Rust_wine": {
+"file": "HZ_40.glb",
+"h": "3e9849d2ff",
+"i": 15,
+"key": "Rust:wine",
+"s": [
+12.2096,
+11.0843,
+2.4246
+]
+},
+"HZ_DepotSignal__Rust_yellow": {
+"file": "HZ_40.glb",
+"h": "3926789f9d",
+"i": 9,
+"key": "Rust:yellow",
+"s": [
+22.4,
+16.5525,
+7.46
+]
+},
+"HZ_DepotSignal__Stucco_cream": {
+"file": "HZ_40.glb",
+"h": "7802234494",
+"i": 16,
+"key": "Stucco:cream",
+"s": [
+12.92,
+7.292,
+3.8811
+]
+},
+"HZ_DepotSignal__Wood": {
+"file": "HZ_40.glb",
+"h": "0325433513",
+"i": 10,
+"key": "Wood",
+"s": [
+21.8852,
+1.3,
+1.7939
 ]
 },
 "HZ_DepotStashLid__Rust_dark": {

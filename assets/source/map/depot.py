@@ -8,7 +8,7 @@ import numpy as np
 sys.path += [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', q) for q in ('arsenal', 'post')]
 import bay as bay_
 import bunker
-import civic, homes, interior, market, mil, rail, under  # noqa: they register their props
+import civic, event, homes, interior, market, mil, rail, under  # noqa: they register their props
 import layout as layout_
 import post as post_
 import props
@@ -556,6 +556,9 @@ def build():
     S.mark('Crate', 'Crate', 0, 4, 3, 9, 6, 6), S.mark('CrateHinge', 'Hinge', 0, 7.1, 5.6, 1, 1, 1)
     S.sign('DepotOdds', [], 8.4, 5, 'Rust:dark', post=1.2)
     P('DepotOdds', 9.6, 3, 0, 12), S.mark('CrateSign', 'Odds', 9.6 + .02, 3 - .1, 3.7, 8, .1, 4.6, 192)
+    event.invite_board(S)
+    # the wall behind the campfire: the event
+    event.place(S)
     P('Campfire', -24, -8), P('Sofa', -24, -16, 0, 180), P('Sofa', -32.5, -8, 0, 90), P('Table', -14, -9), P('Chair', -14, -12.5, 0, 180), P('Chair', -10.5, -8, 0, -90)
     P('DepotRadio', -14, -9, S.P['Table'].faces and max(f[0][:, 2].max() for F in S.P['Table'].faces.values() for f in F), 160)
     P('Bench', 24, -14), P('Suitcases', 31, -13), P('Pallets', 34, 8), P('Barrier', 40, 26, 0, 90), P('Barrier', -40, 26, 0, 86), P('Sandbags', 0, 30)
@@ -578,7 +581,7 @@ def build():
     for q in [(-66, 14, 15), (-72, -18, 15), (70, 14, 15), (70, -18, 15), (0, 2, 17), (-24, -10, 16), (24, -12, 16), (-40, 28, 17), (0, 30, 17), (40, 28, 17)]:
         P('DepotLamp', *q, g='Hall')
     for i in range(8):
-        S.mark('Spawns', 'Spawn', -14 + (i % 4) * 9.3, -40 + (i // 4) * 6, .5, 3, 3, 1)
+        S.mark('Spawns', 'Spawn', -6 + (i % 4) * 9.3, -40 + (i // 4) * 6, .5, 3, 3, 1)
     # invisible walls where a gate leads out of the building
     for a, b, y in ((-84, -41, 62), (12, 28, 60), (41, 84, 62)):
         S.mark('Walls', 'Wall', (a + b) / 2, y, 10, b - a, 1, 24)
@@ -587,6 +590,6 @@ def build():
     S.mark('Walls', 'Wall', -20, 55.6, 10, 40, 1, 24)
     for k, x, y, z in (('Generator', 44, -42, 2), ('Stove', -24, -8, 2), ('Radio', -14, -9, 3), ('Drip', 20, 66, 5), ('Wind', -60, 66, 8), ('Wind', 60, 66, 8)):
         S.mark('Sound' + k, k, x, y, z, 1, 1, 1)
-    return dict(P=S.P, puts=S.puts, marks=S.marks, foot=[], whole=S.whole, site=S, reach=dict(BunkerRoof0=26, BunkerRoof1=26, DepotLamp=34, DepotGenerator=7, DepotRadio=6, Campfire=20, DepotMetro=24), tint=dict(DepotMetro=GLOW[1], **{'DepotGate%d' % (i + 1): c for i, c in enumerate(GLOW)}),
-                extra=furnish, dark=POST_DARK, lamps=STASH_LAMPS + ARSENAL_LAMPS + POST_LAMPS + [(-20, 58, 12, GLOW[1], 2.2, 34), (20, 58, 8, GLOW[2], 2, 30), (20, 88, 8, GLOW[2], 1.6, 34), (60, 53, 12, GLOW[3], 1.6, 26), (-60, 53, 12, GLOW[0], 1.6, 28)],
+    return dict(P=S.P, puts=S.puts, marks=S.marks, foot=[], whole=S.whole, site=S, reach=dict(BunkerRoof0=26, BunkerRoof1=26, DepotLamp=34, DepotGenerator=7, DepotRadio=6, DepotInvite=6, Campfire=20, DepotMetro=24), tint=dict(DepotMetro=GLOW[1], **{'DepotGate%d' % (i + 1): c for i, c in enumerate(GLOW)}),
+                extra=furnish, dark=POST_DARK + ('DepotSignal',), lamps=STASH_LAMPS + ARSENAL_LAMPS + POST_LAMPS + event.LAMPS + [(-20, 58, 12, GLOW[1], 2.2, 34), (20, 58, 8, GLOW[2], 2, 30), (20, 88, 8, GLOW[2], 1.6, 34), (60, 53, 12, GLOW[3], 1.6, 26), (-60, 53, 12, GLOW[0], 1.6, 28)],
                 lighting=dict(ClockTime=17.35, GeographicLatitude=48., Brightness=2.2, Ambient=(.20, .18, .18), OutdoorAmbient=(.36, .32, .32), ColorShift_Top=(1., .80, .56), EnvironmentDiffuseScale=.55, EnvironmentSpecularScale=1., ExposureCompensation=.15, ShadowSoftness=.2))

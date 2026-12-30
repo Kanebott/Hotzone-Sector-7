@@ -9,7 +9,7 @@ import props
 B = depot.build()
 if 'models' in sys.argv:
     P = dict(B['P'], Crate=props.ALL['Crate'](), CrateLid=props.ALL['CrateLid']())      # the loot crate of the maps comes along
-    print(export.models(dict(P=P, puts=B['puts'] + [('Crate',), ('CrateLid',)]), first=36)[1])
+    print(export.models(dict(P=P, puts=B['puts'] + [('Crate',), ('CrateLid',)]), first=40)[1])
 print(export.block(B, 'Depot7', folder='lobby'))
 t = {n: p.tris() for n, p in B['P'].items()}
 print('triangles', sum(t[q[0]] for q in B['puts']), 'pieces', len(B['puts']))

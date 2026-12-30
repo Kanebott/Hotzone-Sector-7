@@ -134,8 +134,8 @@ local function open(player: Player, container: Container)
 					Quests.record(data.quests, os.time(), "search", 1)
 				end
 				local xp = if Containers.Types[container.type].furniture then Containers.XpPerFurniture else Containers.XpPerContainer
-				ProgressionService.addXp(player, xp)
-				current.xp += xp
+				local _, added = ProgressionService.addXp(player, xp)
+				current.xp += added
 				current.opened += 1
 				DataService.sync(player)
 			end
