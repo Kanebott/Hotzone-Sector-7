@@ -307,7 +307,8 @@ function WeaponParts.preview(key: string): { Placed }
 			local part = placed.part
 			local look = part:FindFirstChildOfClass("SurfaceAppearance")
 			if look and part:IsA("MeshPart") then
-				part.TextureID = look.ColorMap
+				-- ColorMap itself is closed to game scripts (PluginSecurity); the Content beside it can be read.
+				part.TextureID = look.ColorMapContent.Uri or ""
 				look:Destroy()
 			end
 		end
