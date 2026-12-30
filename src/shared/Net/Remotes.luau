@@ -25,6 +25,7 @@ local Remotes: { [string]: Remote } = {
 	TreatSickness = { class = "RemoteFunction", args = {}, limit = { calls = 1, per = 1 } }, -- uses a Doctor's Kit from the stash
 	TakeLoot = { class = "RemoteFunction", args = { "int", "int" }, limit = { calls = 8, per = 1 } }, -- container id, stack uid (0 = all)
 	DropItem = { class = "RemoteFunction", args = { "int" }, limit = { calls = 5, per = 1 } }, -- uid
+	SplitItem = { class = "RemoteFunction", args = { "int", "int" }, limit = { calls = 5, per = 1 } }, -- uid, how many to drop
 	SetPouch = { class = "RemoteFunction", args = { "int" }, limit = { calls = 3, per = 1 } }, -- uid (0 = empty)
 	UseConsumable = { class = "RemoteFunction", args = { "int" }, limit = { calls = 2, per = 1 } }, -- uid
 	PingGeiger = { class = "RemoteFunction", args = {}, limit = { calls = 5, per = 1 } },

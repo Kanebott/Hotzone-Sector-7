@@ -1,12 +1,5 @@
 HOTZONE: SECTOR 7 - UPLOADS
 
-Two files are waiting. Do not rename them.
-
-1. Models/HZ_34.glb: the new ammo crate and the lobby stash (22 meshes, no new pictures).
-   In Studio: File > Import 3D, choose the file, keep the settings of the last imports, Import.
-   Right-click the imported model > Save to File > HZ_34.rbxm, and send that file. It holds all the ids.
-2. Sounds/HZ_SFX_Open.ogg: the opening sounds.
-   In Studio: Asset Manager > Import, then right-click it > Copy Asset ID, and send the number.
-
-Everything else has been uploaded. The saved models are in "Saved back", and the picture numbers are in the .csv files next to them.
+Everything has been uploaded. Nothing is waiting.
+The saved models are in "Saved back", and the picture numbers are in the .csv files next to them.
 Other HOW TO files in the sub folders are kept as notes and may list things that are already done.

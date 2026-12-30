@@ -15,6 +15,7 @@ local Components = require("../Components")
 local Theme = require("../TacticalTheme")
 local Kit = require("./Kit")
 local Parts = require("./Parts")
+local Split = require("./Split")
 
 export type Host = { redraw: () -> (), close: () -> (), stash: () -> () }
 
@@ -24,6 +25,7 @@ local selected: number?
 
 function Page.reset()
 	selected = nil
+	Split.close()
 end
 
 function Page.inRun(): boolean
@@ -100,12 +102,13 @@ local function details(canvas: Instance, stack: Types.Stack?, run: Types.RunView
 	end
 
 	if not run then
-		Kit.button(panel, "PutBack", 24, 520, 347, 52, "PUT BACK IN STASH", "plain", function()
+		local put = Kit.button(panel, "PutBack", 24, 520, 347, 52, if Depot.atStash() then "PUT IN STASH" else "GO TO YOUR STASH", "plain", function()
 			if Components.request("SetLoadout", stack.uid, false) then
 				selected = nil
 				host.redraw()
 			end
 		end)
+		put.setEnabled(Depot.atStash())
 		if Depot.atStash() then
 			Kit.button(panel, "OpenStash", 24, 586, 347, 52, "OPEN STASH", "plain", host.stash)
 		end
@@ -138,9 +141,16 @@ local function details(canvas: Instance, stack: Types.Stack?, run: Types.RunView
 		end
 	)
 	pouch.setEnabled(inPouch or fits and unlocked)
-	Kit.button(panel, "Drop", 24, 586, 347, 52, "DROP", "red", function()
+	local splits = stack.n > 1
+	Kit.button(panel, "Drop", 24, 586, if splits then 168 else 347, 52, "DROP", "red", function()
 		Components.request("DropItem", stack.uid)
 	end)
+	if splits then
+		Kit.button(panel, "Split", 203, 586, 168, 52, "SPLIT", "plain", function()
+			Split.open(stack.uid)
+			host.redraw()
+		end)
+	end
 end
 
 local function footer(canvas: Instance, worn: { [string]: Types.Stack }, items: { Types.Stack }, run: Types.RunView?): () -> ()
@@ -213,7 +223,7 @@ function Page.draw(canvas: Instance, host: Host): () -> ()
 	local stack = if selected then (Stacks.find(items, selected)) else nil
 	local function pick(uid: number)
 		-- In the depot, shift+click puts it straight back into the stash.
-		if not run and Parts.shiftHeld() then
+		if not run and Parts.shiftHeld() and Depot.atStash() then
 			if Components.request("SetLoadout", uid, false) then
 				if selected == uid then
 					selected = nil
@@ -273,6 +283,7 @@ function Page.draw(canvas: Instance, host: Host): () -> ()
 
 	details(canvas, stack, run, host)
 	local clock = footer(canvas, worn, items, run)
+	Split.draw(canvas, run, host.redraw)
 	return function()
 		vitals()
 		clock()

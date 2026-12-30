@@ -8,7 +8,7 @@ local Ids: { [string]: number } = {
 	Guns = 81687076343055,
 	Monsters = 100372591668452,
 	World = 96176194601634,
-	Open = 0,
+	Open = 115930453352815,
 	Wind = 113693990748682,
 }
 
