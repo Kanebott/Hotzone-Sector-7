@@ -141,7 +141,7 @@ render = function(object, index, parent)
 		local tint = if object.ImageColor3 then object.ImageColor3.R else 1
 		text = `<img src="{images[object.Image]}" style="position:absolute;width:100%;height:100%;opacity:{1 - (object.ImageTransparency or 0)};filter:brightness({tint})">`
 	end
-	if object.Text ~= "" and (object.ClassName == "TextLabel" or object.ClassName == "TextButton") then
+	if object.Text ~= "" and (object.ClassName == "TextLabel" or object.ClassName == "TextButton" or object.ClassName == "TextBox") then
 		local x = ALIGN[name(object.TextXAlignment, "Center")]
 		local y = ALIGN[name(object.TextYAlignment, "Center")]
 		local align = name(object.TextXAlignment, "Center"):lower()
