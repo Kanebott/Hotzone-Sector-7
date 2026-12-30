@@ -48,6 +48,12 @@ function Input.start(windows: Windows)
 			FirstPerson.toggleMouse() -- in the depot too
 			return
 		elseif not State.run then
+			-- Running works in the depot too.
+			if key == Enum.KeyCode.LeftShift then
+				Movement.sprint(true)
+			elseif key == Enum.KeyCode.ButtonL3 then
+				Movement.toggleSprint()
+			end
 			return
 		end
 		-- With a GUI selection the D-pad moves it instead of triggering actions.

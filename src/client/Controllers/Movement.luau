@@ -50,8 +50,13 @@ local function set(key: string, value: any)
 	end
 end
 
+-- The depot: no run, no breath to lose, but the legs work all the same.
+local function atHome(): boolean
+	return State.run == nil and State.place == "Lobby"
+end
+
 function Movement.sprint(on: boolean)
-	wantSprint = on and State.run ~= nil
+	wantSprint = on and (State.run ~= nil or atHome())
 	if wantSprint then
 		ducked = false -- running gets you up
 	end
@@ -106,6 +111,23 @@ local function blockedAbove(root: BasePart): boolean
 	return workspace:Raycast(root.Position, Vector3.new(0, HEADROOM, 0), params) ~= nil
 end
 
+-- In a run the server sets the speed; in the depot nobody does, so it is set here.
+local strolling: Humanoid?
+local strollSpeed = 0 -- what the humanoid walks at when not running
+
+local function stroll(humanoid: Humanoid, root: BasePart)
+	local on = atHome() and wantSprint and humanoid.Health > 0 and not Components.menuOpen()
+	local velocity = root.AssemblyLinearVelocity
+	set("sprint", on and Vector3.new(velocity.X, 0, velocity.Z).Magnitude > 1.5)
+	if on and strolling ~= humanoid then
+		strolling, strollSpeed = humanoid, humanoid.WalkSpeed
+		humanoid.WalkSpeed = math.max(strollSpeed, Game.SprintSpeed)
+	elseif not on and strolling then
+		strolling.WalkSpeed = strollSpeed
+		strolling = nil
+	end
+end
+
 local function sink(humanoid: Humanoid, dt: number)
 	if body ~= humanoid then
 		body = humanoid
@@ -139,6 +161,13 @@ function Movement.update(dt: number)
 		crouch = blockedAbove(root)
 	end
 	set("crouch", crouch)
+
+	if atHome() then
+		stroll(humanoid, root)
+		sink(humanoid, dt)
+		return
+	end
+	strolling = nil
 
 	local _, weapon = State.held()
 	local vitals = State.vitals
@@ -180,6 +209,10 @@ function Movement.start()
 	-- E leans while aiming: the prompts of doors and containers wait until the sights come down.
 	State.changed("aim", function(aim: boolean)
 		ProximityPromptService.Enabled = not aim
+	end)
+	-- Keys let go while the screen was changing are not remembered.
+	State.changed("place", function()
+		Movement.sprint(false)
 	end)
 	State.changed("shot", function()
 		lastShot = os.clock()
