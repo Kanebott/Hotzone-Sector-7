@@ -715,6 +715,25 @@ Menu.close()
 wait(0.3)
 wait(7)
 Check.that(not find("StartRun"), "arriving on a gate does not open the menu")
+
+-- Shift runs in the depot too, where no server sets the speed.
+do
+	local humanoid = player.Character:FindFirstChildOfClass("Humanoid")
+	local walk = humanoid.WalkSpeed
+	local shift = { KeyCode = roblox.Enum.KeyCode.LeftShift, UserInputType = roblox.Enum.UserInputType.Keyboard }
+	World.game:GetService("UserInputService").InputBegan.fire(shift, false)
+	wait(0.3)
+	Check.equal(humanoid.WalkSpeed, 20, "shift runs in the depot")
+	World.game:GetService("UserInputService").InputEnded.fire(shift, false)
+	wait(0.3)
+	Check.equal(humanoid.WalkSpeed, walk, "letting go walks again")
+end
+-- A blow from a mutant knocks the head about, whatever it was.
+for _, move in { "BlindOne Attack", "PackHunter Pounce", "Ripper Sprint", "Burrower Wave" } do
+	local kind, way = move:match("(%a+) (%a+)")
+	World.game:GetService("ReplicatedStorage").Shared.Remotes.Struck:FireClient(player, { id = 1, type = kind, move = way })
+	wait(0.3)
+end
 press("OpenDeploy")
 -- The loot is still in the backpack: a second mask has to go into the stash before the next run.
 press("StartRun")

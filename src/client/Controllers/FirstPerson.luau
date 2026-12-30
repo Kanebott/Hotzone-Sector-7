@@ -39,6 +39,33 @@ local FOV, SPRINT_FOV, AIM_FOV, PISTOL_FOV = 70, 77, 52, 58
 local CLIMB = 0.18 -- share of the recoil that stays until the player pulls down
 local STEEPEST = math.rad(80)
 
+-- How the head is knocked about by each attack. Peaks in degrees (pitch up, yaw left, roll left) and studs (right, up,
+-- back); `after` is a second jolt that follows. Turns marked by `hand` flip with the arm or paw that swung.
+type Jolt = { pitch: number, yaw: number, roll: number, side: number, up: number, back: number }
+type Blow = { first: Jolt, after: Jolt?, delay: number?, swung: boolean? }
+local function jolt(pitch: number, yaw: number, roll: number, side: number, up: number, back: number): Jolt
+	return { pitch = pitch, yaw = yaw, roll = roll, side = side, up = up, back = back }
+end
+-- A number behind the move is which of its two swings it was (see Models/MutantPoses). A `swung` blow goes the way of
+-- the arm; the others are thrown away from the side the attacker is on.
+local BLOWS: { [string]: Blow } = {
+	-- A claw across the face, or both claws down on the head.
+	["BlindOne:Attack0"] = { first = jolt(-2, -5.5, -5, 0.2, -0.08, 0.1), swung = true },
+	["BlindOne:Attack1"] = { first = jolt(-6.5, 0.5, 1, 0, -0.35, 0.12), after = jolt(2.5, 0, -1, 0, 0.05, 0), delay = 0.16 },
+	-- A bite that hangs on and tugs, or a paw across the face.
+	["PackHunter:Attack0"] = { first = jolt(-3, -1.5, 2, -0.08, -0.15, -0.14), after = jolt(1.5, 2.5, -3.5, 0.12, 0, 0.1), delay = 0.14 },
+	["PackHunter:Attack1"] = { first = jolt(-3, -5, -4, 0.16, -0.1, 0.05), swung = true },
+	["PackHunter:Pounce"] = { first = jolt(7, 1.5, 4, 0.1, -0.35, 0.45), after = jolt(-3, 0, -2, 0, -0.1, 0), delay = 0.22 },
+	-- Both blades closing like scissors, or one after the other.
+	["Ripper:Attack0"] = { first = jolt(-4.5, 0, 2, 0, -0.14, 0.18), after = jolt(2, 0, -2, 0, 0, 0), delay = 0.13 },
+	["Ripper:Attack1"] = { first = jolt(-4, -5, -5, 0.17, -0.14, 0.1), after = jolt(2, 5, 4.5, -0.15, 0, 0.05), delay = 0.2, swung = true },
+	["Ripper:Sprint"] = { first = jolt(8, 2, 5.5, 0.12, -0.3, 0.55), after = jolt(-4, -2, -3, -0.06, -0.15, 0), delay = 0.2 },
+	-- Up through the ground under the feet.
+	["Burrower:Emerge"] = { first = jolt(6, 1, 3, 0.06, 0.45, 0.2), after = jolt(-5, -1, -3, 0, -0.3, 0), delay = 0.18 },
+	["Burrower:Wave"] = { first = jolt(2.5, 0, 2.5, 0, 0.3, 0), after = jolt(-2.5, 0, -2.5, 0, -0.25, 0), delay = 0.15 },
+}
+local KNOCK_DAMPING = 0.45
+
 local player = Players.LocalPlayer
 
 local FirstPerson = {}
@@ -62,6 +89,10 @@ local bob: Bob = table.clone(BOB.Walk)
 local pitchKick, yawKick = Spring.new(4, 0.8), Spring.new(4, 0.7)
 local landing = Spring.new(2.2, 0.65)
 local climb = 0
+local knocks: { [string]: Spring.Spring } = {}
+for name in jolt(0, 0, 0, 0, 0, 0) :: any do
+	knocks[name] = Spring.new(3.2, KNOCK_DAMPING)
+end
 local lean = 0
 local raise = 0 -- grows evenly while the gun comes up, see Logic/Aim
 local clock = 0
@@ -84,6 +115,30 @@ local function kick(weapon: Weapons.Weapon)
 	pitchKick.speed += strength * 2.36 * math.sqrt(pitchKick.stiffness)
 	yawKick.speed += strength * (math.random() - 0.5) * 2.1 * math.sqrt(yawKick.stiffness)
 	climb += strength * CLIMB
+end
+
+-- Speed that makes a spring of this damping swing out to about 1.
+local KNOCK_PUSH = 1 / 0.57
+
+local function push(shape: Jolt, mirror: number)
+	for name, peak in shape :: any do
+		local spring = knocks[name]
+		local turned = if name == "yaw" or name == "roll" or name == "side" then mirror else 1
+		spring.speed += peak * turned * math.sqrt(spring.stiffness) * KNOCK_PUSH
+	end
+end
+
+local function knock(hit: { key: string, variant: number, side: number })
+	local blow = BLOWS[hit.key] or BLOWS[hit.key .. hit.variant]
+	if not blow then
+		return
+	end
+	local mirror = if not blow.swung and hit.side > 0.35 then -1 else 1
+	push(blow.first, mirror)
+	local after = blow.after
+	if after then
+		task.delay(blow.delay or 0.1, push, after, mirror)
+	end
 end
 
 local function gait(speed: number): Gait
@@ -173,6 +228,13 @@ local function look(dt: number)
 	yaw += (math.sin(clock * 53 + 2) + 0.6 * math.sin(clock * 89)) * hit * 0.6
 	roll += math.sin(clock * 47) * hit
 
+	pitch += Spring.step(knocks.pitch, dt)
+	yaw += Spring.step(knocks.yaw, dt)
+	roll += Spring.step(knocks.roll, dt)
+	side += Spring.step(knocks.side, dt)
+	up += Spring.step(knocks.up, dt)
+	local back = Spring.step(knocks.back, dt)
+
 	local offsetPitch = math.rad(pitch) + Spring.step(pitchKick, dt)
 	local offsetYaw = math.rad(yaw) + Spring.step(yawKick, dt)
 
@@ -204,7 +266,7 @@ local function look(dt: number)
 			end
 			side += peek
 		end
-		camera.CFrame = turn * CFrame.new(side, 0, 0) * CFrame.Angles(0, 0, math.rad(roll)) + frame.Position + Vector3.new(0, up, 0)
+		camera.CFrame = turn * CFrame.new(side, 0, back) * CFrame.Angles(0, 0, math.rad(roll)) + frame.Position + Vector3.new(0, up, 0)
 	end
 	local zoom = if optic then Attachments.Types[optic].zoom else nil
 	local aimed = if zoom then zoom elseif weapon and weapon.class == "Pistol" then PISTOL_FOV else AIM_FOV
@@ -247,6 +309,7 @@ function FirstPerson.start()
 	mouse.Parent = gui
 
 	State.changed("shot", kick)
+	State.changed("struck", knock)
 	State.changed("place", function()
 		State.freeMouse = false
 	end)

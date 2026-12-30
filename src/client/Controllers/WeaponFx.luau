@@ -7,6 +7,10 @@ local RunService = game:GetService("RunService")
 local Net = require(ReplicatedStorage.Shared.Net)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
+local Rigs = require(ReplicatedStorage.Shared.Config.WeaponRigs)
+local Game = require(ReplicatedStorage.Shared.Config.Game)
+local Spring = require(ReplicatedStorage.Shared.Logic.Spring)
+local SurvivorPose = require("../Models/SurvivorPose")
 local Particles = require("./Particles")
 local Sfx = require("./Sfx")
 local Viewmodel = require("./Viewmodel")
@@ -16,7 +20,6 @@ local TRACERS = 24
 local TRACER_COLOR = Color3.fromRGB(255, 206, 130)
 local SWING_SECONDS = 0.35
 local HEARD = 600 -- studs
-local SIDES: { [string]: number } = { Left = 1, Right = -1 }
 
 -- Built-in sounds, pitched per class, until the files in Config/Sfx are uploaded.
 local SHOT_SOUND = "rbxasset://sounds/impact_explosion_03.mp3"
@@ -26,6 +29,9 @@ local JAM_SOUND = "rbxasset://sounds/clickfast.wav"
 local PITCH: { [string]: number } = { Pistol = 2.6, Rifle = 1.9, Heavy = 1.4 }
 
 type Tracer = { beam: Beam, from: Attachment, to: Attachment, light: PointLight }
+
+local DUCK_RATE = 11 -- as fast as the root part sinks (Movement)
+local STRIDE = 1.5 -- radians of the step cycle per stud
 
 local WeaponFx = {}
 
@@ -160,46 +166,84 @@ local function show(shot: Types.Shot)
 	end
 end
 
-local function turn(character: Instance, limb: string, joint: string, transform: CFrame)
-	local part = character:FindFirstChild(limb)
-	local motor = part and part:FindFirstChild(joint)
-	if motor and motor:IsA("Motor6D") then
-		motor.Transform = transform
+-- What a character was last drawn with, so that ducking eases in and steps carry on evenly.
+type Stance = { low: number, stride: number }
+local stances: { [Model]: Stance } = setmetatable({}, { __mode = "k" }) :: any
+
+local function jointsOf(character: Model): ({ [string]: SurvivorPose.Joint }, { [string]: Motor6D })
+	local joints, motors = {}, {}
+	for _, limb in character:GetChildren() do
+		for _, motor in limb:GetChildren() do
+			if motor:IsA("Motor6D") then
+				joints[motor.Name] = { C0 = motor.C0, C1 = motor.C1 }
+				motors[motor.Name] = motor
+			end
+		end
 	end
+	-- The server tips the waist to show a lean; that is not part of the rig's shape.
+	local rest = motors.Waist and motors.Waist:GetAttribute("Rest")
+	local waist = joints.Waist
+	if rest and waist then
+		waist.C0 = rest :: CFrame
+	end
+	return joints, motors
 end
 
-local function pitch(degrees: number): CFrame
-	return CFrame.Angles(math.rad(degrees), 0, 0)
-end
+local LEGS = { Root = true, RightHip = true, LeftHip = true, RightKnee = true, LeftKnee = true, RightAnkle = true, LeftAnkle = true }
 
--- Weapons are held along the arm, so the arm has to point forward; the other hand goes to the gun, and whoever ducks
--- bends the knees. Runs after the animations of each frame.
-local function pose()
+-- Other players: both hands on the gun, on one knee when ducked. Runs after the animations of each frame.
+local function pose(dt: number)
 	for _, player in Players:GetPlayers() do
 		local character = player.Character
 		if not character or player == Players.LocalPlayer then
 			continue -- nobody sees their own body in first person
 		end
-		local held = character:FindFirstChild("HeldWeapon")
-		if held then
-			local angle = 90
-			local since = os.clock() - (swings[player] or -10)
-			if since < SWING_SECONDS then
-				angle = 90 + 80 * math.cos(since / SWING_SECONDS * math.pi) -- from overhead to low
-			end
-			turn(character, "RightUpperArm", "RightShoulder", pitch(angle))
-			if since >= SWING_SECONDS and held:GetAttribute("TwoHands") then
-				turn(character, "LeftUpperArm", "LeftShoulder", CFrame.Angles(0, math.rad(-38), 0) * pitch(82))
-			end
+		local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		local humanoid = character:FindFirstChildOfClass("Humanoid")
+		if not root or not humanoid or humanoid.Health <= 0 then
+			continue
 		end
-		if character:GetAttribute("Crouch") then
-			local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
-			local speed = if root then root.AssemblyLinearVelocity.Magnitude else 0
-			local swing = 16 * math.sin(os.clock() * 5.3) * math.min(1, speed / 4)
-			for side, way in SIDES do
-				turn(character, side .. "UpperLeg", side .. "Hip", pitch(60 + swing * way))
-				turn(character, side .. "LowerLeg", side .. "Knee", pitch(-120))
-				turn(character, side .. "Foot", side .. "Ankle", pitch(60 - swing * way))
+		local stance = stances[character]
+		if not stance then
+			stance = { low = 0, stride = 0 }
+			stances[character] = stance
+		end
+		local velocity = root.AssemblyLinearVelocity
+		local speed = Vector3.new(velocity.X, 0, velocity.Z).Magnitude
+		local goal = if character:GetAttribute("Crouch") then 1 else 0
+		stance.low = Spring.ease(stance.low, goal, DUCK_RATE, dt)
+		if math.abs(stance.low - goal) < 0.005 then
+			stance.low = goal
+		end
+		stance.stride += speed * dt * STRIDE
+
+		local held = character:FindFirstChild("HeldWeapon")
+		local rig = if held then Rigs[held:GetAttribute("Weapon") :: string] else nil
+		if not rig and stance.low == 0 then
+			continue
+		end
+		local joints, motors = jointsOf(character)
+		local hand = character:FindFirstChild("RightHand")
+		local palm = hand and hand:GetAttribute("Palm")
+		local since = os.clock() - (swings[player] or -10)
+		local turns = SurvivorPose.solve({
+			joints = joints,
+			-- The owner sinks the root part; the hip height seen here stays that of a standing body.
+			floor = -(root.Size.Y / 2 + humanoid.HipHeight - Game.CrouchDrop * stance.low),
+			low = stance.low,
+			speed = speed,
+			stride = stance.stride,
+			clock = os.clock(),
+			hold = if rig then rig.grip else nil,
+			left = if rig then rig.left else nil,
+			leftAt = if rig then rig.leftAt else nil,
+			palm = if typeof(palm) == "Vector3" then palm else Vector3.new(0, -0.3, -0.1),
+			swing = if since < SWING_SECONDS then since / SWING_SECONDS else nil,
+		})
+		for name, turn in turns do
+			local motor = motors[name]
+			if motor then
+				motor.Transform = if LEGS[name] then motor.Transform:Lerp(turn, stance.low) else turn
 			end
 		end
 	end
