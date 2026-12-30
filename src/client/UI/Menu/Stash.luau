@@ -13,6 +13,7 @@ local Theme = require("../TacticalTheme")
 local Kit = require("./Kit")
 local Parts = require("./Parts")
 local Inventory = require("./Inventory")
+local Split = require("./Split")
 
 export type Host = { redraw: () -> (), close: () -> (), backpack: () -> () }
 
@@ -35,6 +36,7 @@ local scrolled = Vector2.zero
 
 function Page.reset()
 	selected = nil
+	Split.close()
 	scrolled = Vector2.zero
 end
 
@@ -87,6 +89,9 @@ function Page.draw(canvas: Instance, host: Host): () -> ()
 			holder.MouseButton2Click:Connect(function()
 				ItemActions.stored(held, function()
 					selected = nil
+					host.redraw()
+				end, function()
+					Split.open(held.uid)
 					host.redraw()
 				end)
 			end)
@@ -145,6 +150,12 @@ function Page.draw(canvas: Instance, host: Host): () -> ()
 		end
 	end)
 	move.setEnabled(stack ~= nil)
+	if stack and stack.n > 1 then
+		Kit.button(store, "Split", 414, 760, 148, 52, "SPLIT", "plain", function()
+			Split.open(stack.uid)
+			host.redraw()
+		end)
+	end
 
 	local bag = Kit.panel(canvas, 1196, 91, 442, 824, "BACKPACK")
 	Parts.value(bag, 442, packed)
@@ -166,6 +177,7 @@ function Page.draw(canvas: Instance, host: Host): () -> ()
 	Kit.text(bag, 16, 596, "Only the backpack comes along.\nShift+click moves an item across.", 21, Theme.Muted, "Left", 410)
 	Parts.weight(bag, 144, 652, Stacks.weight(packed), Stacks.capacity(packed, profile.capacityKg))
 	Kit.button(bag, "OpenBackpack", 16, 760, 410, 52, "OPEN BACKPACK", "plain", host.backpack)
+	Split.draw(canvas, profile.stash, false, host.redraw)
 	return function() end
 end
 

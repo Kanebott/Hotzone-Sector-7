@@ -16,6 +16,7 @@ local ItemActions = require("./ItemActions")
 local Theme = require("./TacticalTheme")
 local Kit = require("./Menu/Kit")
 local Parts = require("./Menu/Parts")
+local Split = require("./Menu/Split")
 local Inventory = require("./Menu/Inventory")
 
 local CELL = 101
@@ -61,6 +62,7 @@ local function hide()
 end
 
 function Loot.close()
+	Split.close()
 	if view then
 		dismissed = view.id
 	end
@@ -201,7 +203,10 @@ local function contents(container: Types.ContainerView, run: Types.RunView?)
 	local function menu(holder: GuiObject, held: Types.Stack?)
 		if held and holder:IsA("TextButton") then
 			holder.MouseButton2Click:Connect(function()
-				ItemActions.carried(held, Loot.close)
+				ItemActions.carried(held, Loot.close, function()
+					Split.open(held.uid)
+					draw()
+				end)
 			end)
 		end
 	end
@@ -223,6 +228,7 @@ local function contents(container: Types.ContainerView, run: Types.RunView?)
 		stack = (Stacks.find(if selected.bag then items else container.items, selected.uid))
 	end
 	details(stack)
+	Split.draw(canvas, items, true, draw)
 end
 
 function draw()

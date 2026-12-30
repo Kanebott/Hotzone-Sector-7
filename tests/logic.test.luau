@@ -261,4 +261,52 @@ do
 	Check.equal(MapIntel.guide(exits :: any, nil, V3.new(60, 3, 0))[1].position, exits[1].position, "a block without doors still works")
 end
 
+-- Splitting a stack, and ammunition from before every gun had its own -------------------------------------------
+do
+	local AmmoConvert = require("../src/shared/Logic/AmmoConvert")
+	local Weapons = require("../src/shared/Config/Weapons")
+	for id, weapon in Weapons.Types do
+		Check.that((weapon.magazine ~= nil) == (weapon.ammo ~= nil), `{id}: a gun with a magazine has its ammunition`)
+		if weapon.ammo then
+			Check.equal(weapon.ammo, `Ammo{id}`, `{id} fires its own`)
+			Check.equal(Items[weapon.ammo].category, "ammo", `{id}'s ammunition is an item`)
+		end
+	end
+
+	local stacks = {}
+	Inventory.add(stacks, nextUid, "AmmoCarbine", 40)
+	local first = stacks[1].uid
+	Check.that(not Inventory.split(stacks, nextUid, first, 0) and not Inventory.split(stacks, nextUid, first, 40), "a part, not nothing and not all")
+	local part = Inventory.split(stacks, nextUid, first, 15)
+	Check.that(part and part.n == 15 and stacks[1].n == 25 and #stacks == 2, "15 of 40 are a stack of their own")
+
+	local function old(list: { any }): number
+		local total = 0
+		for _, stack in list do
+			total += Items[stack.id].value * stack.n
+		end
+		return total
+	end
+	-- No gun: one for one.
+	local none = { { uid = 1, id = "Ammo", n = 47 } }
+	Check.equal(AmmoConvert.apply(none, {}), 0, "no rubles left over")
+	Check.that(none[1].id == "AmmoServicePistol" and none[1].n == 47, "who has no gun gets pistol rounds")
+	-- A bolt rifle: worth the same, the rest in rubles, and no stack more.
+	local bolt = { { uid = 1, id = "BoltRifle", n = 1 }, { uid = 2, id = "Ammo", n = 50 }, { uid = 3, id = "Ammo", n = 2 } }
+	local rubles = AmmoConvert.apply(bolt, {})
+	Check.that(bolt[2].id == "AmmoBoltRifle" and bolt[2].n == 16 and #bolt == 2, "bolt rounds for the bolt rifle")
+	Check.equal(old({ bolt[2] }) + rubles, 52, "nothing gained, nothing lost")
+	-- The packed gun comes first for packed rounds; the others share what is left in the stash.
+	local mixed = {
+		{ uid = 1, id = "AssaultRifle", n = 1 },
+		{ uid = 2, id = "ServicePistol", n = 1 },
+		{ uid = 3, id = "Ammo", n = 60 },
+		{ uid = 4, id = "Ammo", n = 60 },
+		{ uid = 5, id = "Ammo", n = 60 },
+	}
+	AmmoConvert.apply(mixed, { 2, 3 })
+	Check.equal(mixed[3].id, "AmmoServicePistol", "packed rounds fit the packed gun")
+	Check.that(mixed[4].id == "AmmoServicePistol" and mixed[5].id == "AmmoAssaultRifle", "stored rounds go round the guns, the packed one first")
+end
+
 Check.finish("logic")

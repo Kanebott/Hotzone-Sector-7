@@ -1,5 +1,5 @@
 --!strict
--- The window for splitting a stack: drag the bar to the right to choose how many to drop.
+-- The window for splitting a stack: type a number or drag the bar, then split that many off (or, in a run, drop them).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
@@ -67,8 +67,9 @@ local function listen()
 end
 
 -- Draws the window over the page, if a stack is being split. The page is redrawn often; the choice stays.
-function Split.draw(canvas: Instance, run: Types.RunView?, redraw: () -> ())
-	local stack = if run and uid then (Stacks.find(run.items, uid)) else nil
+-- `stacks` is what the stack is in: the bag during a run, else the stash.
+function Split.draw(canvas: Instance, stacks: { Types.Stack }, inRun: boolean, redraw: () -> ())
+	local stack = if uid then (Stacks.find(stacks, uid)) else nil
 	if not stack or stack.n < 2 then
 		Split.close()
 		return
@@ -103,8 +104,28 @@ function Split.draw(canvas: Instance, run: Types.RunView?, redraw: () -> ())
 
 	Kit.picture(panel, 24, 58, 150, 100, stack.id, Items[stack.id].name)
 	Kit.text(panel, 192, 66, string.upper(Items[stack.id].name), 30, Theme.Text)
-	local count = Kit.text(panel, 192, 106, "", 38, Theme.Orange)
+	-- The number can be typed as well.
+	local count = Instance.new("TextBox")
 	count.Name = "SplitCount"
+	count.BackgroundColor3 = Theme.Slot
+	count.BorderSizePixel = 0
+	count.Position = UDim2.fromOffset(192, 106)
+	count.Size = UDim2.fromOffset(120, 46)
+	count.FontFace = Theme.Bold
+	count.TextSize = 36
+	count.TextColor3 = Theme.Orange
+	count.ClearTextOnFocus = true
+	count.Parent = panel
+	Kit.text(panel, 324, 114, `OF {stack.n}`, 28, Theme.Muted)
+	count:GetPropertyChangedSignal("Text"):Connect(function()
+		local typed = tonumber(count.Text)
+		if typed and math.clamp(math.floor(typed), 0, most) ~= amount then
+			set(math.floor(typed))
+		end
+	end)
+	count.FocusLost:Connect(function()
+		show()
+	end)
 
 	local bar = Kit.rect(panel, 60, 186, WIDE, 12, Theme.Slot, Theme.Bright)
 	track = bar
@@ -136,30 +157,44 @@ function Split.draw(canvas: Instance, run: Types.RunView?, redraw: () -> ())
 	Kit.button(panel, "SplitMore", 290, 214, 60, 44, "+", "plain", function()
 		set(amount + 1)
 	end)
-	local drop = Kit.button(panel, "SplitDrop", 24, 282, 512, 56, "", "red", function()
+	local function send(remote: string)
 		local n = amount
 		if n < 1 then
 			return
 		end
 		Split.close()
-		if not Components.request("SplitItem", chosen, n) then
+		if not Components.request(remote, chosen, n) then
 			Split.open(chosen)
 		end
 		redraw()
+	end
+	local split = Kit.button(panel, "SplitKeep", 24, 282, if inRun then 250 else 512, 56, "", "green", function()
+		send(if inRun then "SplitStack" else "SplitStash")
 	end)
+	local drop = if inRun
+		then Kit.button(panel, "SplitDrop", 286, 282, 250, 56, "", "red", function()
+			send("SplitItem")
+		end)
+		else nil
 
 	show = function()
 		local alpha = amount / most
-		count.Text = `{amount} / {most}`
+		if UserInputService:GetFocusedTextBox() ~= count then
+			count.Text = tostring(amount)
+		end
 		fill.Size = UDim2.fromOffset(math.floor(WIDE * alpha), 12)
 		fill.Visible = amount > 0
 		knob.Position = UDim2.fromOffset(math.floor(WIDE * alpha) - 7, -12)
-		drop.setText(if amount > 0 then `DROP {amount}` else "DRAG THE BAR")
-		drop.setEnabled(amount > 0)
+		split.setText(if amount > 0 and amount < most then `SPLIT OFF {amount}` else "CHOOSE AN AMOUNT")
+		split.setEnabled(amount > 0 and amount < most)
+		if drop then
+			drop.setText(if amount > 0 then `DROP {amount}` else "DROP")
+			drop.setEnabled(amount > 0)
+		end
 	end
 	show()
 	if UserInputService.GamepadEnabled then
-		Components.focus(drop.face)
+		Components.focus(split.face)
 	end
 end
 

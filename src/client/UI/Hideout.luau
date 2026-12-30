@@ -22,6 +22,7 @@ local ItemActions = require("./ItemActions")
 local Theme = require("./TacticalTheme")
 local Kit = require("./Menu/Kit")
 local Parts = require("./Menu/Parts")
+local Split = require("./Menu/Split")
 
 local TABS = { "Deploy", "Squad" }
 local CARD_W, CARD_STEP, PICTURE_H = 385, 406, 252
@@ -52,6 +53,7 @@ local tabs: { [string]: { button: Kit.Button, page: Frame } } = {}
 
 local cards: { Card } = {}
 local gearScroll: ScrollingFrame
+local splitLayer: Frame
 local gearEmpty: TextLabel
 local weightText: TextLabel
 local weightFill: Frame
@@ -166,6 +168,9 @@ local function showGear(list: { Types.Stack })
 				button.MouseButton2Click:Connect(function()
 					ItemActions.stored(stack, function()
 						showDeploy()
+					end, function()
+						Split.open(stack.uid)
+						showDeploy()
 					end)
 				end)
 			elseif stack then
@@ -181,6 +186,8 @@ function showDeploy()
 	if not profile then
 		return
 	end
+	Kit.clear(splitLayer)
+	Split.draw(splitLayer, profile.stash, false, showDeploy)
 	local gear = preview()
 	local list = carried(gear)
 	showGear(list)
@@ -519,6 +526,7 @@ function Hideout.isOpen(): boolean
 end
 
 function Hideout.close()
+	Split.close()
 	setShown(false)
 end
 
@@ -555,6 +563,9 @@ function Hideout.start(onChange: () -> (), page: (page: string) -> ())
 	canvas, gui = Kit.screen("HotzoneHideout", 4)
 	loading = Kit.text(canvas, Kit.WIDTH / 2, 440, "Loading...", 34, Theme.Muted, "Center")
 	main = Kit.rect(canvas, 0, 0, Kit.WIDTH, Kit.HEIGHT)
+	splitLayer = Kit.rect(canvas, 0, 0, Kit.WIDTH, Kit.HEIGHT)
+	splitLayer.BackgroundTransparency = 1
+	splitLayer.ZIndex = 30
 	buildHeader()
 	buildDeploy(tabs.Deploy.page)
 	buildSquad(tabs.Squad.page)

@@ -102,7 +102,14 @@ local function details(canvas: Instance, stack: Types.Stack?, run: Types.RunView
 		Kit.text(panel, 24, 328 + (index - 1) * 30, line, 22, Theme.Muted)
 	end
 
+	local splits = stack.n > 1
 	if not run then
+		if splits then
+			Kit.button(panel, "Split", 24, 454, 347, 52, "SPLIT STACK", "plain", function()
+				Split.open(stack.uid)
+				host.redraw()
+			end)
+		end
 		local put = Kit.button(panel, "PutBack", 24, 520, 347, 52, if Depot.atStash() then "PUT IN STASH" else "GO TO YOUR STASH", "plain", function()
 			if Components.request("SetLoadout", stack.uid, false) then
 				selected = nil
@@ -142,7 +149,6 @@ local function details(canvas: Instance, stack: Types.Stack?, run: Types.RunView
 		end
 	)
 	pouch.setEnabled(inPouch or fits and unlocked)
-	local splits = stack.n > 1
 	Kit.button(panel, "Drop", 24, 586, if splits then 168 else 347, 52, "DROP", "red", function()
 		Components.request("DropItem", stack.uid)
 	end)
@@ -245,10 +251,14 @@ function Page.draw(canvas: Instance, host: Host): () -> ()
 	local function menu(holder: GuiObject, held: Types.Stack?)
 		if held and holder:IsA("TextButton") then
 			holder.MouseButton2Click:Connect(function()
+				local function split()
+					Split.open(held.uid)
+					host.redraw()
+				end
 				if run then
-					ItemActions.carried(held, host.close)
+					ItemActions.carried(held, host.close, split)
 				else
-					ItemActions.stored(held, done)
+					ItemActions.stored(held, done, split)
 				end
 			end)
 		end
@@ -303,7 +313,7 @@ function Page.draw(canvas: Instance, host: Host): () -> ()
 
 	details(canvas, stack, run, host)
 	local clock = footer(canvas, worn, items, run)
-	Split.draw(canvas, run, host.redraw)
+	Split.draw(canvas, if run then run.items else profile.stash, run ~= nil, host.redraw)
 	return function()
 		vitals()
 		clock()

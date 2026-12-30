@@ -774,7 +774,7 @@ wait(0.5)
 press(`Item{rounds.uid}`)
 press("Split")
 preview("4-split-empty")
-Check.that(find("SplitBar") and find("SplitDrop").Text == "DRAG THE BAR", "split opens at nothing")
+Check.that(find("SplitBar") and find("SplitKeep").Text == "CHOOSE AN AMOUNT", "split opens at nothing")
 press("SplitDrop")
 Check.equal(rounds.n, had, "nothing chosen, nothing dropped")
 for _ = 1, 3 do
@@ -794,9 +794,25 @@ local half = math.floor(had / 2 + 0.5)
 Check.that(find("SplitDrop").Text == `DROP {half}`, "the middle is half")
 World.game:GetService("UserInputService").InputEnded.fire(touch)
 preview("4-split")
+Check.that(find("SplitKeep").Text == `SPLIT OFF {half}`, "the same number can be split off")
 press("SplitDrop")
 Check.equal(rounds.n, had - half, "that many are dropped")
 Check.that(not find("SplitBar"), "and the window closes")
+-- Right click, and a typed number: two stacks of one.
+local whole = rounds.n
+rightClick(rounds)
+press("ContextSplit")
+find("SplitCount").Text = "3"
+Check.that(find("SplitKeep").Text == "SPLIT OFF 3", "the number can be typed")
+press("SplitKeep")
+Check.equal(rounds.n, whole - 3, "the old stack keeps the rest")
+local made
+for _, stack in Runs.get(player).items do
+	if stack.id == rounds.id and stack.uid ~= rounds.uid and stack.n == 3 then
+		made = stack
+	end
+end
+Check.that(made and not find("SplitBar"), "and the three are a stack of their own")
 press("CloseMenu")
 
 -- Loot behind a wall ------------------------------------------------------------------------------------
