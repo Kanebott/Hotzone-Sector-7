@@ -239,6 +239,7 @@ local function spawnCharacter(run: Runs.Run, health: number): boolean
 	character:PivotTo(at)
 	humanoid.MaxHealth = health
 	humanoid.Health = health
+	humanoid.BreakJointsOnDeath = false -- Bodies lays the body down
 	run.root = root :: BasePart
 	run.humanoid = humanoid
 	run.spawned = true
@@ -369,6 +370,9 @@ local function stepRun(run: Runs.Run, dt: number)
 		return
 	end
 	MovementGuard.step(run, dt)
+	if run.humanoid.FloorMaterial ~= Enum.Material.Air then
+		run.ground = run.root.Position
+	end
 	AnomalyService.step(run)
 	RadiationService.step(run, dt)
 	if not run.open or run.humanoid.Health <= 0 then

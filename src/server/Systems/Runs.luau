@@ -47,6 +47,8 @@ export type Run = {
 	pull: Vector3?,
 	extract: number, -- seconds stood in an extraction point
 	extracting: boolean,
+	exit: number?, -- the extraction point it stands in
+	ground: Vector3?, -- where it last stood on something
 	sprint: boolean,
 	crouch: boolean?,
 	aim: boolean?, -- down the sights

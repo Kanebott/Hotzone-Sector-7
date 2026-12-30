@@ -334,6 +334,19 @@ def world():
         add('World', 'Drip', room(cut(raw('drip-%d' % i), 0, 1.5), 1.6, .3, 300, 5000), -28, .5)
 
 
+# ---------- somebody is extracting: an old motor siren over a klaxon, in the echo of an empty city ----------
+def alarm():
+    n = int(2.9 * SR)
+    t = np.arange(n) / SR
+    f = 300 + 330 * np.clip(np.minimum(t / .9, (2.9 - t) / 1.3), 0, 1) ** .7                # winds up, holds, runs down
+    ph = 2 * np.pi * np.cumsum(f * (1 + .004 * np.sin(2 * np.pi * 11 * t))) / SR
+    siren = np.tanh(2.2 * (np.sin(ph) + .5 * np.sin(2 * ph + .4) + .35 * np.sin(3 * ph) + .2 * np.sin(5 * ph)))
+    buzz = np.sign(np.sin(2 * np.pi * 233 * t)) * (np.sin(2 * np.pi * 2.07 * t) > 0)       # klaxon, on and off
+    buzz = np.convolve(buzz, np.ones(60) / 60, 'same')
+    horn = mix((band(siren, 220, 3800), 1, 0), (band(buzz, 200, 2600), .42, 0), (band(noise(2.9), 500, 2500), .05, 0))
+    add('Alarm', 'Alarm', room(fade(horn, .08, .3), 1.0, .4, 200, 2600, .07), -11, .35)
+
+
 def wind():
     """loops without a seam: the end is blended into the start"""
     x = band(raw('wind-4'), 60, 6000)
@@ -356,7 +369,7 @@ def main():
     state = rng.bit_generator.state
     fresh()
     rng.bit_generator.state = state
-    for make in (opening,):
+    for make in (opening, alarm):
         make()
     regions = {}
     for sheet, items in SHEETS.items():

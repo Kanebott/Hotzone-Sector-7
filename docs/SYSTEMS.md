@@ -16,6 +16,13 @@ The server decides everything. The client shows state and sends requests.
    - server shutdown or crash: the gear that was taken in comes back, without loot
 5. When nobody is left inside, the block resets.
 
+Bodies: `Bodies` copies the dead character, lays it on the floor (`Models/DeadBody` has the poses) and `LootService.remains` makes it a
+container. It stays until the block resets, also when it is empty or its player left the game, and shows only the gun and mask that are
+still on it. `Controllers/Bodies` lets it fall on the clients. `assets/source/character/dead.py` renders the poses.
+
+The alarm: while somebody extracts, `ExtractionService.signal` sends `ExtractionAlarm` to every player who does not stand in that exit.
+It is no noise for `NoiseService`: mutants do not hear it. Numbers: `Config/Extraction`.
+
 ## The starter tutorial
 
 A new player (`data.tutorial == 0`) meets Flare in the depot and has to play one training run before a gate opens. It is a

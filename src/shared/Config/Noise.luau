@@ -18,8 +18,6 @@ return table.freeze({
 	DoorSlow = 4,
 	Ping = 20,
 	Bolt = 25,
-	Extraction = 45,
-	ExtractionEvery = 4,
 
 	-- The alert meter of a player, 0 to 1. A noise adds ((metres - AlertFrom) / AlertSpan) ^ 1.5. Full = a rush.
 	AlertFrom = 10,

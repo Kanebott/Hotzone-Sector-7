@@ -11,6 +11,7 @@ local server = World.game:GetService("ServerScriptService").Server
 local DataService = run(server.Services.DataService)
 local Runs = run(server.Systems.Runs)
 local RadiationService = run(server.Systems.RadiationService)
+local Inventory = run(World.game:GetService("ReplicatedStorage").Shared.Logic.Inventory)
 local AnomalyService = run(server.Systems.AnomalyService)
 local MutantService = run(server.Systems.MutantService)
 -- Mutants would disturb these tests; fight.test.luau covers them.
@@ -254,10 +255,64 @@ Check.equal(b.received.RunEnded.outcome, "Died", "radiation kills")
 Check.equal(b.received.RunEnded.cause, "Radiation", "cause of death")
 Check.equal(count(b.received.ProfileSync.stash, "GoldIcon"), 1, "the pouch saves one item")
 Check.equal(count(b.received.ProfileSync.stash, "MaskT2"), 0, "the rest is lost")
-Check.that(World.workspace.Remains ~= nil, "and lies in the block")
-World.workspace.Remains.ProximityPrompt.Triggered.fire(a)
+local remains = World.workspace.Remains
+Check.that(remains ~= nil, "and lies in the block")
+remains.ProximityPrompt.Triggered.fire(a)
 World.advance(1)
 Check.that(Runs.get(a).channel == nil, "but not within reach of a player far away")
+
+-- The body: a copy that stays, whatever happens to the player and to what is on it.
+local body = World.workspace.Body
+Check.that(body ~= nil and body:HasTag("DeadBody"), "the body lies there")
+Check.equal(body:FindFirstChildOfClass("Humanoid"), nil, "it is only a thing now")
+World.advance(120)
+Check.that(remains.Parent and body.Parent, "it is still there two minutes later")
+local function search(player, part)
+	move(player, part.Position + V3.new(0, 2.4, 3))
+	part.ProximityPrompt.Triggered.fire(player)
+	World.advance(2.5)
+	return player.received.ContainerSync
+end
+local third = join()
+request(third, "ClientReady")
+Check.that(request(third, "RequestDeploy", ROOKIE), "a third player joins")
+local onBody = search(a, remains)
+Check.equal(count(onBody.items, "MaskT2"), 1, "the mask is on the body")
+Check.equal(count(onBody.items, "GoldIcon"), 0, "what the pouch saved is not")
+for _, stack in onBody.items do
+	Check.that(not stack.bound, `{stack.id} is not free gear`)
+end
+Check.equal(search(third, remains).id, onBody.id, "two can search it at once")
+local maskUid
+for _, stack in onBody.items do
+	maskUid = if stack.id == "MaskT2" then stack.uid else maskUid
+end
+local masksBefore = count(Runs.get(a).items, "MaskT2") + count(Runs.get(third).items, "MaskT2")
+Check.that(request(a, "TakeLoot", onBody.id, maskUid), "one takes the mask")
+Check.equal(select(2, request(third, "TakeLoot", onBody.id, maskUid)), "NotOwned", "the other is too late")
+Check.equal(count(Runs.get(a).items, "MaskT2") + count(Runs.get(third).items, "MaskT2"), masksBefore + 1, "there is one mask, not two")
+request(a, "TakeLoot", onBody.id, 0)
+Check.equal(#a.received.ContainerSync.items, 0, "the body is empty")
+Check.that(remains.Parent and body.Parent, "and stays")
+Check.that(remains.ProximityPrompt.ObjectText:find("empty"), "marked as searched")
+Check.that(request(a, "DropItem", Inventory.ofCategory(Runs.get(a).items, "mask").uid), "a drops the mask")
+
+-- Quitting leaves a body too, and nothing of it is kept or doubled.
+table.insert(Runs.get(third).items, { uid = Runs.get(third).nextUid(), id = "GoldIcon", n = 1 })
+local dataThird = DataService.get(third)
+Runs.get(third).ground = Runs.get(third).root.Position
+World.leave(third)
+World.advance(1)
+Check.equal(count(DataService.stash(dataThird) or {}, "GoldIcon"), 0, "who quits keeps nothing")
+local bodies, icons = 0, 0
+for _, part in World.workspace:GetChildren() do
+	bodies += if part.Name == "Body" then 1 else 0
+	if part.Name == "Remains" and part ~= remains then
+		icons += count(search(a, part).items, "GoldIcon")
+	end
+end
+Check.equal(bodies, 2, "two bodies lie in the block")
+Check.equal(icons, 1, "the icon is on the second one")
 
 -- Leaving during a run is a death; the save is written -----------------------------------------------------
 Check.that(request(b, "RequestDeploy", ROOKIE), "b goes again")
@@ -278,6 +333,8 @@ for _ = 1, 100 do
 end
 Check.equal(a.received.RunEnded.cause, "TimeUp", "the clock ends the run")
 World.advance(7)
+Check.equal(World.workspace.Body, nil, "the next match starts without bodies")
+Check.equal(World.workspace.Remains, nil, "and without what was on them")
 
 -- Anomalies ----------------------------------------------------------------------------------------------
 local hurt = false

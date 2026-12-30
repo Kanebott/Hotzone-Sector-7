@@ -1,6 +1,7 @@
 --!strict
 -- Written by assets/source/sfx/build.py: where each sound sits in its file, as { start, length } in seconds, one pair per variation.
 return table.freeze({
+	Alarm = { sheet = "Alarm", takes = { { 0.300, 3.533 } } },
 	Bandage = { sheet = "Body", takes = { { 18.691, 1.976 } } },
 	BlindAlert = { sheet = "Monsters", takes = { { 3.805, 2.571 }, { 19.162, 2.413 } } },
 	BlindAttack = { sheet = "Monsters", takes = { { 6.676, 1.046 }, { 21.875, 1.055 } } },

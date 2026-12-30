@@ -179,6 +179,7 @@ local DEFAULTS = {
 		return { CFrame = CF.new(), Focus = CF.new(), ViewportSize = World.viewport, FieldOfView = 70 }
 	end,
 }
+DEFAULTS.MeshPart = DEFAULTS.Part
 World.viewport = V2.new(844, 390)
 
 local Methods = {}

@@ -16,12 +16,13 @@ local DataService = require(script.Parent.Parent.Services.DataService)
 local EconomyService = require(script.Parent.Parent.Services.EconomyService)
 local ProgressionService = require(script.Parent.Parent.Services.ProgressionService)
 local Analytics = require(script.Parent.Parent.Services.Analytics)
+local Bodies = require(script.Parent.Bodies)
 local LootService = require(script.Parent.LootService)
 local Runs = require(script.Parent.Runs)
 
 type Stack = Types.Stack
 
-local BODY_SECONDS = 3
+local BODY_SECONDS = 3 -- until a player who died goes home; the body stays
 local RECENT_HIT = 5
 
 local RunEnd = {}
@@ -50,8 +51,20 @@ local function keep(player: Player, data: Types.ProfileData, items: { Stack }): 
 	return kept
 end
 
+-- The body stays for the rest of the match, with everything in it that others can take.
+local function layDown(run: Runs.Run, items: { Stack })
+	local floor = Bodies.floor(run)
+	local ok, body = pcall(Bodies.make, run, floor)
+	if not ok then
+		warn(`[RunEnd] no body for {run.player.Name}: {body}`) -- the loot is there all the same
+	end
+	LootService.remains(floor.Position, items, if ok then body else nil)
+	if ok and body then
+		Bodies.hide(run)
+	end
+end
+
 local function close(run: Runs.Run, bodySeconds: number, died: boolean)
-	run.open = false
 	Runs.set(run.player, nil)
 	NetService.send(run.player, "ChannelSync", nil)
 	NetService.send(run.player, "ContainerSync", nil)
@@ -82,6 +95,24 @@ local function haul(run: Runs.Run, kept: { Stack }): number
 	return total
 end
 
+-- Gives back the gear that was taken in, without loot. For failed spawns and server shutdowns.
+function RunEnd.refund(run: Runs.Run)
+	local data = DataService.get(run.player)
+	if not run.open or not data then
+		return
+	end
+	run.open = false
+	if data.run then
+		DataService.carry(data, data.run.items)
+		if data.run.insured then
+			ShopLogic.refundInsurance(data.shop)
+		end
+		data.run = nil
+	end
+	close(run, 0, false)
+	DataService.sync(run.player)
+end
+
 function RunEnd.finish(run: Runs.Run, outcome: "Extracted" | "Died", cause: string?)
 	local player = run.player
 	local data = DataService.get(player)
@@ -89,11 +120,13 @@ function RunEnd.finish(run: Runs.Run, outcome: "Extracted" | "Died", cause: stri
 		return
 	end
 	local extracted = outcome == "Extracted"
+	-- A training run that was left, or fell out of the world, counts for nothing and starts over.
+	if run.training and not extracted then
+		RunEnd.refund(run) -- closes the run itself
+		return
+	end
+	run.open = false -- first of all: whatever goes wrong below, nothing is paid out twice
 	if run.training then
-		if not extracted then
-			RunEnd.refund(run) -- left, or fell out of the world: nothing counts, and it starts over
-			return
-		end
 		data.tutorial = 1
 	end
 	local hit = run.lastHit
@@ -147,7 +180,7 @@ function RunEnd.finish(run: Runs.Run, outcome: "Extracted" | "Died", cause: stri
 				table.insert(dropped, stack)
 			end
 		end
-		LootService.spawn("Remains", run.root.Position - Vector3.new(0, 2.4, 0), dropped)
+		layDown(run, dropped)
 	end
 	if not run.training then
 		SeasonLogic.record(data.season, os.time(), {
@@ -191,21 +224,5 @@ function RunEnd.finish(run: Runs.Run, outcome: "Extracted" | "Died", cause: stri
 	DataService.saveNow(player)
 end
 
--- Gives back the gear that was taken in, without loot. For failed spawns and server shutdowns.
-function RunEnd.refund(run: Runs.Run)
-	local data = DataService.get(run.player)
-	if not run.open or not data then
-		return
-	end
-	if data.run then
-		DataService.carry(data, data.run.items)
-		if data.run.insured then
-			ShopLogic.refundInsurance(data.shop)
-		end
-		data.run = nil
-	end
-	close(run, 0, false)
-	DataService.sync(run.player)
-end
 
 return RunEnd

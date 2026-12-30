@@ -232,6 +232,29 @@ wait(0.5)
 World.played = {}
 wait(3)
 Check.equal(#heard("SearchQuiet"), 0, "walking away ends it")
+-- The friend extracts: an alarm for everybody else, nothing for the mutants
+local Extraction = client(shared.Config.Extraction)
+local exit = State.match.extractions[1]
+friendGoes(V3.new(exit.position.X, 3, 235 * math.sign(exit.position.Z)))
+friendGoes(exit.position)
+local emitted = {}
+NoiseService.listen(function(position)
+	table.insert(emitted, position)
+end)
+World.played = {}
+friend.received.ExtractionAlarm = nil
+wait(10)
+local alarms = heard("Alarm")
+Check.that(#alarms >= 2 and #alarms <= 3, `alarms in 10 s of extracting: {#alarms}`)
+Check.near(alarms[1] and alarms[1].range or 0, Extraction.AlarmMetres * 3.57 * 1.25, 0.1, "heard across the map")
+Check.that(Regions.Alarm.takes[1][2] / 0.95 < Extraction.AlarmEvery, "one alarm ends before the next")
+Check.equal(friend.received.ExtractionAlarm, nil, "who extracts does not hear the own alarm")
+Check.equal(#emitted, 0, "no mutant hears any of it")
+friendGoes(exit.position * V3.new(0.5, 1, 1))
+wait(2)
+World.played = {}
+wait(6)
+Check.equal(#heard("Alarm"), 0, "it stops when nobody is extracting")
 World.leave(friend)
 wait(1)
 World.played = {}

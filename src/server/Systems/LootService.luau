@@ -1,11 +1,12 @@
 --!strict
 -- Containers: filled once per run from the zone they stand in and the danger of the map, opened with a timed prompt, emptied item by item.
--- Dropped bags, dead players and anomaly artifacts are containers too.
+-- Dropped bags, dead players (Bodies) and anomaly artifacts are containers too.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Game = require(Shared.Config.Game)
 local Blocks = require(Shared.Config.Blocks)
 local Containers = require(Shared.Config.Containers)
+local Items = require(Shared.Config.Items)
 local Noise = require(Shared.Config.Noise)
 local Loot = require(Shared.Logic.Loot)
 local Box = require(Shared.Logic.Box)
@@ -18,6 +19,7 @@ local DataService = require(script.Parent.Parent.Services.DataService)
 local ProgressionService = require(script.Parent.Parent.Services.ProgressionService)
 local Analytics = require(script.Parent.Parent.Services.Analytics)
 local BlockLoader = require(script.Parent.BlockLoader)
+local Outfit = require(script.Parent.Outfit)
 local RadiationService = require(script.Parent.RadiationService)
 local NoiseService = require(script.Parent.NoiseService)
 local Runs = require(script.Parent.Runs)
@@ -31,7 +33,9 @@ export type Container = {
 	items: { Stack },
 	part: BasePart,
 	prompt: ProximityPrompt,
-	temporary: boolean, -- bags and remains vanish when empty
+	temporary: boolean, -- made by the game: bags vanish when empty
+	stays: boolean?, -- a dead player: lies there until the match is over
+	body: Model?,
 	opened: boolean,
 }
 
@@ -93,6 +97,45 @@ local function remove(container: Container)
 	container.part:Destroy()
 end
 
+-- A body shows only what is still on it.
+local function dress(container: Container)
+	local body = container.body
+	if not body then
+		return
+	end
+	local held = body:FindFirstChild("HeldWeapon")
+	local gun = body:GetAttribute("Weapon")
+	local mask: string?
+	local armed = false
+	for _, stack in container.items do
+		armed = armed or stack.id == gun
+		if Items[stack.id].category == "mask" then
+			mask = stack.id
+		end
+	end
+	if held and not armed then
+		held:Destroy()
+	end
+	Outfit.face(body, mask)
+end
+
+-- After something was taken out: gone when it was a bag and is empty, otherwise everybody who looks sees the change.
+local function changed(container: Container)
+	if #container.items == 0 and container.temporary and not container.stays then
+		remove(container)
+		return
+	end
+	dress(container)
+	if #container.items == 0 and container.stays then
+		container.prompt.ObjectText = `{container.name} (empty)` -- already searched, so others need not
+	end
+	for _, other in Runs.all() do
+		if other.viewing == container.id then
+			show(other, container)
+		end
+	end
+end
+
 local function open(player: Player, container: Container)
 	local run = Runs.get(player)
 	-- Behind a wall it is as if it was not there: no answer at all.
@@ -142,6 +185,9 @@ local function open(player: Player, container: Container)
 		end
 		Analytics.onboarding(player, "first_container_opened")
 		current.viewing = container.id
+		if #container.items == 0 then
+			changed(container) -- marks a body that had nothing on it
+		end
 		show(current, container)
 	end, quiet)
 end
@@ -206,26 +252,15 @@ function LootService.clear()
 	for _, container in containers do
 		if container.temporary then
 			container.part:Destroy()
+			if container.body then
+				container.body:Destroy()
+			end
 		end
 	end
 	table.clear(containers)
 end
 
--- Puts items on the ground. A bag dropped next to another bag is added to it.
-function LootService.spawn(kind: "Bag" | "Remains" | "Artifact", position: Vector3, items: { Stack }): Container?
-	if #items == 0 then
-		return nil
-	end
-	if kind == "Bag" then
-		for _, container in containers do
-			if container.type == "Bag" and (container.part.Position - position).Magnitude <= BAG_MERGE_DISTANCE then
-				for _, stack in items do
-					Inventory.add(container.items, nextUid, stack.id, stack.n, stack.dur, stack.bound, stack.mods)
-				end
-				return container
-			end
-		end
-	end
+local function place(kind: "Bag" | "Remains" | "Artifact", position: Vector3, items: { Stack }): Container
 	local own: { Stack } = {}
 	for _, stack in items do
 		Inventory.add(own, nextUid, stack.id, stack.n, stack.dur, stack.bound, stack.mods)
@@ -242,6 +277,38 @@ function LootService.spawn(kind: "Bag" | "Remains" | "Artifact", position: Vecto
 	part.Parent = workspace
 	local config = Containers.Special[kind]
 	return register(part, kind, config.name, config.seconds, own, true)
+end
+
+-- Puts items on the ground. A bag dropped next to another bag is added to it.
+function LootService.spawn(kind: "Bag" | "Artifact", position: Vector3, items: { Stack }): Container?
+	if #items == 0 then
+		return nil
+	end
+	if kind == "Bag" then
+		for _, container in containers do
+			if container.type == "Bag" and (container.part.Position - position).Magnitude <= BAG_MERGE_DISTANCE then
+				for _, stack in items do
+					Inventory.add(container.items, nextUid, stack.id, stack.n, stack.dur, stack.bound, stack.mods)
+				end
+				changed(container)
+				return container
+			end
+		end
+	end
+	return place(kind, position, items)
+end
+
+-- A dead player. Unlike a bag this is there even with nothing in it, and stays when it was emptied.
+function LootService.remains(position: Vector3, items: { Stack }, body: Model?): Container
+	local container = place("Remains", position + Vector3.new(0, 0.6, 0), items)
+	container.stays = true
+	container.body = body
+	if body then
+		container.part.Transparency = 1
+		body.Parent = workspace
+	end
+	dress(container)
+	return container
 end
 
 function LootService.step(run: Runs.Run)
@@ -289,15 +356,7 @@ function LootService.start()
 		Analytics.onboarding(player, "first_loot")
 		Runs.checkHeld(run)
 		Runs.sync(run)
-		if container.temporary and #container.items == 0 then
-			remove(container)
-		else
-			for _, other in Runs.all() do
-				if other.viewing == id then
-					show(other, container)
-				end
-			end
-		end
+		changed(container)
 		return true
 	end)
 
@@ -314,15 +373,7 @@ function LootService.start()
 		end
 		local dropped = Inventory.take(container.items, uid, stack.n) :: Stack
 		LootService.spawn("Bag", run.root.Position - Vector3.new(0, 2.4, 0), { dropped })
-		if container.temporary and #container.items == 0 then
-			remove(container)
-		else
-			for _, other in Runs.all() do
-				if other.viewing == id then
-					show(other, container)
-				end
-			end
-		end
+		changed(container)
 		return true
 	end)
 
