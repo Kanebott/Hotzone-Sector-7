@@ -25,7 +25,7 @@ local ACCENTS: { [string]: Color3 } = {
 
 local ERRORS: { [string]: string } = {
 	NotOwned = "You don't have that item",
-	TooMany = "Too many of that kind",
+	TooMany = "Too many of that kind in your backpack",
 	TooHeavy = "Too heavy to carry",
 	NoMoney = "Not enough rubles",
 	StashFull = "Your stash is full",
@@ -39,6 +39,7 @@ local ERRORS: { [string]: string } = {
 	Locked = "Still locked",
 	TooFar = "Too far away",
 	BagFull = "Your bag is full",
+	NoSight = "Something is in the way",
 	NotAllowed = "Not allowed",
 	NoAmmo = "Out of ammo",
 	Full = "Magazine is full",

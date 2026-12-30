@@ -543,12 +543,72 @@ preview("9-result")
 press("Continue")
 Check.that(find("OpenDeploy"), "back in the depot")
 Check.that(player:GetAttribute("Place") == "Lobby" and player.Character ~= inLobby, "with a new character")
+World.game:GetService("UserInputService").InputBegan.fire({ KeyCode = roblox.Enum.KeyCode.I, UserInputType = roblox.Enum.UserInputType.Keyboard }, false)
+wait(0.5)
+preview("10-home-backpack")
+Check.that(find("TabINVENTORY"), "the loot can be looked at in the backpack")
+press("CloseMenu")
 wait(7)
 Check.that(not find("StartRun"), "arriving on a gate does not open the menu")
 press("OpenDeploy")
+-- The loot is still in the backpack: a second mask has to go into the stash before the next run.
+press("StartRun")
+wait(2)
+Check.that(text("Too many of that kind"), "a spare mask stops the departure")
+local worn = {}
+for _, stack in DataService.stash(data) do
+	local category = stack.id:match("^Mask") or stack.id:match("^Backpack")
+	local at = table.find(data.loadout, stack.uid)
+	if at and category then
+		if worn[category] then
+			table.remove(data.loadout, at)
+		end
+		worn[category] = true
+	end
+end
+DataService.sync(player)
+wait(1)
 press("StartRun")
 wait(17)
 Check.that(Runs.get(player), "the next run starts from the same button")
+
+-- Splitting a stack: the bar goes from nothing to the whole stack.
+local rounds
+for _, stack in Runs.get(player).items do
+	if stack.id == "Ammo" and stack.n > 1 then
+		rounds = stack
+	end
+end
+local had = rounds.n
+World.game:GetService("UserInputService").InputBegan.fire({ KeyCode = roblox.Enum.KeyCode.I, UserInputType = roblox.Enum.UserInputType.Keyboard }, false)
+wait(0.5)
+press(`Item{rounds.uid}`)
+press("Split")
+preview("4-split-empty")
+Check.that(find("SplitBar") and text("DRAG THE BAR"), "split opens at nothing")
+press("SplitDrop")
+Check.equal(rounds.n, had, "nothing chosen, nothing dropped")
+for _ = 1, 3 do
+	press("SplitMore")
+end
+press("SplitLess")
+Check.that(text("^DROP 2$"), "the buttons step the choice")
+local bar = find("SplitBar").Parent
+bar.AbsolutePosition = roblox.Vector2.new(100, 100)
+bar.AbsoluteSize = roblox.Vector2.new(200, 30)
+local touch = { UserInputType = roblox.Enum.UserInputType.Touch, Position = V3.new(900, 110, 0) }
+find("SplitBar").InputBegan.fire(touch)
+Check.that(text(`^DROP {had}$`), "all the way right is the whole stack")
+touch.Position = V3.new(200, 110, 0)
+World.game:GetService("UserInputService").InputChanged.fire(touch)
+local half = math.floor(had / 2 + 0.5)
+Check.that(text(`^DROP {half}$`), "the middle is half")
+World.game:GetService("UserInputService").InputEnded.fire(touch)
+preview("4-split")
+press("SplitDrop")
+Check.equal(rounds.n, had - half, "that many are dropped")
+Check.that(not find("SplitBar"), "and the window closes")
+press("CloseMenu")
 
 -- Noise meter --------------------------------------------------------------------------------------------
 Check.equal(text("QUIET"), "QUIET", "a new run starts quiet")
