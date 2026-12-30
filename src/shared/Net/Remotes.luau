@@ -16,6 +16,7 @@ local Remotes: { [string]: Remote } = {
 	AnswerSquad = { class = "RemoteFunction", args = { "boolean" }, limit = { calls = 2, per = 1 } },
 	LeaveSquad = { class = "RemoteFunction", args = {}, limit = { calls = 2, per = 1 } },
 	SellItems = { class = "RemoteFunction", args = { "tray" }, limit = { calls = 4, per = 1 } }, -- what lies on the tray, all or nothing
+	ClaimQuest = { class = "RemoteFunction", args = { "quest" }, limit = { calls = 4, per = 1 } }, -- quest id
 	BuyItems = { class = "RemoteFunction", args = { "order" }, limit = { calls = 8, per = 1 } }, -- everything on the list, all or nothing
 	SetLoadout = { class = "RemoteFunction", args = { "int", "boolean" }, limit = { calls = 8, per = 1 } }, -- stash uid, packed or not
 	FitPart = { class = "RemoteFunction", args = { "int", "int" }, limit = { calls = 5, per = 1 } }, -- gun uid, attachment uid

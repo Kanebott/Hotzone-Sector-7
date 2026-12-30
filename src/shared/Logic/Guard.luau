@@ -46,6 +46,10 @@ local checks: { [string]: (any) -> boolean } = {
 	part = function(value)
 		return type(value) == "string" and Attachments.Types[value] ~= nil
 	end,
+	-- a quest id
+	quest = function(value)
+		return type(value) == "string" and #value <= 32
+	end,
 	vector3 = function(value)
 		if typeof(value) ~= "Vector3" then
 			return false

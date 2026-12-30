@@ -6,6 +6,7 @@ local Items = require(Shared.Config.Items)
 local Attachments = require(Shared.Logic.Attachments)
 local AttachmentConfig = require(Shared.Config.Attachments)
 local Inventory = require(Shared.Logic.Inventory)
+local Quests = require(Shared.Logic.Quests)
 local Limits = require(Shared.Config.Game).PackLimits
 local Types = require(Shared.Types)
 local DataService = require(script.Parent.DataService)
@@ -87,6 +88,30 @@ function HideoutService.start(isInRun: (Player) -> boolean)
 			EconomyService.change(player, -(Items[entry.id].price :: number) * entry.n, "Shop", entry.id)
 		end
 		DataService.setStash(data, stash)
+		return true
+	end)
+
+	-- The reward of a finished quest: rubles to the account, items into the stash, all or nothing.
+	on("ClaimQuest", function(player, data, id: string)
+		local quest = Quests.find(id)
+		local stash = Inventory.copy(DataService.stash(data))
+		if quest and quest.items then
+			local nextUid = DataService.uids(data)
+			for _, item in quest.items do
+				Inventory.add(stash, nextUid, item.id, item.n)
+			end
+			if #stash > DataService.stashSlots(data) then
+				return false, "StashFull"
+			end
+		end
+		local paid, code = Quests.claim(data.quests, os.time(), id)
+		if not paid then
+			return false, code
+		end
+		DataService.setStash(data, stash)
+		if paid.rubles then
+			EconomyService.change(player, paid.rubles, "Gameplay", paid.id)
+		end
 		return true
 	end)
 
