@@ -23,7 +23,8 @@ function WeaponModels.hold(character: Instance, id: string?, mods: { [string]: s
 	model.Name = NAME
 	model:SetAttribute("TwoHands", rig.left ~= nil)
 	-- The weapon points along the arm, so it points forward while the arm is raised (see the client's WeaponFx).
-	local grip = CFrame.new(0, -hand.Size.Y / 2, -0.1) * CFrame.Angles(-math.pi / 2, 0, 0)
+	local palm = hand:GetAttribute("Palm") -- the outfit's hand has fingers and says where a grip goes
+	local grip = CFrame.new(if typeof(palm) == "Vector3" then palm else Vector3.new(0, -hand.Size.Y / 2, -0.1)) * CFrame.Angles(-math.pi / 2, 0, 0)
 	if rig.grip == "Fist" then
 		grip *= CFrame.Angles(LEAN, 0, 0)
 	end

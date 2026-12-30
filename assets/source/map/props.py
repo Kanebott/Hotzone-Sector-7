@@ -754,6 +754,22 @@ def Wardrobe(p, rng):
 
 @prop(kind='Crate')
 def Crate(p, rng):
+    """the loot crate; its lid is the piece CrateLid, which export.py puts on every one"""
+    import lootcrate
+    q = lootcrate.build()[0]
+    p.faces, p.col = q.faces, q.col
+
+
+@prop
+def CrateLid(p, rng):
+    import lootcrate
+    q = lootcrate.build()[1]
+    p.faces, p.col = q.faces, []
+
+
+@prop
+def WoodCrate(p, rng):
+    """plain box, only for show"""
     p.box('Wood', -1.7, -1.3, .15, 1.7, 1.3, 2.6)
     for z in (.15, 2.2):
         p.box('Wood:brown', -1.82, -1.42, z, 1.82, 1.42, z + .45, 'zZ')

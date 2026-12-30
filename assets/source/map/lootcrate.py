@@ -9,7 +9,7 @@ HINGE = (0, 1.42, 2.16)
 
 
 def build(loot=True):
-    p, q = Piece('LootCrate'), Piece('LootCrateLid')
+    p, q = Piece('Crate'), Piece('CrateLid')
     m = 'Rust:olive'
     X, Y, Z0, Z1 = 1.85, 1.36, .3, 2.1
     for a, b, c, d in ((-X, X, -Y, -Y + .14), (-X, X, Y - .14, Y), (-X, -X + .14, -Y + .14, Y - .14), (X - .14, X, -Y + .14, Y - .14)):

@@ -1,0 +1,192 @@
+{
+"HZ_Outfit_FaceRag": {
+"h": "8185e49008",
+"s": [
+0.812,
+1.1223,
+0.7702
+],
+"set": "Faces",
+"tris": 1755
+},
+"HZ_Outfit_FaceT1": {
+"h": "7935a7ca16",
+"s": [
+0.7603,
+0.9413,
+0.7611
+],
+"set": "Faces",
+"tris": 1163
+},
+"HZ_Outfit_FaceT2": {
+"h": "70a2d83acc",
+"s": [
+0.7504,
+0.954,
+0.9564
+],
+"set": "Faces",
+"tris": 2340
+},
+"HZ_Outfit_FaceT3": {
+"h": "c5d8520b86",
+"s": [
+0.7941,
+1.0196,
+0.8176
+],
+"set": "Faces",
+"tris": 2024
+},
+"HZ_Outfit_Head": {
+"h": "fb506059c5",
+"s": [
+0.9146,
+1.276,
+0.9919
+],
+"set": "Outfit",
+"tris": 1548
+},
+"HZ_Outfit_LeftFoot": {
+"h": "913c702880",
+"s": [
+0.5738,
+0.633,
+1.0307
+],
+"set": "Outfit",
+"tris": 1802
+},
+"HZ_Outfit_LeftHand": {
+"h": "cafd865fbc",
+"s": [
+0.3496,
+0.6518,
+0.4779
+],
+"set": "Outfit",
+"tris": 644
+},
+"HZ_Outfit_LeftLowerArm": {
+"h": "439fc56bad",
+"s": [
+0.5694,
+0.7651,
+0.6298
+],
+"set": "Outfit",
+"tris": 1168
+},
+"HZ_Outfit_LeftLowerLeg": {
+"h": "56188e1b1c",
+"s": [
+0.6242,
+0.8806,
+0.7886
+],
+"set": "Outfit",
+"tris": 1311
+},
+"HZ_Outfit_LeftUpperArm": {
+"h": "6600dfd346",
+"s": [
+0.867,
+1.2382,
+0.7987
+],
+"set": "Outfit",
+"tris": 1890
+},
+"HZ_Outfit_LeftUpperLeg": {
+"h": "821d75166f",
+"s": [
+0.9226,
+1.3588,
+0.8742
+],
+"set": "Outfit",
+"tris": 1848
+},
+"HZ_Outfit_LowerTorso": {
+"h": "bf9887ca48",
+"s": [
+1.8273,
+0.989,
+1.1593
+],
+"set": "Outfit",
+"tris": 3830
+},
+"HZ_Outfit_RightFoot": {
+"h": "17afed96e6",
+"s": [
+0.5742,
+0.6331,
+1.0307
+],
+"set": "Outfit",
+"tris": 2248
+},
+"HZ_Outfit_RightHand": {
+"h": "44b844997a",
+"s": [
+0.3495,
+0.6518,
+0.478
+],
+"set": "Outfit",
+"tris": 644
+},
+"HZ_Outfit_RightLowerArm": {
+"h": "b3f3671162",
+"s": [
+0.5014,
+0.7652,
+0.5672
+],
+"set": "Outfit",
+"tris": 1299
+},
+"HZ_Outfit_RightLowerLeg": {
+"h": "f2a2760bf6",
+"s": [
+0.7205,
+0.8362,
+0.8012
+],
+"set": "Outfit",
+"tris": 1346
+},
+"HZ_Outfit_RightUpperArm": {
+"h": "45633e9dff",
+"s": [
+0.9111,
+1.2099,
+0.623
+],
+"set": "Outfit",
+"tris": 1444
+},
+"HZ_Outfit_RightUpperLeg": {
+"h": "8cd3f3faa5",
+"s": [
+0.9358,
+1.3141,
+0.8803
+],
+"set": "Outfit",
+"tris": 1871
+},
+"HZ_Outfit_UpperTorso": {
+"h": "1e512fb02e",
+"s": [
+1.6845,
+1.6259,
+1.3973
+],
+"set": "Outfit",
+"tris": 5580
+}
+}

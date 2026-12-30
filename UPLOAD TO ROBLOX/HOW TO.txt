@@ -1,5 +1,26 @@
 HOTZONE: SECTOR 7 - UPLOADS
 
-Everything has been uploaded. Nothing is waiting.
+TWO MODEL FILES AND EIGHT PICTURES ARE WAITING
+
+A. Models
+   Models/HZ_36.glb      80 meshes: bunker roof, window plates, loot crate and its lid
+   Models/HZ_Outfit.glb  19 meshes: the survivor outfit and its four faces
+
+1. Open any place in Roblox Studio, signed in to the account (or group) that owns the game.
+2. Click Import 3D and choose Models/HZ_36.glb.
+3. Leave the settings as they are. Only check: "Merge Meshes" is OFF, and if there is an "Upload to Roblox" box, it is ON.
+   For HZ_Outfit.glb also check that the rig type is "No Rig" if Studio asks.
+4. Press Import and wait. The pieces appear grey, some of them in a grid. That is right, they are put together later.
+5. In the Explorer, right-click the new model, choose Save to File, and save it in the folder "Saved back" as HZ_36.rbxm.
+6. Delete the model from your place again.
+7. Do the same with Models/HZ_Outfit.glb and save it as HZ_Outfit.rbxm.
+
+B. Pictures
+8. In the Asset Manager use Bulk Import for the 8 pictures in "Outfit pictures". Do not rename them. Then make the same id table (.csv) as for the earlier pictures,
+   or write the ids as plain lines such as: HZ_Outfit_C 1234567890
+
+9. Send HZ_36.rbxm, HZ_Outfit.rbxm and the picture ids in the chat. Claude puts them in and builds the hub and all eight maps again.
+
+Everything else has been uploaded.
 The saved models are in "Saved back", and the picture numbers are in the .csv files next to them.
 Other HOW TO files in the sub folders are kept as notes and may list things that are already done.

@@ -99,6 +99,10 @@ local function open(player: Player, container: Container)
 	end, function()
 		if not container.opened then
 			container.opened = true
+			local model = container.part.Parent
+			if model and model:FindFirstChild("Lid") then
+				model:AddTag("OpenCrate") -- clients swing the lid up
+			end
 			if not container.temporary then
 				local xp = if Containers.Types[container.type].furniture then Containers.XpPerFurniture else Containers.XpPerContainer
 				ProgressionService.addXp(player, xp)

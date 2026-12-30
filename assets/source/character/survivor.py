@@ -43,7 +43,7 @@ class Sleeve:
 
 def patch(sl, m, thread, a0, a1, t0, t1, off=.03, sew=True, n=14):
     vs = [sl.at(a0 + (a1 - a0) * i / n + 2 * math.sin(j), t0 + (t1 - t0) * j / n + .012 * math.sin(i * 1.7), off) for j in range(n + 1) for i in range(n + 1)]
-    obj('patch', vs, [(j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i) for j in range(n) for i in range(n)], m, .03)
+    obj('patch', vs, [((j + 1) * (n + 1) + i, (j + 1) * (n + 1) + i + 1, j * (n + 1) + i + 1, j * (n + 1) + i) for j in range(n) for i in range(n)], m, .03)
     if sew:
         edge = [(a0 + (a1 - a0) * k / 8, t0) for k in range(9)] + [(a1, t0 + (t1 - t0) * k / 8) for k in range(1, 9)] + [(a1 - (a1 - a0) * k / 8, t1) for k in range(1, 9)] + [(a0, t1 - (t1 - t0) * k / 8) for k in range(1, 9)]
         ca, ct = (a0 + a1) / 2, (t0 + t1) / 2
@@ -151,13 +151,17 @@ def hood(k):
         cord(k.thread, [V((a, -1.13, -1.2)), V((a * 1.1, -1.2, -1.7)), V((a * 1.0, -1.16, -2.3))], .03)
 
 
-def survivor(k, mask=None):
+def wear_face(k, mask=None):
     face.bust, face.kit = (lambda *a: None), (lambda: k)
-    if mask:
-        getattr(face, mask)()
-    else:
-        cloth_head(k)
+    getattr(face, mask)() if mask else cloth_head(k)
+
+
+def survivor(k, mask=None, done=lambda group: None):
+    """done(group) is called whenever a group of objects is complete: Face, Head, Torso, then Arm and Leg of each side"""
+    wear_face(k, mask)
+    done('Face')
     hood(k)
+    done('Head')
     # upper and lower torso: patched field jacket, collar wide enough for the hood
     T = Sleeve(k.jacket, [(0, .10, -1.02, .74, .74), (0, .12, -1.45, 1.05, .84), (0, .13, -1.85, 1.72, .92), (0, .10, -2.5, 1.88, 1.05), (0, .08, -3.4, 1.72, 1.02), (0, .08, -4.4, 1.55, .96), (0, .08, -5.2, 1.66, 1.02), (0, .08, -6.15, 1.92, 1.16)], .075, (1, 4.2, 5, 6), 2.35, 1., 200, .07)
     Sleeve(k.jacket2, [(0, .06, -.84, 1.02, 1.04), (0, .08, -1.12, 1.16, 1.12), (0, .10, -1.42, 1.26, 1.10), (0, .12, -1.72, 1.40, 1.02)], .07, (1,), 2.1, 7., 160, .1)
@@ -185,6 +189,8 @@ def survivor(k, mask=None):
     lathe(k.canvas, [(.30, -1.45), (.42, -1.4), (.44, -1.0), (.40, -.75), (.45, -.4), (.45, .4), (.40, .75), (.44, 1.0), (.42, 1.4), (.30, 1.45)], (0, 1.52, -4.05), (1, 0, 0), 48)
     for x in (-.75, .75):
         ring(k.leather, (x, 1.52, -4.05), (1, 0, 0), .44, .06), strap(T, k.leather, [(180 - 27 * (1 if x > 0 else -1), t) for t in (3.7, 2.8, 1.9)], .18, .06)
+    strap(T, k.leather, [(66, 2.0), (30, 2.05), (0, 2.2), (-40, 2.6), (-84, 3.0)], .2, .06)
+    done('Torso')
     # arms
     for s in (-1, 1):
         up = Sleeve(k.jacket, [(s * 1.20, .10, -1.58, .22, .34), (s * 1.52, .10, -1.74, .50, .58), (s * 1.90, .10, -2.15, .62, .66), (s * 2.14, .08, -2.95, .55, .58), (s * 2.34, .04, -3.85, .48, .52), (s * 2.42, -.06, -4.35, .47, .50)], .05, (2, 4, 5), 2., 3. + s, 90, .05, True)
@@ -226,7 +232,8 @@ def survivor(k, mask=None):
                 obj('stripe', [vs[j * (n + 1) + i] * 1. + V((.045, 0, .02)) for i in range(n + 1)] + [vs[(j + 1) * (n + 1) + i] + V((.045, 0, .02)) for i in range(n + 1)], [(i, i + 1, n + 2 + i, n + 1 + i) for i in range(n)], k.tyre, .01)
             for i, j in ((2, 2), (n - 2, 2), (2, n - 3), (n - 2, n - 3)):
                 lathe(k.metal, [(.075, 0), (.05, .05)], vs[j * (n + 1) + i] + V((.03, 0, .01)), (1, 0, .3), 14)
-            strap(up, k.leather, [(a, 3.35) for a in range(0, 361, 30)], .2, .06, .03, 5), strap(T, k.leather, [(66, 2.0), (30, 2.05), (0, 2.2), (-40, 2.6), (-84, 3.0)], .2, .06)
+            strap(up, k.leather, [(a, 3.35) for a in range(0, 361, 30)], .2, .06, .03, 5)
+        done('Left_Arm' if s > 0 else 'Right_Arm')
     # legs: cargo trousers, knee pads of different make, boots with wraps
     for s in (-1, 1):
         L = Sleeve(k.trousers, [(s * .80, .10, -5.55, .84, .96), (s * .88, .08, -6.3, .86, .92), (s * .96, .02, -7.3, .72, .78), (s * 1.02, -.06, -8.15, .60, .64), (s * 1.06, .06, -8.9, .60, .66), (s * 1.10, .10, -9.7, .52, .56), (s * 1.10, .10, -10.0, .50, .54)], .075, (1, 3, 5), 2.1, 5. * s, 110, .05, True)
@@ -251,6 +258,7 @@ def survivor(k, mask=None):
         if s < 0:
             for i in range(4):
                 strap(B, k.bandage, [(a, .35 + i * .24 + .07 * math.sin(a / 57 + i)) for a in range(0, 361, 30)], .22, .05, .03, 5)
+        done('Left_Leg' if s > 0 else 'Right_Leg')
 
 
 def studio(size, samples):

@@ -39,17 +39,16 @@ def turned(name, hinge, deg, at=(0, 0, 0), rot=0):
 
 SIZE = (960, 540) if quality == 'lo' else (1600, 900)
 if what == 'crate':
-    old = props.ALL['Crate']()
     room = Piece('Room')
     room.rect('Concrete', -30, -30, 30, 30, 0), room.wall('x', 9, 1, -30, 30, 0, 14, (), 'Brick:white', col=False), room.wall('y', -13, 1, -30, 30, 0, 14, (), 'Stucco:green', 'Stucco:green', col=False)
     for i, (x, y) in enumerate(((-6, 1), (3, -4), (8, 4), (-1, 5))):
         room.decal((9, 14, 9, 3)[i], (x, y, .02), (3, 0, 0), (0, 3, 0))
-    for q in lootcrate.build() + [old, room, props.ALL['Pallets'](), props.ALL['Drums']()]:
+    for q in lootcrate.build() + [room, props.ALL['Pallets'](), props.ALL['Drums']()]:
         scene.show(q)
     scene.light(sun=(58, 0, -38), haze=0)
     scene.put('Room'), scene.put('Pallets', -9, 5.5, 0, 8), scene.put('Drums', 9.5, 5.6)
-    scene.put('LootCrate', -.6, 0, 0, 14), scene.put('LootCrateLid', -.6, 0, 0, 14)
-    scene.put('LootCrate', 4.6, .8, 0, -14), turned('LootCrateLid', lootcrate.HINGE, -78, (4.6, .8, 0), -14)
+    scene.put('Crate', -.6, 0, 0, 14), scene.put('CrateLid', -.6, 0, 0, 14)
+    scene.put('Crate', 4.6, .8, 0, -14), turned('CrateLid', lootcrate.HINGE, -78, (4.6, .8, 0), -14)
     cycles(24 if quality == 'lo' else 32, .35)
     bpy.data.lights['Sun'].energy = 3
     light((-3, -8, 7), 1100, (1, .80, .58), 1.2), light((4.6, .8, 2.3), 170, (1, .55, .16), .4), light((-.6, -1.9, 2.4), 28, (1, .55, .16), .2)

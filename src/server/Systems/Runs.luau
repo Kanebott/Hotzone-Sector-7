@@ -10,6 +10,7 @@ local Attachments = require(Shared.Logic.Attachments)
 local Inventory = require(Shared.Logic.Inventory)
 local Types = require(Shared.Types)
 local NetService = require(script.Parent.Parent.Services.NetService)
+local Outfit = require(script.Parent.Outfit)
 local WeaponModels = require(script.Parent.WeaponModels)
 
 type Stack = Types.Stack
@@ -182,6 +183,11 @@ function Runs.sync(run: Run)
 		ammo = ammo,
 	}
 	NetService.send(run.player, "RunSync", view)
+	local character = run.player.Character
+	if run.spawned and character then
+		local mask = Inventory.ofCategory(run.items, "mask")
+		Outfit.face(character, if mask then mask.id else nil)
+	end
 end
 
 function Runs.damage(run: Run, amount: number, cause: string)

@@ -374,12 +374,20 @@ press("Showloot")
 -- Under the menu's tab bar, the bar's X closes the map.
 press(if find("CloseMap") then "CloseMap" else "CloseMenu")
 Check.that(not find("MapView"), "Close shuts the map")
+local lid = crate:FindFirstChild("Lid") or World.new("Model", { Name = "Lid", Parent = crate })
+local plate = World.new("Part", { Name = "Plate", CFrame = crate.PrimaryPart.CFrame * CF.new(0, 1.2, 0), Parent = lid })
+local shut = plate.CFrame
 crate.PrimaryPart.ProximityPrompt.Triggered.fire(player)
 wait(1)
+Check.that(plate.CFrame == shut, "the crate stays shut while it is searched")
 World.game:GetService("ReplicatedStorage").Shared.Remotes.StealthSync:FireClient(player, { noise = 40, alert = 0.7, rush = true })
 preview("5-opening")
 wait(5)
 Check.that(find("TakeAll"), "the loot window opens")
+do
+	local swung = shut:ToObjectSpace(plate.CFrame)
+	Check.that(swung.Position.Y > 0.5 and swung.Position.Z < -0.5, `the lid swings up and back ({swung.Position})`)
+end
 Check.that(text("^BACKPACK$") and text("^VALUE [%d,]+ ₽$"), "laid out like the inventory, with values")
 preview("6-loot")
 local LootService = run(server.Systems.LootService)

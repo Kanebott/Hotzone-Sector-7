@@ -7,6 +7,7 @@ import sys
 import numpy as np
 sys.path += [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', q) for q in ('arsenal', 'post')]
 import bay as bay_
+import bunker
 import civic, homes, interior, market, mil, rail, under  # noqa: they register their props
 import layout as layout_
 import post as post_
@@ -26,7 +27,7 @@ U = lambda r, a, b: float(r.uniform(a, b))
 
 
 def bay(v):
-    """factory bay without its back wall and without the back row of columns, so every gate is in sight from the door"""
+    """factory bay under the bunker ceiling, windows behind steel shutters, without its back wall and without the back row of columns, so every gate is in sight from the door"""
     p = works.hall_bay(v)
     p.name = 'DepotBay%d' % v
     for m in list(p.faces):
@@ -40,7 +41,10 @@ def bay(v):
         p.faces[m] = F
         if not F:
             del p.faces[m]
-    p.col = [c for c in p.col if not (c[1] > 46 and c[5] < 32) and not (c[0] > 10 and c[1] > 14 and c[4] < 18 and c[2] < 20)]
+    bunker.strip(p)
+    with p.at(0, -47, 6):
+        bunker.shutter(p, 17, 17, np.random.default_rng(80 + v))
+    p.col = [c for c in p.col if c[2] < 32 and not (c[1] > 46 and c[5] < 32) and not (c[0] > 10 and c[1] > 14 and c[4] < 18 and c[2] < 20)]
     return p
 
 
@@ -64,11 +68,7 @@ def lamp(p, x, y, z, m):
 
 def shell():
     p, rng = Piece('DepotShell'), np.random.default_rng(3)
-    hi = [(x - 7, x + 7, 25, 30) for x in GX]
-    p.wall('x', 48, 1.6, -X, X, 0, works.EAVE + .1, OPEN + hi, 'Stucco:cream', 'Brick:white', 'Concrete')
-    for x in GX:
-        with p.at(x, 48, 25):
-            steel_window(p, 14, 5, rng, .8, 2.3)
+    p.wall('x', 48, 1.6, -X, X, 0, works.EAVE + .1, OPEN, 'Stucco:cream', 'Brick:white', 'Concrete')
     p.rect('Concrete', -X, -Y, X, 49, 0), p.solid(-X, -Y, -2, X, 49, 0)
     p.rect('Tiles:sand', -20, -24, 20, 14, .03)
     for a, b, c, d in ((-20.6, 20.6, -24.6, -24), (-20.6, 20.6, 14, 14.6), (-20.6, -20, -24, 14), (20, 20.6, -24, 14)):
@@ -296,7 +296,17 @@ def radio():
 
 def hang_lamp():
     p = Piece('DepotLamp')
-    p.tube('Rust:dark', [(0, 0, 0), (0, 0, 14)], .07, 4), p.lathe('Rust:teal', [(2, -1.2), (1.5, -.5), (.6, 0), (.4, .5), (.001, .6)], 18), p.lathe('Rust:cream', [(.5, -.1), (1.45, -.6), (1.92, -1.18)], 18), p.lathe('Glow', [(.001, -1.6), (.5, -1.4), (.62, -1), (.4, -.3)], 12)
+    p.tube('Rust:dark', [(0, 0, 0), (0, 0, 18.6)], .07, 4), p.lathe('Rust:teal', [(2, -1.2), (1.5, -.5), (.6, 0), (.4, .5), (.001, .6)], 18), p.lathe('Rust:cream', [(.5, -.1), (1.45, -.6), (1.92, -1.18)], 18), p.lathe('Glow', [(.001, -1.6), (.5, -1.4), (.62, -1), (.4, -.3)], 12)
+    return p
+
+
+def shutters(side):
+    """steel plates over the windows of an end wall; the wall itself is shared with the factory map"""
+    p, rng = Piece('DepotShutters%s' % ('L' if side < 0 else 'R')), np.random.default_rng(90 + side)
+    with p.at(0, 0, 0, 90 * side):
+        for a, b in ((-37, -26), (-21.5, -10.5), (-5.5, 5.5), (10.5, 21.5), (26, 37)):
+            with p.at((a + b) / 2, 0, 7):
+                bunker.shutter(p, b - a, 15, rng)
     return p
 
 
@@ -344,7 +354,7 @@ POST_DARK = ('PostShell', 'PostBulbs', 'PostSignSell', 'PostSignBuy')      # the
 
 def smaller(source, k):
     """a piece of the map at another size"""
-    q, p = props.ALL[source](), Piece('Post%s%d' % (source, round(k * 100)))
+    q, p = props.ALL['WoodCrate' if source == 'Crate' else source](), Piece('Post%s%d' % (source, round(k * 100)))
     p.faces = {m: [(P * k, U, N) for P, U, N in F] for m, F in q.faces.items()}
     p.col = [(*(v * k for v in c[:6]), *c[6:]) for c in q.col]
     return p
@@ -383,13 +393,14 @@ def furnish(X):
 def build():
     S = Site('Depot', 7, whole=('Hall', 'CrateLid', 'Outside'))
     P = S.put
-    S.add(*[bay(v) for v in range(2)], *[works.hall_end(s, False) for s in (-1, 1)], shell(), *gates(), *yards(), *crate())
+    S.add(*[bay(v) for v in range(2)], *[works.hall_end(s, False) for s in (-1, 1)], shell(), *[bunker.roof(v) for v in range(2)], *[shutters(s) for s in (-1, 1)], *gates(), *yards(), *crate())
     S.add(person('DepotMedic', 'Stucco:white', 'Stucco:white', 'Rust:wine', (55, 55)))
     S.add(generator(), radio(), hang_lamp(), board())
     for i in range(7):
-        P('DepotBay%d' % (i % 2), -72 + 24 * i, 0, g='Hall')
+        P('DepotBay%d' % (i % 2), -72 + 24 * i, 0, g='Hall'), P('BunkerRoof%d' % (i % 2), -72 + 24 * i, 0, g='Hall')
     for s, n in ((-1, 'HallEndL'), (1, 'HallEndR')):
         P(n, s * X, 0, g='Hall')
+    P('DepotShuttersL', -X, 0, g='Hall'), P('DepotShuttersR', X, 0, g='Hall')
     P('DepotShell', 0, 0, g='Hall')
     for i, x in enumerate(GX):
         P('DepotGate%d' % (i + 1), x, 48, g='Hall')
@@ -412,7 +423,7 @@ def build():
     P('Campfire', -24, -8), P('Sofa', -24, -16, 0, 180), P('Sofa', -32.5, -8, 0, 90), P('Table', -14, -9), P('Chair', -14, -12.5, 0, 180), P('Chair', -10.5, -8, 0, -90)
     P('DepotRadio', -14, -9, S.P['Table'].faces and max(f[0][:, 2].max() for F in S.P['Table'].faces.values() for f in F), 160)
     P('Bench', 24, -14), P('Suitcases', 31, -13), P('Pallets', 34, 8), P('Barrier', 40, 26, 0, 90), P('Barrier', -40, 26, 0, 86), P('Sandbags', 0, 30)
-    P('CraneBridge', 60, 0, g='Hall')
+    P('CraneBridge', 48, 0, g='Hall')
     # left: trading post and medic
     trading_post(S)
     for i, y in enumerate((-10, -18, -26)):
@@ -440,6 +451,6 @@ def build():
     S.mark('Walls', 'Wall', -20, 55.6, 10, 40, 1, 24)
     for k, x, y, z in (('Generator', 44, -42, 2), ('Stove', -24, -8, 2), ('Radio', -14, -9, 3), ('Drip', 20, 66, 5), ('Wind', -60, 66, 8), ('Wind', 60, 66, 8)):
         S.mark('Sound' + k, k, x, y, z, 1, 1, 1)
-    return dict(P=S.P, puts=S.puts, marks=S.marks, foot=[], whole=S.whole, site=S, reach=dict(DepotLamp=34, DepotGenerator=7, DepotRadio=6, Campfire=20, DepotMetro=24), tint=dict(DepotMetro=GLOW[1], **{'DepotGate%d' % (i + 1): c for i, c in enumerate(GLOW)}),
+    return dict(P=S.P, puts=S.puts, marks=S.marks, foot=[], whole=S.whole, site=S, reach=dict(BunkerRoof0=26, BunkerRoof1=26, DepotLamp=34, DepotGenerator=7, DepotRadio=6, Campfire=20, DepotMetro=24), tint=dict(DepotMetro=GLOW[1], **{'DepotGate%d' % (i + 1): c for i, c in enumerate(GLOW)}),
                 extra=furnish, dark=POST_DARK, lamps=ARSENAL_LAMPS + POST_LAMPS + [(-20, 58, 12, GLOW[1], 2.2, 34), (20, 58, 8, GLOW[2], 2, 30), (20, 88, 8, GLOW[2], 1.6, 34), (60, 53, 12, GLOW[3], 1.6, 26), (-60, 53, 12, GLOW[0], 1.6, 28)],
                 lighting=dict(ClockTime=17.35, GeographicLatitude=48., Brightness=2.2, Ambient=(.20, .18, .18), OutdoorAmbient=(.36, .32, .32), ColorShift_Top=(1., .80, .56), EnvironmentDiffuseScale=.55, EnvironmentSpecularScale=1., ExposureCompensation=.15, ShadowSoftness=.2))
