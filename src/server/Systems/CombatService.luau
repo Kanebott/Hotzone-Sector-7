@@ -240,8 +240,8 @@ function CombatService.start()
 		if not ok then
 			return false, code
 		end
-		if run.pouchUid == uid and not Inventory.find(run.items, uid) then
-			run.pouchUid = nil
+		if not Inventory.find(run.items, uid) then
+			Runs.unpouch(run, uid)
 		end
 		Runs.equip(run, held.uid)
 		Runs.sync(run)

@@ -1,6 +1,7 @@
 --!strict
 -- Puts the weapon into a character's right hand, where everybody else sees it.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Cosmetics = require(ReplicatedStorage.Shared.Models.Cosmetics)
 local Rigs = require(ReplicatedStorage.Shared.Config.WeaponRigs)
 local WeaponParts = require(ReplicatedStorage.Shared.Models.WeaponParts)
 
@@ -19,7 +20,7 @@ function WeaponModels.light(character: Instance, on: boolean)
 	end
 end
 
-function WeaponModels.hold(character: Instance, id: string?, mods: { [string]: string }?, lightOff: boolean?)
+function WeaponModels.hold(character: Instance, id: string?, mods: { [string]: string }?, lightOff: boolean?, charm: string?, skin: string?)
 	local old = character:FindFirstChild(NAME)
 	if old then
 		old:Destroy()
@@ -39,7 +40,7 @@ function WeaponModels.hold(character: Instance, id: string?, mods: { [string]: s
 		grip *= CFrame.Angles(LEAN, 0, 0)
 	end
 	local first: BasePart?
-	for _, placed in WeaponParts.build(id, mods) do
+	for _, placed in WeaponParts.build(id, mods, false, skin) do
 		local offset = grip * placed.at
 		placed.part.Anchored = false
 		placed.part.CFrame = hand.CFrame * offset
@@ -60,6 +61,19 @@ function WeaponModels.hold(character: Instance, id: string?, mods: { [string]: s
 	local beam = WeaponParts.point(id, mods, "beam")
 	if beam and first and mods and mods.Tactical == "Flashlight" then
 		WeaponParts.light(first, hand.CFrame * grip * CFrame.new(beam)).Enabled = not lightOff
+	end
+	if charm and first then
+		for _, placed in Cosmetics.charm(charm, id) do
+			local offset = grip * placed.at
+			placed.part.Anchored = false
+			placed.part.CFrame = hand.CFrame * offset
+			local weld = Instance.new("Weld")
+			weld.Part0 = hand
+			weld.Part1 = placed.part
+			weld.C0 = offset
+			weld.Parent = placed.part
+			placed.part.Parent = model
+		end
 	end
 	model.Parent = character
 end

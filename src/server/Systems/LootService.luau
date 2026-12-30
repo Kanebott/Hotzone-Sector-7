@@ -129,6 +129,7 @@ local function open(player: Player, container: Container)
 				local xp = if Containers.Types[container.type].furniture then Containers.XpPerFurniture else Containers.XpPerContainer
 				ProgressionService.addXp(player, xp)
 				current.xp += xp
+				current.opened += 1
 			end
 		end
 		Analytics.onboarding(player, "first_container_opened")
@@ -318,9 +319,7 @@ function LootService.start()
 		end
 		if amount == stack.n then
 			Runs.unload(run, uid)
-			if run.pouchUid == uid then
-				run.pouchUid = nil
-			end
+			Runs.unpouch(run, uid)
 		end
 		local dropped = Inventory.take(run.items, uid, amount) :: Stack
 		LootService.spawn("Bag", run.root.Position - Vector3.new(0, 2.4, 0), { dropped })

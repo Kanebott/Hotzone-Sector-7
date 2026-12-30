@@ -118,7 +118,7 @@ local function details(canvas: Instance, stack: Types.Stack?, run: Types.RunView
 
 	local profile = State.profile
 	local weapon = item.category == "weapon"
-	local inPouch = run.pouchUid == stack.uid
+	local inPouch = table.find(run.pouch, stack.uid) ~= nil
 	local unlocked = profile ~= nil and profile.pouch
 	local fits = Progression.PouchCategories[item.category] == true
 
@@ -138,7 +138,7 @@ local function details(canvas: Instance, stack: Types.Stack?, run: Types.RunView
 		if inPouch then "TAKE OUT OF POUCH" elseif fits and not unlocked then `POUCH: LEVEL {Progression.SecurePouchLevel}` else "TO SECURE POUCH",
 		"plain",
 		function()
-			Components.request("SetPouch", if inPouch then 0 else stack.uid)
+			Components.request("SetPouch", stack.uid) -- puts it in, or takes it out again
 		end
 	)
 	pouch.setEnabled(inPouch or fits and unlocked)
@@ -290,9 +290,13 @@ function Page.draw(canvas: Instance, host: Host): () -> ()
 
 	local pockets = Kit.panel(bag, 12, 542, 262, 104)
 	Kit.text(pockets, 10, 3, "POCKETS", 18, Theme.Muted)
-	local pouched = if run and run.pouchUid then (Stacks.find(run.items, run.pouchUid)) else nil
-	menu(Parts.slot(pockets, 8, 28, 60, 68, pouched, selected, pick, nil, if profile.pouch then "SAFE" else "LOCK"), pouched)
-	for index = 2, 4 do
+	local places = (if profile.level >= Progression.SecurePouchLevel then 1 else 0) + (if profile.shop.passes.Pouch then 1 else 0)
+	for index = 1, math.max(1, places) do
+		local uid = run and run.pouch[index]
+		local pouched = if run and uid then (Stacks.find(run.items, uid)) else nil
+		menu(Parts.slot(pockets, 8 + (index - 1) * 62, 28, 60, 68, pouched, selected, pick, nil, if places > 0 then "SAFE" else "LOCK"), pouched)
+	end
+	for index = math.max(1, places) + 1, 4 do
 		Parts.slot(pockets, 8 + (index - 1) * 62, 28, 60, 68, nil, nil, nil, nil, "SOON")
 	end
 	local weight = if run then run.weight else Stacks.weight(items)
