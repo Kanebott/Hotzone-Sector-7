@@ -16,7 +16,6 @@ local GateService = require(Systems.GateService)
 local CrateService = require(Systems.CrateService)
 local MatchService = require(Systems.MatchService)
 local Outfit = require(Systems.Outfit)
-local Portraits = require(game:GetService("ReplicatedStorage").Shared.Logic.Portraits)
 local LootService = require(Systems.LootService)
 local AnomalyService = require(Systems.AnomalyService)
 local RadiationService = require(Systems.RadiationService)
@@ -143,20 +142,7 @@ local function arrive(player: Player)
 	end
 end
 
--- The portrait in the profile, different from everybody else's here.
-local function givePortrait(player: Player)
-	local taken = {}
-	for _, other in Players:GetPlayers() do
-		local worn = other:GetAttribute("Portrait")
-		if type(worn) == "number" then
-			taken[worn] = true
-		end
-	end
-	player:SetAttribute("Portrait", Portraits.pick(player.UserId, taken, Portraits.count()))
-end
-
 local function join(player: Player)
-	givePortrait(player)
 	Outfit.prepare(player)
 	if not DataService.load(player) then
 		return

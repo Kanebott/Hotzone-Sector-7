@@ -261,23 +261,4 @@ do
 	Check.equal(MapIntel.guide(exits :: any, nil, V3.new(60, 3, 0))[1].position, exits[1].position, "a block without doors still works")
 end
 
--- Portraits: twelve players, twelve different faces, even when their ids fall on the same one.
-do
-	local Portraits = require("../src/shared/Logic/Portraits")
-	local count = Portraits.count({ 1, 2 })
-	Check.equal(count, 40, "two sheets hold forty")
-	Check.equal(Portraits.count({ 1, 0 }), 20, "one sheet holds twenty")
-	local taken, different = {}, 0
-	for player = 1, 12 do
-		local index = Portraits.pick(7 + player * count, taken, count)
-		if not taken[index] then
-			different += 1
-		end
-		taken[index] = true
-	end
-	Check.equal(different, 12, "nobody shares a portrait")
-	Check.equal(Portraits.pick(12345, {}, count), Portraits.pick(12345, {}, count), "the same one next visit")
-	Check.that(Portraits.pick(-1, {}, count) >= 1, "a Studio test player has one too")
-end
-
 Check.finish("logic")

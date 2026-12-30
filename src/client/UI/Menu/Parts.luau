@@ -6,7 +6,6 @@ local UserInputService = game:GetService("UserInputService")
 
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Stacks = require(ReplicatedStorage.Shared.Logic.Inventory)
-local Portraits = require(ReplicatedStorage.Shared.Logic.Portraits)
 local Types = require(ReplicatedStorage.Shared.Types)
 local State = require("../../Controllers/State")
 local Components = require("../Components")
@@ -93,23 +92,20 @@ function Parts.weight(parent: Instance, x: number, y: number, weight: number, ca
 	Parts.bar(box, 12, 74, 128, weight / math.max(capacity, 1), if over then Theme.Red else Theme.Muted)
 end
 
--- The player's own portrait, or the old one until the sheets are uploaded.
-local function portrait(parent: Instance, x: number, y: number, w: number, h: number)
-	local index = Players.LocalPlayer:GetAttribute("Portrait")
-	local picture = if type(index) == "number" then Portraits.picture(index) else nil
-	if not picture then
-		Kit.picture(parent, x, y, w, h, "portrait", nil)
+-- The player's Roblox avatar. A Studio test player has none and gets the menu's soldier.
+local function portrait(parent: Instance, x: number, y: number, size: number)
+	local userId = Players.LocalPlayer.UserId
+	if userId <= 0 then
+		Kit.picture(parent, x, y, size, size, "portrait", nil)
 		return
 	end
 	local image = Instance.new("ImageLabel")
 	image.Name = "portrait"
-	image.BackgroundTransparency = 1
-	image.Image = picture.image
-	image.ImageRectOffset = picture.offset
-	image.ImageRectSize = picture.size
-	image.ScaleType = Enum.ScaleType.Fit
+	image.BackgroundColor3 = Theme.Slot
+	image.BorderSizePixel = 0
+	image.Image = `rbxthumb://type=AvatarHeadShot&id={userId}&w=420&h=420`
 	image.Position = UDim2.fromOffset(x, y)
-	image.Size = UDim2.fromOffset(w, h)
+	image.Size = UDim2.fromOffset(size, size)
 	image.Parent = parent
 end
 
@@ -117,7 +113,7 @@ end
 function Parts.profile(parent: Instance): () -> ()
 	local profile = State.profile
 	local top = Kit.panel(parent, 35, 91, 322, 666)
-	portrait(top, 29, 10, 264, 331)
+	portrait(top, 11, 20, 300)
 	local who = Kit.text(top, 161, 350, Players.LocalPlayer.DisplayName, 32, Theme.Text, "Center", 290)
 	who.TextTruncate = Enum.TextTruncate.AtEnd
 	if profile then
