@@ -231,6 +231,26 @@ def fresh():
     add('Fresh', 'OpenMetalFresh', tilt(mix((raw('unlock-3'), .8, 0), (raw('metalLatch'), .8, .5), (speed(raw('impactPlate_light_000'), .75), .5, .6)), -5, 2, 900), -15, .1)
     add('Fresh', 'TakeFresh', clear(mix((raw('handleSmallLeather'), .8, 0), (raw('cloth2'), .7, .08))), -19, .08)
 
+# ---------- opening things: one sound per kind of container, heard by everybody near ----------
+def opening():
+    latch, unlock, tin = raw('metalLatch'), raw('unlock-3'), raw('impactPlate_light_000')
+    creaks = [raw('creak%d' % i) for i in (1, 2, 3)]
+    clothes = [raw('cloth%d' % i) for i in (1, 2, 3, 4)]
+    for i in range(2):
+        r = 1 - .06 * i
+        lid = band(speed(tin, .5 * r), 90, 5000)
+        rounds = [(speed(trim(cut(raw('casing-1'), 0, 1.2)), .9 + .13 * k), .1 + .04 * (k % 2), .95 + .09 * k) for k in range(4)]
+        add('Open', 'OpenAmmo', room(mix((speed(latch, 1.1 * r), .8, 0), (speed(latch, .95 * r), .8, .24), (speed(creaks[i], 1.3), .3, .45), (lid, .9, .8), *rounds), .5, .12), -13, .2)
+        add('Open', 'OpenCrate', mix((speed(raw('impactWood_medium_00%d' % i), .9), .6, 0), (speed(creaks[2 - i], .8 * r), .7, .12), (speed(raw('impactWood_heavy_002'), .8 * r), .8, .75)), -14, .1)
+        ticks = [(raw('metalClick'), .35, .09 * k) for k in range(6)]
+        add('Open', 'OpenSafe', room(mix(*ticks, (speed(unlock, .7 * r), .8, .62), (speed(raw('impactMetal_heavy_001'), .75 * r), .9, 1.05), (speed(creaks[1], .45 * r), .5, 1.2)), .6, .14), -14, .25)
+        add('Open', 'OpenTin', mix((speed(latch, 1.2 * r), .7, 0), (speed(creaks[i], 1.6), .25, .15), (speed(raw('impactTin_medium_00%d' % i), .9), .7, .4)), -16, .1)
+        add('Open', 'OpenCloth', mix((clothes[i], .8, 0), (speed(raw('clothBelt'), 1.1 * r), .7, .25), (raw('handleSmallLeather'), .6, .5), (clothes[3 - i], .6, .7)), -19, .1)
+        add('Open', 'OpenCar', room(mix((speed(unlock, .8 * r), .6, 0), (speed(creaks[2], .6 * r), .5, .3), (speed(raw('doorOpen_1'), .7 * r), .9, .3)), .5, .1), -14, .2)
+        slide = band(noise(.5), 300, 2500) * np.sin(np.linspace(0, np.pi, int(.5 * SR)))
+        add('Open', 'OpenDrawer', mix((slide, .3, 0), (speed(raw('impactWood_light_00%d' % i), .8 * r), .8, .45), (raw('paper-%d' % (i + 1)), .3, .6)), -18, .1)
+    add('Open', 'OpenStash', room(mix((speed(latch, .7), .9, 0), (speed(latch, .62), .9, .3), (speed(creaks[0], .55), .6, .55), (speed(raw('impactMetal_heavy_001'), .6), 1, 1.5), (raw('chain-2'), .25, 1.55)), .9, .2), -13, .3)
+
 
 # ---------- weapons ----------
 def guns():
@@ -330,7 +350,13 @@ def save(name, x):
 
 
 def main():
-    for make in (steps, body, doors, guns, monsters, world, fresh):  # fresh last: the files before it stay the same to the byte
+    for make in (steps, body, doors, guns, monsters, world):
+        make()
+    # fresh() and opening() were each made right after world(): both start from the same noise, so the files stay the same to the byte.
+    state = rng.bit_generator.state
+    fresh()
+    rng.bit_generator.state = state
+    for make in (opening,):
         make()
     regions = {}
     for sheet, items in SHEETS.items():

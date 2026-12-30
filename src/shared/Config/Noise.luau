@@ -13,6 +13,7 @@ return table.freeze({
 	SearchEvery = 1, -- seconds between two noises of one search
 	QuietSearchTime = 1.6, -- a quiet search takes this much longer
 
+	Stash = 12, -- the chest in the lobby
 	DoorFast = 22,
 	DoorSlow = 4,
 	Ping = 20,

@@ -42,7 +42,7 @@ local function keep(player: Player, data: Types.ProfileData, items: { Stack }): 
 			data.progression.blueprints[recipe] = true
 		end
 	end
-	DataService.store(data, stored)
+	DataService.carry(data, stored)
 	return kept
 end
 
@@ -142,7 +142,7 @@ function RunEnd.refund(run: Runs.Run)
 		return
 	end
 	if data.run then
-		DataService.store(data, data.run.items)
+		DataService.carry(data, data.run.items)
 		data.run = nil
 	end
 	close(run, 0, false)

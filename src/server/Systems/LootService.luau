@@ -34,6 +34,8 @@ export type Container = {
 
 local BAG_MERGE_DISTANCE = 6
 local LEAVE_SLACK = 4 -- the prompt and the server see slightly different positions
+local EYE = Vector3.new(0, 1.5, 0) -- above the root part
+local OWN_MARGIN = 0.5
 
 local LootService = {}
 
@@ -46,10 +48,55 @@ local function nextUid(): number
 	return lastUid
 end
 
-local function inRange(run: Runs.Run, container: Container): boolean
+local function inReach(run: Runs.Run, container: Container): boolean
 	local part = container.part
 	return containers[container.id] == container
 		and Box.distance(part.CFrame, part.Size, run.root.Position) <= Game.InteractDistance + LEAVE_SLACK
+end
+
+-- Walls, floors and shut doors block the view. A part that fits inside the marker is the container itself,
+-- and a part the middle of the marker is stuck in (a few toolboxes stand inside a pillar) cannot hide it.
+local function inSight(run: Runs.Run, container: Container): boolean
+	local part = container.part
+	local frame, half = part.CFrame, part.Size / 2
+	local eye = run.root.Position + EYE
+	local characters = {}
+	for _, other in Runs.all() do
+		if other.root then
+			table.insert(characters, other.root.Parent :: Instance)
+		end
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = characters
+
+	local function own(hit: BasePart): boolean
+		if hit == part then
+			return true
+		end
+		local inner = hit.CFrame:PointToObjectSpace(frame.Position)
+		local size = hit.Size / 2
+		if math.abs(inner.X) <= size.X and math.abs(inner.Y) <= size.Y and math.abs(inner.Z) <= size.Z then
+			return true
+		end
+		local at = frame:PointToObjectSpace(hit.Position)
+		return hit.Size.Magnitude <= part.Size.Magnitude + 1
+			and math.abs(at.X) <= half.X + OWN_MARGIN
+			and math.abs(at.Y) <= half.Y + OWN_MARGIN
+			and math.abs(at.Z) <= half.Z + OWN_MARGIN
+	end
+	-- The nearest point, the middle and the top: seeing any of them is enough.
+	for _, target in { Box.closest(frame, part.Size * 0.8, eye), frame.Position, frame:PointToWorldSpace(Vector3.new(0, half.Y * 0.9, 0)) } do
+		local hit = workspace:Raycast(eye, target - eye, params)
+		if not hit or own(hit.Instance :: BasePart) then
+			return true
+		end
+	end
+	return false
+end
+
+local function inRange(run: Runs.Run, container: Container): boolean
+	return inReach(run, container) and inSight(run, container)
 end
 
 local function show(run: Runs.Run, container: Container)
@@ -77,7 +124,11 @@ end
 
 local function open(player: Player, container: Container)
 	local run = Runs.get(player)
-	if not run or run.channel or not inRange(run, container) then
+	if not run or run.channel or not inReach(run, container) then
+		return
+	end
+	if not inSight(run, container) then
+		NetService.send(player, "Notice", "NoSight")
 		return
 	end
 	local current: Runs.Run = run
@@ -85,6 +136,11 @@ local function open(player: Player, container: Container)
 	local quiet = run.crouch == true
 	local nextNoise = 0
 	local function rummage()
+		-- Other clients play the search from it (client/Controllers/Sounds).
+		local character = current.root.Parent
+		if character then
+			character:SetAttribute("Search", if quiet and current.crouch then `{container.type}:quiet` else container.type)
+		end
 		local now = os.clock()
 		if now >= nextNoise then
 			nextNoise = now + Noise.SearchEvery
@@ -278,7 +334,8 @@ function LootService.start()
 		return true
 	end)
 
-	NetService.on("DropItem", function(player, uid: number)
+	-- Puts n of a stack on the ground; without n, all of it.
+	local function drop(player: Player, uid: number, n: number?): (boolean, string?)
 		local run = Runs.get(player)
 		if not run then
 			return false, "NotReady"
@@ -287,16 +344,27 @@ function LootService.start()
 		if not stack then
 			return false, "NotOwned"
 		end
-		Runs.unload(run, uid)
-		local dropped = Inventory.take(run.items, uid, stack.n) :: Stack
-		if run.pouchUid == uid then
-			run.pouchUid = nil
+		local amount = n or stack.n
+		if amount < 1 or amount > stack.n then
+			return false, "NotAllowed"
 		end
+		if amount == stack.n then
+			Runs.unload(run, uid)
+			if run.pouchUid == uid then
+				run.pouchUid = nil
+			end
+		end
+		local dropped = Inventory.take(run.items, uid, amount) :: Stack
 		LootService.spawn("Bag", run.root.Position - Vector3.new(0, 2.4, 0), { dropped })
 		Runs.checkHeld(run)
 		Runs.sync(run)
-		return true
+		return true, nil
+	end
+
+	NetService.on("DropItem", function(player, uid: number)
+		return drop(player, uid)
 	end)
+	NetService.on("SplitItem", drop)
 end
 
 return LootService

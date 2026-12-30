@@ -595,9 +595,6 @@ local function showPoints()
 		table.insert(points, { position = position, icon = icon, color = color, fill = fill, edge = edge })
 	end
 	if intel then
-		for _, loot in intel.loot do
-			add(loot.position, "loot", Tactical.Text, Tactical.Slot, false)
-		end
 		for _, area in intel.areas do
 			if area.level == "Red" then
 				add(area.cframe.Position, "rad", Tactical.Orange, Tactical.Bg, false)
@@ -614,6 +611,7 @@ local function showPoints()
 		add(waypoint, "you", Tactical.Hazard, Tactical.Bg, true)
 	end
 	Minimap.setPoints(points)
+	Minimap.setLoot(if intel then intel.loot else {})
 end
 
 function Hud.start(toggleInventory: () -> ())

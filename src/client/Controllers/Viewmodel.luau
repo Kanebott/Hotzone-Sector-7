@@ -263,10 +263,10 @@ local function show(dt: number)
 	local sway = CFrame.new(-trailX * 0.5, -trailY * 0.4, 0) * CFrame.Angles(-trailY, trailX, trailX * 0.6)
 
 	-- The arms swing half a beat behind the head.
-	local swingWeight = motion.moving * calm * (1 + 1.4 * motion.sprint)
+	local swingWeight = motion.moving * calm * (1 + 1.4 * motion.sprint) * motion.steady
 	local once = math.cos(math.pi * (motion.phase - 0.18))
 	local twice = math.cos(2 * math.pi * (motion.phase - 0.18))
-	local breathe = math.sin(now * 1.5) * 0.006 * calm * (1 + 2 * motion.effort)
+	local breathe = math.sin(now * 1.5) * 0.006 * calm * (1 + 0.8 * motion.effort)
 	local walk = CFrame.new(once * 0.028 * swingWeight, -twice * 0.018 * swingWeight + breathe + motion.drop * 0.25 * calm, 0)
 		* CFrame.Angles(math.rad(-twice * 0.5 * swingWeight), math.rad(once * 0.7 * swingWeight), math.rad(once * 1.1 * swingWeight))
 

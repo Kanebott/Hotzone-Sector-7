@@ -18,6 +18,7 @@ type Data = Types.ProfileData
 type Stack = Types.Stack
 
 local VERSION = 1
+local MAX_PACKED = 40 -- as many stacks as a departure may list
 
 local TEMPLATE: Data = {
 	version = VERSION,
@@ -29,7 +30,7 @@ local TEMPLATE: Data = {
 	crafting = {},
 	radSickness = false,
 	run = nil,
-	daily = { lastClaimDay = 0, streak = 0 },
+	daily = { lastClaimAt = 0, streak = 0 },
 	quests = { active = {}, completed = {} },
 	receipts = {},
 	settings = {},
@@ -112,6 +113,27 @@ function DataService.store(data: Data, stacks: { Stack })
 	DataService.setStash(data, stash)
 end
 
+-- What comes back from a run stays in the backpack; the player puts it into the stash by hand.
+function DataService.carry(data: Data, stacks: { Stack })
+	local packed, stored = {}, {}
+	for _, stack in DataService.stash(data) do
+		table.insert(if table.find(data.loadout, stack.uid) then packed else stored, stack)
+	end
+	local nextUid = DataService.uids(data)
+	for _, stack in stacks do
+		if not stack.bound then
+			Inventory.add(packed, nextUid, stack.id, stack.n, stack.dur, nil, stack.mods)
+		end
+	end
+	for _, stack in packed do
+		if not table.find(data.loadout, stack.uid) and #data.loadout < MAX_PACKED then
+			table.insert(data.loadout, stack.uid)
+		end
+	end
+	table.move(stored, 1, #stored, #packed + 1, packed)
+	DataService.setStash(data, packed)
+end
+
 function DataService.stashSlots(data: Data): number
 	return data.progression.stashTabs * Game.StashSlotsPerTab
 end
@@ -138,7 +160,7 @@ function DataService.sync(player: Player)
 		crafting = data.crafting,
 		craftSlots = Attachments.queueOpen(progression.hideoutLevel),
 		time = os.time(),
-		crateAt = Relief.readyAt(data.daily.lastClaimDay, os.time()),
+		crateAt = Relief.readyAt(data.daily.lastClaimAt, os.time()),
 	}
 	NetService.send(player, "ProfileSync", view)
 end
@@ -194,7 +216,7 @@ local function prepare(data: Data)
 		local gear = data.run.items
 		data.run = nil
 		clean(gear)
-		DataService.store(data, gear)
+		DataService.carry(data, gear)
 	end
 	if data.stats.firstJoin == 0 then
 		data.stats.firstJoin = os.time()

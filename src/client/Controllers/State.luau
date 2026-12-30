@@ -19,6 +19,8 @@ local State = {
 	run = nil :: Types.RunView?,
 	vitals = nil :: Types.Vitals?,
 	stealth = nil :: Types.Stealth?,
+	mates = nil :: { Types.MateView }?, -- squad mates in the raid
+	matesAt = 0,
 	channel = nil :: Types.ChannelView?,
 	container = nil :: Types.ContainerView?,
 	gates = nil :: { Types.GateView }?,
@@ -37,6 +39,7 @@ local State = {
 	crouch = false,
 	bench = false, -- at the workbench or a trader, which have their own camera
 	aim = false, -- down the sights
+	lean = 0, -- -1 left, 1 right; only while aiming
 	freeMouse = false, -- the player let go of the mouse without opening a window
 	shake = 0, -- 0..1, set by Effects; the first person camera shakes with it
 	stamina = 1,
@@ -65,6 +68,11 @@ end
 function State.root(): BasePart?
 	local character = player.Character
 	return character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+end
+
+-- Squad mates as last heard of. Old news is dropped: a mate who died or left is not sent again.
+function State.squadmates(): { Types.MateView }
+	return if State.mates and os.clock() - State.matesAt < 1 then State.mates else {}
 end
 
 -- The weapon stack in hand and how it fights.
@@ -116,11 +124,15 @@ function State.start()
 	receive("RunEnded", "debrief")
 	receive("GeigerPing", "ping")
 	receive("AnomalySync", "anomaly")
+	Net.event("MateSync").OnClientEvent:Connect(function(mates: { Types.MateView })
+		State.matesAt = os.clock()
+		State.set("mates", mates)
+	end)
 
 	Net.event("RunSync").OnClientEvent:Connect(function(run: Types.RunView?)
 		State.set("run", run)
 		if not run then
-			for _, key in { "vitals", "channel", "container", "ping" } do
+			for _, key in { "vitals", "channel", "container", "ping", "mates" } do
 				State.set(key, nil)
 			end
 		end

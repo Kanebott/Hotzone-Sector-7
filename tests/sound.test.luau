@@ -186,6 +186,58 @@ World.played = {}
 wait(3)
 Check.equal(#heard("Exhale") + #heard("ExhaleFresh"), 0, "after a rest the breathing stops")
 
+-- Another player opens something
+local friend = World.join()
+World.enter(friend)
+World.advance(1)
+Check.that(World.request(friend, "RequestDeploy", { rookie = true, items = {} }), "the friend deployed")
+wait(1)
+local theirs = Runs.get(friend)
+local ammo
+for _, marker in World.workspace.Placeholder.Markers.Containers:GetChildren() do
+	ammo = if marker:GetAttribute("Type") == "AmmoBox" then marker else ammo
+end
+local beside = ammo.PrimaryPart.Position + V3.new(0, 1, 5)
+local function friendGoes(position) -- small steps here too
+	while (theirs.root.Position - position).Magnitude > 0.1 do
+		local offset = position - theirs.root.Position
+		theirs.root.CFrame = CF.new(theirs.root.Position + offset.Unit * math.min(offset.Magnitude, 5))
+		wait(0.25)
+		theirs.rad, theirs.humanoid.Health = 0, 100
+	end
+end
+friendGoes(beside)
+local function search(crouch, seconds)
+	theirs.crouch = crouch
+	World.played = {}
+	ammo.PrimaryPart.ProximityPrompt.Triggered.fire(friend)
+	wait(seconds)
+end
+search(false, 3)
+local lid = heard("OpenAmmo")
+Check.equal(#lid, 1, "a friend's ammo box is heard opening, once")
+Check.near(lid[1] and lid[1].range or 0, Noise.SearchLoud * 3.57 * 1.25, 0.1, "as far as the noise carries")
+Check.that(#heard("SearchMetal") >= 1, "then hands inside")
+wait(3)
+Check.equal(theirs.root.Parent:GetAttribute("Search"), nil, "the search is over")
+World.played = {}
+wait(3)
+Check.equal(#heard("SearchMetal"), 0, "and silent")
+search(true, 4)
+lid = heard("OpenAmmo")
+Check.near(lid[1] and lid[1].range or 0, Noise.SearchQuiet * 3.57 * 1.25, 0.1, "crouched it carries only a few steps")
+Check.that(#heard("SearchQuiet") >= 1 and #heard("SearchMetal") == 0, "and the hands are quiet too")
+friendGoes(beside + V3.new(0, 0, 20))
+wait(0.5)
+World.played = {}
+wait(3)
+Check.equal(#heard("SearchQuiet"), 0, "walking away ends it")
+World.leave(friend)
+wait(1)
+World.played = {}
+World.game:GetService("ReplicatedStorage").Shared.Remotes.StashOpened:FireAllClients(ammo.PrimaryPart)
+Check.equal(#heard("OpenStash"), 1, "the stash of the lobby has a sound")
+
 -- Doors
 local noises = {}
 NoiseService.listen(function(_, studs)

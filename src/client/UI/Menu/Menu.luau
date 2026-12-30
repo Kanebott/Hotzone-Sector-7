@@ -1,5 +1,6 @@
 --!strict
 -- The full-screen menu: inventory (the backpack in the depot), stash, quests and settings.
+local Depot = require("../../Controllers/Depot")
 local State = require("../../Controllers/State")
 local Components = require("../Components")
 local ContextMenu = require("../ContextMenu")
@@ -72,6 +73,10 @@ function Menu.isOpen(): boolean
 	return if gui then gui.Enabled else false
 end
 
+function Menu.tab(): string
+	return tab
+end
+
 function Menu.close()
 	if not gui.Enabled then
 		return
@@ -85,6 +90,10 @@ end
 function Menu.open(name: string)
 	-- The stash is in the depot; there is nothing to reach it from during a run.
 	if State.travel or (name == "stash" and State.place ~= "Lobby") then
+		return
+	end
+	if name == "stash" and not Depot.atStash() then
+		Components.toast("Your stash is the lockers on the right side of the hall", Theme.Orange)
 		return
 	end
 	if name ~= tab or not gui.Enabled then

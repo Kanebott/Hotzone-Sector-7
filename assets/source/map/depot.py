@@ -235,6 +235,142 @@ def crate():
     return [p, q]
 
 
+STASH = (81.6, 13.3, -90)                                  # x, y, rotation in the hall
+STASH_LAMPS = [(78.4, 13.3 + d, 7.9, (1., .80, .52), 1.5, 13) for d in (-7.6, 0, 7.6)]
+STASH_HINGE = (0, -1.05, 4.15)                             # of the chest lid, in the stash's frame; it has room to open 55 degrees
+
+
+def rifle(p, x, y, z, k, wood):
+    """a long gun standing on its stock against the rack"""
+    b = 'Wood:brown' if wood else 'Rust:dark'
+    with p.at(x, y, z, 0, tilt=-5):
+        p.box(b, -.13, -.32, 0, .13, .3, .5 * k), p.box(b, -.12, -.2, .5 * k, .12, .24, 1.35 * k), p.box('Rust:dark', -.15, -.3, 1.35 * k, .15, .2, 2.5 * k)
+        p.box(b, -.13, -.22, 2.5 * k, .13, .16, 3.4 * k), p.tube('Rust:dark', [(0, -.05, 3.4 * k), (0, -.05, 4.7 * k)], .07, 6)
+        p.box('Rust:dark', -.09, -.85, 1.75 * k, .09, -.3, 2.05 * k), p.box('Rust:dark', -.08, -.62, 1.05 * k, .08, -.2, 1.3 * k)
+        if not wood:
+            p.tube('Rust:steel', [(0, .32, 1.7 * k), (0, .32, 2.5 * k)], .11, 7)
+
+
+def backpack(p, x, y, z, m, k=1.):
+    with p.at(x, y, z, 0, k=k):
+        p.box(m, -.8, -.75, 0, .8, 0, 2.1), p.box(m, -.62, -1.1, .15, .62, -.75, 1.1), p.box(m, -.86, -.82, 1.75, .86, .02, 2.25)
+        p.tube('Rust:olive' if m != 'Rust:olive' else 'Paper:sand', [(-1., -.4, 2.52), (1., -.4, 2.52)], .3, 9)
+        for s in (-.45, .45):
+            p.box('Rust:dark', s - .07, -.86, .1, s + .07, -.75, 2.3), p.box('Rust:steel', s - .1, -1.14, .8, s + .1, -1.08, 1.0)
+
+
+def stash():
+    """the players' stash: a lit steel bay with a gun rack, a big chest and full shelves. Faces -y, back at y = 0, 22 wide.
+    The chest lid is a piece of its own, closed, because the game can open it"""
+    p, q, rng = Piece('DepotStash'), Piece('DepotStashLid'), np.random.default_rng(21)
+    W, D, H = 11., 4.2, 9.0
+    # shell
+    p.poly('Rust:olive', [(-W, -.1, 0), (W, -.1, 0), (W, -.1, H), (-W, -.1, H)], (0, -1, 0)), p.box('Rust:dark', -W, -D, 0, W, -.1, .22, 'z')
+    for x in np.arange(-10.2, 10.3, 1.7):                    # ribs of the back wall
+        p.box('Rust:olive', x - .1, -.26, .22, x + .1, -.1, H, 'zY')
+    for x in (-W, -4.3, 4.3, W):                             # posts
+        p.box('Rust:dark', x - .28, -D, 0, x + .28, -D + .56, H, 'z'), p.box('Rust:dark', x - .2, -.6, 0, x + .2, -.1, H, 'zY')
+        p.box('Rust:yellow', x - .32, -D - .05, .22, x + .32, -D + .6, 1.3), p.box('Rust:steel', x - .42, -D - .14, 0, x + .42, -D + .7, .22, 'z')
+        for z in (3.2, 5.4, 7.6):
+            p.box('Rust:steel', x - .09, -D - .06, z, x + .09, -D, z + .18, 'Y')
+    for x in (-W, -4.3, 4.3, W):                             # wire mesh between the bays
+        for y in np.arange(-3.4, -.6, .4):
+            p.tube('Rust:steel', [(x, y, .25), (x, y, H)], .035, 3, False)
+        for z in np.arange(1., H, .8):
+            p.tube('Rust:steel', [(x, -3.7, z), (x, -.5, z)], .035, 3, False)
+    # roof and lit sign
+    p.box('Rust:dark', -W - .3, -D - .1, H, W + .3, 0, H + .3, 'Y'), p.box('Rust:olive', -W - .3, -D - .45, H + .1, W + .3, -D - .1, H + 2.5)
+    p.box('Rust:yellow', -W - .4, -D - .55, H - .05, W + .4, -D - .05, H + .15), p.box('Rust:yellow', -W - .4, -D - .55, H + 2.45, W + .4, -D - .05, H + 2.65)
+    for s in (-1, 1):
+        p.box('Rust:yellow', s * 7.7 - 3.3, -D - .46, H + .35, s * 7.7 + 3.3, -D - .44, H + 2.25, 'Y')
+        chevrons(p, s * 7.7 - 3.1, s * 7.7 + 3.1, -D - .47, H + .45, H + 2.15, 5)
+    p.box('Rust:dark', -4.3, -D - .6, H + .3, 4.3, -D - .45, H + 2.3, 'Y')
+    with p.at(0, -D - .66, H + .62):
+        text(p, 'Glow', 'STASH', 1.35, 7)
+    for x in (-7.65, 0, 7.65):                               # strip lights under the roof
+        p.box('Rust:steel', x - 2.4, -3.5, H - .3, x + 2.4, -2.9, H), p.box('Glow', x - 2.2, -3.4, H - .38, x + 2.2, -3.0, H - .3, 'Z')
+    # left: guns over drawers
+    p.box('Rust:olive', -10.6, -3.1, .22, -4.7, -.3, 2.6, 'z'), p.box('Rust:steel', -10.7, -3.2, 2.6, -4.6, -.3, 2.78)
+    for i in range(3):
+        for j in range(2):
+            x, z = -10.45 + i * 1.95, .4 + j * 1.1
+            p.box('Rust:dark', x, -3.18, z, x + 1.75, -3.1, z + .95, 'Y'), p.box('Rust:steel', x + .5, -3.32, z + .55, x + 1.25, -3.18, z + .7)
+            p.box('Rust:yellow', x + .1, -3.2, z + .72, x + .4, -3.18, z + .86, 'Y')
+    p.box('Wood:brown', -10.5, -1.0, 6.0, -4.8, -.5, 6.25)
+    for i, (k, w) in enumerate(((1.12, 1), (.86, 0), (1.0, 0), (.92, 1), (1.12, 0), (.8, 0))):
+        rifle(p, -10.05 + i * .96, -1.35, 2.78, k, w)
+    # right: shelves
+    for z in (.22, 2.6, 4.9, 7.0):
+        if z > 1:
+            p.box('Rust:steel', 4.6, -3.0, z - .14, 10.7, -.3, z)
+        x = 4.85
+        while x < 9.4:
+            w, h, n = U(rng, 1., 1.6), U(rng, 1., 1.55), int(rng.integers(5))
+            with p.at(x + w / 2, -1.7, z, U(rng, -5, 5)):
+                if n == 0:                                   # jerrycan
+                    p.box('Rust:red', -w / 2, -.45, 0, w / 2, .45, 1.45, 'z'), p.tube('Rust:dark', [(-.3, 0, 1.45), (-.3, 0, 1.68), (.3, 0, 1.68), (.3, 0, 1.45)], .06, 5, False)
+                    p.box('Rust:dark', -w * .3, -.48, .3, w * .3, -.45, .4, 'Y'), p.box('Rust:dark', -w * .3, -.48, .95, w * .3, -.45, 1.05, 'Y')
+                elif n == 1:                                 # medical case
+                    p.box('Rust:white', -w / 2, -.7, 0, w / 2, .7, h, 'z'), p.box('Rust:red', -.1, -.73, h * .5 - .34, .1, -.7, h * .5 + .34, 'Y'), p.box('Rust:red', -.34, -.73, h * .5 - .1, .34, -.7, h * .5 + .1, 'Y')
+                elif n == 2:                                 # ammunition tin
+                    p.box('Rust:olive', -w / 2, -.7, 0, w / 2, .7, h, 'z'), p.box('Rust:dark', -w / 2 - .04, -.74, h - .22, w / 2 + .04, .74, h), p.box('Rust:yellow', -w * .3, -.72, h * .35, w * .3, -.7, h * .52, 'Y')
+                    p.tube('Rust:steel', [(-.3, 0, h), (-.3, 0, h + .18), (.3, 0, h + .18), (.3, 0, h)], .04, 4, False)
+                elif n == 3:                                 # wooden box
+                    p.box('Wood', -w / 2, -.8, 0, w / 2, .8, h, 'z')
+                    for e in (-w / 2 + .08, w / 2 - .24):
+                        p.box('Wood:brown', e, -.86, 0, e + .16, -.8, h, 'zY')
+                else:                                        # tins
+                    for a in (-.32, .32):
+                        with p.at(a, -.2, 0):
+                            p.lathe(('Rust:steel', 'Rust:yellow')[a > 0], [(.28, 0), (.28, .8), (.001, .8)], 10)
+            x += w + U(rng, .12, .3)
+    # middle: what hangs on the wall, and the chest
+    p.box('Wood:brown', -3.8, -.5, 7.75, 3.8, -.26, 8.1)
+    for x in (-2.5, 0, 2.5):
+        p.tube('Rust:steel', [(x, -.5, 7.9), (x, -.95, 7.85), (x, -1.0, 8.05)], .06, 5)
+    backpack(p, -2.5, -.5, 6.05, 'Paper:sand', .8), backpack(p, 2.5, -.5, 6.05, 'Rust:olive', .8)
+    with p.at(0, -.95, 7.2):                                # gas mask on its strap
+        p.lathe('Rust:dark', [(.62, -.55), (.7, 0), (.5, .5), (.001, .66)], 14)
+        for s in (-1, 1):
+            with p.at(s * .27, -.55, .08, 0, tilt=90):
+                p.lathe('Rust:steel', [(.24, 0), (.24, .16), (.18, .18)], 12), p.lathe('Glow', [(.18, .13), (.001, .13)], 12)
+        with p.at(0, -.55, -.38, 0, tilt=90):
+            p.lathe('Rust:olive', [(.27, 0), (.27, .42), (.001, .44)], 12)
+        p.tube('Rust:dark', [(-.45, .1, .4), (0, 0, .8), (.45, .1, .4)], .05, 5, False)
+    a, b, y0, y1, z0, z1 = -3.4, 3.4, -3.75, -1.05, .85, 4.05
+    for x in (-2.8, 0, 2.8):
+        p.box('Wood', x - .4, y0 - .1, .22, x + .4, y1 + .1, z0, 'z')
+    for x, X_, y, Y_ in ((a, b, y0, y0 + .15), (a, b, y1 - .15, y1), (a, a + .15, y0 + .15, y1 - .15), (b - .15, b, y0 + .15, y1 - .15)):
+        p.box('Rust:olive', x, y, z0, X_, Y_, z1, 'Z'), p.box('Rust:steel', x - .06 * (x == a), y - .06 * (y == y0), z1 - .2, X_ + .06 * (X_ == b), Y_ + .06 * (Y_ == y1), z1)
+    p.rect('Rust:dark', a + .1, y0 + .1, b - .1, y1 - .1, z1 - 1.3), p.rect('Rust:olive', a, y0, b, y1, z0, -1)
+    for x in (a, b):                                         # corners and handles
+        s = -1 if x < 0 else 1
+        for y in (y0, y1):
+            p.box('Rust:steel', x - .5 * (s > 0) - .07 * (s < 0), y - .4 * (y == y1) - .07 * (y == y0), z0, x + .5 * (s < 0) + .07 * (s > 0), y + .4 * (y == y0) + .07 * (y == y1), z0 + .6)
+        p.tube('Rust:steel', [(x, -2.9, 2.9), (x + s * .3, -2.8, 2.6), (x + s * .3, -2.0, 2.6), (x, -1.9, 2.9)], .08, 6)
+    for x in (-2.35, 2.35):
+        p.box('Rust:dark', x - .16, y0 - .08, z0, x + .16, y0, z1 - .2, 'Y')
+    p.box('Rust:yellow', a + .6, y0 - .03, 1.2, b - .6, y0, 1.36, 'Y')
+    with p.at(0, y0 - .04, 1.75):
+        text(p, 'Rust:yellow', 'SECTOR 7', .85, 4)
+    for i, (m, w, h) in enumerate((('Rust:olive', 1.1, .8), ('Rust:white', 1.2, .9), ('Paper:sand', 1.2, .75), ('Rust:dark', 1., .95), ('Wood', 1.05, .85))):
+        with p.at(-2.6 + i * 1.3, -2.4 + .25 * (-1) ** i, z1 - 1.3, U(rng, -9, 9)):       # what lies in it
+            p.box(m, -w / 2, -.8, 0, w / 2, .8, h, 'z'), p.box('Rust:yellow' if i % 2 == 0 else 'Rust:red', -.12, -.82, 0, .12, .82, h + .03, 'z')
+    # lid, closed
+    q.box('Rust:olive', a - .1, y0 - .1, z1, b + .1, y1 + .02, z1 + .55), q.box('Rust:olive', a + .15, y0 + .15, z1 + .55, b - .15, y1 - .2, z1 + .75, 'z')
+    q.box('Rust:steel', a - .15, y0 - .15, z1 + .02, b + .15, y1 + .03, z1 + .17)
+    for x in (-2.35, 2.35):
+        q.box('Rust:dark', x - .2, y0 - .14, z1 + .04, x + .2, y1 + .03, z1 + .82), q.box('Rust:steel', x - .22, y0 - .26, z1 - .5, x + .22, y0 - .1, z1 + .3)
+        q.box('Rust:yellow', x - .1, y0 - .3, z1 - .4, x + .1, y0 - .26, z1 - .05, 'Y')
+    with q.at(0, (y0 + y1) / 2, z1 + .77, 0, tilt=-90):
+        with q.at(0, 0, -.55):
+            text(q, 'Rust:yellow', '7', 1.1, 2)
+    p.solid(-W - .3, -.5, 0, W + .3, 0, H + 2.6, 'Rust:dark'), p.solid(a, y0, 0, b, 0, z1 + .7, 'Rust:olive'), p.solid(-10.7, -3.2, 0, -4.6, 0, H, 'Rust:olive'), p.solid(4.6, -3.1, 0, 10.7, 0, H, 'Rust:steel')
+    for x in (-W, -4.3, 4.3, W):
+        p.solid(x - .3, -D, 0, x + .3, 0, H, 'Rust:dark')
+    return [p, q]
+
+
 def person(name, coat, hood, pack, pose):
     """a survivor in a long coat, hood up and gas mask on; stands on z = 0 and looks to -y. pose: angle of both forearms"""
     p = Piece(name)
@@ -349,7 +485,7 @@ def _post(x, y, z=0.):
 
 WARM, COOL = (1., .62, .30), (.76, .90, 1.)
 POST_LAMPS = [(*_post(*q[:3]), *q[3:]) for q in ((-7.3, -11.6, 10.2, (1., .76, .50), 1.6, 19), (-7.4, -3., 10.6, WARM, 1., 15), (-13., -7.6, 5.2, (1., .52, .20), .8, 7), (6.6, -11.6, 10.2, (1., .90, .76), 1.6, 19), (4., -3., 10.6, COOL, .8, 13), (10.8, -3., 10.6, COOL, .8, 13), (-7.3, -18.6, 10.4, WARM, .9, 15), (7.3, -18.6, 10.4, WARM, .9, 15))]
-POST_DARK = ('PostShell', 'PostBulbs', 'PostSignSell', 'PostSignBuy')      # they shine, POST_LAMPS light the place
+POST_DARK = ('DepotStash', 'PostShell', 'PostBulbs', 'PostSignSell', 'PostSignBuy')      # they shine, POST_LAMPS light the place
 
 
 def smaller(source, k):
@@ -391,9 +527,9 @@ def furnish(X):
 
 
 def build():
-    S = Site('Depot', 7, whole=('Hall', 'CrateLid', 'Outside'))
+    S = Site('Depot', 7, whole=('Hall', 'CrateLid', 'StashLid', 'Outside'))
     P = S.put
-    S.add(*[bay(v) for v in range(2)], *[works.hall_end(s, False) for s in (-1, 1)], shell(), *[bunker.roof(v) for v in range(2)], *[shutters(s) for s in (-1, 1)], *gates(), *yards(), *crate())
+    S.add(*[bay(v) for v in range(2)], *[works.hall_end(s, False) for s in (-1, 1)], shell(), *[bunker.roof(v) for v in range(2)], *[shutters(s) for s in (-1, 1)], *gates(), *yards(), *crate(), *stash())
     S.add(person('DepotMedic', 'Stucco:white', 'Stucco:white', 'Rust:wine', (55, 55)))
     S.add(generator(), radio(), hang_lamp(), board())
     for i in range(7):
@@ -431,10 +567,10 @@ def build():
     P('IVStand', -74, -14), P('MedShelf', -81, -4, 0, 90), P('Screen', -70, -4.4), P('Desk', -70, -33, 0, 180), P('DepotMedic', -70, -36.2, 0, 180)
     S.sign('DepotSignMedic', ['MEDIC'], 10, 2.4, 'Rust:white', 'Rust:red', size=1.5), P('DepotSignMedic', -82.4, -18, 8.6, 90)
     S.mark('Medic', 'Medic', -70, -33, 3, 6, 4, 5)
-    # right: lockers, notice board, arsenal; generator at the back wall
-    for y in (4, 10.2, 16.4, 22.6):
-        P('Lockers', 80.5, y, 0, -90)
-    S.sign('DepotSignLockers', ['LOCKERS'], 14, 2.6, 'Rust:teal', 'Rust:white', size=1.6), P('DepotSignLockers', 81.8, 13.5, 8.4, -90)
+    # right: stash, notice board, arsenal; generator at the back wall
+    x, y, r = STASH
+    P('DepotStash', x, y, 0, r), P('DepotStashLid', x, y, 0, r, g='StashLid')
+    S.mark('StashHinge', 'Hinge', x + STASH_HINGE[1], y, STASH_HINGE[2], 1, 1, 1, r)
     S.mark('Lockers', 'Lockers', 78, 13.3, 3, 4, 22, 5)
     P('DepotBoard', 82.4, -7.5, 0, -90), P('DepotGenerator', 44, -42, 0, 0), P('Drums', 54, -44)
     arsenal(S)
@@ -452,5 +588,5 @@ def build():
     for k, x, y, z in (('Generator', 44, -42, 2), ('Stove', -24, -8, 2), ('Radio', -14, -9, 3), ('Drip', 20, 66, 5), ('Wind', -60, 66, 8), ('Wind', 60, 66, 8)):
         S.mark('Sound' + k, k, x, y, z, 1, 1, 1)
     return dict(P=S.P, puts=S.puts, marks=S.marks, foot=[], whole=S.whole, site=S, reach=dict(BunkerRoof0=26, BunkerRoof1=26, DepotLamp=34, DepotGenerator=7, DepotRadio=6, Campfire=20, DepotMetro=24), tint=dict(DepotMetro=GLOW[1], **{'DepotGate%d' % (i + 1): c for i, c in enumerate(GLOW)}),
-                extra=furnish, dark=POST_DARK, lamps=ARSENAL_LAMPS + POST_LAMPS + [(-20, 58, 12, GLOW[1], 2.2, 34), (20, 58, 8, GLOW[2], 2, 30), (20, 88, 8, GLOW[2], 1.6, 34), (60, 53, 12, GLOW[3], 1.6, 26), (-60, 53, 12, GLOW[0], 1.6, 28)],
+                extra=furnish, dark=POST_DARK, lamps=STASH_LAMPS + ARSENAL_LAMPS + POST_LAMPS + [(-20, 58, 12, GLOW[1], 2.2, 34), (20, 58, 8, GLOW[2], 2, 30), (20, 88, 8, GLOW[2], 1.6, 34), (60, 53, 12, GLOW[3], 1.6, 26), (-60, 53, 12, GLOW[0], 1.6, 28)],
                 lighting=dict(ClockTime=17.35, GeographicLatitude=48., Brightness=2.2, Ambient=(.20, .18, .18), OutdoorAmbient=(.36, .32, .32), ColorShift_Top=(1., .80, .56), EnvironmentDiffuseScale=.55, EnvironmentSpecularScale=1., ExposureCompensation=.15, ShadowSoftness=.2))

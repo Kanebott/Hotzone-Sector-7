@@ -10,8 +10,11 @@ local MapPictures = require(ReplicatedStorage.Shared.Config.MapPictures)
 local Zones = require(ReplicatedStorage.Shared.Config.Zones)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Components = require("./Components")
+local LootAreas = require("./LootAreas")
 local MapUi = require("./MapUi")
 local Tactical = require("./TacticalTheme")
+local MapIntel = require(ReplicatedStorage.Shared.Logic.MapIntel)
+local State = require("../Controllers/State")
 
 local WIDTH = 412
 local SHARE = 0.4
@@ -43,6 +46,11 @@ local exitLine: TextLabel
 local markers: { { frame: Frame, point: Point } } = {}
 local pings: { { frame: Frame, zone: Types.PingZone } } = {}
 local shownPictures: string?
+local areas: { { zone: Frame, bar: Frame, loot: Types.MapLoot } } = {}
+local mates: { GuiObject } = {}
+local lootCard: Frame
+local lootTitle: TextLabel
+local lootOdds: { TextLabel } = {}
 
 local function picture(zIndex: number): ImageLabel
 	local label = Instance.new("ImageLabel")
@@ -113,6 +121,17 @@ function Minimap.start(parent: GuiObject, open: () -> ())
 	exitTitle = MapUi.text(exitCard, "", 68, 6, 186, 24, Tactical.Green)
 	exitLine = MapUi.text(exitCard, "", 68, 50, 186, 26)
 	exitCard.Visible = false
+
+	lootCard = MapUi.frame(holder, 0, 634, WIDTH, 84, Tactical.Panel, Tactical.Line)
+	lootCard.Name = "LootCard"
+	lootCard.Visible = false
+	lootTitle = MapUi.text(lootCard, "", 12, 6, WIDTH - 24, 24)
+	lootTitle.TextTruncate = Enum.TextTruncate.AtEnd
+	for index, rarity in LootAreas.Rarities do
+		local x = (index - 1) * WIDTH / 4
+		MapUi.text(lootCard, rarity.name:upper(), x, 36, WIDTH / 4, 15, rarity.color, Enum.TextXAlignment.Center)
+		lootOdds[index] = MapUi.text(lootCard, "", x, 56, WIDTH / 4, 21, nil, Enum.TextXAlignment.Center)
+	end
 end
 
 -- width: how wide the panel is, in the units of the HUD. A compact panel is for phones, where the touch buttons start
@@ -122,6 +141,7 @@ function Minimap.resize(width: number, showKey: boolean, compact: boolean, drop:
 	scaler.Scale = scale
 	keyBox.Visible = showKey
 	openButton.Visible = not compact
+	lootCard.Position = UDim2.fromOffset(0, if compact then 468 else 634) -- takes the button's place on a phone
 	exitCard.Position = if compact
 		then UDim2.fromOffset(-268, drop / scale)
 		else UDim2.fromOffset(WIDTH - 260, 532)
@@ -138,6 +158,71 @@ function Minimap.setPoints(points: { Point })
 		round.CornerRadius = UDim.new(0.5, 0)
 		round.Parent = dot
 		table.insert(markers, { frame = frame, point = point })
+	end
+end
+
+-- Highlighted areas where loot is likely, each with its chances of rarity.
+function Minimap.setLoot(list: { Types.MapLoot })
+	for _, entry in areas do
+		entry.zone:Destroy()
+		entry.bar:Destroy()
+	end
+	table.clear(areas)
+	for _, loot in list do
+		local zone = MapUi.zone(view, 0, 0, LootAreas.color(loot.odds), 3)
+		zone.Name = "LootArea"
+		zone.BackgroundTransparency = LootAreas.transparency(loot.count)
+		local bar = LootAreas.bar(view, 0, 0, 64, 9, loot.odds)
+		bar.ZIndex = 6
+		table.insert(areas, { zone = zone, bar = bar, loot = loot })
+	end
+end
+
+-- The area the player stands in, or else the nearest one.
+local function showLoot(position: Vector3)
+	local best: Types.MapLoot? = nil
+	local bestAway = math.huge
+	for _, entry in areas do
+		local loot = entry.loot
+		local away = Vector2.new(loot.position.X - position.X, loot.position.Z - position.Z).Magnitude - loot.radius
+		if away < bestAway then
+			best, bestAway = loot, away
+		end
+	end
+	lootCard.Visible = best ~= nil
+	if best then
+		local where = if bestAway <= 0 then "HERE" else `{math.ceil(bestAway / Game.StudsPerMeter)} m`
+		lootTitle.Text = `LOOT · {MapIntel.title(best.name):upper()} · {where}`
+		for index, label in lootOdds do
+			label.Text = LootAreas.percent(best.odds[index] or 0)
+		end
+	end
+end
+
+local function showMates(position: Vector3, scale: number)
+	local squad = State.squadmates()
+	for index, mate in squad do
+		local icon = mates[index]
+		if not icon then
+			icon = MapUi.icon(view, "you", 0, 0, 26, Tactical.Green)
+			icon.Name = "Mate"
+			icon.AnchorPoint = Vector2.new(0.5, 0.5)
+			icon.ZIndex = 9
+			mates[index] = icon
+		end
+		-- Held at the rim, so a far mate still shows the way.
+		local x, y = (mate.position.X - position.X) * scale, (mate.position.Z - position.Z) * scale
+		local rim = VIEW / 2 - 16
+		local far = math.max(math.abs(x), math.abs(y))
+		if far > rim then
+			x, y = x * rim / far, y * rim / far
+		end
+		icon.Position = UDim2.fromOffset(VIEW / 2 + x, VIEW / 2 + y)
+		icon.Rotation = math.deg(math.atan2(mate.look.X, -mate.look.Z))
+		icon.Visible = true
+	end
+	for index = #squad + 1, #mates do
+		mates[index].Visible = false
 	end
 end
 
@@ -213,6 +298,16 @@ function Minimap.update(
 			toMarker.Visible = true
 		end
 	end
+	for _, entry in areas do
+		local loot = entry.loot
+		local x = VIEW / 2 + (loot.position.X - position.X) * scale
+		local y = VIEW / 2 + (loot.position.Z - position.Z) * scale
+		entry.zone.Position = UDim2.fromOffset(x, y)
+		entry.zone.Size = UDim2.fromOffset(loot.radius * 2 * scale, loot.radius * 2 * scale)
+		entry.bar.Position = UDim2.fromOffset(x - 32, y - 4)
+	end
+	showLoot(position)
+	showMates(position, scale)
 	for _, entry in pings do
 		local zone = entry.zone
 		local right = zone.cframe.RightVector

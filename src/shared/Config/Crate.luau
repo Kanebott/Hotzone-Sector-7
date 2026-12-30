@@ -1,5 +1,5 @@
 --!strict
--- The Relief Crate: free, once a day (UTC). It is never sold, neither for Robux nor for rubles: random items that can
+-- The Relief Crate: free, once every 12 hours. It is never sold, neither for Robux nor for rubles: random items that can
 -- be bought count as paid random items in Roblox's rules, also through a currency that can be bought.
 export type Prize = { chance: number, sets: { { { id: string, n: number } } } }
 
@@ -12,6 +12,6 @@ local Prizes: { Prize } = {
 
 return table.freeze({
 	Prizes = Prizes, -- the chances add up to 100
-	Day = 24 * 60 * 60,
+	Cooldown = 12 * 60 * 60, -- seconds from one opening to the next
 	OpenSeconds = 5, -- how long the lid stays up
 })

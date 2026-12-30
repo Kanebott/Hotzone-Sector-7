@@ -511,6 +511,36 @@ Check.that((view.position - V3.new(-712.34, 6.2, 80)).Magnitude < 0.1, "with the
 Check.near(view.yaw, 2 * math.pi - 1, 0.03, "and direction")
 Check.that(buffer.len(Codec.pack(table.create(100, view))) < 1000, "never more than an unreliable remote can carry")
 
+-- Two guns, few rounds: both come loaded, and switching never changes what is in them ----------------------
+do
+	local c, runC = deploy()
+	runC.items = {}
+	runC.magazines = {}
+	Inventory.add(runC.items, runC.nextUid, "AssaultRifle", 1)
+	Inventory.add(runC.items, runC.nextUid, "ServicePistol", 1)
+	Inventory.add(runC.items, runC.nextUid, "Ammo", 20)
+	local rifle, pistol = runC.items[1], runC.items[2]
+	Runs.loadAll(runC)
+	Check.equal(runC.magazines[rifle.uid].own, 12, "the rifle takes what the pistol leaves")
+	Check.equal(runC.magazines[pistol.uid].own, 8, "the pistol is not empty")
+	for _, gun in { rifle, pistol, rifle, pistol } do
+		World.advance(1.1)
+		Check.that(request(c, "EquipWeapon", gun.uid), "switch")
+		Check.equal(c.received.RunSync.magazine, if gun == rifle then 12 else 8, "with its own rounds")
+	end
+
+	-- Squad mates are sent to each other; leaning is only for those down the sights.
+	runC.squad, runA.squad = "s", "s"
+	runA.humanoid.Health = 100
+	World.advance(0.6)
+	Check.equal(#c.received.MateSync, 1, "one mate")
+	Check.equal(c.received.MateSync[1].position, runA.root.Position, "where they stand")
+	World.game:GetService("ReplicatedStorage").Shared.Remotes.SetLean.OnServerEvent.fire(c, 1)
+	Check.equal(runC.lean, -1, "leaning left")
+	World.game:GetService("ReplicatedStorage").Shared.Remotes.SetAim.OnServerEvent.fire(c, false)
+	Check.equal(runC.lean, nil, "standing up with the sights down")
+end
+
 guard.step = guardStep
 for _, err in World.errors do
 	Check.that(false, err)

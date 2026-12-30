@@ -41,6 +41,7 @@ The files are in `UPLOAD TO ROBLOX`, see `HOW TO.txt` there. When the ids are ba
 | HZ_29 | Doors that open, and the pieces of houses they were cut out of (all blocks) |
 | HZ_30 | Closed floor plates, stairs, roof edges, doorways and sewer entrances (all blocks) |
 | HZ_33 | Metro entrance, exit shafts, exit signs and posts, closed wall ends of garages and other small buildings (all blocks) |
+| HZ_34 | The new ammo box (all blocks and the lobby) and the stash with its chest lid (lobby) |
 
 Blocks share pieces, so all files are needed for all blocks to look right.
 

@@ -9,6 +9,7 @@ local Config = require(ReplicatedStorage.Shared.Config.Sfx)
 local Containers = require(ReplicatedStorage.Shared.Config.Containers)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Attachments = require(ReplicatedStorage.Shared.Logic.Attachments)
+local Net = require(ReplicatedStorage.Shared.Net)
 local Noise = require(ReplicatedStorage.Shared.Config.Noise)
 local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
 local Types = require(ReplicatedStorage.Shared.Types)
@@ -20,9 +21,40 @@ type Gait = "Crouch" | "Walk" | "Sprint"
 type Walker = { last: Vector3, travelled: number }
 type Mutant = { id: number, type: string, state: string, position: Vector3, health: number, seen: number }
 type Voices = { idle: string?, alert: string?, attack: string, abilities: { [string]: string }? } -- abilities by state name
+type Search = { playing: Sfx.Playing?, loud: boolean, metal: boolean, at: BasePart? } -- at = nil: the player's own
 type Voice = { mutant: Mutant, health: number, nextIdle: number, nextHurt: number }
 
-local METAL = { Safe = true, Toolbox = true, MedCabinet = true, AmmoBox = true }
+local METAL = { Safe = true, Toolbox = true, MedCabinet = true, AmmoBox = true, Locker = true, Files = true, Car = true, Ambulance = true, ArmyTruck = true, Cargo = true }
+-- What a container sounds like when it opens. The rest sounds like a wooden crate.
+local OPENS: { [string]: string } = {
+	AmmoBox = "OpenAmmo",
+	Safe = "OpenSafe",
+	Toolbox = "OpenTin",
+	MedCabinet = "OpenTin",
+	Locker = "OpenTin",
+	Fridge = "OpenTin",
+	Stove = "OpenTin",
+	MedShelf = "OpenTin",
+	Toilet = "OpenTin",
+	Trash = "OpenTin",
+	Corpse = "OpenCloth",
+	Bag = "OpenCloth",
+	Remains = "OpenCloth",
+	Sofa = "OpenCloth",
+	Suitcase = "OpenCloth",
+	Pram = "OpenCloth",
+	Desk = "OpenDrawer",
+	Files = "OpenDrawer",
+	Cabinet = "OpenDrawer",
+	Cupboard = "OpenDrawer",
+	Bookcase = "OpenDrawer",
+	Counter = "OpenDrawer",
+	LabTable = "OpenDrawer",
+	Car = "OpenCar",
+	Ambulance = "OpenCar",
+	ArmyTruck = "OpenCar",
+	Cargo = "OpenCar",
+}
 local INDOORS_EVERY = 0.5
 local CEILING = 70 -- studs
 local WIND = 0.32
@@ -48,7 +80,8 @@ local ownSteps = false -- the first person camera reports the own footfalls itse
 local nextBreath, inhale = 0, true
 local nextBeat = 0
 local lastHealth: State.Health?
-local search: { playing: Sfx.Playing?, token: number, loud: boolean, metal: boolean }?
+local search: Search?
+local others: { [Player]: Search } = {} -- searches of other players
 local token = 0
 local wind: Sound?
 local windTone: EqualizerSoundEffect?
@@ -163,14 +196,64 @@ local function stopSearch()
 	search = nil
 end
 
-local function rummage(current: number)
-	local s = search
-	if not s or current ~= token then
+-- The lid or door itself, then hands inside for as long as `going` says so.
+local function rummage(s: Search, going: () -> boolean)
+	if not going() then
 		return
 	end
 	local name = if not s.loud then "SearchQuiet" elseif s.metal then "SearchMetal" else "SearchLoud"
-	s.playing = Sfx.play(name, { metres = if s.loud then Noise.SearchLoud else Noise.SearchQuiet, volume = if s.loud then 0.9 else 1.8, fresh = bare() })
-	task.delay(Sfx.seconds(name) * random:NextNumber(0.95, 1.15), rummage, current)
+	s.playing = Sfx.play(name, { at = s.at, metres = if s.loud then Noise.SearchLoud else Noise.SearchQuiet, volume = if s.loud then 0.9 else 1.8, fresh = not s.at and bare() })
+	task.delay(Sfx.seconds(name) * random:NextNumber(0.95, 1.15), rummage, s, going)
+end
+
+local function openUp(s: Search, type: string, going: () -> boolean)
+	local name = OPENS[type] or "OpenCrate"
+	if not Sfx.ready("Open") then
+		name = if s.metal then "OpenMetal" else "OpenWood" -- until the file with the new sounds is uploaded
+	end
+	-- Crouched it is the same lid, eased open.
+	Sfx.play(name, { at = s.at, metres = if s.loud then Noise.SearchLoud else Noise.SearchQuiet, volume = if s.loud then 1 else 1.4, pitch = if s.loud then 1 else 0.88, fresh = not s.at and bare() })
+	task.delay(Sfx.seconds(name) * 0.7, rummage, s, going)
+end
+
+-- The server writes on a character what it searches: "Safe", or "Safe:quiet" while it stays down.
+local function searched(player: Player, character: Model)
+	local value = character:GetAttribute("Search") :: string?
+	local s = others[player]
+	if not value then
+		others[player] = nil
+		if s and s.playing then
+			s.playing.stop()
+		end
+		return
+	end
+	local parts = value:split(":")
+	local loud = parts[2] ~= "quiet"
+	if s then
+		s.loud = loud
+		return
+	end
+	local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if root then
+		local new: Search = { loud = loud, metal = METAL[parts[1]] == true, at = root }
+		others[player] = new
+		openUp(new, parts[1], function()
+			return others[player] == new and root.Parent ~= nil
+		end)
+	end
+end
+
+local function listenTo(player: Player)
+	local function watch(character: Model)
+		others[player] = nil
+		character:GetAttributeChangedSignal("Search"):Connect(function()
+			searched(player, character)
+		end)
+	end
+	player.CharacterAdded:Connect(watch)
+	if player.Character then
+		watch(player.Character)
+	end
 end
 
 local function later(current: number, seconds: number, name: string)
@@ -223,18 +306,16 @@ local function channel(view: Types.ChannelView?)
 		return
 	end
 	if view.kind == "open" then
-		local metal = false
+		local kind = "Bag"
 		for type, config in Containers.Types do
-			metal = metal or config.name == view.label and METAL[type] == true
+			kind = if config.name == view.label then type else kind
 		end
-		local loud = not view.quiet
-		search = { token = token, loud = loud, metal = metal }
-		if loud then
-			Sfx.play(if metal then "OpenMetal" else "OpenWood", { fresh = bare() })
-			task.delay(0.35, rummage, token)
-		else
-			rummage(token)
-		end
+		local new: Search = { loud = not view.quiet, metal = METAL[kind] == true }
+		local current = token
+		search = new
+		openUp(new, kind, function()
+			return current == token
+		end)
 	elseif view.kind == "reload" then
 		reload(token, view.seconds)
 	else
@@ -432,7 +513,20 @@ function Sounds.start()
 	end)
 	Players.PlayerRemoving:Connect(function(player)
 		walkers[player] = nil
+		others[player] = nil
 	end)
+	Net.event("StashOpened").OnClientEvent:Connect(function(stash: BasePart?)
+		if stash then -- otherwise it is not streamed in
+			local name = if Sfx.ready("Open") then "OpenStash" else "OpenMetal"
+			Sfx.play(name, { at = stash, metres = Noise.Stash, volume = 1.3 })
+		end
+	end)
+	Players.PlayerAdded:Connect(listenTo)
+	for _, player in Players:GetPlayers() do
+		if player ~= localPlayer then
+			listenTo(player)
+		end
+	end
 
 	if Sfx.ready("Steps") then
 		local function watch(player: Player)

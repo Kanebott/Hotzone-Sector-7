@@ -843,13 +843,61 @@ def MedCabinet(p, rng):
             p.lathe(m, [(.17, 0), (.17, .5), (.07, .6), (.07, .75), (0, .75)], 7)
 
 
+def cartridge(p, l, r=.1):
+    """a brass round standing on z = 0"""
+    p.lathe('Rust:gold', [(r, 0), (r, l * .62), (r * .62, l * .72)], 6), p.lathe('Rust:steel', [(r * .62, l * .72), (r * .5, l * .86), (.001, l)], 6)
+
+
 @prop(kind='AmmoBox')
 def AmmoBox(p, rng):
-    p.box('Wood:olive', -1.8, -.8, .12, 1.8, .8, 1.35)
-    p.box('Wood:olive', -1.85, -.85, 1.35, 1.85, .85, 1.6)
-    for x in (-1.2, 1):
-        p.box('Rust:steel', x, -.9, .1, x + .2, .9, 1.65, 'z')
-    p.box('Panel:yellow', -.7, -.84, .5, .7, -.8, 1, 'Y')
+    """steel ammunition crate, lid thrown open: loose rounds, magazines, and a belt hanging over the front"""
+    m = 'Rust:olive'
+    for x0, x1, y0, y1 in ((-1.72, 1.72, -.74, -.66), (-1.72, 1.72, .6, .68), (-1.72, -1.64, -.66, .6), (1.64, 1.72, -.66, .6)):
+        p.box(m, x0, y0, .16, x1, y1, 1.34, 'z')
+    p.rect('Rust:dark', -1.66, -.68, 1.66, .62, .86)
+    for x in (-1.25, 1.0):                                   # skids
+        p.box('Rust:dark', x, -.78, 0, x + .25, .72, .16, 'z')
+    for x0, x1, y0, y1 in ((-1.78, 1.78, -.8, -.64), (-1.78, 1.78, .58, .74), (-1.78, -1.62, -.64, .58), (1.62, 1.78, -.64, .58)):    # rolled rim and foot
+        p.box('Rust:steel', x0, y0, 1.28, x1, y1, 1.4), p.box(m, x0, y0, .16, x1, y1, .3)
+    for s in (-1, 1):
+        for y0, y1 in ((-.82, -.5), (.44, .76)):             # corner plates
+            p.box('Rust:steel', min(s * 1.46, s * 1.8), y0, .12, max(s * 1.46, s * 1.8), y1, .5)
+        p.box('Rust:dark', min(s * 1.72, s * 1.8), -.36, .8, max(s * 1.72, s * 1.8), .3, 1.0)      # carrying handles
+        p.tube('Rust:steel', [(s * 1.78, -.32, .92), (s * 1.95, -.28, .7), (s * 1.95, .22, .7), (s * 1.78, .26, .92)], .045, 5)
+    for x in (-1.5, -.98, .92, 1.46):                        # pressed ribs
+        p.box(m, x - .05, -.79, .3, x + .05, -.74, 1.28, 'Y')
+    for x in (-1.24, 1.19):                                  # latches hanging open
+        p.box('Rust:steel', x - .13, -.83, 1.0, x + .13, -.79, 1.3, 'Y')
+        with p.at(x, -.83, 1.02, tilt=-24):
+            p.box('Rust:steel', -.09, -.04, -.34, .09, 0, 0)
+    with p.at(-.33, -.755, .56):
+        from block_north import text
+        text(p, 'Rust:gold', 'AMMO', .42, 1.12)
+    p.box('Rust:gold', -.89, -.75, .43, .23, -.742, .47, 'Y')
+    for i in range(10):                                      # rounds, tips up, in staggered rows
+        for j in range(5):
+            if rng.random() < .93:
+                with p.at(-1.5 + i * .215 + (j % 2) * .1, -.52 + j * .235, .86, 0, tilt=float(rng.uniform(-5, 5)), roll=float(rng.uniform(-5, 5))):
+                    cartridge(p, .74 + .05 * float(rng.random()))
+    for i in range(4):                                       # magazines
+        with p.at(.92 + i * .2, .1, .86, float(rng.uniform(-4, 4)), roll=float(rng.uniform(-3, 9))):
+            p.box('Rust:dark', -.07, -.42, 0, .07, .42, .66 + .05 * (i % 2), 'z'), p.box('Rust:gold', -.045, -.36, .7, .045, .3, .78, 'z')
+    path = [(-.3, 1.44), (-.5, 1.5), (-.7, 1.5), (-.88, 1.42), (-.93, 1.24), (-.93, 1.05), (-.92, .86), (-.94, .67), (-.92, .48), (-.96, .3)]
+    for (y, z), (y2, z2) in zip(path, path[1:]):             # the belt
+        for t in (0, .5):
+            with p.at(.4 + .02 * t, y + (y2 - y) * t, z + (z2 - z) * t, 0, roll=90):
+                cartridge(p, .62, .068)
+            p.box('Rust:dark', .47, y + (y2 - y) * t - .075, z + (z2 - z) * t - .075, .57, y + (y2 - y) * t + .075, z + (z2 - z) * t + .075)
+    with p.at(0, .7, 1.4, tilt=94):                          # lid, hinged at the back
+        p.box(m, -1.78, 0, -.16, 1.78, 1.44, -.06), p.rect('Rust:dark', -1.62, .1, 1.62, 1.34, -.05)
+        for x0, x1, y0, y1 in ((-1.78, 1.78, 0, .08), (-1.78, 1.78, 1.36, 1.44), (-1.78, -1.7, .08, 1.36), (1.7, 1.78, .08, 1.36)):
+            p.box('Rust:steel', x0, y0, -.06, x1, y1, .1)
+        for x in (-.9, .9):
+            p.box(m, x - .09, .16, -.05, x + .09, 1.28, .0, 'z')
+        p.box('Rust:gold', -.62, .5, -.05, .62, .56, -.03, 'z'), p.box('Rust:gold', -.62, .88, -.05, .62, .94, -.03, 'z')
+    for x in (-1.1, 1.1):
+        p.tube('Rust:steel', [(x - .2, .72, 1.4), (x + .2, .72, 1.4)], .07, 6)
+        p.tube('Rust:steel', [(x * 1.5, .1, 1.36), (x * 1.5, .62, 2.1)], .03, 4, False)
     p.solid(-1.8, -.8, 0, 1.8, .8, 1.6)
 
 

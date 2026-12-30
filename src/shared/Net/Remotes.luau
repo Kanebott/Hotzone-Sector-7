@@ -28,6 +28,7 @@ local Remotes: { [string]: Remote } = {
 	DropLoot = { class = "RemoteFunction", args = { "int", "int" }, limit = { calls = 5, per = 1 } }, -- container id, stack uid: onto the ground
 	DiscardStash = { class = "RemoteFunction", args = { "int" }, limit = { calls = 3, per = 1 } }, -- stash uid, gone for good
 	QuickFit = { class = "RemoteFunction", args = { "int" }, limit = { calls = 4, per = 1 } }, -- attachment uid, onto the gun in hand
+	SplitItem = { class = "RemoteFunction", args = { "int", "int" }, limit = { calls = 5, per = 1 } }, -- uid, how many to drop
 	SetPouch = { class = "RemoteFunction", args = { "int" }, limit = { calls = 3, per = 1 } }, -- uid (0 = empty)
 	UseConsumable = { class = "RemoteFunction", args = { "int" }, limit = { calls = 2, per = 1 } }, -- uid
 	PingGeiger = { class = "RemoteFunction", args = {}, limit = { calls = 5, per = 1 } },
@@ -36,6 +37,7 @@ local Remotes: { [string]: Remote } = {
 	Reload = { class = "RemoteFunction", args = {}, limit = { calls = 3, per = 1 } },
 	Attack = { class = "RemoteEvent", args = { "vector3" }, limit = { calls = 16, per = 1 } }, -- world point aimed at
 	SetAim = { class = "RemoteEvent", args = { "boolean" }, limit = { calls = 8, per = 1 } },
+	SetLean = { class = "RemoteEvent", args = { "int" }, limit = { calls = 8, per = 1 } }, -- 0 upright, 1 left, 2 right
 	SetCrouch = { class = "RemoteEvent", args = { "boolean" }, limit = { calls = 8, per = 1 } },
 	SetSprint = { class = "RemoteEvent", args = { "boolean" }, limit = { calls = 8, per = 1 } },
 
@@ -44,6 +46,7 @@ local Remotes: { [string]: Remote } = {
 	MatchSync = { class = "RemoteEvent" }, -- MatchView
 	GateSync = { class = "RemoteEvent" }, -- { GateView }, by gate number
 	CrateOpened = { class = "RemoteEvent" }, -- CrateView
+	StashOpened = { class = "RemoteEvent" }, -- BasePart: where the lid is heard
 	SquadInvite = { class = "RemoteEvent" }, -- { name: string, seconds: number }
 	Notice = { class = "RemoteEvent" }, -- an error code, shown like a refused request
 	Travel = { class = "RemoteEvent" }, -- string? (where to; nil = the journey was called off)
@@ -57,6 +60,7 @@ local Remotes: { [string]: Remote } = {
 	MagazineSync = { class = "RemoteEvent" }, -- MagazineView, after every attack instead of a full RunSync
 	ShotFx = { class = "UnreliableRemoteEvent" }, -- Shot
 	MutantSync = { class = "UnreliableRemoteEvent" }, -- buffer, see MutantCodec, 10x per second
+	MateSync = { class = "UnreliableRemoteEvent" }, -- { MateView }, squad mates in the raid, 4x per second
 	DoorMove = { class = "RemoteEvent" }, -- DoorView
 	RunEnded = { class = "RemoteEvent" }, -- Debrief
 }

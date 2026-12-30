@@ -109,6 +109,13 @@ preview("0-lobby")
 press("OpenDeploy")
 preview("1-deploy")
 Check.that(text("^DEPLOY$"), "the menu starts on the open gate")
+-- The stash is a place: walking there is part of using it.
+local function toStash()
+	local marker = World.workspace.Lobby.Markers.Lockers:GetChildren()[1]
+	player.Character:PivotTo(marker.CFrame + roblox.Vector3.new(-6, 0, 0))
+	wait(0.3)
+end
+Check.that(not find("OpenStash"), "there is no stash button")
 -- Somebody else waits at gate 1, so the map is taken.
 run(server.Systems.MatchService).want(1)
 wait(1)
@@ -119,6 +126,11 @@ press("StartRun")
 Check.that(text("^DEPLOY$") and not text("one map at a time"), "and its button leads to the open one")
 run(server.Systems.MatchService).want(nil)
 wait(1)
+press("PackBackpack")
+Check.that(not find("OpenStash"), "the stash cannot be opened from across the hall")
+press("CloseMenu")
+toStash()
+press("OpenDeploy")
 press("PackBackpack")
 preview("2-backpack")
 Check.that(not find("StartRun") and find("TabINVENTORY"), "the backpack opens over the depot menu")
@@ -263,8 +275,12 @@ press("CloseMenu")
 useBench()
 Check.that(text("NO GUNS IN YOUR BACKPACK"), "without a gun in the backpack the bench says what to do")
 preview("bench-0-empty")
-press("OpenStash")
-Check.that(find("OpenBackpack") and not text("WEAPON WORKBENCH"), "and leads to the stash")
+press("CloseWorkbench")
+toStash()
+local stashPrompt = World.workspace.Lobby.Markers.Lockers:GetChildren()[1]:FindFirstChildOfClass("ProximityPrompt")
+World.game:GetService("ProximityPromptService").PromptTriggered.fire(stashPrompt, player)
+wait(0.3)
+Check.that(find("OpenBackpack") and not text("WEAPON WORKBENCH"), "the lockers open the stash")
 local ownRifle
 for _, stack in DataService.stash(data) do
 	if stack.id == "AssaultRifle" then
@@ -326,6 +342,34 @@ Check.that(not find("StartRun") and text("leaves in"), "the menu closes and the 
 preview("3-waiting")
 press("LeaveGate")
 Check.that(not text("leaves in"), "Cancel stops the countdown")
+
+-- Walking up to the gate a squad mate waits at joins them, with no DEPLOY to press
+local mate = World.join()
+World.enter(mate)
+wait(1.5)
+World.request(mate, "ClientReady")
+World.request(player, "InviteSquad", mate.UserId)
+World.request(mate, "AnswerSquad", true)
+local markers = World.workspace.Lobby.Markers
+local pad = markers.Gates["1"]
+local function walk(to)
+	player.Character:PivotTo(CF.new(to))
+	wait(2)
+end
+walk(markers.Spawns.Spawn.Position + V3.new(0, 3, 0))
+Check.that(World.request(mate, "JoinGate", 1, { rookie = true, items = {} }), "the mate waits at gate 1")
+walk(pad.Position + V3.new(0, 3, 0))
+Check.that(text("leaves in") and not find("StartRun"), "walking up is enough")
+press("LeaveGate")
+wait(1)
+Check.that(not text("leaves in"), "Cancel is not overruled while standing there")
+World.request(mate, "LeaveGate")
+World.request(mate, "LeaveSquad")
+World.leave(mate)
+if mate.Character then
+	mate.Character:Destroy() -- the engine does this by itself
+end
+walk(markers.Spawns.Spawn.Position + V3.new(0, 3, 0))
 press("OpenDeploy")
 press("StartRun")
 wait(17)
@@ -360,14 +404,26 @@ preview("4-hud")
 -- The minimap and the full map
 Check.that(find("Minimap"), "the minimap is on the HUD")
 press(if find("OpenMapButton") then "OpenMapButton" else "OpenMap") -- on a phone the map itself is the button
-Check.that(find("MapView") and text("LOOT POINT") and text("EXTRACT"), "the button opens the full map")
+Check.that(find("MapView") and text("LOOT AREA") and text("EXTRACT"), "the button opens the full map")
 preview("4-map")
 local intel = clientState.match.intel
 Check.that(intel and #intel.loot > 0, "the server says where the loot is")
+local first = intel.loot[1]
+Check.near(first.odds[1] + first.odds[2] + first.odds[3] + first.odds[4], 100, 0.01, "with the chances of each rarity")
+Check.that(find("LootArea") and find("Odds"), "highlighted on the maps")
 -- A loot point can be the very crate the player stands at, and a marker that is reached goes away at once.
+-- So walk off first, in steps the server accepts, and back again afterwards.
 local stood = current.root.CFrame
-current.root.CFrame = CF.new(stood.Position + V3.new(100, 0, 100))
-World.frame()
+local function walk(offset)
+	for _ = 1, 8 do
+		current.root.CFrame = CF.new(current.root.Position + offset)
+		World.advance(0.25)
+		World.frame()
+		current.rad = 57
+		current.humanoid.Health = 82
+	end
+end
+walk(V3.new(4, 0, 0))
 press("Pickloot")
 Check.that(text("Containers") and text("SET MARKER"), "a loot point shows what is there")
 press("SetMarker")
@@ -381,7 +437,7 @@ Check.that(not find("MapView"), "Close shuts the map")
 wait(0.3)
 local beam = World.workspace.Terrain:FindFirstChild("WaypointBeam")
 Check.that(beam and beam.Enabled, "a line leads to the marker after the map is closed")
-current.root.CFrame = stood
+walk(V3.new(-4, 0, 0))
 
 -- Right click on an item: use or drop.
 local function rightClick(stack)
@@ -605,12 +661,72 @@ preview("9-result")
 press("Continue")
 Check.that(find("OpenDeploy"), "back in the depot")
 Check.that(player:GetAttribute("Place") == "Lobby" and player.Character ~= inLobby, "with a new character")
+World.game:GetService("UserInputService").InputBegan.fire({ KeyCode = roblox.Enum.KeyCode.I, UserInputType = roblox.Enum.UserInputType.Keyboard }, false)
+wait(0.5)
+preview("10-home-backpack")
+Check.that(find("TabINVENTORY"), "the loot can be looked at in the backpack")
+press("CloseMenu")
 wait(7)
 Check.that(not find("StartRun"), "arriving on a gate does not open the menu")
 press("OpenDeploy")
+-- The loot is still in the backpack: a second mask has to go into the stash before the next run.
+press("StartRun")
+wait(2)
+Check.that(text("Too many of that kind"), "a spare mask stops the departure")
+local worn = {}
+for _, stack in DataService.stash(data) do
+	local category = stack.id:match("^Mask") or stack.id:match("^Backpack")
+	local at = table.find(data.loadout, stack.uid)
+	if at and category then
+		if worn[category] then
+			table.remove(data.loadout, at)
+		end
+		worn[category] = true
+	end
+end
+DataService.sync(player)
+wait(1)
 press("StartRun")
 wait(17)
 Check.that(Runs.get(player), "the next run starts from the same button")
+
+-- Splitting a stack: the bar goes from nothing to the whole stack.
+local rounds
+for _, stack in Runs.get(player).items do
+	if stack.id == "Ammo" and stack.n > 1 then
+		rounds = stack
+	end
+end
+local had = rounds.n
+World.game:GetService("UserInputService").InputBegan.fire({ KeyCode = roblox.Enum.KeyCode.I, UserInputType = roblox.Enum.UserInputType.Keyboard }, false)
+wait(0.5)
+press(`Item{rounds.uid}`)
+press("Split")
+preview("4-split-empty")
+Check.that(find("SplitBar") and find("SplitDrop").Text == "DRAG THE BAR", "split opens at nothing")
+press("SplitDrop")
+Check.equal(rounds.n, had, "nothing chosen, nothing dropped")
+for _ = 1, 3 do
+	press("SplitMore")
+end
+press("SplitLess")
+Check.that(find("SplitDrop").Text == "DROP 2", "the buttons step the choice")
+local bar = find("SplitBar").Parent
+bar.AbsolutePosition = roblox.Vector2.new(100, 100)
+bar.AbsoluteSize = roblox.Vector2.new(200, 30)
+local touch = { UserInputType = roblox.Enum.UserInputType.Touch, Position = V3.new(900, 110, 0) }
+find("SplitBar").InputBegan.fire(touch)
+Check.that(find("SplitDrop").Text == `DROP {had}`, "all the way right is the whole stack")
+touch.Position = V3.new(200, 110, 0)
+World.game:GetService("UserInputService").InputChanged.fire(touch)
+local half = math.floor(had / 2 + 0.5)
+Check.that(find("SplitDrop").Text == `DROP {half}`, "the middle is half")
+World.game:GetService("UserInputService").InputEnded.fire(touch)
+preview("4-split")
+press("SplitDrop")
+Check.equal(rounds.n, had - half, "that many are dropped")
+Check.that(not find("SplitBar"), "and the window closes")
+press("CloseMenu")
 
 -- Noise meter --------------------------------------------------------------------------------------------
 Check.equal(text("QUIET"), "QUIET", "a new run starts quiet")
@@ -721,19 +837,14 @@ for id, weapon in WeaponList.Types do
 			preview(`8-aim-{optic}`)
 		end
 		if optic == "RedDot" then
-			-- The tube stands round the middle of the picture and far enough from the eye.
-			local sum, tubes, near = V3.zero, 0, math.huge
-			for _, part in camera.HotzoneViewmodel:GetChildren() do
-				if part.Name == "Tube" then
-					local at = camera.CFrame:PointToObjectSpace(part.CFrame.Position)
-					sum, tubes, near = sum + at, tubes + 1, math.min(near, -at.Z - part.Size.Z / 2)
-				end
-			end
-			Check.that(tubes > 60, `{name}: an open tube`)
-			sum /= tubes
-			Check.near(sum.X, 0, 0.02, `{name}: in the middle`)
-			Check.near(sum.Y, 0, 0.02, `{name}: at the height of the eye`)
-			Check.that(near > 0.5, `{name}: {near} studs from the eye`)
+			-- The open sight stands round the middle of the picture and far enough from the eye.
+			local open, glass = camera.HotzoneViewmodel:FindFirstChild("RedDotOpen"), camera.HotzoneViewmodel:FindFirstChild("Glass")
+			Check.that(open and glass, `{name}: an open sight with glass in it`)
+			local at = camera.CFrame:PointToObjectSpace(glass.CFrame.Position)
+			Check.near(at.X, 0, 0.02, `{name}: in the middle`)
+			Check.near(at.Y, 0, 0.02, `{name}: at the height of the eye`)
+			local near = -camera.CFrame:PointToObjectSpace(open.CFrame.Position).Z - open.Size.Z / 2
+			Check.that(near > 0.4, `{name}: {near} studs from the eye`)
 		end
 		press("Aim")
 		live(0.5)

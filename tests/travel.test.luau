@@ -141,12 +141,31 @@ elseif part == "run" then
 	Check.equal(trip.players[1], a, "a travels back")
 	Check.equal(trip.place, START, "to the place a came from")
 	Check.equal(trip.options.TeleportData.gate, 3, "to gate 3")
+	Check.equal(trip.options.ServerInstanceId, "test", "into the very server the group left")
 	World.leave(a)
 	Runs.get(b).humanoid.Health = 0
 	World.advance(50)
 	Check.equal(World.teleports[3].options.TeleportData.died, true, "b follows alone after the result screen")
+	Check.equal(World.teleports[3].options.ServerInstanceId, "test", "to the same server as a")
 	World.leave(b)
 	World.advance(1)
+
+	-- The lobby a group left has closed: they meet in a reserved one
+	local TravelService = run(server.Services.TravelService)
+	local home = { group = "other-group", size = 2, job = "closed-server" }
+	local e, f = join(13), join(14)
+	World.advance(8)
+	-- (they came without a ticket and were already sent on; take that journey back)
+	DataService.setTravelling(e, false)
+	DataService.setTravelling(f, false)
+	local before = #World.teleports
+	World.spawn(TravelService.sendHome, e, LOBBY, 1, false, home)
+	World.advance(1)
+	World.spawn(TravelService.sendHome, f, LOBBY, 1, false, home)
+	World.advance(1)
+	local first, second = World.teleports[before + 1].options, World.teleports[before + 2].options
+	Check.that(first.ReservedServerId == "other-group", "they get a reserved lobby of their own")
+	Check.equal(second.ReservedServerId, first.ReservedServerId, "and both go there")
 	hand("back", { died = true })
 else
 	local a, b = join(1, { gate = 3, died = false }), join(2, { gate = 3, died = true })

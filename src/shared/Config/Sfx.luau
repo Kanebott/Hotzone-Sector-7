@@ -8,8 +8,9 @@ local Ids: { [string]: number } = {
 	Guns = 81687076343055,
 	Monsters = 100372591668452,
 	World = 96176194601634,
+	Open = 115930453352815,
 	Wind = 113693990748682,
-	Fresh = 0, -- breath and searching without a mask; until it is uploaded the masked sounds are played brighter
+	Fresh = 81677970331901, -- breath and searching without a mask
 }
 
 return table.freeze({

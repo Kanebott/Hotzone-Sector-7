@@ -85,6 +85,17 @@ Check.equal(select(2, request(a, "SellItems", { { uid = mask.uid, n = 1 } })), "
 local crate = markers("Containers")[1]
 move(a, crate.PrimaryPart.Position + V3.new(0, 1, 5))
 local lid = crate:FindFirstChild("Lid") or World.new("Model", { Name = "Lid", Parent = crate })
+-- A wall between the player and the crate.
+World.raycast = function(from, reach)
+	local at = from + reach * 0.5
+	local wall = { Position = at, Size = V3.new(20, 10, 1), CFrame = roblox.CFrame.new(at) }
+	return { Position = wall.Position, Instance = wall }
+end
+crate.PrimaryPart.ProximityPrompt.Triggered.fire(a)
+World.advance(0.3)
+Check.that(Runs.get(a).channel == nil, "no looting through walls")
+Check.equal(a.received.Notice, "NoSight", "and the player is told why")
+World.raycast = nil
 crate.PrimaryPart.ProximityPrompt.Triggered.fire(a)
 World.advance(0.3)
 Check.that(not crate:HasTag("OpenCrate"), "the lid stays down during the search")
@@ -119,6 +130,27 @@ dropped.ProximityPrompt.Triggered.fire(a)
 World.advance(1.5)
 Check.that(request(a, "TakeLoot", a.received.ContainerSync.id, 0), "pick it up again")
 Check.equal(World.workspace.Bag, nil, "the empty bag is gone")
+
+-- Splitting a stack
+local function rounds()
+	for _, stack in a.received.RunSync.items do
+		if stack.id == "Ammo" and stack.n > 1 then
+			return stack
+		end
+	end
+	return nil
+end
+local ammo = rounds()
+local had, ammoUid = ammo.n, ammo.uid
+Check.equal(select(2, request(a, "SplitItem", ammoUid, had + 1)), "NotAllowed", "cannot drop more than the stack")
+Check.that(not request(a, "SplitItem", ammoUid, 0), "cannot drop nothing")
+World.advance(2)
+Check.that(request(a, "SplitItem", ammoUid, 5), "drop part of a stack")
+Check.equal(rounds().n, had - 5, "the rest stays")
+World.workspace.Bag.ProximityPrompt.Triggered.fire(a)
+World.advance(1.5)
+Check.equal(a.received.ContainerSync.items[1].n, 5, "the bag holds the part")
+Check.that(request(a, "TakeLoot", a.received.ContainerSync.id, 0), "and it can be picked up")
 
 -- Radiation and consumables ------------------------------------------------------------------------------
 move(a, safeSpot())
@@ -182,8 +214,11 @@ Check.equal(a.received.RunEnded.outcome, "Extracted", "extracted")
 Check.that(a.received.ProfileSync.radSickness, "leaving with more than 80 % radiation leaves a sickness")
 for id, n in carried do
 	if not id:match("^Blueprint") then
-		Check.equal(count(a.received.ProfileSync.stash, id), n, `{id} reached the stash`)
+		Check.equal(count(a.received.ProfileSync.stash, id), n, `{id} came home`)
 	end
+end
+for _, stack in a.received.ProfileSync.stash do
+	Check.that(table.find(a.received.ProfileSync.loadout, stack.uid), `{stack.id} is still in the backpack`)
 end
 Check.equal(count(a.received.ProfileSync.stash, "BoltRifle"), carried.BoltRifle or 0, "free gear cannot be kept")
 
