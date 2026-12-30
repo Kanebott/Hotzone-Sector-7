@@ -1,0 +1,2 @@
+ART.KN_Nebula=()=>{for(let i=0;i<420;i++)circ(rr(-30,40),rr(-87,248),Math.pow(rnd(),6)*.75+.09,pick(['#fff','#fff','#cfe4ff','#ffd9f2']));for(const[x,y,s]of[[4,196,5],[-6,132,3.6],[7,92,4.2],[2,160,2.4],[8,64,2.2]]){for(const a of[0,90])at(x,y,a,1,()=>{poly([[-s,0],[0,s*.09],[s,0],[0,-s*.09]]);fs('#fff')});circ(x,y,s*.16,'#fff')}};
+ART.KN_Goldfang=()=>{const k='#1a0d06';for(let i=0;i<24;i++){const y=48+i*8.2,d=i%2?1:-1,P=[[d*17,y+rr(-2,2)],[d*9,y+rr(0,4)],[d*2,y+rr(2,7)],[d*-3,y+rr(4,9)]];brush(P,t=>5.4*Math.pow(1-t,.7)+.15,k)}};

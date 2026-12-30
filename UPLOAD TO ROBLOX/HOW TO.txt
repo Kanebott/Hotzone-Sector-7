@@ -1,5 +1,5 @@
 HOTZONE: SECTOR 7 - UPLOADS
 
-Everything has been uploaded. Nothing is waiting.
+Waiting: "Skin pictures" (60 weapon skins, see the HOW TO in that folder). Everything else has been uploaded.
 The saved models are in "Saved back", and the picture numbers are in the .csv files next to them.
 Other HOW TO files in the sub folders are kept as notes and may list things that are already done.

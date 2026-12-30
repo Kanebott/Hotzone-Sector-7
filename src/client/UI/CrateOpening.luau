@@ -1,11 +1,14 @@
 --!strict
 -- Opening a crate, over everything else: a reel of cards runs past a marker, slows down, stops on one, and that one pops up.
 -- The server has already decided what is in the crate; the reel only lands on it. A click skips the spin.
+local ContentProvider = game:GetService("ContentProvider")
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local Shop = require(ReplicatedStorage.Shared.Config.Shop)
+local Items = require(ReplicatedStorage.Shared.Config.Items)
+local Rigs = require(ReplicatedStorage.Shared.Config.WeaponRigs)
 local Skins = require(ReplicatedStorage.Shared.Config.Skins)
 local ShopLogic = require(ReplicatedStorage.Shared.Logic.Shop)
 local Cosmetics = require(ReplicatedStorage.Shared.Models.Cosmetics)
@@ -69,8 +72,8 @@ end
 
 -- Pictures --------------------------------------------------------------------------------------------------------
 
--- Parts seen from the left side of the gun, as large as they fit.
-local function model(parent: Instance, w: number, h: number, placed: { any })
+-- Parts seen from the left side of the gun, as large as they fit. `upright`: a hand weapon, which is laid on its side.
+local function model(parent: Instance, w: number, h: number, placed: { any }, upright: boolean?)
 	local view = Instance.new("ViewportFrame")
 	view.BackgroundTransparency = 1
 	view.Size = UDim2.fromOffset(w, h)
@@ -94,11 +97,33 @@ local function model(parent: Instance, w: number, h: number, placed: { any })
 	local middle, size = (low + high) / 2, high - low
 	local camera = Instance.new("Camera")
 	camera.FieldOfView = 20
-	local reach = math.max(size.Z * h / w, size.Y) * 0.56 / math.tan(math.rad(10))
-	camera.CFrame = CFrame.lookAt(middle + Vector3.new(-1, 0.12, -0.2).Unit * (reach + size.X), middle)
+	local long, tall = if upright then size.Y else size.Z, if upright then size.Z else size.Y
+	local reach = math.max(long * h / w, tall) * 0.56 / math.tan(math.rad(10))
+	local from = if upright then Vector3.new(-1, 0.2, 0.12) else Vector3.new(-1, 0.12, -0.2)
+	camera.CFrame = CFrame.lookAt(middle + from.Unit * (reach + size.X), middle, if upright then Vector3.zAxis else Vector3.yAxis)
 	camera.Parent = view
 	view.CurrentCamera = camera
 	view.Parent = parent
+end
+
+local function weaponOf(key: string): string
+	return Skins[key].weapon or "AssaultRifle"
+end
+
+-- The real weapon in its skin. A ViewportFrame shows little of a SurfaceAppearance, so its colours go on as a plain texture.
+local function skinned(key: string): { any }
+	local list = WeaponParts.build(weaponOf(key), nil, false, key)
+	if Skins[key].surface then
+		for _, placed in list do
+			local part = placed.part
+			local look = part:FindFirstChildOfClass("SurfaceAppearance")
+			if look and part:IsA("MeshPart") then
+				part.TextureID = look.ColorMap
+				look:Destroy()
+			end
+		end
+	end
+	return list
 end
 
 -- Simple icons, drawn in a square of side `s` round (x, y).
@@ -149,8 +174,7 @@ local function picture(parent: Instance, x: number, y: number, w: number, h: num
 	if kind == "charm" then
 		model(box, w, h, Cosmetics.charm(key, "AssaultRifle"))
 	elseif kind == "skin" then
-		local weapon = Skins[key].weapon or "AssaultRifle"
-		model(box, w, h, WeaponParts.build(weapon, nil, false, key))
+		model(box, w, h, skinned(key), Rigs[weaponOf(key)].grip == "Fist")
 	else
 		ICONS[kind](box, w / 2, h / 2, math.min(w, h), rarity(key):Lerp(WHITE, 0.15))
 	end
@@ -164,6 +188,9 @@ local function card(parent: Instance, x: number, y: number, key: string): Frame
 	local glow = Kit.rect(slot, 0, CARD_H * 0.35, CARD_W, CARD_H * 0.65, color)
 	fade(glow, 1, 0.6, 90)
 	picture(slot, 18, 12, CARD_W - 36, 132, key)
+	if Shop.Cosmetics[key].kind == "skin" then
+		Kit.text(slot, CARD_W / 2, 8, Items[weaponOf(key)].name:upper(), 15, Theme.Muted, "Center", CARD_W - 12)
+	end
 	Kit.text(slot, CARD_W / 2, CARD_H - 42, Shop.Cosmetics[key].name, 22, Theme.Text, "Center", CARD_W - 12)
 	Kit.rect(slot, 0, CARD_H - 9, CARD_W, 9, color)
 	return slot
@@ -233,7 +260,7 @@ local function reveal(screen: ScreenGui, canvas: Frame, stage: Frame, result: Re
 	Kit.text(stage, MIDDLE_X, 60, Shop.Crates[result.crate].name:upper(), 26, Theme.Muted, "Center", 900)
 	Kit.text(stage, MIDDLE_X, 574, thing.name:upper(), 54, Theme.Text, "Center", 1200)
 	block(stage, MIDDLE_X, 646, 420, 5, color)
-	Kit.text(stage, MIDDLE_X, 660, string.upper(`{thing.rarity} {thing.kind}`), 28, color, "Center", 900)
+	Kit.text(stage, MIDDLE_X, 660, string.upper(if thing.kind == "skin" then `{thing.rarity} {Items[weaponOf(result.key)].name} skin` else `{thing.rarity} {thing.kind}`), 28, color, "Center", 900)
 	Kit.text(stage, MIDDLE_X, 704, thing.text, 24, Theme.Muted, "Center", 1000)
 	if result.rubles > 0 then
 		Kit.text(stage, MIDDLE_X, 746, `ALREADY OWNED: YOU GET {Kit.money(result.rubles)} ₽ INSTEAD`, 28, Theme.Orange, "Center", 1000).Name = "Duplicate"
@@ -296,6 +323,13 @@ local function spin(screen: ScreenGui, stage: Frame, result: Result, skipped: ()
 		slot.Parent = strip
 		cards[index] = slot
 	end
+	task.spawn(function() -- the skins are there before their cards come past
+		local views = {}
+		for _, first in made do
+			table.insert(views, first)
+		end
+		ContentProvider:PreloadAsync(views)
+	end)
 	for _, side in { 0, 1 } do -- both ends run into the dark
 		local shade = Kit.rect(window, side * (Kit.WIDTH - 420), 0, 420, high, Theme.Bg)
 		shade.ZIndex = 5
