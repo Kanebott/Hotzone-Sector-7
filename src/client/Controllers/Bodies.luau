@@ -11,6 +11,15 @@ type Fall = { body: Instance, started: number, from: { [BasePart]: CFrame }, to:
 local Bodies = {}
 
 local falls: { Fall } = {}
+local own: { body: Instance, character: Instance }?
+
+local function show(body: Instance, clear: number)
+	for _, part in body:GetDescendants() do
+		if part:IsA("BasePart") then
+			part.LocalTransparencyModifier = clear
+		end
+	end
+end
 
 local function add(body: Instance)
 	local player = Players:GetPlayerByUserId(body:GetAttribute("UserId") or 0)
@@ -21,18 +30,8 @@ local function add(body: Instance)
 	end
 	if player == Players.LocalPlayer then
 		-- The own eyes are still in there.
-		for _, part in body:GetDescendants() do
-			if part:IsA("BasePart") then
-				part.LocalTransparencyModifier = 1
-			end
-		end
-		character.Destroying:Connect(function()
-			for _, part in body:GetDescendants() do
-				if part:IsA("BasePart") then
-					part.LocalTransparencyModifier = 0
-				end
-			end
-		end)
+		show(body, 1)
+		own = { body = body, character = character }
 		return
 	end
 	local hip = body:FindFirstChild("LowerTorso")
@@ -55,6 +54,10 @@ function Bodies.start()
 end
 
 function Bodies.update()
+	if own and not own.character.Parent then
+		show(own.body, 0) -- gone home; on the way back into the match it can be found like any other
+		own = nil
+	end
 	for index = #falls, 1, -1 do
 		local fall = falls[index]
 		local time = (os.clock() - fall.started) / FALL
