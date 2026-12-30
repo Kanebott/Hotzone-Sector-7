@@ -8,6 +8,7 @@ local DataService = require(Services.DataService)
 local HideoutService = require(Services.HideoutService)
 local SquadService = require(Services.SquadService)
 local TravelService = require(Services.TravelService)
+local TradeService = require(Services.TradeService)
 local Analytics = require(Services.Analytics)
 local Role = require(Services.Role)
 local LobbyService = require(Systems.LobbyService)
@@ -66,6 +67,10 @@ end
 if hasLobby then
 	LobbyService.start()
 	CrateService.start()
+	local lobby = workspace:FindFirstChild("Lobby") :: Instance
+	TradeService.start(lobby, LobbyService.origin(), function(player)
+		return LobbyService.isHere(player) and not isAway(player)
+	end)
 end
 
 if Role == "Combined" then
@@ -157,6 +162,7 @@ for _, player in Players:GetPlayers() do
 end
 Players.PlayerRemoving:Connect(function(player)
 	if hasLobby then
+		TradeService.leave(player)
 		GateService.remove(player)
 		LobbyService.leave(player)
 	end

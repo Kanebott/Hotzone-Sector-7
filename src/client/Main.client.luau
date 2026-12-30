@@ -34,6 +34,7 @@ local Loot = require("./UI/Loot")
 local Workbench = require("./UI/Workbench")
 local Post = require("./UI/Post/Post")
 local Sights = require("./UI/Sights")
+local Trade = require("./UI/Trade")
 local NoiseMeter = require("./UI/NoiseMeter")
 
 StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Health, false)
@@ -42,12 +43,19 @@ StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false)
 StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, false)
 
 local function toggleInventory()
+	if Trade.isOpen() then
+		Trade.close()
+		return
+	end
 	Loot.close()
 	MapScreen.close()
 	Menu.toggle()
 end
 
 local function toggleMap()
+	if Trade.isOpen() then
+		return
+	end
 	Loot.close()
 	if Menu.isOpen() then
 		Menu.close()
@@ -107,8 +115,17 @@ end)
 Hideout.start(LobbyHud.refresh, openPage)
 Workbench.start(LobbyHud.refresh)
 Post.start(LobbyHud.refresh)
+Trade.start(function()
+	Hideout.close()
+	Menu.close()
+	Workbench.close()
+	Post.close()
+	MapScreen.close()
+end, function()
+	LobbyHud.refresh()
+end)
 LobbyHud.start(openMenu, function()
-	return Hideout.isOpen() or Workbench.isOpen() or Post.isOpen()
+	return Hideout.isOpen() or Workbench.isOpen() or Post.isOpen() or Trade.isOpen()
 end, function()
 	Workbench.close()
 	Post.close()
@@ -120,7 +137,7 @@ Debrief.start(function()
 		Net.event("ReturnToLobby"):FireServer()
 	end
 end)
-for _, isOpen in { Hideout.isOpen, Workbench.isOpen, Post.isOpen, Menu.isOpen, Loot.isOpen, Debrief.isOpen, MapScreen.isOpen } do
+for _, isOpen in { Hideout.isOpen, Workbench.isOpen, Post.isOpen, Menu.isOpen, Loot.isOpen, Debrief.isOpen, MapScreen.isOpen, Trade.isOpen } do
 	Components.menu(isOpen)
 end
 Net.event("Notice").OnClientEvent:Connect(Components.refuse)
@@ -129,7 +146,9 @@ Input.start({
 	toggleMap = toggleMap,
 	quickItem = Hud.useQuick,
 	back = function()
-		if MapScreen.isOpen() then
+		if Trade.isOpen() then
+			Trade.close()
+		elseif MapScreen.isOpen() then
 			MapScreen.close()
 		elseif Menu.isOpen() then
 			Menu.close()
@@ -169,6 +188,7 @@ RunService.RenderStepped:Connect(function(dt)
 	Workbench.update(dt)
 	Post.update(dt)
 	Menu.update(dt)
+	Trade.update()
 	Depot.update(dt)
 	LobbyHud.update(dt)
 	Mates.update(dt)

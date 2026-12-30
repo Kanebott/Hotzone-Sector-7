@@ -41,7 +41,12 @@ local Remotes: { [string]: Remote } = {
 	SetCrouch = { class = "RemoteEvent", args = { "boolean" }, limit = { calls = 8, per = 1 } },
 	SetSprint = { class = "RemoteEvent", args = { "boolean" }, limit = { calls = 8, per = 1 } },
 
+	TradeOffer = { class = "RemoteFunction", args = { "int", "boolean" }, limit = { calls = 8, per = 1 } }, -- own stash uid, on the table or off
+	TradeAccept = { class = "RemoteFunction", args = { "boolean", "int" }, limit = { calls = 4, per = 1 } }, -- yes or no, offer version seen
+	TradeLeave = { class = "RemoteEvent", args = {}, limit = { calls = 4, per = 1 } },
+
 	-- server -> client (payload types in Types.luau)
+	TradeSync = { class = "RemoteEvent" }, -- TradeView, or { closed: string }
 	ProfileSync = { class = "RemoteEvent" }, -- ProfileView
 	MatchSync = { class = "RemoteEvent" }, -- MatchView
 	GateSync = { class = "RemoteEvent" }, -- { GateView }, by gate number

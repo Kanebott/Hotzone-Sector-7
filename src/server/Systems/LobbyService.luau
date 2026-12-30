@@ -49,6 +49,10 @@ function LobbyService.marker(kind: string, name: string?): BasePart?
 	return nil
 end
 
+function LobbyService.origin(): CFrame
+	return AT
+end
+
 function LobbyService.isHere(player: Player): boolean
 	return here[player] == true
 end

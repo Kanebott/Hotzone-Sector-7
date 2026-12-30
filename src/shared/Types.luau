@@ -134,4 +134,17 @@ export type Debrief = {
 	sickness: boolean,
 }
 
+-- What one side of a trading booth sees. `partner` is nil while the other side is empty.
+export type TradeView = {
+	booth: number,
+	version: number,
+	partner: string?,
+	mine: { Stack },
+	theirs: { Stack },
+	accepted: boolean,
+	partnerAccepted: boolean,
+	settledAt: number, -- server time from which the offers can be accepted
+	dealAt: number?, -- server time of the swap, once both accepted
+}
+
 return nil
