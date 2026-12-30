@@ -1,5 +1,6 @@
 """The 40 player portraits (head and shoulders), modelled from the game's own kit: ../character/survivor.py and face.py.
 python portraits.py [--draft] [n ...]   renders P01..P40 (or only the given ones) to portraits/
+python portraits.py --finish [n ...]    only redoes the paint-over from the raw renders in HZ_TMP
 python portraits.py --sheets [file]     packs them in the two Roblox sheets, and draws a numbered contact sheet to file
 Needs: pip install bpy==4.2.0 numpy pillow (python 3.11)"""
 import math, os, random, subprocess, sys
@@ -188,6 +189,39 @@ def strands(m, fn, keep, count, length, grow, r=.008, wild=.3, seed=1, seg=4, bo
     return obj('strands', vs, fs, m)
 
 
+def comb(m, keep, count, length, flow, off=.05, lift=0., r=.011, hang=-.9, seed=1, seg=7, wild=.18, box=None):
+    """hair that lies along the head in locks and hangs straight below height hang"""
+    R = random.Random(seed)
+    vs, fs, made = [], [], 0
+    while made < count:
+        d = V((R.gauss(0, 1), R.gauss(0, 1), R.gauss(0, 1))).normalized()
+        if not keep(d):
+            continue
+        made += 1
+        lock = noise.noise_vector(d * 5.) * .55
+        L, o, e = length * R.uniform(.6, 1.1) / seg, off + R.uniform(-.02, .035) + .05 * noise.noise(d * 9.), V((R.gauss(0, 1), R.gauss(0, 1), R.gauss(0, 1))) * wild
+        p, P = head(d, o - .03), []
+        for k in range(seg + 1):
+            P.append(p)
+            t = (k + 1) / seg
+            if p.z > hang:
+                v = V(flow(d)) + lock + e
+                v = (v - d * v.dot(d)).normalized()
+                d = (d + v * L).normalized()
+                p = head(d, o + lift * t)
+            else:
+                p = p + V((lock.x * .25, lock.y * .25, -1)) * L
+        b0 = len(vs)
+        for k, c in enumerate(P):
+            w = r * (1 - .7 * k / seg)
+            t = (P[min(k + 1, seg)] - P[max(k - 1, 0)]).normalized()
+            side = t.cross(d).normalized()
+            up = t.cross(side)
+            vs += [c + side * w, c + up * w, c - side * w]
+        fs += [(b0 + k * 3 + q, b0 + k * 3 + (q + 1) % 3, b0 + k * 3 + 3 + (q + 1) % 3, b0 + k * 3 + 3 + q) for k in range(seg) for q in range(3)]
+    return obj('hair', vs, fs, m)
+
+
 def hairmat(a, b):
     return mat('hair', a, b, .55, kind='plain', scale=7, bump=0., spec=.35)
 
@@ -208,8 +242,8 @@ def features(d, nose=1., jaw=0., gaunt=0., age=0., brow=0.):
             - .022 * age * (g(x, z, 0, .33, .4, .012) + g(x, z, 0, .40, .36, .012) + g(x, z, 0, .47, .3, .012)) \
             - .02 * age * (g(x, z, .27, -.05, .12, .02) + g(x, z, -.27, -.05, .12, .02))
         p.y -= push * f
-    k = smooth(-.2, -.6, z)
-    p.x *= 1 + jaw * .16 * k
+    k = smooth(-.15, -.5, z) * smooth(-1., -.72, z)
+    p.x *= 1 + (.05 + jaw) * .20 * k - .13 * smooth(-.35, -.85, z) * smooth(.2, -.4, y)
     return p
 
 
@@ -220,17 +254,18 @@ def bare(k, tone='9a6a50', eye='4a5a60', stubble=0., dirt=.3, lips=.35, scar=Non
 
     def col(d):
         x, y, z = d
-        c = base * (1 + .25 * noise.noise(d * 3))
+        c = base * (1.12 + .16 * noise.noise(d * 3))
         f = smooth(0, .5, -y)
         c = c + (red - c) * f * (.16 * (g(x, z, .36, -.13, .17, .11) + g(x, z, -.36, -.13, .17, .11)) + .22 * g(x, z, 0, -.12, .09, .10))
         c = c + (red * .75 - c) * f * min(1, lips * 1.6 * (g(x, z, 0, -.36, .14, .024) + g(x, z, 0, -.43, .12, .03)))
         c = c * (1 - .75 * f * g(x, z, 0, -.395, .16, .010)) * (1 - .8 * f * (g(x, z, .055, -.20, .022, .016) + g(x, z, -.055, -.20, .022, .016)))
         c = c * (1 - .45 * f * (g(x, z, .25, .06, .16, .09) + g(x, z, -.25, .06, .16, .09)))
+        c = c * (1 - .45 * smooth(-.60, -.84, z))
         s = stubble * smooth(-.18, -.34, z + .10 * noise.noise(d * 5) + .22 * smooth(.35, .7, abs(x)) * -1) * smooth(.35, -.1, y) * (1 - .8 * g(x, z, 0, -.40, .14, .06))
         s = max(s, stubble * .9 * f * g(x, z, 0, -.28, .16, .035))
         c = c + (dark - c) * min(.8, s * .75)
         n = noise.noise(d * 2.3 + V((9, 2, 5))) + .5 * noise.noise(d * 6.)
-        c = c + (soot - c) * min(.75, max(0, n + .1) * dirt * 1.5)
+        c = c + (soot - c) * min(.75, max(0, n + .1) * dirt * .8)
         if scar:
             for (x0, z0), (x1, z1) in scar:
                 q = max(0, min(1, ((x - x0) * (x1 - x0) + (z - z0) * (z1 - z0)) / ((x1 - x0) ** 2 + (z1 - z0) ** 2)))
@@ -285,15 +320,17 @@ def eyes(k, fn, tone, eye='4a5a60', look=0., lid=0., brows='2a1c12', browup=0., 
         lathe(iris, [(.041, 0), (.030, .008), (.004, .011)], c + f * .080, f, 32)
         lathe(k.rubber, [(.018, 0), (.002, .006)], c + f * .091, f, 24)
         for up, w in ((1, .026), (-1, .018)):
-            h = (.040 - lid * .03) if up > 0 else -.043
+            h = (.030 - lid * .03) if up > 0 else -.043
             seam(skin, [D(s * .11, .060), D(s * .19, .066 + h), D(s * .31, .066 + h), D(s * .41, .068)], -.004, w)
+            if up > 0:                                        # lashes
+                seam(k.rubber, [D(s * .12, .050), D(s * .19, .045 + h), D(s * .31, .045 + h), D(s * .40, .052)], .012, .008)
         if hm:
             for i in range(60):
                 q = i / 59
-                x = .09 + .36 * q
+                x = .115 + .335 * q
                 z = .165 + .035 * math.sin(q * 2.6) + browup * (q - .4) * .2 + random.uniform(-.014, .014)
                 p = fn(D(s * x, z))
-                cord(hm, [p, p + V((s * .05, -.012, .018 - .03 * q))], .009)
+                cord(hm, [p, p + V((s * .05, -.012, .018 - .03 * q))], .007)
 
 
 def beard(k, a, b, kind='full', length=.25, count=5000, r=.009):
@@ -302,10 +339,16 @@ def beard(k, a, b, kind='full', length=.25, count=5000, r=.009):
 
     def full(d):
         x, y, z = d
-        top = -.20 - .10 * math.exp(-((abs(x) - .33) / .16) ** 2) + .32 * smooth(.52, .85, abs(x))
+        top = -.22 - .10 * smooth(.16, .34, abs(x)) + .36 * smooth(.58, .86, abs(x))
         return y < .25 and -.93 < z < top and not mouth(d) and not (abs(x) < .16 and z > -.235)
-    keep = {'full': full, 'goatee': lambda d: d.y < 0 and abs(d.x) < .21 and -.86 < d.z < -.24 and not mouth(d) and (abs(d.x) > .13 or d.z < -.47 or d.z > -.34),
+    keep = {'full': full, 'goatee': lambda d: d.y < 0 and abs(d.x) < .23 and -.84 < d.z < -.475,
             'moustache': lambda d: d.y < 0 and abs(d.x) < .25 and -.355 - .28 * max(0, abs(d.x) - .13) < d.z < -.235 - .12 * abs(d.x)}[kind]
+    if kind == 'full':                                        # beard along the jaw, moustache over the lip
+        comb(m, keep, count, length + .12, lambda d: V((d.x * .3, 0, -1)), .045, .05, r * 1.1, -.72, wild=.25)
+        strands(m, fn, lambda d: d.y < 0 and abs(d.x) < .23 and -.345 - .3 * max(0, abs(d.x) - .13) < d.z < -.235 - .1 * abs(d.x), 1300, .13, lambda d: V((d.x * 6, -.5, -.7)), r, .2, 3, box=(-.3, .3, -.5, -.2))
+        return
+    if kind == 'goatee':
+        beard(k, a, b, 'moustache', .09, 1500)
     if kind == 'moustache':
         grow = lambda d: V((d.x * 6, -.55, -.75))
     else:
@@ -320,28 +363,20 @@ def hair(k, a, b, style='short', count=9000):
     under = lambda o: shell(m, fn=lambda d: head(d, o + .02 * noise.noise(d * 7)), keep=line, n=260, solid=.01)
     if style == 'buzz':
         strands(m, fn, burn, count * 2, .05, lambda d: d, .007, .3)
-    elif style == 'short':
-        under(.03), strands(m, lambda d: head(d, .03), burn, count, .22, lambda d: V((d.x * .8 + .3, -.35 if d.z > .4 else .4, .35 if d.z > .4 else -.6)) + d * .5, .010, .28)
+    elif style == 'short':                                    # side parting
+        under(.02), comb(m, burn, 9000, .26, lambda d: V((1 if d.x > -.35 else -.6, .25, .0 if d.z > .5 else -1.)), .06, .03)
     elif style == 'messy':
-        under(.06), strands(m, lambda d: head(d, .05), burn, count, .40, lambda d: V((d.x * .9 - .3, -.55 if d.y < 0 else .5, .1 if d.z > .5 else -.7)) + d * .7, .012, .42)
+        under(.04), comb(m, burn, 9000, .55, lambda d: V((d.x * .8, -.8 if d.z > .55 else .2, -.5)), .08, .10, wild=.45)
     elif style == 'back':
-        under(.05), strands(m, lambda d: head(d, .04), burn, count, .42, lambda d: V((d.x * .3, 1, .05 if d.z > .4 else -.35)) + d * .28, .010, .08)
-        for s in (-.12, .0, .12):
-            strands(m, lambda d, s=s: V((s, 1.12, .25)) + d * .12, lambda d: True, 500, 1.0, lambda d: V((d.x * .3, .3, -1)), .012, .1)
+        under(.03), comb(m, burn, 9000, .6, lambda d: V((d.x * .1, 1, .25 if d.y < 0 else -.7)), .055, .02, wild=.08)
+        strands(m, lambda d: V((0, 1.10, .22)) + d * .10, lambda d: True, 1400, .85, lambda d: V((d.x * .3, .25, -1)), .012, .1)
     elif style == 'mohawk':
-        strands(m, fn, burn, count, .04, lambda d: d, .007, .3)
-        strands(m, fn, lambda d: abs(d.x) < .13 and d.z > .1 and (d.y > -.86), 5000, .55, lambda d: d + V((0, .25, .25)), .012, .10)
-    elif style == 'long':
-        under(.07)
-        strands(m, lambda d: head(d, .06), line, count, .9, lambda d: V(((1 if d.x > .05 else -1) * (.75 if d.z > .75 else .28), .25 if d.y < -.2 else .1, -1 if d.z < .8 else -.35)) + d * .35, .012, .10, seg=6)
-        strands(m, lambda d: head(d, .10), lambda d: abs(d.x) > .72 and d.y > -.42 and -.25 < d.z < .45 or d.y > .4 and -.4 < d.z < .3, 7000, 1.25, lambda d: V((d.x * .22, -.06, -1)), .012, .08, seg=6)
-    elif style == 'bob':
-        under(.09)
-        strands(m, lambda d: head(d, .08), line, count, .62, lambda d: V((d.x * .9, -.25 if d.y < -.2 else .3, -1 if d.z < .75 else -.2)) + d * .45, .012, .10, seg=6)
-        strands(m, lambda d: head(d, .10), lambda d: abs(d.x) > .70 and d.y > -.5 and -.2 < d.z < .5 or d.y > .4 and -.4 < d.z < .3, 7000, .72, lambda d: V((d.x * .15, -.18, -1)), .012, .08, seg=6)
-        strands(m, lambda d: head(d, .09), lambda d: d.y < -.4 and .44 < d.z < .66, 2600, .42, lambda d: V((d.x * .5 + .12, -.15, -1)), .011, .08, seg=6)
-    elif style == 'fringe':                                   # a horseshoe of hair round a bald head
-        strands(m, fn, lambda d: d.y > -.25 and -.35 < d.z < .38 and abs(d.x) > .3 or d.y > .3 and -.4 < d.z < .35, 5000, .22, lambda d: V((d.x * .6, .5, -.5)) + d * .5, .010, .3)
+        strands(hairmat('17110e', '2a201b'), fn, burn, count * 2, .04, lambda d: d, .007, .3)
+        strands(m, fn, lambda d: abs(d.x) < .12 and d.z > .1 and (d.y > -.86), 5000, .55, lambda d: d + V((0, .25, .25)), .012, .10)
+    elif style in ('long', 'bob'):                            # parted in the middle, falling beside the face
+        q = style == 'long'
+        under(.04)
+        comb(m, line, 11000, 1.75 if q else 1.15, lambda d: V(((1 if d.x > 0 else -1) * (.9 if d.z > .35 else .1), .55 if d.y < .1 else .2, -.9)), .085, .02, .012, .12 if q else -.25, seg=12, wild=.08)
 
 
 # ---------------------------------------------------------------- covered faces
@@ -474,13 +509,13 @@ def plate(m, k, z0=-1.02, z1=.62, window=None, rust=None, wide=1.0):
 def bandages(k, m, whole=True):
     if whole:
         shell(m, .03, .02, lambda d: d.z > -.9 and not (d.y < 0 and (d.x / .50) ** 2 + ((d.z - .07) / .11) ** 2 < 1), .02, 300)
-        rows = [(.30, .42, .3), (.42, .30, -.2), (.58, .50, .3), (.74, .66, -.2), (-.12, -.06, .1), (-.26, -.18, -.2), (-.40, -.34, .2), (-.54, -.42, -.1), (-.66, -.60, .1)]
+        rows = [(.36, .46, .2), (.44, .36, -.1), (.58, .50, .3), (.74, .66, -.2), (-.16, -.12, .1), (-.28, -.20, -.2), (-.40, -.34, .2), (-.54, -.42, -.1), (-.66, -.60, .1)]
     else:
-        rows = [(.34, .30, .1), (.44, .46, -.1), (.54, .34, .15), (.36, .52, .0)]
+        rows = [(.38, .34, .1), (.48, .50, -.1), (.58, .40, .15), (.40, .54, .0)]
     for i, (a, b, c) in enumerate(rows):
         r = lambda z: math.sqrt(1 - z * z)
         ring_ = [V((math.sin(t) * r(z), -math.cos(t) * r(z), z)) for t, z in [(j / 16 * 2 * math.pi, max(-.9, min(.95, (a + b) / 2 + (a - b) / 2 * math.sin(j / 16 * 2 * math.pi) + c * .2 * math.cos(j / 16 * 2 * math.pi)))) for j in range(17)]]
-        ribbon(m, ring_, .20, .06 + .012 * (i % 3), .02)
+        ribbon(m, ring_, .20, (.06 if whole else .15) + .012 * (i % 3), .02)
 
 
 def wrap(k, m, turban=True, slot=(.72, .175)):
@@ -574,7 +609,7 @@ def headlamp(k, fn, z=.45):
     c, a = fn(D(0, z)), V((0, -1, .1)).normalized()
     boxy(k.dark, c + a * .06, (.34, .14, .22), (0, 0, 0), .04)
     lathe(k.metal, [(.12, .08), (.14, .22), (.12, .23)], c, a)
-    lathe(glow('ffdf9a', 5), [(.11, .2), (.01, .225)], c, a)
+    lathe(glow('ffdf9a', 5), [(.115, .225), (.09, .25), (.01, .26)], c, a)
 
 
 def cigarette(k):
@@ -650,11 +685,11 @@ def fieldcap(k, m, flat=False):
     def f(d, t):
         if flat:
             p = head(d, .10 + .30 * smooth(.05, .5, t))
-            p.z = min(p.z, .78 + .10 * noise.noise(d * 2)) - .12 * smooth(0, 1, -d.y) * smooth(.2, .6, t)
+            p.z = max(min(p.z, .92 + .10 * noise.noise(d * 2)) - .12 * smooth(0, 1, -d.y) * smooth(.2, .6, t), head(d, .06).z)
             p.y -= .12 * smooth(.1, .6, t)
             return p
         p = head(d, .11 + .10 * smooth(.1, .5, t) + .02 * noise.noise(d * 4))
-        p.z = min(p.z, 1.02 + .16 * d.y)
+        p.z = max(min(p.z, 1.14 + .14 * d.y), head(d, .06).z)
         return p
     e = cap(m, f, steps((0, .40), (60, .32), (100, .16), (180, .0)), edge=m, r=.025)
     bill(m, e, 50, .30 if flat else .46, .14, .4)
@@ -683,7 +718,7 @@ def beret(k, m, s=1, badge=None):
         w = smooth(.03, .45, t)
         p = head(d, .08 + .26 * w * (1 - .6 * smooth(.6, 1, t)))
         p.x += s * .30 * w
-        p.z = min(p.z, 1.0 - .50 * smooth(-.4, 1.3, p.x * s)) + .03 * noise.noise(d * 4)
+        p.z = max(min(p.z, 1.16 - .50 * smooth(-.1, 1.3, p.x * s)) + .03 * noise.noise(d * 4), head(d, .06).z if t < .97 or 1 else 0)
         return p
     cap(m, f, steps((0, .42), (60, .36), (110, .22), (180, .05)), edge=k.leather, r=.045)
     if badge:
@@ -771,7 +806,7 @@ def hardhat(k, m, lamp=True):
     bill(m, e, 75, .34, .08, .15)
     if lamp:
         c, a = head(D(0, .66), .30), V((0, -1, .25)).normalized()
-        lathe(k.dark, [(.16, -.08), (.18, .10), (.16, .12)], c, a), lathe(glow('ffe2a0', 6), [(.14, .10), (.01, .125)], c, a)
+        lathe(k.dark, [(.16, -.08), (.18, .10), (.16, .12)], c, a), lathe(glow('ffe2a0', 6), [(.145, .115), (.11, .14), (.01, .15)], c, a)
         cord(k.rubber, [c, head(V((.25, -.2, 1)), .30), head(V((.3, .6, .7)), .30)], .025)
     for s in (-1, 1):
         ribbon(k.strap, [D(s * .92, .30), D(s * .82, -.45), D(s * .3, -.84), D(0, -.88)], .06, .06)
@@ -779,7 +814,7 @@ def hardhat(k, m, lamp=True):
 
 def headwrap(k, m, knot=True):
     """bandana tied behind"""
-    cap(m, lambda d, t: head(d, .07 + .025 * math.sin(d.z * 24 + 4 * noise.noise(d * 2)) * (1 - t)), steps((0, .36), (60, .34), (100, .20), (180, -.05)), edge=m, r=.03)
+    cap(m, lambda d, t: head(d, .125 + .025 * math.sin(d.z * 24 + 4 * noise.noise(d * 2)) * (1 - t)), steps((0, .36), (60, .34), (100, .20), (180, -.05)), edge=m, r=.03)
     if knot:
         for q in (-1, 1):
             strap_ = [V((.55, .95, .1)), V((.75 + .1 * q, 1.05, -.25)), V((.80 + .16 * q, .95, -.65))]
@@ -806,7 +841,7 @@ def panel(sl, m, a0, a1, t0, t1, off=.03, thick=.04, n=40, hem=None):
 
 def body(k, m, m2=None, wide=1., arms=None, seed=1., folds=.075):
     T = Sleeve(m, [(0, .10, -1.02, .70, .70), (0, .12, -1.45, 1.02 * wide, .84), (0, .13, -1.85, 1.68 * wide, .92), (0, .10, -2.5, 1.86 * wide, 1.05), (0, .08, -3.4, 1.72 * wide, 1.02), (0, .08, -4.2, 1.6 * wide, 1.)], folds, (1, 3), 2.35, seed, 200, .07)
-    k.neck = Sleeve(k.neckm, [(0, .10, -.60, .46, .46), (0, .12, -1.0, .47, .48), (0, .12, -1.4, .60, .56)], .015, (), 2., 3., 90)
+    k.neck = Sleeve(k.neckm, [(0, .14, -.55, .54, .52), (0, .14, -1.0, .55, .53), (0, .12, -1.4, .66, .60)], .015, (), 2., 3., 90)
     for s in (-1, 1):
         w = s * wide
         Sleeve(arms or m, [(w * 1.20, .10, -1.58, .22, .34), (w * 1.52, .10, -1.74, .50, .58), (w * 1.90, .10, -2.15, .62, .66), (w * 2.14, .08, -2.95, .55, .58), (w * 2.34, .04, -3.85, .48, .52)], .05, (2,), 2., seed + 3 + s, 90, .05, True)
@@ -836,11 +871,11 @@ def jacket(k, m, m2, high=False, closed=True, wide=1., zipm=None, seed=1., arms=
 
 def vee(T, k, shirt, t1=2.9, w=30, lapel=None, lw=20):
     """open front: the shirt shows between two lapels"""
-    panel(T, shirt, lambda v: -w * (1 - v) - 1, lambda v: w * (1 - v) + 1, .1, t1, .025, .02)
+    panel(T, shirt, lambda v: -w * (1 - v) - 1, lambda v: w * (1 - v) + 1, .1, t1, .075, .02)
     if lapel:
         for s in (-1, 1):
             f0, f1 = (lambda v: s * w * (1 - v)), (lambda v: s * (w * (1 - v) + lw * (.75 + 1.1 * v * (v < .62) + (.3 if v >= .62 else 0)) * (1 - .75 * smooth(.62, 1, v))))
-            panel(T, lapel, f0, f1, .35, t1, .075, .06, hem=lapel)
+            panel(T, lapel, f0, f1, .35, t1, .12, .06, hem=lapel)
 
 
 def turtleneck(k, m, high=-.72):
@@ -893,8 +928,8 @@ def carrier(k, T, m, m2, pouches=True, tall=2.35):
 
 def straps(k, T, m, at=40):
     for s in (-1, 1):
-        strap(T, m, [(s * (at + 6), 3.6), (s * at, 2.4), (s * (at + 2), 1.6), (s * (at + 14), 1.15), (s * 120, 1.1), (s * 150, 1.8)], .34, .08, .08)
-        boxy(k.metal, T.at(s * at, 2.45, .16), (.40, .06, .14), (0, 0, s * 18), .02)
+        strap(T, m, [(s * (at + 6), 3.6), (s * at, 2.4), (s * (at + 2), 1.6), (s * (at + 14), 1.15), (s * 120, 1.1), (s * 150, 1.8)], .34, .13, .10)
+        boxy(k.metal, T.at(s * at, 2.45, .21), (.40, .06, .14), (0, 0, s * 18), .02)
 
 
 def ammo_belt(k, T, s=1):
@@ -1004,7 +1039,7 @@ def trooper(k):
     carrier(k, T, cloth('3b4027', '585c3c'), k.canvas2), radio(k, T, 1)
 
 
-@who(6, -30, bg='4d3a34', wall=5, key=-1, up=-.05)
+@who(6, -30, yaw=-10, bg='4d3a34', wall=5, key=-1, up=-.05)
 def bandit(k):
     balaclava(k, SKIN['fair'], '6d8a94', 3, mat_=cloth('141416', '26262a', .95, 'knit'))
     yield
@@ -1020,10 +1055,10 @@ def scientist(k):
     sv.wear_face(k, 'mask2'), sv.hood(k)
     yield
     T = jacket(k, k.jacket, k.jacket, True, zipm=k.dark)
-    strap(T, k.strap, [(-60, 1.5), (0, 2.6), (60, 3.4)], .22), dosimeter(k, T, 1)
+    strap(T, k.strap, [(-60, 1.5), (0, 2.6), (60, 3.4)], .22, .11), dosimeter(k, T, 1)
 
 
-@who(8, -20, yaw=14, pitch=2, bg='46505a', wall=7, warm=.6)
+@who(8, -20, yaw=-8, pitch=2, bg='46505a', wall=7, warm=.6)
 def scout_girl(k):
     bare(k, SKIN['pale'], '4f7a5c', nose=.75, jaw=-.45, dirt=.35, lips=.6, brows='3a1c10', lid=.1)
     hair(k, '4a2010', '7a3a1c', 'bob')
@@ -1046,17 +1081,17 @@ def desert_wrap(k):
 def welder(k):
     shell(k.wool2, .02, .02, lambda d: d.z > -.86)
     m = mat('weld', '26282a', '5c3b22', .5, .6, 'scratch', 2.4, .5)
-    plate(m, k, -1.05, .85, (.42, .0, .32)), headwrap(k, cloth('5a1f16', '7a3324'))
+    plate(m, k, -.92, .85, (.42, .0, .32)), headwrap(k, cloth('5a1f16', '7a3324'))
     yield
     m = cloth('4a3420', '70502f', .6, 'pebble')
     T = jacket(k, m, m, True)
     shoulder(k, k.metal, -1)
 
 
-@who(11, 34, yaw=-14, bg='524a42', wall=2)
+@who(11, 30, yaw=10, bg='524a42', wall=2)
 def bald_brawler(k):
     bare(k, SKIN['tan'], '3a2a1c', stubble=.35, jaw=.6, brow=1.4, nose=1.3, scar=[((-.34, .30), (-.18, -.16))], browup=-.6, dirt=.4)
-    beard(k, '1c1410', '32261c', 'goatee', .30, 2600)
+    beard(k, '1c1410', '32261c', 'goatee', .15, 2600)
     yield
     T = body(k, cloth('2e3226', '474b36'), wide=1.1)
     vee(T, k, pattern('22304a', 'b4b0a4', 'stripe', 30), 3.0, 34, cloth('24281e', '3a3e2c'))
@@ -1084,7 +1119,7 @@ def raider_skull(k):
     carrier(k, T, cloth('151617', '29292a'), k.metal), neckscarf(k, cloth('1b1b1c', '303031'), False, .9)
 
 
-@who(14, -34, yaw=16, pitch=-2, bg='4a4640', wall=3)
+@who(14, -30, yaw=4, pitch=-2, bg='4a4640', wall=3)
 def smuggler(k):
     bare(k, SKIN['olive'], '3a2414', stubble=.55, nose=1.2, dirt=.15, brows='120c08')
     beard(k, '140e0a', '2a1e16', 'moustache', .20, 1800), hair(k, '120d0a', '2c221a', 'back')
@@ -1119,14 +1154,14 @@ def medic(k):
     straps(k, T, k.red, 42), patch(T, k.white, k.thread, -64, -44, 2.2, 2.75, sew=False)
 
 
-@who(17, 28, yaw=-10, bg='5a5234', wall=4, warm=1.3)
+@who(17, 28, yaw=-2, bg='5a5234', wall=4, warm=1.3)
 def miner(k):
     bare(k, SKIN['fair'], '6a8a9a', dirt=1.1, stubble=.4, age=.6, nose=1.1, gaunt=.4)
     hardhat(k, mat('hh', '8a6414', 'c08e22', .5, .1, 'scratch', 2, .4))
     yield
     T = jacket(k, cloth('2b2e33', '484c50'), cloth('22252a', '3a3e42'))
     for s in (-1, 1):
-        strap(T, cloth('b07a18', 'd89c2a', .5), [(s * 36, 3.6), (s * 36, 2.4), (s * 42, 1.6), (s * 60, 1.15)], .30, .06)
+        strap(T, cloth('b07a18', 'd89c2a', .5), [(s * 36, 3.6), (s * 36, 2.4), (s * 42, 1.6), (s * 60, 1.15)], .30, .11, .06)
 
 
 @who(18, -22, bg='423c48', wall=1, key=-1)
@@ -1153,7 +1188,7 @@ def tank_driver(k):
     furcollar(k, hairmat('4a3a28', '75603f'), .96), radio(k, T, -1)
 
 
-@who(20, -36, yaw=10, pitch=-4, bg='38424c', wall=0, warm=.5, key=-1)
+@who(20, -22, yaw=-2, pitch=-2, bg='38424c', wall=0, warm=.5, key=-1)
 def ghost(k):
     k.jacket, k.jacket2 = cloth('202329', '383c44'), cloth('191b20', '2c2f36')
     skinshell(lambda d: head(d, -.0), lambda d: np.array((.012, .012, .014)), painted(.9), lambda d: d.z > -.9, 200)
@@ -1174,7 +1209,7 @@ def partisan(k):
     neckscarf(k, cloth('5a1c16', '82332a'), True, .88), ammo_belt(k, T, 1)
 
 
-@who(22, -20, bg='5a5a4e', wall=3, warm=.8)
+@who(22, -20, yaw=-12, bg='5a5a4e', wall=3, warm=.8)
 def bandaged(k):
     shell(k.skin, -.012, 0, lambda d: d.z > -.9)
     eyes(k, head, '8a5a48', '7a8a90', brows=None, lid=.3)
@@ -1195,10 +1230,10 @@ def gasmask_hose(k):
     straps(k, T, k.leather)
 
 
-@who(24, -26, yaw=12, roll=3, bg='584a46', wall=5)
+@who(24, -26, yaw=-4, roll=3, bg='584a46', wall=5)
 def pirate_eye(k):
-    bare(k, SKIN['dark'], '1e120a', nose=1.2, jaw=.35, dirt=.1, brows='080504', brow=.8, lips=.12, scar=[((.18, .34), (.36, -.28))])
-    beard(k, '0a0706', '1c1511', 'full', .10, 8000, .007), eyepatch(k, 1), headwrap(k, cloth('2c4a4e', '47696a'))
+    bare(k, SKIN['brown'], '1e120a', nose=1.2, jaw=.35, dirt=.1, brows='080504', brow=.8, lips=.12, scar=[((-.18, .36), (-.38, -.30))])
+    beard(k, '0a0706', '1c1511', 'full', .07, 8000, .007), eyepatch(k, -1), headwrap(k, cloth('2c4a4e', '47696a'))
     yield
     T = jacket(k, cloth('6a5a3c', '8c7a54'), cloth('5a4c32', '7a6a48'))
     straps(k, T, k.strap)
@@ -1246,7 +1281,7 @@ def scrap_knight(k):
     shoulder(k, k.sign, 1), shoulder(k, m, -1)
 
 
-@who(28, -32, yaw=8, bg='445048', wall=8, warm=.8)
+@who(28, -26, yaw=-6, bg='445048', wall=8, warm=.8)
 def wanderer(k):
     bare(k, SKIN['grey'], '7a9aa4', gaunt=1., age=1., dirt=.4, brows='76726a', nose=1.15)
     hair(k, '6c685e', 'a39e92', 'long'), beard(k, '6e6a60', 'a8a498', 'full', .75, 8000)
@@ -1264,7 +1299,7 @@ def contractor(k):
     carrier(k, T, cloth('6a5d42', '877a58'), cloth('54492f', '6f6446'))
 
 
-@who(30, -22, yaw=6, bg='4a3c30', wall=2, warm=1.4)
+@who(30, -22, yaw=-4, bg='4a3c30', wall=2, warm=1.4)
 def mechanic(k):
     bare(k, SKIN['brown'], '2c1a0e', nose=.85, jaw=-.35, dirt=.6, lips=.35, brows='0e0806')
     hair(k, '0e0a08', '241a14', 'back'), headwrap(k, cloth('a07020', 'c4923a'), False)
@@ -1272,10 +1307,10 @@ def mechanic(k):
     yield
     m = cloth('2c4258', '46607a')
     T = jacket(k, m, m, wide=.9)
-    strap(T, k.leather, [(-50, 1.5), (0, 2.6), (50, 3.5)], .26)
+    strap(T, k.leather, [(-50, 1.5), (0, 2.6), (50, 3.5)], .26, .11)
 
 
-@who(31, 36, yaw=-16, bg='465044', wall=6)
+@who(31, 30, yaw=6, bg='465044', wall=6)
 def beekeeper_boonie(k):                                      # wide hat, scarf and small round glasses
     bare(k, SKIN['tan'], '4a3a20', dirt=.3, brows='3a2c1c', age=.4)
     scarf_up(k, cloth('4c5a34', '6c7a48'), -.17), boonie(k, cloth('3a2a1a', '5a432a', .65, 'pebble'), .70, k.strap, .05)
@@ -1307,7 +1342,7 @@ def ice_fisher(k):
     furcollar(k, hairmat('8a8880', 'bcb8ac'), .98)
 
 
-@who(34, -28, yaw=10, bg='3a3e36', wall=1)
+@who(34, -28, yaw=10, bg='3a3e36', wall=1, up=.14, zoom=.92)
 def night_operator(k):
     k.wool, k.cloth = cloth('3a3c2e', '54563f', .95, 'knit'), cloth('2a2c22', '43453a')
     sv.wear_face(k, 'balaclava')
@@ -1346,7 +1381,7 @@ def hazmat_yellow(k):
     strap(T, k.tape, [(-75, 2.3), (-30, 2.35), (0, 2.4), (30, 2.35), (75, 2.3)], .24), radio(k, T, 1, k.red)
 
 
-@who(37, 30, yaw=-14, bg='54463c', wall=2, warm=1.1)
+@who(37, 30, yaw=-4, bg='54463c', wall=2, warm=1.1)
 def deserter(k):
     bare(k, SKIN['olive'], '5a4a2a', gaunt=.9, stubble=.7, dirt=.55, nose=1.1, brows='1e140e', lid=.3)
     hair(k, '1c140e', '3c2c20', 'messy')
@@ -1367,17 +1402,17 @@ def stalker_blue(k):
     neckscarf(k, cloth('8a7a4a', 'a89a66'), False, .92), straps(k, T, k.strap)
 
 
-@who(39, 16, yaw=-18, bg='56493c', wall=0, warm=1.2)
+@who(39, 20, yaw=-8, bg='56493c', wall=0, warm=1.2)
 def veteran_cap(k):
     bare(k, SKIN['brown'], '22140c', age=.8, stubble=.0, nose=1.15, dirt=.15, brows='4a4642', jaw=.2)
-    beard(k, '4a4744', '8a8680', 'goatee', .16, 2600), hair(k, '2c2a28', '5a5753', 'buzz')
+    beard(k, '4a4744', '8a8680', 'goatee', .12, 2600), hair(k, '2c2a28', '5a5753', 'buzz')
     ballcap(k, cloth('22301e', '3c4a30'), None, True)
     yield
     T = jacket(k, k.denim, cloth('1e2c3e', '3a4e64'), wide=1.04)
     turtleneck(k, cloth('6a5638', '8a7450', .95, 'knit')), shoulder(k, k.tyre, 1, 1.04)
 
 
-@who(40, -30, yaw=12, bg='4a4a50', wall=7)
+@who(40, -28, yaw=0, bg='4a4a50', wall=7)
 def biker(k):
     bare(k, SKIN['ruddy'], '4a6a7a', jaw=.4, nose=1.3, dirt=.3, brows='3a2616', brow=.5, stubble=.3)
     beard(k, '3a2414', '6a4426', 'full', .55, 8000)
@@ -1530,11 +1565,11 @@ def finish(n, o):
     sh = np.asarray(Image.fromarray((al[..., 0] * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(26)), float)[..., None] / 255
     c = a[..., :3] * al + bg * (1 - .45 * sh) * (1 - al)
     p = Image.fromarray((np.clip(c, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.MedianFilter(5))      # brush
-    p = p.filter(ImageFilter.UnsharpMask(5, 120, 2)).filter(ImageFilter.UnsharpMask(28, 40, 0))
+    p = p.filter(ImageFilter.UnsharpMask(5, 90, 2)).filter(ImageFilter.UnsharpMask(28, 40, 0))
     c = np.asarray(p, float) / 255
     y = (c @ [.30, .59, .11])[..., None]
     c = y + (c - y) * .72                                                  # muted colour
-    c = np.clip(c, 0, 1) ** .92
+    c = np.clip(c, 0, 1) ** .86
     c *= (.88 + .24 * cloud(R, w, h, 26))[..., None]                        # uneven paint
     yy, xx = np.mgrid[0:h, 0:w]
     c *= np.clip(1.12 - .55 * (((xx / w - .5) / .62) ** 2 + ((yy / h - .42) / .68) ** 2) ** 1.4, .35, 1.1)[..., None]
