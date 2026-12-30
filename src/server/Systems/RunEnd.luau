@@ -87,6 +87,8 @@ function RunEnd.finish(run: Runs.Run, outcome: "Extracted" | "Died", cause: stri
 	end
 	local kept = keep(player, data, saved)
 	data.run = nil
+	-- Saved, because the way back to the depot may lead to another server.
+	data.haul = if extracted and #kept > 0 then kept else nil
 
 	local lootValue = Inventory.value(kept)
 	local xp = 0

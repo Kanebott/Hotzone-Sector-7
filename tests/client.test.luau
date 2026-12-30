@@ -661,6 +661,26 @@ preview("9-result")
 press("Continue")
 Check.that(find("OpenDeploy"), "back in the depot")
 Check.that(player:GetAttribute("Place") == "Lobby" and player.Character ~= inLobby, "with a new character")
+-- What was brought out slides in, and leaves once nobody has touched it for five seconds.
+local function frames(seconds) -- the panel counts frame time
+	for _ = 1, math.floor(seconds * 60) do
+		World.frame()
+	end
+end
+frames(1.5)
+Check.that(find("HaulPanel") and text("^EXTRACTED$") and find("Haul1"), "the haul shows in the depot")
+Check.that(data.haul == nil, "and only once")
+preview("9-haul")
+player:SetAttribute("Cutscene", true)
+frames(8)
+Check.that(not find("HaulPanel"), "it waits while a cutscene has the camera")
+player:SetAttribute("Cutscene", nil)
+frames(3)
+find("HaulList").CanvasPosition = roblox.Vector2.new(0, 40)
+frames(4)
+Check.that(find("HaulPanel"), "scrolling keeps it for five more seconds")
+frames(2)
+Check.that(not find("HaulPanel"), "then it slides away")
 World.game:GetService("UserInputService").InputBegan.fire({ KeyCode = roblox.Enum.KeyCode.I, UserInputType = roblox.Enum.UserInputType.Keyboard }, false)
 wait(0.5)
 preview("10-home-backpack")

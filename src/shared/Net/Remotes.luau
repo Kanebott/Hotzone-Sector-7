@@ -69,6 +69,7 @@ local Remotes: { [string]: Remote } = {
 	MateSync = { class = "UnreliableRemoteEvent" }, -- { MateView }, squad mates in the raid, 4x per second
 	DoorMove = { class = "RemoteEvent" }, -- DoorView
 	RunEnded = { class = "RemoteEvent" }, -- Debrief
+	HaulSync = { class = "RemoteEvent" }, -- { Stack }, once in the depot after an extraction
 }
 
 return table.freeze(Remotes)

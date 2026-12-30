@@ -34,6 +34,15 @@ workspace:SetAttribute("Role", Role)
 local ready: { [Player]: boolean } = {}
 local came: { [Player]: { gate: number, from: number, died: boolean, home: TravelService.Home? } } = {} -- run servers: how a player's run went
 
+-- What the last extraction brought out, shown once in the depot.
+local function showHaul(player: Player)
+	local data = DataService.get(player)
+	if hasLobby and ready[player] and data and data.haul then
+		NetService.send(player, "HaulSync", data.haul)
+		data.haul = nil
+	end
+end
+
 -- The client asks for a sync once its listeners exist; data may finish loading before or after that.
 NetService.on("ClientReady", function(player)
 	ready[player] = true
@@ -44,6 +53,7 @@ NetService.on("ClientReady", function(player)
 		GateService.sync(player)
 	end
 	DataService.sync(player)
+	showHaul(player)
 end)
 
 local function isAway(player: Player): boolean
@@ -93,6 +103,7 @@ if Role == "Combined" then
 	RunEnd.closed = function(player, died)
 		local gate = MatchService.gate()
 		LobbyService.spawn(player, if died then "Beds" else gate)
+		showHaul(player)
 	end
 elseif Role == "Lobby" then
 	TravelService.startLobby()
@@ -153,6 +164,7 @@ local function join(player: Player)
 		arrive(player)
 	else
 		LobbyService.spawn(player, if Role == "Lobby" then TravelService.cameFrom(player) else nil)
+		showHaul(player)
 	end
 end
 
