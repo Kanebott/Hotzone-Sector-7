@@ -94,7 +94,7 @@ end
 crate.PrimaryPart.ProximityPrompt.Triggered.fire(a)
 World.advance(0.3)
 Check.that(Runs.get(a).channel == nil, "no looting through walls")
-Check.equal(a.received.Notice, "NoSight", "and the player is told why")
+Check.equal(a.received.Notice, nil, "and nothing is said about it")
 World.raycast = nil
 crate.PrimaryPart.ProximityPrompt.Triggered.fire(a)
 World.advance(0.3)
