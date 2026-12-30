@@ -138,6 +138,7 @@ local BASE = {
 	ImageLabel = "GuiObject",
 	TextLabel = "GuiObject",
 	TextButton = "GuiObject",
+	TextBox = "GuiObject",
 	ImageLabel = "GuiObject",
 	ScrollingFrame = "GuiObject",
 }
