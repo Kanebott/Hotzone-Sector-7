@@ -61,6 +61,11 @@ local ERRORS: { [string]: string } = {
 	QueueFull = "The crafting queue is full",
 	NoMaterials = "You are missing materials",
 	InviteGone = "This invitation is no longer valid",
+	Owned = "You already have it",
+	NotForSale = "Not for sale yet",
+	Restricted = "Crates are not available in your region",
+	DailyLimit = "No more insured runs today",
+	TooBig = "Too big for the extra pouch slot",
 }
 
 export type Button = {

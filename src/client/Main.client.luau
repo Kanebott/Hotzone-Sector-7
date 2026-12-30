@@ -19,6 +19,9 @@ local Mutants = require("./Controllers/Mutants")
 local Viewmodel = require("./Controllers/Viewmodel")
 local WeaponFx = require("./Controllers/WeaponFx")
 local Crates = require("./Controllers/Crates")
+local Emotes = require("./Controllers/Emotes")
+local ExtractFx = require("./Controllers/ExtractFx")
+local CrateOpening = require("./UI/CrateOpening")
 local Doors = require("./Controllers/Doors")
 local Sounds = require("./Controllers/Sounds")
 local State = require("./Controllers/State")
@@ -78,6 +81,11 @@ Crates.start()
 Doors.start()
 BodyCheck.start()
 Sounds.start()
+Emotes.start()
+Net.event("ExtractFx").OnClientEvent:Connect(function(view: { effect: string, position: Vector3 })
+	ExtractFx.play(view.effect, view.position)
+end)
+Net.event("CrateResult").OnClientEvent:Connect(CrateOpening.play)
 Hud.start(toggleInventory)
 NoiseMeter.start()
 Prompts.start()
@@ -139,7 +147,7 @@ Debrief.start(function()
 		Net.event("ReturnToLobby"):FireServer()
 	end
 end)
-for _, isOpen in { Hideout.isOpen, Workbench.isOpen, Post.isOpen, Menu.isOpen, Loot.isOpen, Debrief.isOpen, MapScreen.isOpen, Trade.isOpen } do
+for _, isOpen in { Hideout.isOpen, Workbench.isOpen, Post.isOpen, Menu.isOpen, Loot.isOpen, Debrief.isOpen, MapScreen.isOpen, Trade.isOpen, CrateOpening.isOpen } do
 	Components.menu(isOpen)
 end
 Net.event("Notice").OnClientEvent:Connect(Components.refuse)
@@ -168,6 +176,12 @@ RunService:BindToRenderStep("HotzoneBench", Enum.RenderPriority.Camera.Value + 3
 	if at then
 		local camera = workspace.CurrentCamera
 		camera.CFrame, camera.FieldOfView = at, if bench then Workbench.FieldOfView else Post.FieldOfView
+	else
+		-- Watching the own emote. The menu closes for it.
+		local emote = Emotes.camera()
+		if emote then
+			workspace.CurrentCamera.CFrame = emote
+		end
 	end
 end)
 

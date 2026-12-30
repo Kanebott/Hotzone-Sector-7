@@ -3,6 +3,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Items = require(Shared.Config.Items)
+local Shop = require(game:GetService("ReplicatedStorage").Shared.Config.Shop)
 local Progression = require(Shared.Config.Progression)
 local Inventory = require(Shared.Logic.Inventory)
 local Types = require(Shared.Types)
@@ -91,20 +92,37 @@ function ConsumableService.start()
 		if not run or not data then
 			return false, "NotReady"
 		end
-		if data.progression.level < Progression.SecurePouchLevel then
+		local places = DataService.pouchSlots(data)
+		if places == 0 then
 			return false, "Locked"
 		end
 		if uid == 0 then
-			run.pouchUid = nil
+			table.clear(run.pouch)
+		elseif table.find(run.pouch, uid) then
+			Runs.unpouch(run, uid)
 		else
 			local stack = Inventory.find(run.items, uid)
 			if not stack then
 				return false, "NotOwned"
 			end
-			if not (Progression.PouchCategories :: any)[Items[stack.id].category] then
+			local item = Items[stack.id]
+			if not (Progression.PouchCategories :: any)[item.category] then
 				return false, "NotAllowed"
 			end
-			run.pouchUid = uid
+			-- Full: the thing that was in longest comes out.
+			if #run.pouch >= places then
+				table.remove(run.pouch, 1)
+			end
+			-- Only the free slot takes something heavy.
+			local heavy = if item.weight > Shop.PouchMaxKg then 1 else 0
+			for _, other in run.pouch do
+				local found = Inventory.find(run.items, other)
+				heavy += if found and Items[found.id].weight > Shop.PouchMaxKg then 1 else 0
+			end
+			if heavy > (if data.progression.level >= Progression.SecurePouchLevel then 1 else 0) then
+				return false, "TooBig"
+			end
+			table.insert(run.pouch, uid)
 		end
 		Runs.sync(run)
 		return true
