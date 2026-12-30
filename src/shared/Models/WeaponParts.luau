@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Attachments = require("../Config/Attachments")
 local AttachmentRigs = require("../Config/AttachmentRigs")
 local Rigs = require("../Config/WeaponRigs")
+local Skins = require("../Config/Skins")
 
 -- `group`: "Bolt" and "Magazine" move, "Body" does not. "Optic" is an attachment that the player looks through.
 export type Placed = { part: BasePart, at: CFrame, group: string }
@@ -246,8 +247,41 @@ function WeaponParts.fitted(gun: string, name: string, own: boolean?): ({ Placed
 	return list, at
 end
 
-function WeaponParts.build(id: string, mods: Mods?, own: boolean?): { Placed }
+-- Puts a skin (Config/Skins) on the gun itself; attachments keep their own look.
+function WeaponParts.paint(id: string, list: { Placed }, key: string?)
+	local skin = if key then Skins[key] else nil
+	if not skin or skin.weapon and skin.weapon ~= id then
+		return
+	end
+	local folder = ReplicatedStorage:FindFirstChild("Skins")
+	local surface = if skin.surface and folder then folder:FindFirstChild(key :: string) else nil
+	local paint: any = skin.paint
+	for _, placed in list do
+		local part = placed.part
+		if part:IsA("MeshPart") then
+			if skin.texture then
+				part.TextureID = skin.texture
+			end
+			if surface then
+				local old = part:FindFirstChildOfClass("SurfaceAppearance")
+				if old then
+					old:Destroy()
+				end
+				surface:Clone().Parent = part
+			end
+		elseif paint then
+			local role = if part.Color == WOOD then "wood" elseif part.Color == DARK then "dark" elseif part.Color == PAINT then "accent" else "metal"
+			part.Color = paint[role] or part.Color
+		end
+	end
+	if skin.apply then
+		skin.apply(list)
+	end
+end
+
+function WeaponParts.build(id: string, mods: Mods?, own: boolean?, skin: string?): { Placed }
 	local list = base(id)
+	WeaponParts.paint(id, list, skin)
 	for slot, name in (mods or {}) :: Mods do
 		local pieces = WeaponParts.fitted(id, name, own)
 		if slot == "Magazine" and #pieces > 0 then

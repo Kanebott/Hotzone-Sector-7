@@ -6,6 +6,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
 local Parts = require(ReplicatedStorage.Shared.Config.Attachments)
+local Shop = require(ReplicatedStorage.Shared.Config.Shop)
+local Skins = require(ReplicatedStorage.Shared.Config.Skins)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
 local Attachments = require(ReplicatedStorage.Shared.Logic.Attachments)
@@ -40,7 +42,8 @@ local stage: Frame
 local shown = false
 local onChange: () -> ()
 
-local mode: "Guns" | "Slot" | "Craft" = "Guns"
+local mode: "Guns" | "Slot" | "Craft" | "Looks" = "Guns"
+local looksTab = "CHARMS"
 local filter = "ALL"
 local craftFilter = "ALL"
 local gunUid: number?
@@ -743,6 +746,48 @@ local function pageCraft(profile: Types.ProfileView)
 	end)
 end
 
+-- Skins and charms for the gun on the table. Looks only.
+local function pageLooks(profile: Types.ProfileView, stack: Types.Stack)
+	local kind = if looksTab == "SKINS" then "skin" else "charm"
+	local body = panel("SKINS & CHARMS", string.upper(Items[stack.id].name), { "CHARMS", "SKINS" }, looksTab, function(name)
+		looksTab = name
+		render()
+	end)
+	local worn = (if kind == "skin" then profile.shop.skins else profile.shop.charms)[stack.id]
+	local owned = {}
+	for key, thing in Shop.Cosmetics do
+		local skin = Skins[key]
+		if thing.kind == kind and profile.shop.owned[key] and not (skin and skin.weapon and skin.weapon ~= stack.id) then
+			table.insert(owned, key)
+		end
+	end
+	table.sort(owned)
+	local list = Instance.new("ScrollingFrame")
+	list.Name = "Owned"
+	list.BackgroundTransparency = 1
+	list.BorderSizePixel = 0
+	list.Position = UDim2.fromOffset(0, 140)
+	list.Size = UDim2.fromOffset(444, 540)
+	list.CanvasSize = UDim2.fromOffset(0, #owned * 56)
+	list.ScrollBarThickness = 6
+	list.Selectable = false
+	list.Parent = body
+	for index, key in owned do
+		local on = worn == key
+		local name = Shop.Cosmetics[key].name
+		button(list, `Look{key}`, 8, (index - 1) * 56, 424, 48, if on then `{name}  ·  ON ✓` else name, { size = 18, on = on, color = Theme.Rarity[Shop.Cosmetics[key].rarity] }, function()
+			send("EquipCosmetic", `{kind}:{stack.id}`, if on then "" else key)
+		end)
+	end
+	if #owned == 0 then
+		local words = if kind == "skin" and next(Skins) == nil
+			then "Weapon skins are coming soon."
+			else `No {kind}s yet. Get them in the SHOP.`
+		text(body, 30, 180, 384, 60, words, 18, Look.Muted)
+	end
+	button(body, "AllGuns", 92, 722, 260, 38, "ALL GUNS", { size = 18 }, toGuns)
+end
+
 function render()
 	if not shown then
 		return
@@ -762,6 +807,8 @@ function render()
 		top(profile)
 		if mode == "Craft" then
 			pageCraft(profile)
+		elseif mode == "Looks" and stack then
+			pageLooks(profile, stack)
 		elseif mode == "Slot" and stack then
 			pageSlot(profile, stack)
 		else
@@ -769,6 +816,12 @@ function render()
 		end
 		local key = if UserInputService.KeyboardEnabled then "[H]  " else ""
 		button(stage, "CloseWorkbench", 48, 881, 210, 42, `{key}BACK TO HUB`, { size = 18 }, Workbench.close)
+		if stack and mode ~= "Looks" then
+			button(stage, "OpenLooks", 270, 881, 222, 42, "SKINS & CHARMS", { size = 18 }, function()
+				mode, part = "Looks", nil
+				render()
+			end)
+		end
 	end)
 	layGun()
 end

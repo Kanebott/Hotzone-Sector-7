@@ -6,6 +6,8 @@ local Zones = require(Shared.Config.Zones)
 local Items = require(Shared.Config.Items)
 local Progression = require(Shared.Config.Progression)
 local Inventory = require(Shared.Logic.Inventory)
+local ShopLogic = require(Shared.Logic.Shop)
+local SeasonLogic = require(Shared.Logic.Season)
 local Types = require(Shared.Types)
 local NetService = require(script.Parent.Parent.Services.NetService)
 local DataService = require(script.Parent.Parent.Services.DataService)
@@ -93,10 +95,16 @@ function RunEnd.finish(run: Runs.Run, outcome: "Extracted" | "Died", cause: stri
 	Runs.unload(run)
 	local saved = run.items
 	local lost: { Stack } = {}
+	local returned: string? = nil
 	if not extracted then
 		saved = {}
 		for _, stack in run.items do
-			table.insert(if stack.uid == run.pouchUid then saved else lost, stack)
+			-- Insurance brings the gun back, so it is not left on the body for others as well.
+			local insured = stack.uid == run.insured
+			if insured then
+				returned = stack.id
+			end
+			table.insert(if insured or table.find(run.pouch, stack.uid) then saved else lost, stack)
 		end
 	end
 	local kept = keep(player, data, saved)
@@ -122,6 +130,17 @@ function RunEnd.finish(run: Runs.Run, outcome: "Extracted" | "Died", cause: stri
 		end
 		layDown(run, dropped)
 	end
+	SeasonLogic.record(data.season, os.time(), {
+		runs = 1,
+		extractions = if extracted then 1 else 0,
+		kills = run.kills,
+		containers = run.opened,
+		loot = lootValue,
+		hotExtracts = if extracted and run.rad >= 50 then 1 else 0,
+	})
+	if extracted and data.shop.effect ~= "" then
+		NetService.sendAll("ExtractFx", { effect = data.shop.effect, position = run.root.Position })
+	end
 	local levelUps = ProgressionService.addXp(player, xp)
 	local seconds = os.clock() - run.startedAt
 	Analytics.custom(
@@ -143,6 +162,7 @@ function RunEnd.finish(run: Runs.Run, outcome: "Extracted" | "Died", cause: stri
 		rad = run.rad,
 		seconds = seconds,
 		sickness = data.radSickness,
+		insured = returned,
 	} :: Types.Debrief)
 	close(run, if extracted then 0 else BODY_SECONDS, not extracted)
 	DataService.sync(player)
@@ -158,6 +178,9 @@ function RunEnd.refund(run: Runs.Run)
 	run.open = false
 	if data.run then
 		DataService.carry(data, data.run.items)
+		if data.run.insured then
+			ShopLogic.refundInsurance(data.shop)
+		end
 		data.run = nil
 	end
 	close(run, 0, false)

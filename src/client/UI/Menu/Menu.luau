@@ -11,8 +11,9 @@ local Inventory = require("./Inventory")
 local Stash = require("./Stash")
 local Quests = require("./Quests")
 local Settings = require("./Settings")
+local ShopPage = require("./ShopPage")
 
-local TITLES: { [string]: string } = { inventory = "INVENTORY", stash = "INVENTORY", quests = "QUESTS", settings = "SETTINGS" }
+local TITLES: { [string]: string } = { inventory = "INVENTORY", stash = "INVENTORY", quests = "QUESTS", settings = "SETTINGS", shop = "SHOP" }
 
 local Menu = {}
 
@@ -56,6 +57,8 @@ function draw()
 		local page: () -> ()
 		if tab == "stash" then
 			page = Stash.draw(canvas, host)
+		elseif tab == "shop" then
+			page = ShopPage.draw(canvas, host)
 		elseif tab == "quests" then
 			page = Quests.draw(canvas)
 		elseif tab == "settings" then
@@ -90,6 +93,10 @@ end
 function Menu.open(name: string)
 	-- The stash is in the depot; there is nothing to reach it from during a run.
 	if State.travel or (name == "stash" and State.place ~= "Lobby") then
+		return
+	end
+	if name == "shop" and State.place ~= "Lobby" then
+		Components.toast("The shop is open in the depot", Theme.Orange)
 		return
 	end
 	if name == "stash" and not Depot.atStash() then

@@ -33,6 +33,10 @@ local Guard = {}
 
 local checks: { [string]: (any) -> boolean } = {
 	int = isInt,
+	-- a key of the shop's lists, or a weapon id
+	key = function(value)
+		return type(value) == "string" and #value <= 40
+	end,
 	boolean = function(value)
 		return type(value) == "boolean"
 	end,

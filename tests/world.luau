@@ -140,6 +140,7 @@ local SIGNALS = {
 	MouseLeave = true, MouseEnter = true, OnServerEvent = true, OnClientEvent = true, PlayerAdded = true, PlayerRemoving = true,
 	CharacterAdded = true, InputBegan = true, InputChanged = true, InputEnded = true, JumpRequest = true, WindowFocusReleased = true, LastInputTypeChanged = true, RenderStepped = true,
 	Heartbeat = true, CharacterRemoving = true, TeleportInitFailed = true, PromptTriggered = true, Destroying = true, ChildAdded = true, Completed = true, Ended = true,
+	PromptGamePassPurchaseFinished = true,
 	PromptShown = true, PromptHidden = true, PromptButtonHoldBegan = true, PromptButtonHoldEnded = true,
 }
 local DEFAULTS = {
@@ -390,7 +391,7 @@ function Methods.Stop() end
 
 -- Services -----------------------------------------------------------------------------------------------
 local services = {}
-local game = { JobId = "test", PlaceId = 0, PrivateServerId = "", _close = {} }
+local game = { JobId = "test", PlaceId = 0, PrivateServerId = "", PrivateServerOwnerId = 0, _close = {} }
 World.game = game
 function game.GetService(_, name)
 	services[name] = services[name] or new(name)
@@ -546,6 +547,25 @@ local guid = 0
 rawset(game:GetService("HttpService"), "GenerateGUID", function()
 	guid += 1
 	return `guid-{guid}`
+end)
+
+World.policy = { ArePaidRandomItemsRestricted = false, IsPaidItemTradingAllowed = true }
+rawset(game:GetService("PolicyService"), "GetPolicyInfoForPlayerAsync", function()
+	return World.policy
+end)
+World.passes = {} -- owned game passes, by id
+World.prompts = {} -- purchase windows that were opened
+local market = game:GetService("MarketplaceService")
+rawset(market, "UserOwnsGamePassAsync", function(_, _, id)
+	return World.passes[id] == true
+end)
+for _, name in { "PromptProductPurchase", "PromptGamePassPurchase" } do
+	rawset(market, name, function(_, player, id)
+		table.insert(World.prompts, { player = player, id = id })
+	end)
+end
+rawset(market, "GetProductInfoAsync", function()
+	return nil
 end)
 
 World.analytics = {}
@@ -750,6 +770,7 @@ function ProfileStub.New(_, template)
 			end
 			function profile.Save(self)
 				World.saves[key] = serde.encode("json", self.Data)
+				self.LastSavedData = serde.decode("json", World.saves[key])
 			end
 			function profile.EndSession(self)
 				self:Save()
