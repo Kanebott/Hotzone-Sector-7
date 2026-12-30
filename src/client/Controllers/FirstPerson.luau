@@ -130,7 +130,7 @@ local function look(dt: number)
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	local root = State.root()
-	if State.bench then
+	if State.bench or State.cutscene then
 		return
 	end
 	if not camera or not humanoid or not root or dt <= 0 then

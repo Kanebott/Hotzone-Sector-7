@@ -9,6 +9,7 @@ local Geiger = require("./Controllers/Geiger")
 local LootSight = require("./Controllers/LootSight")
 local Input = require("./Controllers/Input")
 local BodyCheck = require("./Controllers/BodyCheck")
+local Cinematic = require("./Controllers/Cinematic")
 local Combat = require("./Controllers/Combat")
 local Depot = require("./Controllers/Depot")
 local Look = require("./Controllers/Look")
@@ -139,6 +140,7 @@ Debrief.start(function()
 		Net.event("ReturnToLobby"):FireServer()
 	end
 end)
+Cinematic.start(Debrief.busy)
 for _, isOpen in { Hideout.isOpen, Workbench.isOpen, Post.isOpen, Menu.isOpen, Loot.isOpen, Debrief.isOpen, MapScreen.isOpen, Trade.isOpen } do
 	Components.menu(isOpen)
 end

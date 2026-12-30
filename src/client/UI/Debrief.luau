@@ -37,6 +37,11 @@ function Debrief.isOpen(): boolean
 	return content.Enabled
 end
 
+-- Also true while the screen still fades to black, before there is anything to click.
+function Debrief.busy(): boolean
+	return content.Enabled or backdrop.Enabled
+end
+
 local function hide()
 	if pending then
 		task.cancel(pending)
