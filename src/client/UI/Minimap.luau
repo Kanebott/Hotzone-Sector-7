@@ -1,6 +1,7 @@
 --!strict
 -- The minimap at the top right: the block from above with north up, what is nearby, the button for the full map
 -- and the nearest way out. Sizes are those of the design; a UIScale shrinks the whole panel to 40 %.
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
@@ -16,6 +17,7 @@ local MapUi = require("./MapUi")
 local Tactical = require("./TacticalTheme")
 local MapIntel = require(ReplicatedStorage.Shared.Logic.MapIntel)
 local State = require("../Controllers/State")
+local Mates = require("../Controllers/Mates")
 
 local WIDTH = 412
 local SHARE = 0.4
@@ -240,6 +242,7 @@ local function showMates(position: Vector3, scale: number)
 		end
 		icon.Position = UDim2.fromOffset(VIEW / 2 + x, VIEW / 2 + y)
 		icon.Rotation = math.deg(math.atan2(mate.look.X, -mate.look.Z))
+		MapUi.tint(icon, Mates.color(Players:GetPlayerByUserId(mate.userId)))
 		icon.Visible = true
 	end
 	for index = #squad + 1, #mates do

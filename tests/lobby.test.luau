@@ -272,6 +272,12 @@ World.advance(28)
 local runA, runB, runC = Runs.get(a), Runs.get(b), Runs.get(c)
 Check.that(runA and runB and runC, "all three are inside")
 Check.that((runA.root.Position - runB.root.Position).Magnitude < 12, "mates start next to each other")
+for _, pair in { { runA, runB }, { runA, runC }, { runB, runC } } do
+	local apart = (pair[1].root.Position - pair[2].root.Position).Magnitude
+	Check.that(apart > 3 and apart < 16, `side by side, not inside each other: {apart}`)
+end
+Check.that(a:GetAttribute("SquadColor") ~= b:GetAttribute("SquadColor"), "a colour of their own")
+Check.equal(c:GetAttribute("SquadColor"), nil, "none without a squad")
 World.advance(60)
 local function shoot(from, at)
 	from.root.CFrame = CF.new(V3.new(0, 3, 230))
@@ -289,6 +295,22 @@ Check.that(shoot(runA, runC) > 0, "damage to others")
 World.leave(b)
 World.advance(1)
 Check.equal(squad(a), nil, "a squad of one is no squad")
+
+-- Strangers who leave through a gate together start together too -------------------------------------------
+Check.equal(a:GetAttribute("SquadColor"), nil, "no colour without a squad")
+for _, player in { a, c } do
+	if Runs.get(player) then
+		RunEnd.finish(Runs.get(player), "Extracted")
+	end
+end
+World.advance(90)
+Check.that(request(c, "JoinGate", 1, ROOKIE), "c waits")
+Check.that(request(d, "JoinGate", 1, ROOKIE), "d, a stranger, too")
+World.advance(28)
+local first, second = Runs.get(c), Runs.get(d)
+Check.that(first and second, "both are inside")
+local apart = (first.root.Position - second.root.Position).Magnitude
+Check.that(apart > 3 and apart < 16, `they start next to each other: {apart}`)
 
 -- The real depot ------------------------------------------------------------------------------------------
 local depot = roblox.deserializeModel(fs.readFile("assets/lobby/Depot7.rbxm"))[1]

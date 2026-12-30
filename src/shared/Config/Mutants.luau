@@ -60,8 +60,9 @@ return table.freeze({
 
 	-- Special abilities (Systems/MutantAbilities; the poses follow the same times). Ranges and speeds in studs, times in seconds.
 	Abilities = {
-		-- Screams after it has lost someone. Whoever moves while it echoes is heard by everything within `noise` metres.
-		BlindOne = { cooldown = 14, chance = 0.7, windup = 0.45, listen = 0.7, length = 1.6, range = 55, moved = 1.5, noise = 20 },
+		-- Screams after it has lost someone, which warns those near. `warn` seconds later it listens: whoever moves
+		-- during `listen` is heard by everything within `noise` metres.
+		BlindOne = { cooldown = 14, chance = 0.7, windup = 0.45, warn = 3, listen = 0.7, length = 4.6, range = 55, moved = 1.5, noise = 20 },
 		-- Leaps at the place where you stood when it took off.
 		PackHunter = { cooldown = 7, near = 13, far = 36, windup = 0.4, leap = 0.5, land = 0.5, hit = 5.5, stun = 0.5 },
 		-- Rears up while it is out of the ground and sends a wave through it. Jump over the wave.

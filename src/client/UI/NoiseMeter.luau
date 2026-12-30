@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Noise = require(ReplicatedStorage.Shared.Config.Noise)
 local Types = require(ReplicatedStorage.Shared.Types)
 local State = require("../Controllers/State")
+local SquadList = require("./SquadList")
 local Components = require("./Components")
 local HudPanel = require("./HudPanel")
 local Tactical = require("./TacticalTheme")
@@ -48,8 +49,8 @@ end
 
 function NoiseMeter.start()
 	local root, gui = Components.screen("HotzoneNoise", 2)
-	-- Under the status panel and the "No PvP" badge.
-	local panel = Components.frame(root, UDim2.fromOffset(196, 32), UDim2.fromOffset(8, 174))
+	-- Under the status panel, the "No PvP" badge and, in a squad, the list of mates.
+	local panel = Components.frame(root, UDim2.fromOffset(196, 32), UDim2.fromOffset(8, SquadList.Top))
 	HudPanel.new(panel, 8, Tactical.Bright)
 	if not HudPanel.icon(panel, "Noise", UDim2.fromOffset(26, 26), UDim2.fromOffset(4, 3)) then
 		Components.label(panel, "EAR", UDim2.fromOffset(22, 18), UDim2.fromOffset(6, 4), 9)
@@ -72,6 +73,9 @@ function NoiseMeter.start()
 		end
 	end)
 	State.changed("stealth", show)
+	State.changed("mates", function()
+		panel.Position = UDim2.fromOffset(8, SquadList.Top + SquadList.height(#State.squadmates()))
+	end)
 end
 
 return NoiseMeter

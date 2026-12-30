@@ -67,7 +67,6 @@ local Controller = {}
 local actors: { [number]: Actor } = {}
 local pools: { [string]: { Models.Figure } } = {}
 local waves: { Wave } = {}
-local nextListenToast = 0
 local folder: Folder
 
 local function take(type: string): Models.Figure
@@ -116,6 +115,15 @@ local function forward(actor: Actor): Vector3
 	return Vector3.new(-math.sin(actor.yaw), 0, -math.cos(actor.yaw))
 end
 
+-- Says so to whoever stands within reach of a Blind One's ears. It stays up until the listening is over.
+local function listening(actor: Actor)
+	local rules = Abilities.BlindOne
+	local root = State.root()
+	if root and (root.Position - actor.position).Magnitude < rules.range then
+		Components.toast(LISTEN_TOAST, Theme.Red, rules.warn + rules.listen)
+	end
+end
+
 -- Effects that belong to a moment within a state: { seconds, what happens }.
 local BEATS: { [string]: { [string]: { { at: number, play: (Actor) -> () } } } } = {
 	BlindOne = {
@@ -126,16 +134,15 @@ local BEATS: { [string]: { [string]: { { at: number, play: (Actor) -> () } } } }
 					Particles.play("Spit", head(actor), forward(actor), 14)
 					wave(actor.position, 60, Abilities.BlindOne.range, "Echo", 3)
 					shake(actor.position, Abilities.BlindOne.range, 0.5)
-					local root = State.root()
-					local now = os.clock()
-					if
-						root
-						and now >= nextListenToast
-						and (root.Position - actor.position).Magnitude < Abilities.BlindOne.range
-					then
-						nextListenToast = now + 10
-						Components.toast(LISTEN_TOAST, Theme.Red)
-					end
+					listening(actor)
+				end,
+			},
+			{
+				-- Now it listens: a second ring, and the warning for whoever has come near since the scream.
+				at = Abilities.BlindOne.windup + Abilities.BlindOne.warn,
+				play = function(actor)
+					wave(actor.position, 90, Abilities.BlindOne.range, "Echo", 1)
+					listening(actor)
 				end,
 			},
 		},

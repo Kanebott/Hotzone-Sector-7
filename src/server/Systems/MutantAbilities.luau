@@ -84,6 +84,8 @@ local function blindOne(mutant: any, act: Act): boolean
 	end
 	mutant.state = "Shriek"
 	if act.phase == "gasp" and time >= rules.windup then
+		enter(act, "warn") -- the scream; time to stop moving before it listens
+	elseif act.phase == "warn" and time >= rules.warn then
 		enter(act, "echo")
 		for _, run in Runs.all() do
 			if alive(run) and (tools.feet(run) - mutant.position).Magnitude <= rules.range then
@@ -97,7 +99,7 @@ local function blindOne(mutant: any, act: Act): boolean
 				NoiseService.emit(tools.feet(run), rules.noise)
 			end
 		end
-	elseif act.phase == "fade" and time >= rules.length - rules.windup - rules.listen then
+	elseif act.phase == "fade" and time >= rules.length - rules.windup - rules.warn - rules.listen then
 		stop(act, rules.cooldown)
 		return false
 	end

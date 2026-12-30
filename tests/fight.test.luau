@@ -349,10 +349,15 @@ if not screamed then
 	-- It does so in 7 of 10 cases, at most every few seconds.
 	print("    note: no scream in 15 s")
 else
-	World.advance(0.6)
+	-- There is time to stop after the scream: moving until it listens costs nothing.
+	World.advance(1.5)
 	runA.root.CFrame = CF.new(origin + V3.new(4, 0, 0))
+	World.advance(1.6)
+	Check.that(blindOne.mode ~= "chase", "moving before it listens is safe")
+	World.advance(0.6)
+	runA.root.CFrame = CF.new(origin + V3.new(8, 0, 0))
 	World.advance(1.4)
-	Check.equal(blindOne.mode, "chase", "whoever moves during the scream is found")
+	Check.equal(blindOne.mode, "chase", "whoever moves while it listens is found")
 end
 runA.root.CFrame = CF.new(origin)
 runA.humanoid.Health = 100
@@ -536,6 +541,7 @@ do
 	World.advance(0.6)
 	Check.equal(#c.received.MateSync, 1, "one mate")
 	Check.equal(c.received.MateSync[1].position, runA.root.Position, "where they stand")
+	Check.equal(c.received.MateSync[1].userId, a.UserId, "and who they are")
 	World.game:GetService("ReplicatedStorage").Shared.Remotes.SetLean.OnServerEvent.fire(c, 1)
 	Check.equal(runC.lean, -1, "leaning left")
 	World.game:GetService("ReplicatedStorage").Shared.Remotes.SetAim.OnServerEvent.fire(c, false)

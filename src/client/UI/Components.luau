@@ -423,7 +423,7 @@ end
 
 local toasts: Frame?
 
-function Components.toast(text: string, color: Color3?)
+function Components.toast(text: string, color: Color3?, seconds: number?)
 	local holder = toasts
 	if not holder then
 		local root = Components.screen("HotzoneToasts", 50)
@@ -446,7 +446,7 @@ function Components.toast(text: string, color: Color3?)
 	toast.LayoutOrder = math.floor(os.clock() * 100)
 	HudPanel.new(toast, 8, color or Tactical.Bright)
 	Components.label(toast, text, UDim2.fromScale(1, 1))
-	task.delay(2.5, toast.Destroy, toast)
+	task.delay(seconds or 2.5, toast.Destroy, toast)
 end
 
 function Components.refuse(code: string)

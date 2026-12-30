@@ -1,6 +1,7 @@
 --!strict
 -- The full-screen map of the running raid: loot points, lairs, high radiation, ways out and a marker of your own.
 -- Laid out in the pixels of the 1672 x 941 design and scaled to the screen.
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
@@ -13,8 +14,10 @@ local MapPictures = require(ReplicatedStorage.Shared.Config.MapPictures)
 local Zones = require(ReplicatedStorage.Shared.Config.Zones)
 local MapIntel = require(ReplicatedStorage.Shared.Logic.MapIntel)
 local Loot = require(ReplicatedStorage.Shared.Logic.Loot)
+local Squads = require(ReplicatedStorage.Shared.Config.Squads)
 local Types = require(ReplicatedStorage.Shared.Types)
 local State = require("../Controllers/State")
+local Mates = require("../Controllers/Mates")
 local Components = require("./Components")
 local LootAreas = require("./LootAreas")
 local MapUi = require("./MapUi")
@@ -523,7 +526,7 @@ local function legend()
 		{ icon = "rad", name = "HIGH RADIATION", color = Tactical.Orange, kind = "rad" },
 		{ icon = "exit", name = "EXTRACTION", color = Tactical.Green, kind = "exit" },
 		{ icon = "you", name = "YOU", color = Color3.new(1, 1, 1) },
-		{ icon = "you", name = "SQUAD", color = Tactical.Green },
+		{ icon = "you", name = "SQUAD", color = Squads.Colors[1] },
 	}
 	for index, row in rows do
 		local y = 56 + (index - 1) * 34
@@ -539,6 +542,11 @@ local function legend()
 				on.Visible = shown[kind]
 				layers[kind].Visible = shown[kind]
 			end)
+		elseif row.name == "SQUAD" then
+			-- Every mate has a colour of their own.
+			for extra = 2, #Squads.Colors do
+				MapUi.icon(box, row.icon, 104 + extra * 22, y, 24, Squads.Colors[extra])
+			end
 		end
 	end
 	for index, rarity in LootAreas.Rarities do
@@ -563,6 +571,7 @@ local function showMates()
 		local ax, ay = toView(mate.position + mate.look * 10)
 		icon.Position = UDim2.fromOffset(x, y)
 		icon.Rotation = math.deg(math.atan2(ax - x, y - ay))
+		MapUi.tint(icon, Mates.color(Players:GetPlayerByUserId(mate.userId)))
 		icon.Visible = true
 	end
 	for index = #squad + 1, #mates do
