@@ -213,6 +213,9 @@ Meta.__index = function(self, key)
 		self._signals[key] = self._signals[key] or signal()
 		return self._signals[key]
 	end
+	if key == "ColorMap" and self._class == "SurfaceAppearance" then
+		error("The current thread cannot access 'ColorMap' (lacking capability Plugin)", 2)
+	end
 	local value = self._p[key]
 	if value ~= nil then
 		return value

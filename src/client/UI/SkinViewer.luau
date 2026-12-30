@@ -63,6 +63,16 @@ function Viewer.open(key: string)
 	Kit.text(panel, 20, 54, `{string.upper(skin.rarity)} · {string.upper(Items[weapon].name)}`, 22, Colors.Rarity[skin.rarity])
 	Kit.text(panel, 20, 84, skin.text, 20, Theme.Muted, "Left", VIEW_W)
 
+	local function leave()
+		Viewer.close()
+		if back and back.Parent then
+			Components.focus(back :: any)
+		end
+	end
+	-- Made before the model, so there is a way out whatever happens to it.
+	local cross = Kit.button(panel, "CrossViewer", VIEW_W - 18, 0, 58, 42, "X", "red", leave)
+	cross.face.Modal = true -- frees the mouse in first person
+
 	local box = Kit.rect(panel, 20, 118, VIEW_W, VIEW_H, Theme.Slot, Theme.Line)
 	local view = Instance.new("ViewportFrame")
 	view.Name = "Model"
@@ -173,8 +183,7 @@ function Viewer.open(key: string)
 	end))
 	table.insert(connections, UserInputService.InputBegan:Connect(function(input)
 		if input.KeyCode == Enum.KeyCode.ButtonB then
-			Viewer.close()
-			Components.focus(back :: any)
+			leave()
 		end
 	end))
 	table.insert(connections, RunService.RenderStepped:Connect(function(dt)
@@ -193,12 +202,7 @@ function Viewer.open(key: string)
 	Kit.button(panel, "ZoomIn", 872, 718, 64, 54, "+", "plain", function()
 		move(0.87)
 	end)
-	local close = Kit.button(panel, "CloseViewer", 948, 718, 212, 54, "BACK", "green", function()
-		Viewer.close()
-		if back and back.Parent then
-			Components.focus(back :: any)
-		end
-	end)
+	local close = Kit.button(panel, "CloseViewer", 948, 718, 212, 54, "BACK", "green", leave)
 	close.face.Modal = true -- frees the mouse in first person
 	Components.focus(close.face)
 end

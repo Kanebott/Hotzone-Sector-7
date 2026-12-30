@@ -22,7 +22,8 @@ local run = World.side(false)
 local Skins = run(shared.Config.Skins)
 local Rigs = run(shared.Config.WeaponRigs)
 for key in Skins do
-	World.new("SurfaceAppearance", { Name = key, ColorMap = `map:{key}`, Parent = folder })
+	-- As in the game: scripts may read the Content, never ColorMap itself (PluginSecurity).
+	World.new("SurfaceAppearance", { Name = key, ColorMapContent = { Uri = `map:{key}` }, Parent = folder })
 end
 local old = World.game:GetService("ReplicatedStorage"):FindFirstChild("Skins")
 if old then
@@ -174,7 +175,8 @@ do
 			find(screen, "ZoomIn").Activated.fire()
 			Check.that(view.CurrentCamera.CFrame ~= held, "zooms")
 		end
-		SkinViewer.close()
+		find(screen, "CrossViewer").Activated.fire()
+		Check.that(not SkinViewer.isOpen(), `{key}: the X goes back to the shop`)
 	end
 	Check.that(not find(player.PlayerGui, "HotzoneSkinViewer"), "closed again")
 end
