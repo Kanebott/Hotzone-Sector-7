@@ -122,7 +122,7 @@ function Runs.pose(run: Run)
 		rest = waist.C0
 		waist:SetAttribute("Rest", rest)
 	end
-	waist.C0 = (rest :: CFrame) * CFrame.Angles(0, 0, math.rad(-14 * (run.lean or 0)))
+	waist.C0 = (rest :: CFrame) * CFrame.Angles(0, 0, math.rad(-16.1 * (run.lean or 0)))
 end
 
 function Runs.stunned(run: Run): boolean
