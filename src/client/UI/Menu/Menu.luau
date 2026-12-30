@@ -2,6 +2,7 @@
 -- The full-screen menu: inventory (the backpack in the depot), stash, quests and settings.
 local State = require("../../Controllers/State")
 local Components = require("../Components")
+local ContextMenu = require("../ContextMenu")
 local Theme = require("../TacticalTheme")
 local Kit = require("./Kit")
 local TabBar = require("./TabBar")
@@ -50,8 +51,7 @@ function draw()
 		return
 	end
 	Components.rebuild(canvas, function()
-		local bar = TabBar.mount(canvas, TITLES[tab])
-		local clock = bar:FindFirstChild("Clock") :: TextLabel
+		TabBar.mount(canvas, TITLES[tab])
 		local page: () -> ()
 		if tab == "stash" then
 			page = Stash.draw(canvas, host)
@@ -63,7 +63,6 @@ function draw()
 			page = Inventory.draw(canvas, host)
 		end
 		update = function()
-			clock.Text = os.date("%H:%M:%S") :: string
 			page()
 		end
 	end)
@@ -77,6 +76,7 @@ function Menu.close()
 	if not gui.Enabled then
 		return
 	end
+	ContextMenu.close()
 	gui.Enabled = false
 	Components.unfocus(canvas)
 	changed()
@@ -160,7 +160,7 @@ function Menu.start(onChange: () -> ())
 	end)
 end
 
--- Keeps the clock and the body's numbers current.
+-- Keeps the body's numbers current.
 function Menu.update(dt: number)
 	elapsed += dt
 	if elapsed >= 0.25 and gui.Enabled then

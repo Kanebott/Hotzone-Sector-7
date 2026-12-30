@@ -178,6 +178,46 @@ function CombatService.start()
 		return true
 	end)
 
+	-- Puts an attachment from the bag straight onto the gun in hand. What it replaces goes back into the bag.
+	NetService.on("QuickFit", function(player, uid: number)
+		local run = Runs.get(player)
+		if not run then
+			return false, "NotReady"
+		end
+		if run.channel then
+			return false, "Busy"
+		end
+		local held = Runs.held(run)
+		local part = Inventory.find(run.items, uid)
+		if not part then
+			return false, "NotOwned"
+		end
+		-- Free rookie gear never leaves the run, so a part put on it would be lost with it.
+		if not held or held.bound then
+			return false, "NotAllowed"
+		end
+		local mods = Attachments.with(held.id, held.mods, part.id)
+		if not mods then
+			return false, "DoesNotFit"
+		end
+		-- Rounds that no longer fit the magazine go back into the bag.
+		local magazine = run.magazines[held.uid]
+		local size = Attachments.compute(held.id, mods).magazine
+		if magazine and size and magazine.own + magazine.bound > size then
+			Runs.unload(run, held.uid)
+		end
+		local ok, code = Attachments.fit(run.items, held.uid, uid, run.nextUid)
+		if not ok then
+			return false, code
+		end
+		if run.pouchUid == uid and not Inventory.find(run.items, uid) then
+			run.pouchUid = nil
+		end
+		Runs.equip(run, held.uid)
+		Runs.sync(run)
+		return true
+	end)
+
 	NetService.on("Reload", function(player)
 		local found = Runs.get(player)
 		if not found then

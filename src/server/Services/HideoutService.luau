@@ -124,6 +124,22 @@ function HideoutService.start(isInRun: (Player) -> boolean)
 		return true
 	end)
 
+	-- Throws a whole stack out of the stash. The client asks twice before sending this.
+	on("DiscardStash", function(_, data, uid: number)
+		local stash = DataService.stash(data)
+		local stack = Inventory.find(stash, uid)
+		if not stack then
+			return false, "NotOwned"
+		end
+		Inventory.take(stash, uid, stack.n)
+		local at = table.find(data.loadout, uid)
+		if at then
+			table.remove(data.loadout, at)
+		end
+		DataService.setStash(data, stash)
+		return true
+	end)
+
 	-- The workbench only works on guns the player has packed.
 	local function bench(data: any, gun: number, change: (stash: { Types.Stack }) -> (boolean, string?)): (boolean, string?)
 		if not table.find(data.loadout, gun) then

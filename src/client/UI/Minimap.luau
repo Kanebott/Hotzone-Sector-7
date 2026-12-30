@@ -31,6 +31,7 @@ local view: Frame
 local top: ImageLabel
 local under: ImageLabel
 local arrow: GuiObject
+local toMarker: Frame -- the line from the player to their own marker
 local coords: TextLabel
 local keyBox: Frame
 local openButton: Frame
@@ -87,6 +88,11 @@ function Minimap.start(parent: GuiObject, open: () -> ())
 	arrow.AnchorPoint = Vector2.new(0.5, 0.5)
 	arrow.Position = UDim2.fromScale(0.5, 0.5)
 	arrow.ZIndex = 9
+	toMarker = MapUi.frame(view, 0, 0, 0, 3, Tactical.Hazard)
+	toMarker.Name = "MarkerLine"
+	toMarker.AnchorPoint = Vector2.new(0.5, 0.5)
+	toMarker.ZIndex = 4
+	toMarker.Visible = false
 	-- The whole map is a button too: on a phone the button below it is small.
 	local whole = MapUi.button(panel, "OpenMap", open)
 	whole.Selectable = false
@@ -182,6 +188,7 @@ function Minimap.update(
 	local offset = Vector2.new(position.X, position.Z) + Vector2.one * MapPictures.Side / 2
 	coords.Text = `X: {math.floor(offset.X / Game.StudsPerMeter)}   Y: {math.floor(offset.Y / Game.StudsPerMeter)}`
 
+	toMarker.Visible = false
 	for _, entry in markers do
 		local point = entry.point
 		local x = (point.position.X - position.X) * scale
@@ -193,6 +200,13 @@ function Minimap.update(
 		end
 		entry.frame.Position = UDim2.fromOffset(VIEW / 2 + x, VIEW / 2 + y)
 		entry.frame.Visible = math.max(math.abs(x), math.abs(y)) <= VIEW / 2
+		-- "you" is the icon of the player's own marker.
+		if point.icon == "you" then
+			toMarker.Position = UDim2.fromOffset(VIEW / 2 + x / 2, VIEW / 2 + y / 2)
+			toMarker.Size = UDim2.fromOffset(math.sqrt(x * x + y * y), 3)
+			toMarker.Rotation = math.deg(math.atan2(y, x))
+			toMarker.Visible = true
+		end
 	end
 	for _, entry in pings do
 		local zone = entry.zone

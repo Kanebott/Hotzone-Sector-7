@@ -355,6 +355,55 @@ press("Showloot")
 -- Under the menu's tab bar, the bar's X closes the map.
 press(if find("CloseMap") then "CloseMap" else "CloseMenu")
 Check.that(not find("MapView"), "Close shuts the map")
+wait(0.3)
+local beam = World.workspace.Terrain:FindFirstChild("WaypointBeam")
+Check.that(beam and beam.Enabled, "a line leads to the marker after the map is closed")
+
+-- Right click on an item: use or drop.
+local function rightClick(stack)
+	press("TabINVENTORY")
+	local button = find(`Item{stack.uid}`)
+	Check.that(button, `item {stack.id} is in the menu`)
+	button.MouseButton2Click.fire()
+	wait(0.3)
+end
+local function first(id)
+	for _, stack in current.items do
+		if stack.id == id then
+			return stack
+		end
+	end
+	return nil
+end
+local Menu = client(scripts.UI.Menu.Menu)
+Menu.open("inventory")
+wait(0.3)
+Check.that(not find("Clock"), "no clock in the menu")
+local gold = first("GoldIcon")
+rightClick(gold)
+Check.that(find("ContextDrop") and not find("ContextUse"), "something unusable can only be dropped")
+press("ContextDrop")
+Check.that(not first("GoldIcon"), "and dropping takes it out of the bag")
+local medkit = first("Medkit")
+current.humanoid.Health = 40
+rightClick(medkit)
+Check.that(find("ContextDrop") and find("ContextUse"), "a medkit can be used or dropped")
+press("ContextUse")
+Check.that(not Menu.isOpen(), "using it closes the bag")
+wait(8)
+Menu.open("inventory")
+local gun = Inventory.find(current.items, current.weapon)
+local Config = run(World.game:GetService("ReplicatedStorage").Shared.Config.Attachments)
+local fitting = Config.Guns[gun.id][1]
+Inventory.add(current.items, current.nextUid, fitting, 1)
+Runs.sync(current)
+wait(0.3)
+local part = first(fitting)
+rightClick(part)
+Check.that(find("ContextUse"), "an attachment for the gun in hand can be used")
+press("ContextUse")
+Check.that(gun.mods ~= nil and not first(part.id), "and goes onto the gun")
+Menu.close()
 crate.PrimaryPart.ProximityPrompt.Triggered.fire(player)
 wait(1)
 World.game:GetService("ReplicatedStorage").Shared.Remotes.StealthSync:FireClient(player, { noise = 40, alert = 0.7, rush = true })

@@ -8,6 +8,8 @@ local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Types = require(ReplicatedStorage.Shared.Types)
 local State = require("../Controllers/State")
 local Components = require("./Components")
+local ContextMenu = require("./ContextMenu")
+local ItemActions = require("./ItemActions")
 
 local Loot = {}
 
@@ -22,6 +24,7 @@ local dismissed: number?
 local openedAt: Vector3?
 
 local function hide()
+	ContextMenu.close()
 	window.Visible = false
 	openedAt = nil
 	Components.unfocus(window)
@@ -53,6 +56,9 @@ local function show(container: Types.ContainerView?)
 				Components.request("TakeLoot", container.id, stack.uid)
 			end)
 			card.LayoutOrder = index
+			card.MouseButton2Click:Connect(function()
+				ItemActions.loot(container.id, stack)
+			end)
 		end
 	end)
 	empty.Visible = #container.items == 0

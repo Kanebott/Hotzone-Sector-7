@@ -248,6 +248,31 @@ function LootService.start()
 		return true
 	end)
 
+	-- Throws something out of an open container into a bag at the player's feet, without taking it first.
+	NetService.on("DropLoot", function(player, id: number, uid: number)
+		local run = Runs.get(player)
+		local container = containers[id]
+		if not run or not container or run.viewing ~= id or not inRange(run, container) then
+			return false, "TooFar"
+		end
+		local stack = Inventory.find(container.items, uid)
+		if not stack then
+			return false, "NotOwned"
+		end
+		local dropped = Inventory.take(container.items, uid, stack.n) :: Stack
+		LootService.spawn("Bag", run.root.Position - Vector3.new(0, 2.4, 0), { dropped })
+		if container.temporary and #container.items == 0 then
+			remove(container)
+		else
+			for _, other in Runs.all() do
+				if other.viewing == id then
+					show(other, container)
+				end
+			end
+		end
+		return true
+	end)
+
 	NetService.on("DropItem", function(player, uid: number)
 		local run = Runs.get(player)
 		if not run then

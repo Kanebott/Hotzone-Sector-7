@@ -10,6 +10,7 @@ local Stacks = require(ReplicatedStorage.Shared.Logic.Inventory)
 local Types = require(ReplicatedStorage.Shared.Types)
 local State = require("../../Controllers/State")
 local Components = require("../Components")
+local ItemActions = require("../ItemActions")
 local Theme = require("../TacticalTheme")
 local Kit = require("./Kit")
 local Parts = require("./Parts")
@@ -210,11 +211,28 @@ function Page.draw(canvas: Instance, host: Host): () -> ()
 		host.redraw()
 	end
 
+	local function done()
+		selected = nil
+		host.redraw()
+	end
+	-- Right click: use or drop.
+	local function menu(holder: GuiObject, held: Types.Stack?)
+		if held and holder:IsA("TextButton") then
+			holder.MouseButton2Click:Connect(function()
+				if run then
+					ItemActions.carried(held, host.close)
+				else
+					ItemActions.stored(held, done)
+				end
+			end)
+		end
+	end
+
 	local vitals = Parts.profile(canvas)
 	local worn, rest = Page.sort(items)
 	local equipment = Kit.panel(canvas, 375, 91, 405, 658, "EQUIPMENT")
 	local function wear(x: number, y: number, w: number, h: number, key: string, label: string, empty: string?)
-		Parts.slot(equipment, x, y, w, h, worn[key], selected, pick, label, empty or "EMPTY")
+		menu(Parts.slot(equipment, x, y, w, h, worn[key], selected, pick, label, empty or "EMPTY"), worn[key])
 	end
 	Parts.slot(equipment, 12, 52, 122, 160, nil, nil, nil, "HEADWEAR", "SOON")
 	Parts.slot(equipment, 142, 52, 122, 160, nil, nil, nil, "HEADSET", "SOON")
@@ -240,13 +258,13 @@ function Page.draw(canvas: Instance, host: Host): () -> ()
 	scroll.Parent = bag
 	for index = 1, rows * columns do
 		local x = (index - 1) % columns * cell
-		Parts.slot(scroll, x, (index - 1) // columns * cell, cell, cell, rest[index], selected, pick)
+		menu(Parts.slot(scroll, x, (index - 1) // columns * cell, cell, cell, rest[index], selected, pick), rest[index])
 	end
 
 	local pockets = Kit.panel(bag, 12, 542, 262, 104)
 	Kit.text(pockets, 10, 3, "POCKETS", 18, Theme.Muted)
 	local pouched = if run and run.pouchUid then (Stacks.find(run.items, run.pouchUid)) else nil
-	Parts.slot(pockets, 8, 28, 60, 68, pouched, selected, pick, nil, if profile.pouch then "SAFE" else "LOCK")
+	menu(Parts.slot(pockets, 8, 28, 60, 68, pouched, selected, pick, nil, if profile.pouch then "SAFE" else "LOCK"), pouched)
 	for index = 2, 4 do
 		Parts.slot(pockets, 8 + (index - 1) * 62, 28, 60, 68, nil, nil, nil, nil, "SOON")
 	end

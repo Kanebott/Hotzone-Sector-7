@@ -118,7 +118,7 @@ local BASE = {
 	ScrollingFrame = "GuiObject",
 }
 local SIGNALS = {
-	Triggered = true, PromptTriggered = true, DescendantAdded = true, Died = true, HealthChanged = true, Activated = true, MouseButton1Down = true, MouseButton1Up = true,
+	Triggered = true, PromptTriggered = true, DescendantAdded = true, Died = true, HealthChanged = true, Activated = true, MouseButton2Click = true, MouseButton1Down = true, MouseButton1Up = true,
 	MouseLeave = true, MouseEnter = true, OnServerEvent = true, OnClientEvent = true, PlayerAdded = true, PlayerRemoving = true,
 	CharacterAdded = true, InputBegan = true, InputChanged = true, InputEnded = true, JumpRequest = true, WindowFocusReleased = true, LastInputTypeChanged = true, RenderStepped = true,
 	Heartbeat = true, CharacterRemoving = true, TeleportInitFailed = true, PromptTriggered = true, Destroying = true, ChildAdded = true, Completed = true, Ended = true,
@@ -381,6 +381,7 @@ local workspace = new("Workspace")
 services.Workspace = workspace
 workspace.Parent = nil
 workspace.CurrentCamera = new("Camera")
+new("Terrain", { Parent = workspace })
 rawset(workspace, "GetServerTimeNow", function()
 	return 1000 + now
 end)
@@ -502,6 +503,9 @@ rawset(game:GetService("StarterGui"), "SetCoreGuiEnabled", function() end)
 local input = game:GetService("UserInputService")
 input.TouchEnabled = true
 input.KeyboardEnabled = false
+rawset(input, "GetMouseLocation", function()
+	return roblox.Vector2.new(100, 100)
+end)
 rawset(input, "GetLastInputType", function()
 	return roblox.Enum.UserInputType.Touch
 end)

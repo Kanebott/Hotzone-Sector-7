@@ -1,5 +1,5 @@
 --!strict
--- The bar across the top of the full-screen menus: MAP, INVENTORY, QUESTS, SETTINGS and the clock.
+-- The bar across the top of the full-screen menus: MAP, INVENTORY, QUESTS and SETTINGS.
 -- There is no trader or crafting tab on purpose: those are places in the hub.
 local Kit = require("./Kit")
 local Theme = require("../TacticalTheme")
@@ -36,9 +36,6 @@ function TabBar.mount(parent: Instance, active: string): Frame
 		Kit.picture(button.face, 38, 12, 28, 26, tab.icon, nil, color)
 		Kit.text(button.face, 84, 9, tab.name, 26, color)
 	end
-	Kit.rect(bar, 1403, 14, 3, 50, Theme.Bright)
-	local clock = Kit.text(bar, 1562, 23, os.date("%H:%M:%S") :: string, 26, Theme.Text, "Right", 140)
-	clock.Name = "Clock"
 	local close = Kit.button(bar, "CloseMenu", 1582, 18, 50, 42, "X", "red", function()
 		handler("CLOSE")
 	end)

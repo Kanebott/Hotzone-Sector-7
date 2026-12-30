@@ -43,7 +43,6 @@ local MapScreen = {}
 local gui: ScreenGui
 local root: Frame
 local scaler: UIScale
-local clock: TextLabel? -- of the menu's tab bar
 local view: Frame
 local backdrop: ImageLabel
 local underneath: ImageLabel
@@ -72,6 +71,10 @@ local markerScale = 1
 -- Set by the player on this screen; the minimap shows it too.
 function MapScreen.waypoint(): Vector3?
 	return waypoint
+end
+
+function MapScreen.clearWaypoint()
+	waypoint = nil
 end
 
 function MapScreen.isOpen(): boolean
@@ -454,8 +457,7 @@ function MapScreen.start()
 	local menu = script.Parent:FindFirstChild("Menu")
 	local tabs = menu and menu:FindFirstChild("TabBar")
 	if tabs then
-		local bar: Frame = (require(tabs :: ModuleScript) :: any).mount(root, "MAP")
-		clock = bar:FindFirstChild("Clock") :: TextLabel?
+		(require(tabs :: ModuleScript) :: any).mount(root, "MAP")
 	else
 		local head = MapUi.frame(root, 24, 14, 232, 50, Tactical.TabActive, Tactical.Bright)
 		MapUi.text(head, "MAP", 0, 8, 232, 28, nil, Enum.TextXAlignment.Center)
@@ -574,9 +576,6 @@ function MapScreen.update()
 	end
 	if below() ~= drawnBelow then
 		draw()
-	end
-	if clock then
-		clock.Text = os.date("%H:%M:%S") :: string
 	end
 	local match = State.match
 	timeLeft.Text = if match and match.endsAt

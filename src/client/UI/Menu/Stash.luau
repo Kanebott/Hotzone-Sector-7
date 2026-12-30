@@ -8,6 +8,7 @@ local Types = require(ReplicatedStorage.Shared.Types)
 local State = require("../../Controllers/State")
 local Settings = require("../../Controllers/Settings")
 local Components = require("../Components")
+local ItemActions = require("../ItemActions")
 local Theme = require("../TacticalTheme")
 local Kit = require("./Kit")
 local Parts = require("./Parts")
@@ -70,6 +71,18 @@ function Page.draw(canvas: Instance, host: Host): () -> ()
 		host.redraw()
 	end
 
+	-- Right click: use or drop.
+	local function menu(holder: GuiObject, held: Types.Stack?)
+		if held and holder:IsA("TextButton") then
+			holder.MouseButton2Click:Connect(function()
+				ItemActions.stored(held, function()
+					selected = nil
+					host.redraw()
+				end)
+			end)
+		end
+	end
+
 	local side = Kit.panel(canvas, 35, 91, 266, 824)
 	for index, entry in CATEGORIES do
 		Kit.button(side, `Category{index}`, 8, 8 + (index - 1) * 60, 250, 52, entry.name, if index == category then "on" else "plain", function()
@@ -107,7 +120,7 @@ function Page.draw(canvas: Instance, host: Host): () -> ()
 	end)
 	for index = 1, rows * columns do
 		local x = (index - 1) % columns * cell
-		Parts.slot(scroll, x, (index - 1) // columns * cell, cell, cell, items[index], selected, pick)
+		menu(Parts.slot(scroll, x, (index - 1) // columns * cell, cell, cell, items[index], selected, pick), items[index])
 	end
 
 	local inBag = stack ~= nil and table.find(profile.loadout, stack.uid) ~= nil
@@ -137,7 +150,7 @@ function Page.draw(canvas: Instance, host: Host): () -> ()
 	holder.Selectable = false
 	holder.Parent = bag
 	for index = 1, bagRows * 4 do
-		Parts.slot(holder, (index - 1) % 4 * 104, (index - 1) // 4 * 104, 104, 104, packed[index], selected, pick)
+		menu(Parts.slot(holder, (index - 1) % 4 * 104, (index - 1) // 4 * 104, 104, 104, packed[index], selected, pick), packed[index])
 	end
 	Kit.text(bag, 16, 596, "Only what is in the backpack comes along.", 21, Theme.Muted, "Left", 410)
 	Parts.weight(bag, 144, 652, Stacks.weight(packed), Stacks.capacity(packed, profile.capacityKg))

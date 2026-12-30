@@ -20,6 +20,7 @@ local Minimap = require("./Minimap")
 local Tactical = require("./TacticalTheme")
 local Theme = require("./Theme")
 local MapScreen = require("./MapScreen")
+local WaypointLine = require("./WaypointLine")
 
 local OTHER_LEVEL = 9 -- studs up or down before an exit gets an arrow
 local DIAL = 72
@@ -150,6 +151,7 @@ end
 
 local function buildInstruments()
 	Minimap.start(root, MapScreen.toggle)
+	WaypointLine.start()
 
 	dial = Components.frame(root, UDim2.fromOffset(DIAL, DIAL), UDim2.new(1, -DIAL - 16, 0, 4))
 	HudPanel.new(dial, 12, Tactical.Hazard)
@@ -701,6 +703,7 @@ function Hud.update(dt: number)
 	showPoints()
 	Minimap.update(block, body.Position, body.CFrame.LookVector, if match then match.extractions else {})
 	MapScreen.update()
+	WaypointLine.update()
 
 	local points: { Types.ExtractionView } = if match then match.extractions else {}
 	for index, point in points do
