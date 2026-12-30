@@ -19,6 +19,7 @@ local State = require("./State")
 local EVERY = 0.25
 local SETTLE = 1.5 -- seconds after arriving before a gate pad reacts, so nobody lands in a menu
 local LID_ANGLE = math.rad(-72)
+local STASH_LID_ANGLE = math.rad(-55) -- further and it cuts into what hangs behind the chest
 
 type Sign = { title: TextLabel, maps: TextLabel, status: TextLabel }
 
@@ -200,7 +201,8 @@ local function build(lobby: Instance)
 		end
 	end
 	local stash = markers("Lockers")[1] :: any
-	if stash then
+	-- The stash model has a sign of its own; the plain lockers need a name.
+	if stash and not next(stashLid) then
 		local gui, label = billboard(stash, "StashName", 5)
 		label.Text = "STASH"
 		gui.AlwaysOnTop = false
@@ -410,10 +412,10 @@ local function showPrize(view: Types.CrateView)
 	end
 end
 
-local function swing(pivot: BasePart?, parts: { [BasePart]: CFrame }, open: number)
+local function swing(pivot: BasePart?, parts: { [BasePart]: CFrame }, open: number, angle: number)
 	if pivot then
 		local eased = 1 - (1 - open) ^ 3
-		local turn = pivot.CFrame * CFrame.Angles(eased * LID_ANGLE, 0, 0) * pivot.CFrame:Inverse()
+		local turn = pivot.CFrame * CFrame.Angles(eased * angle, 0, 0) * pivot.CFrame:Inverse()
 		for part, closed in parts do
 			part.CFrame = turn * closed
 		end
@@ -424,7 +426,7 @@ function Depot.update(dt: number)
 	local want = if stashOpen() then 1 else 0
 	if want ~= stashAt then
 		stashAt = if want > stashAt then math.min(1, stashAt + dt * 2.2) else math.max(0, stashAt - dt * 1.4)
-		swing(stashHinge, stashLid, stashAt)
+		swing(stashHinge, stashLid, stashAt, STASH_LID_ANGLE)
 	end
 	elapsed += dt
 	if elapsed >= EVERY then
@@ -437,7 +439,7 @@ function Depot.update(dt: number)
 		if goal == 0 and prizeTag then
 			prizeTag.Enabled = false
 		end
-		swing(hinge, lid, lidAt)
+		swing(hinge, lid, lidAt, LID_ANGLE)
 	end
 end
 
