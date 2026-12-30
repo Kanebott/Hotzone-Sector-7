@@ -65,6 +65,7 @@ export type ProfileData = {
 	quests: QuestState,
 	receipts: { [string]: boolean },
 	settings: { [string]: any },
+	tutorial: number, -- 0: training still ahead, 1: just done, 2: done and told what comes next
 	stats: { firstJoin: number, sessions: number, extractions: number, deaths: number },
 	cooldowns: { lastDailyClaim: number, lastContractRefresh: number },
 	event: EventProgress,
@@ -180,6 +181,17 @@ export type Debrief = {
 	seconds: number,
 	sickness: boolean,
 	insured: string?, -- item id of the gun that insurance brought back
+}
+
+-- What the guide of the tutorial says: a step of Config/Tutorial during the training run, or one of the two talks in the depot.
+export type GuideTarget = { position: Vector3, enemy: boolean }
+export type GuideView = {
+	step: number?,
+	count: number?, -- parts of the task that are done
+	done: boolean?,
+	target: GuideTarget?,
+	lobby: ("Hello" | "Home")?,
+	seconds: number?, -- until the training starts by itself
 }
 
 -- What one side of a trading booth sees. `partner` is nil while the other side is empty.

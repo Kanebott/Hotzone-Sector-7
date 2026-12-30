@@ -36,6 +36,7 @@ local State = {
 	cutscene = false, -- a cutscene has the camera (Cinematic)
 	scenery = nil :: string?, -- the light the cutscene wants instead of the one of the place
 	ping = nil :: { Types.PingZone }?,
+	guide = nil :: Types.GuideView?, -- the tutorial
 	anomaly = nil :: Types.AnomalyView?,
 	health = nil :: Health?,
 	-- Set by Movement every frame. Events without a value here: "step", "land", "shot", "struck".
@@ -138,6 +139,7 @@ function State.start()
 	receive("RunEnded", "debrief")
 	receive("HaulSync", "haul")
 	receive("GeigerPing", "ping")
+	receive("GuideSync", "guide")
 	receive("AnomalySync", "anomaly")
 	Net.event("MateSync").OnClientEvent:Connect(function(mates: { Types.MateView })
 		State.matesAt = os.clock()

@@ -57,6 +57,7 @@ export type Mutant = {
 }
 
 local MutantService = {}
+MutantService.scripted = false -- the training run: only TutorialService brings mutants
 
 local mutants: { [number]: Mutant } = {}
 type Spot = { position: Vector3, only: string? }
@@ -628,7 +629,7 @@ local function rush(run: Runs.Run): boolean
 		end
 	end
 	local room = Mutants.Director.cap + rules.overCap - sum()
-	if best and room >= rules.extra then
+	if best and room >= rules.extra and not MutantService.scripted then
 		for _, mutant in MutantService.spawn("BlindOne", best.position, rules.extra) do
 			send(mutant)
 		end
@@ -792,7 +793,9 @@ end
 function MutantService.step(dt: number, seconds: number)
 	params = rayParams()
 	StealthService.step(dt, rush)
-	direct(seconds)
+	if not MutantService.scripted then
+		direct(seconds)
+	end
 	for id, mutant in mutants do
 		if mutant.health <= 0 then
 			if os.clock() >= mutant.modeUntil then

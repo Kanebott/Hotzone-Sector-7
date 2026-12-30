@@ -249,7 +249,8 @@ function TravelService.depart(gate: number, party: { Passenger })
 	end
 	local options = Instance.new("TeleportOptions")
 	options.ReservedServerId = id
-	send(Places.Run, players, options, Gates.List[gate].name)
+	local to = Gates.List[gate]
+	send(Places.Run, players, options, if to then to.name else "Training Ground")
 end
 
 local function poll()

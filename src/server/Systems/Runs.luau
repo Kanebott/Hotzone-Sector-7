@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Game = require(Shared.Config.Game)
 local Zones = require(Shared.Config.Zones)
+local Tutorial = require(Shared.Config.Tutorial)
 local Items = require(Shared.Config.Items)
 local Weapons = require(Shared.Config.Weapons)
 local Attachments = require(Shared.Logic.Attachments)
@@ -61,6 +62,7 @@ export type Run = {
 	kills: number,
 	searched: number, -- containers of the block searched first
 	found: { [string]: number }, -- items taken out of the block itself, for haul quests
+	training: ("Steps" | "Exit")?, -- the tutorial: nobody dies; "Exit" once the exit works
 	cooldowns: { [string]: number },
 	lastHit: { cause: string, at: number }?,
 	root: BasePart,
@@ -248,6 +250,12 @@ function Runs.sync(run: Run)
 end
 
 function Runs.damage(run: Run, amount: number, cause: string)
+	if run.training then
+		amount = math.min(amount, run.humanoid.Health - Tutorial.LowestHealth)
+		if amount <= 0 then
+			return
+		end
+	end
 	run.lastHit = { cause = cause, at = os.clock() }
 	run.humanoid:TakeDamage(amount)
 end

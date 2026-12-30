@@ -89,6 +89,13 @@ function RunEnd.finish(run: Runs.Run, outcome: "Extracted" | "Died", cause: stri
 		return
 	end
 	local extracted = outcome == "Extracted"
+	if run.training then
+		if not extracted then
+			RunEnd.refund(run) -- left, or fell out of the world: nothing counts, and it starts over
+			return
+		end
+		data.tutorial = 1
+	end
 	local hit = run.lastHit
 	if not extracted and not cause then
 		cause = if hit and os.clock() - hit.at < RECENT_HIT then hit.cause else "Fall"
@@ -117,14 +124,18 @@ function RunEnd.finish(run: Runs.Run, outcome: "Extracted" | "Died", cause: stri
 	local lootValue = Inventory.value(kept)
 	local xp = 0
 	if extracted then
-		data.stats.extractions += 1
-		if run.searched >= QuestConfig.SearchesForExtract then
-			Quests.record(data.quests, os.time(), "extract", 1)
+		if not run.training then
+			data.stats.extractions += 1
+			if run.searched >= QuestConfig.SearchesForExtract then
+				Quests.record(data.quests, os.time(), "extract", 1)
+			end
+			Quests.record(data.quests, os.time(), "haul", haul(run, kept))
+			data.radSickness = data.radSickness or run.rad > Zones.LastingSicknessAt
 		end
-		Quests.record(data.quests, os.time(), "haul", haul(run, kept))
-		data.radSickness = data.radSickness or run.rad > Zones.LastingSicknessAt
 		xp = Progression.ExtractionXp + math.floor(lootValue * Progression.XpPerLootValue)
-		Analytics.onboarding(player, "first_extraction_success")
+		if not run.training then
+			Analytics.onboarding(player, "first_extraction_success")
+		end
 		if data.stats.extractions == 2 then
 			Analytics.onboarding(player, "loop_2x")
 		end
@@ -138,14 +149,16 @@ function RunEnd.finish(run: Runs.Run, outcome: "Extracted" | "Died", cause: stri
 		end
 		LootService.spawn("Remains", run.root.Position - Vector3.new(0, 2.4, 0), dropped)
 	end
-	SeasonLogic.record(data.season, os.time(), {
-		runs = 1,
-		extractions = if extracted then 1 else 0,
-		kills = run.kills,
-		containers = run.opened,
-		loot = lootValue,
-		hotExtracts = if extracted and run.rad >= 50 then 1 else 0,
-	})
+	if not run.training then
+		SeasonLogic.record(data.season, os.time(), {
+			runs = 1,
+			extractions = if extracted then 1 else 0,
+			kills = run.kills,
+			containers = run.opened,
+			loot = lootValue,
+			hotExtracts = if extracted and run.rad >= 50 then 1 else 0,
+		})
+	end
 	if extracted and data.shop.effect ~= "" then
 		NetService.sendAll("ExtractFx", { effect = data.shop.effect, position = run.root.Position })
 	end
@@ -153,7 +166,7 @@ function RunEnd.finish(run: Runs.Run, outcome: "Extracted" | "Died", cause: stri
 	local seconds = os.clock() - run.startedAt
 	Analytics.custom(
 		player,
-		if extracted then "extraction" else "death",
+		if run.training then "tutorial_done" elseif extracted then "extraction" else "death",
 		math.floor(seconds),
 		{ cause or "Extracted", `rad_{math.floor(run.rad / 25) * 25}` }
 	)

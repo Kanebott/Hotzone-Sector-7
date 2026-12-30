@@ -16,6 +16,14 @@ The server decides everything. The client shows state and sends requests.
    - server shutdown or crash: the gear that was taken in comes back, without loot
 5. When nobody is left inside, the block resets.
 
+## The starter tutorial
+
+A new player (`data.tutorial == 0`) meets Flare in the depot and has to play one training run before a gate opens. It is a
+normal run on gate 0, alone, on the block `Training`: a copy of School No. 7 with the few markers of `TrainingBlock`.
+`Config/Tutorial` has the 13 steps and all texts, `TutorialService` decides when a step is done, `UI/Guide` shows the pop-up.
+Only free gear goes in, health stops at 30, and leaving starts it over. The loot found (271 rubles) is kept; statistics and
+season goals do not count it. The attribute `SkipTutorial` on the workspace turns the tutorial off, for tests in Studio.
+
 ## Combat and mutants
 
 - The client sends only the point it aims at (`Attack`). `CombatService` checks the weapon, timing, ammo, walls and PvP rules,

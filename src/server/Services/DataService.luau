@@ -52,6 +52,7 @@ local TEMPLATE: Data = {
 	quests = { day = 0, daily = {}, dailyClaimed = {}, progress = {}, claimed = {} },
 	receipts = {},
 	settings = {},
+	tutorial = 0,
 	stats = { firstJoin = 0, sessions = 0, extractions = 0, deaths = 0 },
 	cooldowns = { lastDailyClaim = 0, lastContractRefresh = 0 },
 	event = { id = "", claimed = 0, lastDay = 0 },
@@ -84,6 +85,12 @@ local crates: { [Player]: boolean } = {} -- where Roblox allows paid random item
 function DataService.get(player: Player): Data?
 	local profile = profiles[player]
 	return if profile then profile.Data else nil
+end
+
+-- New players do the training run before the gates open for them. The attribute SkipTutorial on the workspace turns that off, for tests.
+function DataService.needsTraining(player: Player): boolean
+	local data = DataService.get(player)
+	return data ~= nil and data.tutorial == 0 and not workspace:GetAttribute("SkipTutorial")
 end
 
 function DataService.uids(data: Data): () -> number
@@ -268,6 +275,10 @@ local function prepare(data: Data)
 		data.run = nil
 		clean(gear)
 		DataService.carry(data, gear)
+	end
+	-- Who played before there was a tutorial does not need it.
+	if data.tutorial == 0 and data.stats.extractions + data.stats.deaths > 0 then
+		data.tutorial = 2
 	end
 	if data.stats.firstJoin == 0 then
 		data.stats.firstJoin = os.time()

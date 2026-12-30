@@ -44,6 +44,8 @@ local Remotes: { [string]: Remote } = {
 	SetSprint = { class = "RemoteEvent", args = { "boolean" }, limit = { calls = 8, per = 1 } },
 
 	ClaimEvent = { class = "RemoteFunction", args = {}, limit = { calls = 2, per = 1 } }, -- today's reward of the event
+	StartTraining = { class = "RemoteEvent", args = {}, limit = { calls = 2, per = 1 } }, -- in the depot, before the first real run
+	GuideStep = { class = "RemoteEvent", args = { "int" }, limit = { calls = 4, per = 1 } }, -- tutorial step whose window is open
 
 	TradeOffer = { class = "RemoteFunction", args = { "int", "boolean" }, limit = { calls = 8, per = 1 } }, -- own stash uid, on the table or off
 	TradeAccept = { class = "RemoteFunction", args = { "boolean", "int" }, limit = { calls = 4, per = 1 } }, -- yes or no, offer version seen
@@ -82,6 +84,7 @@ local Remotes: { [string]: Remote } = {
 	MutantSync = { class = "UnreliableRemoteEvent" }, -- buffer, see MutantCodec, 10x per second
 	MateSync = { class = "UnreliableRemoteEvent" }, -- { MateView }, squad mates in the raid, 4x per second
 	DoorMove = { class = "RemoteEvent" }, -- DoorView
+	GuideSync = { class = "RemoteEvent" }, -- GuideView? (nil = the guide says nothing)
 	RunEnded = { class = "RemoteEvent" }, -- Debrief
 	HaulSync = { class = "RemoteEvent" }, -- { Stack }, once in the depot after an extraction
 	Cutscene = { class = "RemoteEvent" }, -- CutsceneOrder

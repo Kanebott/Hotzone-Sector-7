@@ -100,6 +100,9 @@ local function join(player: Player, number: number, request: any): (boolean, str
 	if not data or not gate or not LobbyService.isHere(player) or DataService.isTravelling(player) then
 		return false, "NotReady"
 	end
+	if DataService.needsTraining(player) then
+		return false, "TrainingFirst"
+	end
 	local before = find(player)
 	if gate.leaving or before and gates[before].leaving then
 		return false, "Busy"

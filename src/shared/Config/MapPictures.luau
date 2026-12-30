@@ -16,6 +16,8 @@ local Blocks: { [string]: Pictures } = {
 	Sewers = { top = 136621320787370, under = 88499189977167, gray = 137671835050725, underGray = 86274788797583, full = 95051466180414 },
 }
 
+Blocks.Training = Blocks.School -- the tutorial takes place there
+
 return table.freeze({
 	Blocks = Blocks,
 	Side = 1550, -- studs from one edge of a picture to the other, SIDE in topview.py

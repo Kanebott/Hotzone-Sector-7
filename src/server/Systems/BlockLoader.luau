@@ -4,9 +4,12 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 local Shared = ReplicatedStorage.Shared
 local Blocks = require(Shared.Config.Blocks)
+local Tutorial = require(Shared.Config.Tutorial)
 local validate = require(Shared.BlockValidator)
 
 export type Markers = { [string]: { Instance } }
+
+local TrainingBlock = require(script.Parent.TrainingBlock)
 
 local BlockLoader = {}
 
@@ -53,8 +56,15 @@ end
 
 function BlockLoader.load(gate: number?): (string, Markers)
 	local source = ServerStorage:FindFirstChild("Blocks") :: Instance
-	local choice = pick(source, gate)
-	local ok, block = pcall(build, choice)
+	local training = gate == Tutorial.Gate
+	local choice = if training then source:FindFirstChild(Tutorial.Map) or pick(source) else pick(source, gate)
+	local ok, block = pcall(function()
+		local made = build(choice)
+		if training then
+			TrainingBlock(made)
+		end
+		return made
+	end)
 	if not ok then
 		warn(`[Block] {choice.Name} failed to load: {block}`)
 		block = build(source:FindFirstChild(Blocks.Fallback) :: Instance)

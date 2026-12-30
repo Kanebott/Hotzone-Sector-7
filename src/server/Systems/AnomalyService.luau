@@ -61,7 +61,7 @@ function AnomalyService.setup(markers: BlockLoader.Markers)
 				artifact = nil,
 				nextHit = {},
 			}
-			if math.random() < Danger.Levels[Blocks.dangerOf(spot)].artifact then
+			if spot:GetAttribute("Artifact") ~= false and math.random() < Danger.Levels[Blocks.dangerOf(spot)].artifact then
 				anomaly.artifact =
 					LootService.spawn("Artifact", spot.Position, { { uid = 0, id = Loot.artifact(math.random), n = 1 } })
 				showArtifact(anomaly, false)
@@ -136,6 +136,16 @@ function AnomalyService.throwBolt(run: Runs.Run, aim: Vector3)
 			end)
 		end
 	end
+end
+
+-- Some anomaly is discharged right now.
+function AnomalyService.isTriggered(): boolean
+	for _, anomaly in anomalies do
+		if os.clock() < anomaly.safeUntil then
+			return true
+		end
+	end
+	return false
 end
 
 function AnomalyService.start()

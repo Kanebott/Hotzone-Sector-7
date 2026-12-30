@@ -7,6 +7,7 @@ local UserInputService = game:GetService("UserInputService")
 local Blocks = require(ReplicatedStorage.Shared.Config.Blocks)
 local Danger = require(ReplicatedStorage.Shared.Config.Danger)
 local Extraction = require(ReplicatedStorage.Shared.Config.Extraction)
+local Tutorial = require(ReplicatedStorage.Shared.Config.Tutorial)
 local Game = require(ReplicatedStorage.Shared.Config.Game)
 local MapPictures = require(ReplicatedStorage.Shared.Config.MapPictures)
 local Zones = require(ReplicatedStorage.Shared.Config.Zones)
@@ -194,7 +195,7 @@ showDetails = function()
 	local about = if picked.kind == "point"
 		then "Your own marker. The line on the minimap leads to it."
 		elseif picked.kind == "exit"
-		then `Stay inside for {Extraction.HoldSeconds} seconds to get out.`
+		then `Stay inside for {if State.guide then Tutorial.HoldSeconds else Extraction.HoldSeconds} seconds to get out.`
 		elseif picked.kind == "danger" then "Mutants gather here in the radiation."
 		elseif picked.kind == "rad" then "High radiation in this raid. Watch your mask filter."
 		elseif sameLevel(picked.position) then "Containers in and around this place."

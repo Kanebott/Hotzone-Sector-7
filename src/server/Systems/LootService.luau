@@ -182,12 +182,24 @@ function LootService.setup(markers: BlockLoader.Markers)
 		local config = Containers.Types[type]
 		if part and part:IsA("BasePart") and config then
 			local items: { Stack } = {}
-			for _, roll in Loot.container(type, RadiationService.levelAt(part.Position), Blocks.dangerOf(part), math.random) do
-				Inventory.add(items, nextUid, roll.id, roll.n)
+			local fixed = marker:GetAttribute("Loot") :: string? -- "id:count,id:count", in the training run
+			if fixed then
+				for id, n in fixed:gmatch("(%w+):(%d+)") do
+					Inventory.add(items, nextUid, id, tonumber(n) :: number)
+				end
+			else
+				for _, roll in Loot.container(type, RadiationService.levelAt(part.Position), Blocks.dangerOf(part), math.random) do
+					Inventory.add(items, nextUid, roll.id, roll.n)
+				end
 			end
 			register(part, type, config.name, config.seconds, items, false)
 		end
 	end
+end
+
+function LootService.isEmpty(id: number): boolean
+	local container = containers[id]
+	return not container or #container.items == 0
 end
 
 function LootService.clear()

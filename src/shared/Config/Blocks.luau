@@ -12,6 +12,7 @@ local Pool: { [string]: Block } = {
 	Market = { name = "Market Square", weight = 1, danger = 2 },
 	Military = { name = "Military Camp", weight = 1, danger = 4 },
 	Sewers = { name = "Sewers", weight = 1, danger = 3 },
+	Training = { name = "Training Ground", weight = 0, danger = 1 }, -- a corner of the school, only for the tutorial
 	Placeholder = { name = "Test Block", weight = 0, danger = 1 },
 }
 
