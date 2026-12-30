@@ -137,7 +137,7 @@ local BASE = {
 }
 local SIGNALS = {
 	Triggered = true, PromptTriggered = true, DescendantAdded = true, Died = true, HealthChanged = true, Activated = true, MouseButton2Click = true, MouseButton1Down = true, MouseButton1Up = true,
-	MouseLeave = true, MouseEnter = true, OnServerEvent = true, OnClientEvent = true, PlayerAdded = true, PlayerRemoving = true,
+	MouseLeave = true, MouseEnter = true, MouseMoved = true, OnServerEvent = true, OnClientEvent = true, PlayerAdded = true, PlayerRemoving = true,
 	CharacterAdded = true, InputBegan = true, InputChanged = true, InputEnded = true, JumpRequest = true, WindowFocusReleased = true, LastInputTypeChanged = true, RenderStepped = true,
 	Heartbeat = true, CharacterRemoving = true, TeleportInitFailed = true, PromptTriggered = true, Destroying = true, ChildAdded = true, Completed = true, Ended = true,
 	PromptGamePassPurchaseFinished = true,

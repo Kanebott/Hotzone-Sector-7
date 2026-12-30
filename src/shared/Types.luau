@@ -58,6 +58,7 @@ export type ProfileData = {
 	run: { id: string, items: { Stack }, insured: number? }?, -- gear taken into a run that has not ended yet
 	shop: ShopState,
 	season: SeasonState,
+	haul: { Stack }?, -- what the last extraction brought out, until the depot has shown it
 	daily: { lastClaimAt: number, streak: number },
 	quests: QuestState,
 	receipts: { [string]: boolean },

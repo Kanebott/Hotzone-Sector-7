@@ -15,6 +15,7 @@ Players walk through an old factory hall between runs. It has four gates, one pe
 | Signs, pads, counters, lid, sounds | `client/Controllers/Depot` |
 | Light of lobby and maps | `client/Controllers/Look` (folders `LookLobby` and `LookBlock` in ReplicatedStorage) |
 | Buttons, countdown, invites, curtain | `client/UI/LobbyHud` |
+| What the last extraction brought out: slides in from the right, leaves after 5 s untouched. Waits for windows and for the `Cutscene` attribute | `client/UI/Haul`, saved as `haul` until the depot has shown it |
 | Menu: Deploy, Squad | `client/UI/Hideout` |
 | Arsenal table: the menu, and the gun with its parts on the table | `client/UI/Workbench`, `client/Controllers/BenchGun` |
 | Trading post: Magpie buys what is in the backpack, Anvil sells equipment | `client/UI/Post`, requests `SellItems` and `BuyItems` in `server/Services/HideoutService` |

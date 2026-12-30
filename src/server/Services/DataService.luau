@@ -250,6 +250,9 @@ local function prepare(data: Data)
 		end
 	end
 	DataService.setStash(data, stash)
+	if data.haul then
+		clean(data.haul)
+	end
 	-- A run that is still open means the server went down during it: the player gets the gear back, without loot.
 	if data.run then
 		local gear = data.run.items

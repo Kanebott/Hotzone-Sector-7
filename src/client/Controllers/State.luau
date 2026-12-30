@@ -30,6 +30,7 @@ local State = {
 	invite = nil :: { name: string, seconds: number }?,
 	squad = nil :: string?,
 	debrief = nil :: Types.Debrief?,
+	haul = nil :: { Types.Stack }?, -- what the last extraction brought out
 	ping = nil :: { Types.PingZone }?,
 	anomaly = nil :: Types.AnomalyView?,
 	health = nil :: Health?,
@@ -122,6 +123,7 @@ function State.start()
 	receive("SquadInvite", "invite")
 	receive("Travel", "travel")
 	receive("RunEnded", "debrief")
+	receive("HaulSync", "haul")
 	receive("GeigerPing", "ping")
 	receive("AnomalySync", "anomaly")
 	Net.event("MateSync").OnClientEvent:Connect(function(mates: { Types.MateView })
