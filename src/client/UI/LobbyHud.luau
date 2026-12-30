@@ -7,6 +7,7 @@ local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
 local Gates = require(ReplicatedStorage.Shared.Config.Gates)
+local Friends = require(ReplicatedStorage.Shared.Logic.Friends)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Depot = require("../Controllers/Depot")
@@ -37,6 +38,7 @@ local curtainText: TextLabel
 local isMenuOpen: () -> boolean
 local isPageOpen: () -> boolean
 local inviteUntil = 0
+local told = 1 -- the XP multiplier the player has heard of
 local elapsed = 0
 
 local function showCrate(profile: Types.ProfileView)
@@ -45,13 +47,28 @@ local function showCrate(profile: Types.ProfileView)
 	crate.TextColor3 = if left <= 0 then Theme.Green else Theme.Muted
 end
 
+-- The friends' bonus, and a word when it grows while the player is in the depot.
+local function bonus(): number
+	local count = (Players.LocalPlayer:GetAttribute("Friends") :: number?) or 0
+	local multiplier = Friends.multiplier(count)
+	if multiplier > told and gui.Enabled then
+		Components.toast(`Friends here: XP {Friends.text(multiplier)}`, Theme.Green)
+		told = multiplier
+	end
+	told = math.min(told, multiplier)
+	return multiplier
+end
+
 local function refresh()
 	local profile = State.profile
 	gui.Enabled = State.place == "Lobby" and profile ~= nil and not isMenuOpen() and not isPageOpen()
+	local multiplier = bonus()
 	if not gui.Enabled or not profile then
 		return
 	end
-	money.Text = `{profile.rubles} ₽   ·   Level {profile.level}`
+	money.Text = if multiplier > 1
+		then `{profile.rubles} ₽ · Lv {profile.level} · XP {Friends.text(multiplier)}`
+		else `{profile.rubles} ₽   ·   Level {profile.level}`
 	showCrate(profile)
 	invite.Visible = os.clock() < inviteUntil
 	local number, view = Depot.waiting()
@@ -131,6 +148,12 @@ function LobbyHud.start(
 	local indent = if moneyIcon and crateIcon then 36 else 12
 	money = Components.label(purse, "", UDim2.fromOffset(240 - indent, 24), UDim2.fromOffset(indent, 4), 17)
 	money.TextXAlignment = Enum.TextXAlignment.Left
+	-- With the friends' bonus the line is long; it shrinks rather than wraps.
+	money.TextScaled = true
+	money.TextWrapped = false
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = 17
+	limit.Parent = money
 	crate = Components.label(purse, "", UDim2.fromOffset(240 - indent, 20), UDim2.fromOffset(indent, 30), 14)
 	crate.TextXAlignment = Enum.TextXAlignment.Left
 
@@ -236,6 +259,7 @@ function LobbyHud.start(
 		inviteText.Text = `{view.name} invites you to a squad`
 		refresh()
 	end)
+	Players.LocalPlayer:GetAttributeChangedSignal("Friends"):Connect(refresh)
 	Players.LocalPlayer:GetAttributeChangedSignal("Squad"):Connect(function()
 		State.set("squad", Players.LocalPlayer:GetAttribute("Squad"))
 	end)

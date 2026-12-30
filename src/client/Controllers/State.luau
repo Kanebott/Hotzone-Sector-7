@@ -27,6 +27,8 @@ local State = {
 	place = nil :: string?, -- "Lobby", "Sector", nil while loading
 	travel = nil :: string?, -- on the way to another server
 	crate = nil :: Types.CrateView?,
+	eventClaim = nil :: Types.EventClaim?, -- the latest reward anybody took
+	clockSkew = 0, -- how far the server's clock is ahead of this one
 	invite = nil :: { name: string, seconds: number }?,
 	squad = nil :: string?,
 	debrief = nil :: Types.Debrief?,
@@ -63,6 +65,11 @@ function State.set(key: string, value: any)
 			task.spawn(fn, value)
 		end
 	end
+end
+
+-- Unix time as the server has it: what the event goes by, whatever the clock of this device says.
+function State.time(): number
+	return os.time() + State.clockSkew
 end
 
 function State.root(): BasePart?
@@ -111,7 +118,10 @@ function State.start()
 			State.set(key, value)
 		end)
 	end
-	receive("ProfileSync", "profile")
+	Net.event("ProfileSync").OnClientEvent:Connect(function(profile: Types.ProfileView)
+		State.clockSkew = profile.time - os.time()
+		State.set("profile", profile)
+	end)
 	receive("MatchSync", "match")
 	receive("VitalsSync", "vitals")
 	receive("StealthSync", "stealth")
@@ -119,6 +129,7 @@ function State.start()
 	receive("ContainerSync", "container")
 	receive("GateSync", "gates")
 	receive("CrateOpened", "crate")
+	receive("EventClaimed", "eventClaim")
 	receive("SquadInvite", "invite")
 	receive("Travel", "travel")
 	receive("RunEnded", "debrief")

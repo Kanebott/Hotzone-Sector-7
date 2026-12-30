@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Type check, rules, block validation, simulated runs, build. Needs rojo, luau-lsp and lune on the PATH.
-# Tests only: tools/check.sh logic | blocks | run | maps | fight | client | lobby | travel | sound | doors | arsenal | bench | outfit | trade | tradescreen
+# Tests only: tools/check.sh logic | blocks | run | maps | fight | client | lobby | travel | sound | doors | arsenal | bench | outfit | trade | tradescreen | friends | event | eventscreen
 set -euo pipefail
 cd "$(dirname "$0")/.."
 map="$(mktemp)"
@@ -14,7 +14,7 @@ luau-lsp analyze --definitions="$types" --sourcemap="$map" --ignore="**/Lib/**" 
 echo "types: ok"
 # Side by side; the output of each test stays together.
 pids=()
-for test in logic blocks run maps fight client lobby travel sound doors arsenal bench outfit trade tradescreen; do
+for test in logic blocks run maps fight client lobby travel sound doors arsenal bench outfit trade tradescreen friends event eventscreen; do
 	(code=0; one "$test" > "$map.$test.txt" 2>&1 || code=$?; cat "$map.$test.txt"; exit $code) &
 	pids+=($!)
 done

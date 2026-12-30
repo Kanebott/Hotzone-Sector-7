@@ -108,7 +108,7 @@ function RunEnd.finish(run: Runs.Run, outcome: "Extracted" | "Died", cause: stri
 		end
 		LootService.spawn("Remains", run.root.Position - Vector3.new(0, 2.4, 0), dropped)
 	end
-	local levelUps = ProgressionService.addXp(player, xp)
+	local levelUps, added = ProgressionService.addXp(player, xp)
 	local seconds = os.clock() - run.startedAt
 	Analytics.custom(
 		player,
@@ -123,7 +123,8 @@ function RunEnd.finish(run: Runs.Run, outcome: "Extracted" | "Died", cause: stri
 		items = kept,
 		lostValue = Inventory.value(lost),
 		lootValue = lootValue,
-		xp = xp + run.xp,
+		xp = added + run.xp, -- both with the friends' bonus
+		friends = player:GetAttribute("Friends") :: number?,
 		levelUps = levelUps,
 		kills = run.kills,
 		rad = run.rad,

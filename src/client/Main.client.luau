@@ -24,6 +24,7 @@ local Sounds = require("./Controllers/Sounds")
 local State = require("./Controllers/State")
 local Components = require("./UI/Components")
 local Debrief = require("./UI/Debrief")
+local EventScreen = require("./UI/EventScreen")
 local Hideout = require("./UI/Hideout")
 local Hud = require("./UI/Hud")
 local Menu = require("./UI/Menu/Menu")
@@ -48,6 +49,10 @@ local function toggleInventory()
 		Trade.close()
 		return
 	end
+	if EventScreen.isOpen() then
+		EventScreen.close()
+		return
+	end
 	Loot.close()
 	MapScreen.close()
 	Menu.toggle()
@@ -58,6 +63,7 @@ local function toggleMap()
 		return
 	end
 	Loot.close()
+	EventScreen.close()
 	if Menu.isOpen() then
 		Menu.close()
 	end
@@ -91,33 +97,49 @@ MapScreen.start()
 Look.start()
 -- One window at a time.
 local function openMenu(tab: string, gate: number?)
+	EventScreen.close()
 	Workbench.close()
 	Post.close()
 	MapScreen.close()
 	Hideout.open(tab, gate)
 end
 local function openPage(page: string)
+	EventScreen.close()
 	Workbench.close()
 	Post.close()
 	MapScreen.close()
 	Menu.open(page)
 end
+local function openEvent()
+	Hideout.close()
+	Menu.close()
+	Workbench.close()
+	Post.close()
+	MapScreen.close()
+	EventScreen.open()
+end
 Depot.start(openMenu, function()
+	EventScreen.close()
 	Hideout.close()
 	Menu.close()
 	Workbench.open()
 end, function(counter)
+	EventScreen.close()
 	Hideout.close()
 	Menu.close()
 	Post.open(counter)
-end, Hideout.join)
+end, Hideout.join, openEvent)
 Depot.watchStash(function()
 	return Menu.isOpen() and Menu.tab() == "stash"
 end)
 Hideout.start(LobbyHud.refresh, openPage)
 Workbench.start(LobbyHud.refresh)
 Post.start(LobbyHud.refresh)
+EventScreen.start(function()
+	LobbyHud.refresh()
+end)
 Trade.start(function()
+	EventScreen.close()
 	Hideout.close()
 	Menu.close()
 	Workbench.close()
@@ -127,8 +149,9 @@ end, function()
 	LobbyHud.refresh()
 end)
 LobbyHud.start(openMenu, function()
-	return Hideout.isOpen() or Workbench.isOpen() or Post.isOpen() or Trade.isOpen()
+	return Hideout.isOpen() or Workbench.isOpen() or Post.isOpen() or Trade.isOpen() or EventScreen.isOpen()
 end, function()
+	EventScreen.close()
 	Workbench.close()
 	Post.close()
 	Hideout.close()
@@ -139,7 +162,7 @@ Debrief.start(function()
 		Net.event("ReturnToLobby"):FireServer()
 	end
 end)
-for _, isOpen in { Hideout.isOpen, Workbench.isOpen, Post.isOpen, Menu.isOpen, Loot.isOpen, Debrief.isOpen, MapScreen.isOpen, Trade.isOpen } do
+for _, isOpen in { Hideout.isOpen, Workbench.isOpen, Post.isOpen, Menu.isOpen, Loot.isOpen, Debrief.isOpen, MapScreen.isOpen, Trade.isOpen, EventScreen.isOpen } do
 	Components.menu(isOpen)
 end
 Net.event("Notice").OnClientEvent:Connect(Components.refuse)
@@ -150,6 +173,8 @@ Input.start({
 	back = function()
 		if Trade.isOpen() then
 			Trade.close()
+		elseif EventScreen.isOpen() then
+			EventScreen.close()
 		elseif MapScreen.isOpen() then
 			MapScreen.close()
 		elseif Menu.isOpen() then
@@ -191,6 +216,7 @@ RunService.RenderStepped:Connect(function(dt)
 	Post.update(dt)
 	Menu.update(dt)
 	Trade.update()
+	EventScreen.update()
 	Depot.update(dt)
 	LobbyHud.update(dt)
 	Mates.update(dt)

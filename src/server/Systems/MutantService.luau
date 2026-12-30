@@ -752,8 +752,8 @@ function MutantService.hurt(id: number, amount: number, by: Runs.Run)
 	mutant.mode = "dead"
 	mutant.modeUntil = os.clock() + Mutants.CorpseSeconds
 	by.kills += 1
-	by.xp += mutant.config.xp
-	ProgressionService.addXp(by.player, mutant.config.xp)
+	local _, added = ProgressionService.addXp(by.player, mutant.config.xp)
+	by.xp += added
 	DataService.sync(by.player)
 end
 

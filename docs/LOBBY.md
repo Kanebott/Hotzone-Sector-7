@@ -9,6 +9,9 @@ Players walk through an old factory hall between runs. It has four gates, one pe
 | Relief Crate, once every 12 hours, never for sale | `server/Systems/CrateService`, `Config/Crate`, `Logic/Relief` |
 | The stash: a place, opened at the `Lockers` marker. No button or key for it | `client/Controllers/Depot` (`atStash`), `client/UI/Menu` |
 | Walking onto the gate a squad mate waits at joins them | `client/Controllers/Depot`, `Hideout.join` |
+| Friend XP: x1.25 to x2 for 1 to 4+ friends in the server; XP only. A run server keeps counting friends who left | `server/Services/FriendService`, `Config/Friends`, `Logic/Friends`, `ProgressionService.addXp` |
+| Invite board and Roblox's invite window (also in the Squad tab) | `client/Controllers/Invites`, `Depot` |
+| Event "Dead Signal", 2 to 27 January 2027 (UTC): one reward a day, claimed in order | `server/Systems/EventService`, `Config/Event`, `Logic/Event`, `client/UI/EventScreen`, `client/Controllers/EventStage` |
 | Trading between players at two booths; both accept, any change takes both acceptances back, 5 s countdown | `server/Services/TradeService`, `shared/Logic/Trade`, `client/UI/Trade`, `Config/Trade` |
 | Squads of 2 to 3 | `server/Services/SquadService` (attribute `Squad` on the player) |
 | Lobby servers and run servers | `server/Services/Role`, `server/Services/TravelService`, `Config/Places` |
@@ -44,6 +47,7 @@ the servers afterwards. "Maps" needs a server size of 12 or more. Saves and Memo
 
 Folders in `Markers`, all invisible parts: `Spawns`, `Beds`, `Gates` and `Signs` (named 1 to 4; the front of a sign faces the reader), `Crate`,
 `CrateHinge`, `CrateSign`, `Sell` and `Buy` (the two counters), `SellView` and `BuyView` (the camera: `Eye` looks at `Aim`), `Medic`, `Lockers` (the stash), `StashHinge`, `Arsenal` (the table in the middle of the arsenal), `ArsenalGun` (middle of its mat; -Z is the left of the screen, +X the far edge), `Walls` (solid), `SoundGenerator`, `SoundStove`, `SoundRadio`, `SoundDrip`, `SoundWind`.
+Optional: `Invite` (the board's prompt), `InviteSign`, `Event` (the machine's prompt), `EventSign`, `EventDoors` (26 small lamps named 1 to 26, made visible per player), `EventCore` (middle of the glass tube).
 The crate's lid is the model `Geometry/CrateLid`. The lid of the stash chest is `Geometry/StashLid`; modelled closed, it swings 55 degrees round `StashHinge` while the stash is open. Both are optional.
 
 ## Tests

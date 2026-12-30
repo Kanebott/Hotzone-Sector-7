@@ -6,6 +6,7 @@ local Shared = ReplicatedStorage.Shared
 local Game = require(Shared.Config.Game)
 local Progression = require(Shared.Config.Progression)
 local Items = require(Shared.Config.Items)
+local Event = require(Shared.Config.Event)
 local Attachments = require(Shared.Logic.Attachments)
 local Inventory = require(Shared.Logic.Inventory)
 local Levels = require(Shared.Logic.Levels)
@@ -36,6 +37,7 @@ local TEMPLATE: Data = {
 	settings = {},
 	stats = { firstJoin = 0, sessions = 0, extractions = 0, deaths = 0 },
 	cooldowns = { lastDailyClaim = 0, lastContractRefresh = 0 },
+	event = { id = "", claimed = 0, lastDay = 0 },
 }
 
 -- MIGRATIONS[n] turns data of version n into version n + 1.
@@ -161,6 +163,7 @@ function DataService.sync(player: Player)
 		craftSlots = Attachments.queueOpen(progression.hideoutLevel),
 		time = os.time(),
 		crateAt = Relief.readyAt(data.daily.lastClaimAt, os.time()),
+		event = data.event,
 	}
 	NetService.send(player, "ProfileSync", view)
 end
@@ -211,6 +214,9 @@ local function prepare(data: Data)
 		end
 	end
 	DataService.setStash(data, stash)
+	if data.event.id ~= Event.Id then
+		data.event = { id = Event.Id, claimed = 0, lastDay = 0 }
+	end
 	-- A run that is still open means the server went down during it: the player gets the gear back, without loot.
 	if data.run then
 		local gear = data.run.items

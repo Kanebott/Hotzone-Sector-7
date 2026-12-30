@@ -127,8 +127,8 @@ local function open(player: Player, container: Container)
 			end
 			if not container.temporary then
 				local xp = if Containers.Types[container.type].furniture then Containers.XpPerFurniture else Containers.XpPerContainer
-				ProgressionService.addXp(player, xp)
-				current.xp += xp
+				local _, added = ProgressionService.addXp(player, xp)
+				current.xp += added
 			end
 		end
 		Analytics.onboarding(player, "first_container_opened")
