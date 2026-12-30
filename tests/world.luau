@@ -420,6 +420,8 @@ local function cast(from, reach)
 	end
 	if hit then
 		hit.Distance = (hit.Position - from).Magnitude
+		-- The engine always says what was hit: a flat slab there when the test did not.
+		hit.Instance = hit.Instance or { Position = hit.Position, Size = V3.new(4096, 0, 4096), CFrame = roblox.CFrame.new(hit.Position) }
 	end
 	return hit
 end
@@ -435,8 +437,15 @@ rawset(collection, "GetInstanceAddedSignal", function(_, tag)
 	tagSignals[tag] = tagSignals[tag] or signal()
 	return tagSignals[tag]
 end)
-rawset(collection, "GetTagged", function()
-	return {}
+local taggedObjects = {}
+rawset(collection, "GetTagged", function(_, tag)
+	local list = {}
+	for _, object in taggedObjects[tag] or {} do
+		if object.Parent then
+			table.insert(list, object)
+		end
+	end
+	return list
 end)
 World.tagged = function(tag, object)
 	collection:GetInstanceAddedSignal(tag).fire(object)
@@ -450,6 +459,8 @@ function Methods.AddTag(self, tag)
 	rawset(self, "_tags", tags)
 	if not tags[tag] then
 		tags[tag] = true
+		taggedObjects[tag] = taggedObjects[tag] or {}
+		table.insert(taggedObjects[tag], self)
 		World.tagged(tag, self)
 	end
 end

@@ -17,12 +17,17 @@ local TOLERANCE = 3 -- studs; the root part sits above the ground and jumps
 
 local ExtractionService = {}
 
-type Point = { cframe: CFrame, size: Vector3, flare: ParticleEmitter, usedUntil: number, nextNoise: number }
+type Point = { cframe: CFrame, size: Vector3, area: Vector3, flare: ParticleEmitter, usedUntil: number, nextNoise: number }
 
 local points: { Point } = {}
 
 -- Red signal smoke while someone extracts, so everybody can see it.
+-- One column from the middle of the floor; from the marker itself it would thin out over the whole landing pad.
 local function flare(marker: BasePart): ParticleEmitter
+	local source = Instance.new("Attachment")
+	source.Name = "ExitFlare"
+	source.Position = Vector3.new(0, -marker.Size.Y / 2, 0)
+	source.Parent = marker
 	local smoke = Instance.new("ParticleEmitter")
 	smoke.Texture = "rbxasset://textures/particles/smoke_main.dds"
 	smoke.Color = ColorSequence.new(Color3.fromRGB(255, 70, 40), Color3.fromRGB(90, 30, 26))
@@ -34,7 +39,7 @@ local function flare(marker: BasePart): ParticleEmitter
 	smoke.RotSpeed = NumberRange.new(-20, 20)
 	smoke.Rate = 14
 	smoke.Enabled = false
-	smoke.Parent = marker
+	smoke.Parent = source
 	return smoke
 end
 
@@ -63,11 +68,13 @@ function ExtractionService.setup(markers: BlockLoader.Markers): { Types.Extracti
 	local wanted = math.random(Extraction.ActivePerRun.min, Extraction.ActivePerRun.max)
 	for id = 1, math.min(#spots, wanted) do
 		local part = table.remove(spots, math.random(#spots)) :: BasePart
-		points[id] = { cframe = part.CFrame, size = part.Size, flare = flare(part), usedUntil = 0, nextNoise = 0 }
+		local kind = (part:GetAttribute("Kind") or "Truck") :: string
+		local reach = (Extraction.Reach[kind] or 0) * 2
+		points[id] = { cframe = part.CFrame, size = part.Size, area = part.Size + Vector3.new(reach, 0, reach), flare = flare(part), usedUntil = 0, nextNoise = 0 }
 		signal(part)
 		views[id] = {
 			id = id,
-			kind = (part:GetAttribute("Kind") or "Truck") :: string,
+			kind = kind,
 			position = part.Position,
 			size = part.Size,
 		}
@@ -104,7 +111,7 @@ end
 function ExtractionService.step(run: Runs.Run, dt: number)
 	run.extracting = false
 	for _, point in points do
-		if Box.distance(point.cframe, point.size, run.root.Position) <= TOLERANCE then
+		if Box.distance(point.cframe, point.area, run.root.Position) <= TOLERANCE then
 			run.extracting = true
 			point.usedUntil = os.clock() + 1
 			break

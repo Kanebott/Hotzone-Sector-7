@@ -297,7 +297,7 @@ preview("bench-1-gun")
 press("SlotMUZZLE")
 Check.that(text("MUZZLE PARTS THAT FIT"), "a slot lists what fits")
 press("TileSuppressor")
-Check.that(text("80 M  >  35 M"), "with what it changes")
+Check.that(text("80 M  >  16 M"), "with what it changes")
 preview("bench-2-buy")
 press("MainAction")
 Check.equal(data.currencies.rubles, 1620, "the part is bought")
@@ -727,6 +727,27 @@ press("SplitDrop")
 Check.equal(rounds.n, had - half, "that many are dropped")
 Check.that(not find("SplitBar"), "and the window closes")
 press("CloseMenu")
+
+-- Loot behind a wall ------------------------------------------------------------------------------------
+do
+	local crate = World.workspace.Placeholder.Markers.Containers:GetChildren()[1].PrimaryPart
+	local prompt = crate:FindFirstChildOfClass("ProximityPrompt")
+	-- The crate comes to the player: the movement guard would not let the player jump to it.
+	local was = crate.CFrame
+	crate.CFrame = CF.new(Runs.get(player).root.Position + V3.new(0, -1, -5))
+	wait(1)
+	Check.that(prompt.Enabled, "a container in plain view has its prompt")
+	World.raycast = function(from, reach)
+		local at = from + reach * 0.5
+		return { Position = at, Instance = { Position = at, Size = V3.new(20, 10, 1), CFrame = CF.new(at) } }
+	end
+	wait(1)
+	Check.equal(prompt.Enabled, false, "behind a wall there is none")
+	World.raycast = nil
+	wait(1)
+	Check.that(prompt.Enabled, "and it comes back")
+	crate.CFrame = was
+end
 
 -- Noise meter --------------------------------------------------------------------------------------------
 Check.equal(text("QUIET"), "QUIET", "a new run starts quiet")

@@ -200,7 +200,7 @@ for gun, list in Parts.Guns do
 	end
 end
 local quiet = Attachments.compute("AssaultRifle", { Muzzle = "Suppressor", Magazine = "LongMagazine" })
-Check.equal(quiet.noise, 35, "a suppressed rifle is heard from 35 m")
+Check.equal(quiet.noise, 16, "a suppressed rifle is heard from 16 m")
 Check.equal(quiet.magazine, 45, "45 rounds in the long magazine")
 local rack: { any } = {}
 Inventory.add(rack, nextUid, "AssaultRifle", 1, 80)

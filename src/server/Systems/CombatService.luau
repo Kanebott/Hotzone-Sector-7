@@ -19,7 +19,7 @@ local Runs = require(script.Parent.Runs)
 
 local METRE = Game.StudsPerMeter
 local HEAD = Vector3.new(0, 1.5, 0)
-local PEEK_STUDS = 1.1 -- the same as the camera of a leaning player
+local PEEK_STUDS = 1.265 -- the same as the camera of a leaning player
 local PLAYER_RADIUS = 2.2
 local EARLY = 0.05 -- seconds a shot may arrive too soon because of network jitter
 

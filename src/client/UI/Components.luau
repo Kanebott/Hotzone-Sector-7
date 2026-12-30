@@ -39,7 +39,6 @@ local ERRORS: { [string]: string } = {
 	Locked = "Still locked",
 	TooFar = "Too far away",
 	BagFull = "Your bag is full",
-	NoSight = "Something is in the way",
 	NotAllowed = "Not allowed",
 	NoAmmo = "Out of ammo",
 	Full = "Magazine is full",

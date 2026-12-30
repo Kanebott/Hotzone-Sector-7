@@ -9,6 +9,7 @@ local Containers = require(Shared.Config.Containers)
 local Noise = require(Shared.Config.Noise)
 local Loot = require(Shared.Logic.Loot)
 local Box = require(Shared.Logic.Box)
+local Sight = require(Shared.Logic.Sight)
 local Inventory = require(Shared.Logic.Inventory)
 local Types = require(Shared.Types)
 local NetService = require(script.Parent.Parent.Services.NetService)
@@ -35,7 +36,6 @@ export type Container = {
 local BAG_MERGE_DISTANCE = 6
 local LEAVE_SLACK = 4 -- the prompt and the server see slightly different positions
 local EYE = Vector3.new(0, 1.5, 0) -- above the root part
-local OWN_MARGIN = 0.5
 
 local LootService = {}
 
@@ -54,45 +54,14 @@ local function inReach(run: Runs.Run, container: Container): boolean
 		and Box.distance(part.CFrame, part.Size, run.root.Position) <= Game.InteractDistance + LEAVE_SLACK
 end
 
--- Walls, floors and shut doors block the view. A part that fits inside the marker is the container itself,
--- and a part the middle of the marker is stuck in (a few toolboxes stand inside a pillar) cannot hide it.
 local function inSight(run: Runs.Run, container: Container): boolean
-	local part = container.part
-	local frame, half = part.CFrame, part.Size / 2
-	local eye = run.root.Position + EYE
 	local characters = {}
 	for _, other in Runs.all() do
 		if other.root then
 			table.insert(characters, other.root.Parent :: Instance)
 		end
 	end
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = characters
-
-	local function own(hit: BasePart): boolean
-		if hit == part then
-			return true
-		end
-		local inner = hit.CFrame:PointToObjectSpace(frame.Position)
-		local size = hit.Size / 2
-		if math.abs(inner.X) <= size.X and math.abs(inner.Y) <= size.Y and math.abs(inner.Z) <= size.Z then
-			return true
-		end
-		local at = frame:PointToObjectSpace(hit.Position)
-		return hit.Size.Magnitude <= part.Size.Magnitude + 1
-			and math.abs(at.X) <= half.X + OWN_MARGIN
-			and math.abs(at.Y) <= half.Y + OWN_MARGIN
-			and math.abs(at.Z) <= half.Z + OWN_MARGIN
-	end
-	-- The nearest point, the middle and the top: seeing any of them is enough.
-	for _, target in { Box.closest(frame, part.Size * 0.8, eye), frame.Position, frame:PointToWorldSpace(Vector3.new(0, half.Y * 0.9, 0)) } do
-		local hit = workspace:Raycast(eye, target - eye, params)
-		if not hit or own(hit.Instance :: BasePart) then
-			return true
-		end
-	end
-	return false
+	return Sight.sees(container.part, run.root.Position + EYE, characters)
 end
 
 local function inRange(run: Runs.Run, container: Container): boolean
@@ -124,11 +93,8 @@ end
 
 local function open(player: Player, container: Container)
 	local run = Runs.get(player)
-	if not run or run.channel or not inReach(run, container) then
-		return
-	end
-	if not inSight(run, container) then
-		NetService.send(player, "Notice", "NoSight")
+	-- Behind a wall it is as if it was not there: no answer at all.
+	if not run or run.channel or not inRange(run, container) then
 		return
 	end
 	local current: Runs.Run = run
@@ -180,6 +146,7 @@ local function register(part: BasePart, type: string, name: string, seconds: num
 	prompt.RequiresLineOfSight = false
 	prompt.MaxActivationDistance = Game.InteractDistance + math.max(part.Size.X, part.Size.Z) / 2
 	prompt.Parent = part
+	prompt:AddTag("Loot") -- the client hides it while it cannot be seen
 	local container = {
 		id = lastId,
 		type = type,
