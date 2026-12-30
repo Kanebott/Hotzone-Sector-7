@@ -364,6 +364,10 @@ Check.that(find("MapView") and text("LOOT POINT") and text("EXTRACT"), "the butt
 preview("4-map")
 local intel = clientState.match.intel
 Check.that(intel and #intel.loot > 0, "the server says where the loot is")
+-- A loot point can be the very crate the player stands at, and a marker that is reached goes away at once.
+local stood = current.root.CFrame
+current.root.CFrame = CF.new(stood.Position + V3.new(100, 0, 100))
+World.frame()
 press("Pickloot")
 Check.that(text("Containers") and text("SET MARKER"), "a loot point shows what is there")
 press("SetMarker")
@@ -377,6 +381,7 @@ Check.that(not find("MapView"), "Close shuts the map")
 wait(0.3)
 local beam = World.workspace.Terrain:FindFirstChild("WaypointBeam")
 Check.that(beam and beam.Enabled, "a line leads to the marker after the map is closed")
+current.root.CFrame = stood
 
 -- Right click on an item: use or drop.
 local function rightClick(stack)

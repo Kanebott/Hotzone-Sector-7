@@ -73,7 +73,8 @@ function ItemActions.loot(container: number, stack: Types.Stack)
 		table.insert(options, option("Use", "USE", Theme.Green, function()
 			local before: { [number]: boolean } = {}
 			local now = State.run
-			for _, carried in if now then now.items else {} :: { Types.Stack } do
+			local nowItems: { Types.Stack } = if now then now.items else {}
+			for _, carried in nowItems do
 				before[carried.uid] = true
 			end
 			if not Components.request("TakeLoot", container, stack.uid) then
@@ -82,7 +83,8 @@ function ItemActions.loot(container: number, stack: Types.Stack)
 			-- It has a new number in the bag: the new stack, or the one it was added to.
 			local found: Types.Stack?
 			local after = State.run
-			for _, carried in if after then after.items else {} :: { Types.Stack } do
+			local afterItems: { Types.Stack } = if after then after.items else {}
+			for _, carried in afterItems do
 				if carried.id == stack.id and (not found or not before[carried.uid]) then
 					found = carried
 				end
