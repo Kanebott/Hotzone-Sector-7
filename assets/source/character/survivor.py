@@ -305,7 +305,7 @@ if __name__ == '__main__':
     bpy.data.batch_remove(list(bpy.data.objects))
     survivor(kit(), 'mask2' if which == 'mask' else None)
     k = 1 if q == 'lo' else 2
-    studio((480 * k, 800 * k), 16 if k == 1 else 64)
+    studio((480 * k, 800 * k), 16 if k == 1 else 28)
     n = os.path.join(folder, 'outfit_')
     if which == 'mask':
         shoot(n + 'mask.png', -24)

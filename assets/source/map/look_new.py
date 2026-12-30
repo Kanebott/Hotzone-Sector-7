@@ -37,7 +37,7 @@ def turned(name, hinge, deg, at=(0, 0, 0), rot=0):
     C.objects.link(o)
 
 
-SIZE = (960, 540) if quality == 'lo' else (1920, 1080)
+SIZE = (960, 540) if quality == 'lo' else (1600, 900)
 if what == 'crate':
     old = props.ALL['Crate']()
     room = Piece('Room')
@@ -50,7 +50,7 @@ if what == 'crate':
     scene.put('Room'), scene.put('Pallets', -9, 5.5, 0, 8), scene.put('Drums', 9.5, 5.6)
     scene.put('LootCrate', -.6, 0, 0, 14), scene.put('LootCrateLid', -.6, 0, 0, 14)
     scene.put('LootCrate', 4.6, .8, 0, -14), turned('LootCrateLid', lootcrate.HINGE, -78, (4.6, .8, 0), -14)
-    cycles(24 if quality == 'lo' else 96, .35)
+    cycles(24 if quality == 'lo' else 32, .35)
     bpy.data.lights['Sun'].energy = 3
     light((-3, -8, 7), 1100, (1, .80, .58), 1.2), light((4.6, .8, 2.3), 170, (1, .55, .16), .4), light((-.6, -1.9, 2.4), 28, (1, .55, .16), .2)
     next(n for n in bpy.data.materials['Glow'].node_tree.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Emission Strength'].default_value = 3.2
@@ -97,7 +97,7 @@ else:
     light((-24, -8, 2.4), 2500, (1, .45, .15))
     for i, x in enumerate(depot.GX):
         light((x, 42.5, 20.5), 700, tuple(v ** 1.6 for v in depot.GLOW[i]))
-    cycles(16 if quality == 'lo' else 40, .85)
+    cycles(16 if quality == 'lo' else 24, .85)
     k = .75 if shut else .35
     SH = {what + '_photo': ((27, 34, 6), (74, -22, 20.5), 19, k), what + '_hall': ((-4, -45, 8), (4, 30, 19), 17, k), what + '_up': ((-30, -20, 5), (-8, 8, 29), 18, k)}
 for n, (e, to, lens, ex) in SH.items():
