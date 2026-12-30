@@ -308,6 +308,8 @@ function MatchService.deploy(player: Player, request: any): (boolean, string?)
 		stunnedUntil = 0,
 		nextStep = 0,
 		kills = 0,
+		searched = 0,
+		found = {},
 		cooldowns = {},
 		root = nil :: any, -- set by spawnCharacter
 		humanoid = nil :: any,

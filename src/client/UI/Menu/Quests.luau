@@ -1,5 +1,5 @@
 --!strict
--- The quests tab: the season's daily and weekly quests and its two reward tracks.
+-- The quests tab has two pages: the season's quests and reward tracks, and the contracts (Contracts.luau).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Season = require(ReplicatedStorage.Shared.Config.Season)
@@ -9,8 +9,11 @@ local State = require("../../Controllers/State")
 local Components = require("../Components")
 local Theme = require("../TacticalTheme")
 local Kit = require("./Kit")
+local Contracts = require("./Contracts")
 
 local scrolled = Vector2.zero
+local page = "season"
+
 
 local function reward(entry: Season.Reward): string
 	return if entry.cosmetic then Shop.Cosmetics[entry.cosmetic].name else `{Kit.money(entry.rubles or 0)} ₽`
@@ -109,4 +112,18 @@ local function draw(canvas: Instance): () -> ()
 	return function() end
 end
 
-return { draw = draw }
+-- Draws the page that is open, with the button to the other one in a panel's head.
+local function drawTab(canvas: Instance, redraw: () -> ()): () -> ()
+	local contracts = page == "contracts"
+	local update = if contracts then Contracts.draw(canvas) else draw(canvas)
+	-- In canvas pixels: the head of the contracts panel, or of the season's quests panel.
+	local x = if contracts then 553 + 660 else 35 + 418
+	local switch = Kit.button(canvas, if contracts then "ShowSeason" else "ShowContracts", x, 94, 170, 36, if contracts then "SEASON PASS" else "CONTRACTS", "plain", function()
+		page = if contracts then "season" else "contracts"
+		redraw()
+	end)
+	switch.face.TextSize = 20
+	return update
+end
+
+return { draw = drawTab }

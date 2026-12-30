@@ -8,6 +8,8 @@ local Progression = require(Shared.Config.Progression)
 local Inventory = require(Shared.Logic.Inventory)
 local ShopLogic = require(Shared.Logic.Shop)
 local SeasonLogic = require(Shared.Logic.Season)
+local Quests = require(Shared.Logic.Quests)
+local QuestConfig = require(Shared.Config.Quests)
 local Types = require(Shared.Types)
 local NetService = require(script.Parent.Parent.Services.NetService)
 local DataService = require(script.Parent.Parent.Services.DataService)
@@ -66,6 +68,20 @@ local function close(run: Runs.Run, bodySeconds: number, died: boolean)
 	end
 end
 
+-- What of the loot taken out of the block made it home, in rubles.
+local function haul(run: Runs.Run, kept: { Stack }): number
+	local left = table.clone(run.found)
+	local total = 0
+	for _, stack in kept do
+		local n = math.min(stack.n, left[stack.id] or 0)
+		if n > 0 then
+			left[stack.id] -= n
+			total += Items[stack.id].value * n
+		end
+	end
+	return total
+end
+
 function RunEnd.finish(run: Runs.Run, outcome: "Extracted" | "Died", cause: string?)
 	local player = run.player
 	local data = DataService.get(player)
@@ -100,6 +116,10 @@ function RunEnd.finish(run: Runs.Run, outcome: "Extracted" | "Died", cause: stri
 	local xp = 0
 	if extracted then
 		data.stats.extractions += 1
+		if run.searched >= QuestConfig.SearchesForExtract then
+			Quests.record(data.quests, os.time(), "extract", 1)
+		end
+		Quests.record(data.quests, os.time(), "haul", haul(run, kept))
 		data.radSickness = data.radSickness or run.rad > Zones.LastingSicknessAt
 		xp = Progression.ExtractionXp + math.floor(lootValue * Progression.XpPerLootValue)
 		Analytics.onboarding(player, "first_extraction_success")

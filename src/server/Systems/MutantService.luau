@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Game = require(Shared.Config.Game)
 local Mutants = require(Shared.Config.Mutants)
+local Quests = require(Shared.Logic.Quests)
 local Blocks = require(Shared.Config.Blocks)
 local Danger = require(Shared.Config.Danger)
 local Director = require(Shared.Logic.Director)
@@ -752,6 +753,10 @@ function MutantService.hurt(id: number, amount: number, by: Runs.Run)
 	mutant.mode = "dead"
 	mutant.modeUntil = os.clock() + Mutants.CorpseSeconds
 	by.kills += 1
+	local data = DataService.get(by.player)
+	if data then
+		Quests.record(data.quests, os.time(), "kill", 1, mutant.type)
+	end
 	by.xp += mutant.config.xp
 	ProgressionService.addXp(by.player, mutant.config.xp)
 	DataService.sync(by.player)

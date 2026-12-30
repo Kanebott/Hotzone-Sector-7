@@ -11,8 +11,10 @@ local Loot = require(Shared.Logic.Loot)
 local Box = require(Shared.Logic.Box)
 local Sight = require(Shared.Logic.Sight)
 local Inventory = require(Shared.Logic.Inventory)
+local Quests = require(Shared.Logic.Quests)
 local Types = require(Shared.Types)
 local NetService = require(script.Parent.Parent.Services.NetService)
+local DataService = require(script.Parent.Parent.Services.DataService)
 local ProgressionService = require(script.Parent.Parent.Services.ProgressionService)
 local Analytics = require(script.Parent.Parent.Services.Analytics)
 local BlockLoader = require(script.Parent.BlockLoader)
@@ -126,10 +128,16 @@ local function open(player: Player, container: Container)
 				model:AddTag("OpenCrate") -- clients swing the lid up
 			end
 			if not container.temporary then
+				current.searched += 1
+				local data = DataService.get(player)
+				if data then
+					Quests.record(data.quests, os.time(), "search", 1)
+				end
 				local xp = if Containers.Types[container.type].furniture then Containers.XpPerFurniture else Containers.XpPerContainer
 				ProgressionService.addXp(player, xp)
 				current.xp += xp
 				current.opened += 1
+				DataService.sync(player)
 			end
 		end
 		Analytics.onboarding(player, "first_container_opened")
@@ -237,6 +245,9 @@ local function moveTo(run: Runs.Run, container: Container, stack: Stack): boolea
 		return false
 	end
 	local taken = Inventory.take(container.items, stack.uid, n) :: Stack
+	if not container.temporary or container.type == "Artifact" then
+		run.found[taken.id] = (run.found[taken.id] or 0) + taken.n
+	end
 	Inventory.add(run.items, run.nextUid, taken.id, taken.n, taken.dur, taken.bound, taken.mods)
 	return true
 end

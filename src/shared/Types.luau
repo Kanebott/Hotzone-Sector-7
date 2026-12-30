@@ -28,6 +28,16 @@ export type SeasonState = {
 	week: number,
 	progress: { [string]: number },
 }
+-- Saved quest progress (Logic/Quests): today's daily quests and the one-time contracts.
+export type QuestState = {
+	day: number,
+	daily: { [string]: number },
+	dailyClaimed: { [string]: boolean },
+	progress: { [string]: number },
+	claimed: { [string]: boolean },
+}
+export type QuestEntry = { id: string, progress: number, claimed: boolean }
+export type QuestView = { daily: { QuestEntry }, contracts: { QuestEntry }, resetsAt: number }
 
 export type ProfileData = {
 	version: number,
@@ -49,7 +59,7 @@ export type ProfileData = {
 	shop: ShopState,
 	season: SeasonState,
 	daily: { lastClaimAt: number, streak: number },
-	quests: { active: { any }, completed: { any } },
+	quests: QuestState,
 	receipts: { [string]: boolean },
 	settings: { [string]: any },
 	stats: { firstJoin: number, sessions: number, extractions: number, deaths: number },
@@ -78,6 +88,7 @@ export type ProfileView = {
 	craftSlots: number, -- places of the crafting queue that can be used
 	time: number, -- Unix time of the server when this was sent
 	crateAt: number, -- Unix time at which the Relief Crate opens again, 0 = now
+	quests: QuestView,
 }
 export type GateInfo = {
 	status: "Open" | "Closed" | "Resetting" | "Late", -- Late: the run behind it is nearly over

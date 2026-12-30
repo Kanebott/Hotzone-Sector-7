@@ -59,6 +59,8 @@ export type Run = {
 	stunnedUntil: number,
 	nextStep: number, -- when the next footstep can be heard
 	kills: number,
+	searched: number, -- containers of the block searched first
+	found: { [string]: number }, -- items taken out of the block itself, for haul quests
 	cooldowns: { [string]: number },
 	lastHit: { cause: string, at: number }?,
 	root: BasePart,

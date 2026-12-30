@@ -1,5 +1,7 @@
 --!strict
 -- The full-screen menu: inventory (the backpack in the depot), stash, quests and settings.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local QuestRules = require(ReplicatedStorage.Shared.Logic.Quests)
 local Depot = require("../../Controllers/Depot")
 local State = require("../../Controllers/State")
 local Components = require("../Components")
@@ -60,7 +62,7 @@ function draw()
 		elseif tab == "shop" then
 			page = ShopPage.draw(canvas, host)
 		elseif tab == "quests" then
-			page = Quests.draw(canvas)
+			page = Quests.draw(canvas, host.redraw)
 		elseif tab == "settings" then
 			page = Settings.draw(canvas, host)
 		else
@@ -157,7 +159,22 @@ function Menu.start(onChange: () -> ())
 		end
 	end)
 
-	State.changed("profile", function()
+	-- Says when a quest is finished, wherever the player is.
+	local finished: { [string]: boolean }? = nil
+	State.changed("profile", function(profile)
+		local now = {}
+		for _, list in { profile.quests.daily, profile.quests.contracts } do
+			for _, entry in list do
+				local quest = QuestRules.find(entry.id)
+				if quest and entry.progress >= quest.target then
+					now[entry.id] = true
+					if finished and not finished[entry.id] and not entry.claimed then
+						Components.toast(`Quest done: {quest.title}`, Theme.Green)
+					end
+				end
+			end
+		end
+		finished = now
 		draw()
 	end)
 	State.changed("run", function(run)

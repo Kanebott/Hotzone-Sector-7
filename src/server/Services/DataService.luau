@@ -12,6 +12,7 @@ local Attachments = require(Shared.Logic.Attachments)
 local Inventory = require(Shared.Logic.Inventory)
 local Levels = require(Shared.Logic.Levels)
 local Relief = require(Shared.Logic.Relief)
+local Quests = require(Shared.Logic.Quests)
 local Types = require(Shared.Types)
 local ProfileStore = require(script.Parent.Parent.Lib.ProfileStore) :: any
 local NetService = require(script.Parent.NetService)
@@ -47,7 +48,7 @@ local TEMPLATE: Data = {
 	},
 	season = { id = "", points = 0, premium = false, claimed = {}, day = -1, week = -1, progress = {} },
 	daily = { lastClaimAt = 0, streak = 0 },
-	quests = { active = {}, completed = {} },
+	quests = { day = 0, daily = {}, dailyClaimed = {}, progress = {}, claimed = {} },
 	receipts = {},
 	settings = {},
 	stats = { firstJoin = 0, sessions = 0, extractions = 0, deaths = 0 },
@@ -191,6 +192,7 @@ function DataService.sync(player: Player)
 		craftSlots = Attachments.queueOpen(progression.hideoutLevel),
 		time = os.time(),
 		crateAt = Relief.readyAt(data.daily.lastClaimAt, os.time()),
+		quests = Quests.view(data.quests, os.time()),
 	}
 	NetService.send(player, "ProfileSync", view)
 end
