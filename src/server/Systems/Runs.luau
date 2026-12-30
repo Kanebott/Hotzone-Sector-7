@@ -44,6 +44,7 @@ export type Run = {
 	sprint: boolean,
 	crouch: boolean?,
 	aim: boolean?, -- down the sights
+	lean: number?, -- -1 left, 1 right
 	channel: Channel?,
 	viewing: number?, -- container id
 	weapon: number?, -- uid of the weapon in hand
@@ -107,6 +108,22 @@ function Runs.applySpeed(run: Run)
 	end
 end
 
+-- Tips the upper body so that others see the lean. Joints keep their place; only their turn changes.
+function Runs.pose(run: Run)
+	local character = run.root.Parent
+	local torso = character and character:FindFirstChild("UpperTorso")
+	local waist = torso and torso:FindFirstChild("Waist")
+	if not waist or not waist:IsA("Motor6D") then
+		return
+	end
+	local rest = waist:GetAttribute("Rest") :: CFrame?
+	if not rest then
+		rest = waist.C0
+		waist:SetAttribute("Rest", rest)
+	end
+	waist.C0 = (rest :: CFrame) * CFrame.Angles(0, 0, math.rad(-14 * (run.lean or 0)))
+end
+
 function Runs.stunned(run: Run): boolean
 	return os.clock() < run.stunnedUntil
 end
@@ -123,9 +140,12 @@ function Runs.equip(run: Run, uid: number?)
 	end
 end
 
--- Moves rounds from the bag into the magazine of a weapon. Free rounds go first.
-function Runs.load(run: Run, weapon: Stack)
+-- Moves rounds from the bag into the magazine of a weapon. Free rounds go first. `most` caps how full it gets.
+function Runs.load(run: Run, weapon: Stack, most: number?)
 	local size = (Attachments.weapon(weapon) :: Weapons.Weapon).magazine
+	if size and most then
+		size = math.min(size, most)
+	end
 	if not size then
 		return
 	end
@@ -143,6 +163,27 @@ function Runs.load(run: Run, weapon: Stack)
 				end
 			end
 		end
+	end
+end
+
+-- At deployment: rounds that are not enough for every gun are shared, so none is empty when switched to.
+function Runs.loadAll(run: Run)
+	local guns: { Stack } = {}
+	for _, stack in run.items do
+		if Weapons.Types[stack.id] and Weapons.Types[stack.id].magazine then
+			table.insert(guns, stack)
+		end
+	end
+	for index, gun in guns do
+		local ammo = 0
+		for _, stack in run.items do
+			ammo += if stack.id == "Ammo" then stack.n else 0
+		end
+		Runs.load(run, gun, math.ceil(ammo / (#guns - index + 1)))
+	end
+	-- What a small magazine could not take goes to the others.
+	for _, gun in guns do
+		Runs.load(run, gun)
 	end
 end
 

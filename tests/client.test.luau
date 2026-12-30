@@ -360,10 +360,13 @@ preview("4-hud")
 -- The minimap and the full map
 Check.that(find("Minimap"), "the minimap is on the HUD")
 press(if find("OpenMapButton") then "OpenMapButton" else "OpenMap") -- on a phone the map itself is the button
-Check.that(find("MapView") and text("LOOT POINT") and text("EXTRACT"), "the button opens the full map")
+Check.that(find("MapView") and text("LOOT AREA") and text("EXTRACT"), "the button opens the full map")
 preview("4-map")
 local intel = clientState.match.intel
 Check.that(intel and #intel.loot > 0, "the server says where the loot is")
+local first = intel.loot[1]
+Check.near(first.odds[1] + first.odds[2] + first.odds[3] + first.odds[4], 100, 0.01, "with the chances of each rarity")
+Check.that(find("LootArea") and find("Odds"), "highlighted on the maps")
 press("Pickloot")
 Check.that(text("Containers") and text("SET MARKER"), "a loot point shows what is there")
 press("SetMarker")

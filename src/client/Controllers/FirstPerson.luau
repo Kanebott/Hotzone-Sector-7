@@ -25,10 +25,14 @@ local BOB: { [string]: Bob } = {
 local AIM_BOB = 0.35 -- share of the steps that is left while aiming
 local LEAN = 0.9 -- degrees when walking sideways
 local BREATH = 0.1 -- degrees at rest
-local PANT = 0.55 -- degrees more when out of breath
+local PANT = 0.2 -- degrees more when out of breath
+local HEAVY_KG = 30 -- above this load the head moves less when on the move
+local HEAVY_BOB = 0.45 -- share of the steps that is left then
 local HAND_SWAY = 0.22 -- degrees while aiming
 local LAND_FROM = 14 -- studs per second
 local SHAKE = 1.6 -- degrees at the height of a hit
+local PEEK_STUDS = 1.1 -- how far the eyes move to the side when leaning
+local PEEK_ROLL = 8 -- degrees
 local FOV, SPRINT_FOV, AIM_FOV, PISTOL_FOV = 70, 77, 52, 58
 local CLIMB = 0.18 -- share of the recoil that stays until the player pulls down
 local STEEPEST = math.rad(80)
@@ -46,6 +50,8 @@ FirstPerson.motion = {
 	effort = 0,
 	turn = Vector2.zero,
 	drop = 0, -- studs the body gives way after a landing
+	steady = 1, -- below 1 with a heavy load
+	peek = 0, -- -1 leaning left .. 1 leaning right
 }
 local motion = FirstPerson.motion
 
@@ -134,21 +140,24 @@ local function look(dt: number)
 	motion.aim = Spring.ease(motion.aim, if State.aim then 1 else 0, 13, dt)
 	motion.effort = Spring.ease(motion.effort, if State.exhausted then 1 else 1 - State.stamina, 2, dt)
 	motion.drop = Spring.step(landing, dt)
+	local run = State.run
+	motion.steady = Spring.ease(motion.steady, if run and run.weight > HEAVY_KG then HEAVY_BOB else 1, 6, dt)
+	motion.peek = Spring.ease(motion.peek, State.lean, 10, dt)
 
 	-- Lowest when a foot comes down, and over that foot.
 	local calm = 1 - (1 - AIM_BOB) * motion.aim
-	local weight = motion.moving * calm
+	local weight = motion.moving * calm * motion.steady
 	local twice = math.cos(2 * math.pi * motion.phase)
 	local once = math.cos(math.pi * motion.phase)
 	local up = -twice * bob.up * weight + motion.drop
 	local side = once * bob.side * weight
 	local pitch = -math.cos(2 * math.pi * (motion.phase - 0.12)) * bob.pitch * weight + motion.drop * 9
 	local yaw = -once * bob.yaw * weight
-	local roll = lean * calm - once * bob.roll * weight
+	local roll = lean * calm * motion.steady - once * bob.roll * weight - motion.peek * PEEK_ROLL
 
 	local pant = BREATH + PANT * motion.effort
 	pitch += math.sin(clock * (1.5 + 2.6 * motion.effort)) * pant
-	local shake = HAND_SWAY * motion.aim * (if State.crouch then 0.5 else 1) * (1 + 2 * motion.effort)
+	local shake = HAND_SWAY * motion.aim * (if State.crouch then 0.5 else 1) * (1 + 0.7 * motion.effort)
 	pitch += (math.sin(clock * 1.13) + 0.5 * math.sin(clock * 2.71 + 1)) * shake
 	yaw += (math.sin(clock * 0.83 + 2) + 0.5 * math.sin(clock * 2.17)) * shake
 
@@ -175,6 +184,19 @@ local function look(dt: number)
 
 	if alive then
 		local turn = CFrame.fromEulerAnglesYXZ(newPitch, cleanYaw + offsetYaw, 0)
+		local peek = motion.peek * PEEK_STUDS
+		if math.abs(peek) > 0.01 then
+			-- The eyes stop short of a wall beside the head.
+			local params = RaycastParams.new()
+			params.FilterType = Enum.RaycastFilterType.Exclude
+			params.FilterDescendantsInstances = { character :: any, camera }
+			params.RespectCanCollide = true
+			local wall = workspace:Raycast(frame.Position, turn.RightVector * peek * 1.4, params)
+			if wall then
+				peek = math.sign(peek) * math.max(0, wall.Distance - 0.5)
+			end
+			side += peek
+		end
 		camera.CFrame = turn * CFrame.new(side, 0, 0) * CFrame.Angles(0, 0, math.rad(roll)) + frame.Position + Vector3.new(0, up, 0)
 	end
 	local stack, weapon = State.held()

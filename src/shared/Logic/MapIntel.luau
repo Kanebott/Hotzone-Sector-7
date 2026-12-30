@@ -6,6 +6,7 @@ local Box = require("./Box")
 local NEAR_AREA = 100 -- studs from a named place within which a container still belongs to it
 local LAIR = 90 -- mutant spawns closer than this are one danger point
 local CELL = 120 -- containers far from every named place are grouped by squares of this size
+local SMALLEST, LARGEST = 18, 70 -- studs, the radius of a highlighted loot area
 
 export type Spot = { cframe: CFrame }
 
@@ -21,8 +22,11 @@ local function flatDistance(cframe: CFrame, size: Vector3, position: Vector3): n
 	return Box.distance(cframe, size, Vector3.new(position.X, cframe.Position.Y, position.Z))
 end
 
-local function loot(areas: { Types.MapArea }, containers: { Vector3 }): { Types.MapLoot }
-	local groups: { [string]: { name: string, sum: Vector3, count: number, area: number? } } = {}
+-- Percent per item for a container at this place, Common to Legendary.
+export type Odds = (position: Vector3) -> { number }
+
+local function loot(areas: { Types.MapArea }, containers: { Vector3 }, odds: Odds?): { Types.MapLoot }
+	local groups: { [string]: { name: string, sum: Vector3, count: number, area: number?, members: { Vector3 } } } = {}
 	local order: { string } = {}
 	for _, position in containers do
 		-- Nearest by distance to the box; between boxes that both hold it, the nearest middle on the same level.
@@ -42,12 +46,13 @@ local function loot(areas: { Types.MapArea }, containers: { Vector3 }): { Types.
 			else `{math.floor(position.X / CELL)}:{math.floor(position.Z / CELL)}`
 		local group = groups[key]
 		if not group then
-			group = { name = if best then areas[best].name else "Stash", sum = Vector3.zero, count = 0, area = best }
+			group = { name = if best then areas[best].name else "Stash", sum = Vector3.zero, count = 0, area = best, members = {} }
 			groups[key] = group
 			table.insert(order, key)
 		end
 		group.sum += position
 		group.count += 1
+		table.insert(group.members, position)
 	end
 	table.sort(order)
 	local list: { Types.MapLoot } = {}
@@ -55,11 +60,25 @@ local function loot(areas: { Types.MapArea }, containers: { Vector3 }): { Types.
 		local group = groups[key]
 		-- A lonely container away from every named place is not worth a marker.
 		if group.area or group.count >= 3 then
+			local middle = group.sum / group.count
+			-- Most containers lie inside the circle; one stray does not blow it up.
+			local spread = 0
+			local average = { 0, 0, 0, 0 }
+			for _, position in group.members do
+				spread += Vector3.new(position.X - middle.X, 0, position.Z - middle.Z).Magnitude / group.count
+				if odds then
+					for rarity, percent in odds(position) do
+						average[rarity] += percent / group.count
+					end
+				end
+			end
 			table.insert(list, {
 				name = group.name,
-				position = group.sum / group.count,
+				position = middle,
 				count = group.count,
 				area = group.area,
+				radius = math.clamp(spread * 1.5 + 8, SMALLEST, LARGEST),
+				odds = average,
 			})
 		end
 	end
@@ -95,8 +114,8 @@ local function danger(areas: { Types.MapArea }, spawns: { Vector3 }): { Types.Ma
 	return list
 end
 
-function MapIntel.build(areas: { Types.MapArea }, containers: { Vector3 }, spawns: { Vector3 }): Types.MapIntel
-	return { areas = areas, loot = loot(areas, containers), danger = danger(areas, spawns) }
+function MapIntel.build(areas: { Types.MapArea }, containers: { Vector3 }, spawns: { Vector3 }, odds: Odds?): Types.MapIntel
+	return { areas = areas, loot = loot(areas, containers, odds), danger = danger(areas, spawns) }
 end
 
 local UNDER = -4 -- studs; everything lower is under the street

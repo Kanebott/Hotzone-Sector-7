@@ -9,7 +9,7 @@ local Containers = require(Shared.Config.Containers)
 local Game = require(Shared.Config.Game)
 local Zones = require(Shared.Config.Zones)
 local MapIntel = require(Shared.Logic.MapIntel)
-local Weapons = require(Shared.Config.Weapons)
+local Loot = require(Shared.Logic.Loot)
 local Extraction = require(Shared.Config.Extraction)
 local Mutants = require(Shared.Config.Mutants)
 local Inventory = require(Shared.Logic.Inventory)
@@ -28,6 +28,7 @@ local DoorService = require(script.Parent.DoorService)
 local ExtractionService = require(script.Parent.ExtractionService)
 local LobbyService = require(script.Parent.LobbyService)
 local LootService = require(script.Parent.LootService)
+local MateService = require(script.Parent.MateService)
 local MovementGuard = require(script.Parent.MovementGuard)
 local RadiationService = require(script.Parent.RadiationService)
 local RunEnd = require(script.Parent.RunEnd)
@@ -119,7 +120,11 @@ local function loadBlock(gate: number?)
 	end
 	markers.Containers = containers
 	MutantService.setup(markers)
-	intel = MapIntel.build(RadiationService.areas(), positions(containers), positions(markers.MutantSpawns))
+	local level = if config then config.danger else 1
+	intel = MapIntel.build(RadiationService.areas(), positions(containers), positions(markers.MutantSpawns), function(position)
+		local odds = Loot.odds(RadiationService.levelAt(position), level)
+		return { odds.Common, odds.Uncommon, odds.Rare, odds.Legendary }
+	end)
 	DoorService.setup(markers)
 	endsAt = nil
 	status = "Ready"
@@ -304,11 +309,7 @@ function MatchService.deploy(player: Player, request: any): (boolean, string?)
 		broadcast()
 		return false, "NotReady"
 	end
-	for _, stack in table.clone(run.items) do
-		if Weapons.Types[stack.id] then
-			Runs.load(run, stack)
-		end
-	end
+	Runs.loadAll(run)
 	Runs.checkHeld(run)
 	Runs.applySpeed(run)
 	Runs.sync(run)
@@ -378,6 +379,7 @@ local function step(dt: number)
 		end
 	end
 	ExtractionService.signal()
+	MateService.send()
 	if Runs.count() == 0 and not (single and canDeploy()) then
 		reset()
 	elseif shownCanDeploy ~= canDeploy() then

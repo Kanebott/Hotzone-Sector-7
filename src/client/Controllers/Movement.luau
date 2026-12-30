@@ -1,6 +1,7 @@
 --!strict
 -- Sprinting, ducking and aiming down the sights: what the player wants, what is possible right now, and the breath it costs.
 local Players = game:GetService("Players")
+local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
@@ -22,19 +23,21 @@ local player = Players.LocalPlayer
 local Movement = {}
 
 local wantSprint, wantAim = false, false
+local leanLeft, leanRight = false, false -- keys held
 local ducked, ducking = false, false -- by toggle, by holding a key
 local breath = Stamina.new()
 local lastShot = -10
-local sent: { [string]: boolean } = {}
+local sent: { [string]: any } = {}
 local nextSend: { [string]: number } = {}
 local body: Humanoid?
 local standing = 0 -- HipHeight on straight legs
 local low = 0 -- 0 standing .. 1 ducked
 
 -- The server only hears about changes, and not faster than its limits allow.
-local function tell(remote: string, value: boolean)
+local function tell(remote: string, value: any)
 	local now = os.clock()
-	if value ~= (sent[remote] or false) and now >= (nextSend[remote] or 0) then
+	local rest: any = if type(value) == "number" then 0 else false
+	if value ~= (if sent[remote] == nil then rest else sent[remote]) and now >= (nextSend[remote] or 0) then
 		sent[remote] = value
 		nextSend[remote] = now + SEND_EVERY
 		Net.event(remote):FireServer(value)
@@ -79,10 +82,20 @@ function Movement.toggleAim()
 	Movement.aim(not wantAim)
 end
 
+-- side: -1 is left, 1 is right. Only counts while aiming.
+function Movement.lean(side: number, held: boolean)
+	if side < 0 then
+		leanLeft = held
+	else
+		leanRight = held
+	end
+end
+
 function Movement.reset()
 	Movement.sprint(false)
 	Movement.aim(false)
 	ducked, ducking = false, false
+	leanLeft, leanRight = false, false
 end
 
 local function blockedAbove(root: BasePart): boolean
@@ -132,6 +145,8 @@ function Movement.update(dt: number)
 	local free = alive and not State.channel and not Components.menuOpen() and not (vitals and vitals.stunned)
 	local aim = free and wantAim and weapon ~= nil and weapon.class ~= "Melee"
 	set("aim", aim)
+	local lean = if aim then (if leanRight then 1 else 0) - (if leanLeft then 1 else 0) else 0
+	set("lean", lean)
 
 	local wish = humanoid.MoveDirection
 	local look = workspace.CurrentCamera.CFrame.LookVector
@@ -139,6 +154,7 @@ function Movement.update(dt: number)
 	local forward = wish.Magnitude > 0.1 and ahead.Magnitude > 0.01 and wish.Unit:Dot(ahead.Unit) > FORWARD
 	local sprint = alive
 		and wantSprint
+		and not (run and run.weight > run.capacity) -- overweight walks, whatever the keys say
 		and forward
 		and not crouch
 		and not aim
@@ -155,11 +171,16 @@ function Movement.update(dt: number)
 		tell("SetSprint", State.sprint)
 		tell("SetCrouch", crouch)
 		tell("SetAim", aim)
+		tell("SetLean", if lean < 0 then 1 elseif lean > 0 then 2 else 0)
 	end
 	sink(humanoid, dt)
 end
 
 function Movement.start()
+	-- E leans while aiming: the prompts of doors and containers wait until the sights come down.
+	State.changed("aim", function(aim: boolean)
+		ProximityPromptService.Enabled = not aim
+	end)
 	State.changed("shot", function()
 		lastShot = os.clock()
 	end)
