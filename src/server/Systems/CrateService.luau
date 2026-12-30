@@ -22,7 +22,7 @@ function CrateService.open(player: Player): (boolean, string?)
 		return false, "NotReady"
 	end
 	local now = os.time()
-	if Relief.readyAt(data.daily.lastClaimDay, now) > 0 then
+	if Relief.readyAt(data.daily.lastClaimAt, now) > 0 then
 		return false, "CrateEmpty"
 	end
 	local prize = Relief.roll(function()
@@ -36,7 +36,7 @@ function CrateService.open(player: Player): (boolean, string?)
 		return false, "StashFull"
 	end
 	DataService.setStash(data, stash)
-	data.daily.lastClaimDay = Relief.day(now)
+	data.daily.lastClaimAt = now
 	DataService.sync(player)
 	DataService.saveNow(player)
 	Analytics.custom(player, "relief_crate", 1, { prize[1].id })

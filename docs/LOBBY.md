@@ -6,7 +6,9 @@ Players walk through an old factory hall between runs. It has four gates, one pe
 |---|---|
 | Building, spawning, waking up on a bed or at a gate | `server/Systems/LobbyService` |
 | Waiting at a gate, 15 s countdown, departure | `server/Systems/GateService` |
-| Relief Crate, once a day (UTC), never for sale | `server/Systems/CrateService`, `Config/Crate`, `Logic/Relief` |
+| Relief Crate, once every 12 hours, never for sale | `server/Systems/CrateService`, `Config/Crate`, `Logic/Relief` |
+| The stash: a place, opened at the `Lockers` marker. No button or key for it | `client/Controllers/Depot` (`atStash`), `client/UI/Menu` |
+| Walking onto the gate a squad mate waits at joins them | `client/Controllers/Depot`, `Hideout.join` |
 | Squads of 2 to 3 | `server/Services/SquadService` (attribute `Squad` on the player) |
 | Lobby servers and run servers | `server/Services/Role`, `server/Services/TravelService`, `Config/Places` |
 | Signs, pads, counters, lid, sounds | `client/Controllers/Depot` |
@@ -28,6 +30,7 @@ time. While nobody is in a run every gate is open; the first player who waits at
 2. It teleports the group to a reserved server, or to a run of that danger level that still has room and at least 6.5 minutes left.
 3. The run server loads the save, reads the ticket, and only now takes the gear out of the stash. A failed journey costs nothing.
 4. After the run the save is written first, then the player travels back.
+5. Players who left a gate together come back together: to the lobby server they left if it still runs and has room, otherwise to a reserved lobby of their own. The first one back decides (MemoryStore `Homes`).
 
 ### Publishing
 The ids of "Lobby" and "Maps" are in `src/shared/Config/Places.luau`. Publish the same build to every place of the experience, the start
@@ -40,7 +43,7 @@ the servers afterwards. "Maps" needs a server size of 12 or more. Saves and Memo
 
 Folders in `Markers`, all invisible parts: `Spawns`, `Beds`, `Gates` and `Signs` (named 1 to 4; the front of a sign faces the reader), `Crate`,
 `CrateHinge`, `CrateSign`, `Sell` and `Buy` (the two counters), `SellView` and `BuyView` (the camera: `Eye` looks at `Aim`), `Medic`, `Lockers` (the stash), `StashHinge`, `Arsenal` (the table in the middle of the arsenal), `ArsenalGun` (middle of its mat; -Z is the left of the screen, +X the far edge), `Walls` (solid), `SoundGenerator`, `SoundStove`, `SoundRadio`, `SoundDrip`, `SoundWind`.
-The crate's lid is the model `Geometry/CrateLid`. The lid of the stash chest is `Geometry/StashLid`; it turns round `StashHinge` and has room for 55 degrees.
+The crate's lid is the model `Geometry/CrateLid`. The lid of the stash chest is `Geometry/StashLid`; modelled closed, it swings 55 degrees round `StashHinge` while the stash is open. Both are optional.
 
 ## Tests
 `tests/bench.test.luau`: every part of every gun goes from the arsenal table onto the gun and back.

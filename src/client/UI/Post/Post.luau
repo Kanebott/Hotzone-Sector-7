@@ -392,7 +392,7 @@ local function pageSell(profile: Types.ProfileView)
 		local message = Kit.rect(canvas, 1182, 330, 440, 170, Look.Bg, Look.Bright)
 		message.BackgroundTransparency = 0.05
 		middle(message, 0, 18, 440, 40, "YOUR BACKPACK IS EMPTY", 24)
-		middle(message, 30, 62, 380, 90, "Go to the lockers, move what you want to sell from your stash into your backpack, then come back.", 17, Look.Muted)
+		middle(message, 30, 62, 380, 90, "Go to your stash, move what you want to sell from your stash into your backpack, then come back.", 17, Look.Muted)
 		return
 	end
 	local list = rows(profile)

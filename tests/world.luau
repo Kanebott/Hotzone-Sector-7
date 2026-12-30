@@ -49,6 +49,11 @@ local task = {
 }
 
 local steppers = {}
+-- Runs server code that waits, the way a script of the game would.
+function World.spawn(fn, ...)
+	spawn(fn, ...)
+end
+
 function World.advance(seconds)
 	local stop = now + seconds
 	while true do
@@ -462,6 +467,15 @@ for _, kind in { "GetSortedMap", "GetHashMap" } do
 			RemoveAsync = function(_, key)
 				memory(name)[key] = nil
 			end,
+			UpdateAsync = function(_, key, transform)
+				task.wait(0.05)
+				local item = memory(name)[key]
+				local value = transform(item and item.value)
+				if value ~= nil then
+					memory(name)[key] = { value = serde.decode("json", serde.encode("json", value)) }
+				end
+				return value
+			end,
 			GetRangeAsync = function()
 				local list = {}
 				for key, item in memory(name) do
@@ -479,6 +493,7 @@ rawset(game:GetService("TeleportService"), "TeleportAsync", function(_, place, p
 	end
 	table.insert(World.teleports, { place = place, players = players, options = options })
 end)
+rawset(game:GetService("Players"), "MaxPlayers", 24)
 function Methods.SetTeleportData(self, data)
 	self.TeleportData = data
 end

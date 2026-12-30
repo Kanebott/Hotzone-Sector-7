@@ -29,7 +29,7 @@ local TEMPLATE: Data = {
 	crafting = {},
 	radSickness = false,
 	run = nil,
-	daily = { lastClaimDay = 0, streak = 0 },
+	daily = { lastClaimAt = 0, streak = 0 },
 	quests = { active = {}, completed = {} },
 	receipts = {},
 	settings = {},
@@ -138,7 +138,7 @@ function DataService.sync(player: Player)
 		crafting = data.crafting,
 		craftSlots = Attachments.queueOpen(progression.hideoutLevel),
 		time = os.time(),
-		crateAt = Relief.readyAt(data.daily.lastClaimDay, os.time()),
+		crateAt = Relief.readyAt(data.daily.lastClaimAt, os.time()),
 	}
 	NetService.send(player, "ProfileSync", view)
 end
