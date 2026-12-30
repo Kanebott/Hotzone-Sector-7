@@ -8,6 +8,7 @@ local RunService = game:GetService("RunService")
 local Attachments = require(ReplicatedStorage.Shared.Config.Attachments)
 local Rigs = require(ReplicatedStorage.Shared.Config.WeaponRigs)
 local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
+local Aim = require(ReplicatedStorage.Shared.Logic.Aim)
 local Spring = require(ReplicatedStorage.Shared.Logic.Spring)
 local WeaponParts = require(ReplicatedStorage.Shared.Models.WeaponParts)
 local Types = require(ReplicatedStorage.Shared.Types)
@@ -43,7 +44,6 @@ local HIP: { [string]: CFrame } = {
 	Short = pose(0.34, -0.42, -1.4, 0.5, 3, 8),
 	Fist = pose(0.62, -0.66, -1.3, -22, 14, 10),
 }
-local EYE_TO_GRIP: { [string]: number } = { Long = 0.8, Short = 1.75 } -- studs, while aiming
 local SPRINT: { [string]: CFrame } = { Long = pose(-0.1, -0.12, 0.05, -14, 32, 14), Short = pose(-0.02, -0.16, 0.15, -26, 14, 6), Fist = pose(0, -0.1, 0.1, 14, 0, 8) }
 local LOWERED = pose(0.05, -0.75, 0.15, -38, 8, 0)
 local DRAW_SECONDS = 0.4
@@ -52,7 +52,7 @@ local LAG = 0.011 -- radians the weapon trails behind per radian per second of t
 local MOST_LAG = math.rad(6)
 local MAGAZINE_OUT = Vector3.new(-0.1, -1.7, 0.35)
 
-type Piece = { part: BasePart, at: CFrame, group: string }
+type Piece = { part: BasePart, at: CFrame, group: string, size: Vector3 }
 
 local player = Players.LocalPlayer
 local motion = FirstPerson.motion
@@ -62,7 +62,8 @@ local Viewmodel = {}
 local model: Model?
 local shownId: string?
 local shownMods: { [string]: string }?
-local optics: { BasePart } = {} -- gone while the eye is behind them, see Sights
+local bigger = 1 -- see Aim.Bigger
+local gone = false -- while the eye is in a scope, see Sights
 local tip = Vector3.zero
 local pieces: { Piece } = {}
 local list: { BasePart } = {}
@@ -96,7 +97,7 @@ local function clear()
 		model = nil
 	end
 	shownId, shownMods = nil, nil
-	table.clear(optics)
+	bigger, gone = 1, false
 	table.clear(pieces)
 	table.clear(list)
 end
@@ -104,7 +105,7 @@ end
 local function add(placed: WeaponParts.Placed, at: CFrame, group: string, parent: Instance)
 	placed.part.Anchored = true
 	placed.part.Parent = parent
-	table.insert(pieces, { part = placed.part, at = at, group = group })
+	table.insert(pieces, { part = placed.part, at = at, group = group, size = placed.part.Size })
 	table.insert(list, placed.part)
 end
 
@@ -125,11 +126,8 @@ local function build(id: string, mods: { [string]: string }?)
 	local rig = Rigs[id]
 	local new = Instance.new("Model")
 	new.Name = "HotzoneViewmodel"
-	for _, placed in WeaponParts.build(id, mods) do
+	for _, placed in WeaponParts.build(id, mods, true) do
 		add(placed, placed.at, placed.group, new)
-		if placed.group == "Optic" then
-			table.insert(optics, placed.part)
-		end
 	end
 	local right = WeaponParts.hand(rig.grip)
 	if right then
@@ -156,10 +154,11 @@ local function build(id: string, mods: { [string]: string }?)
 	end
 	aimed = nil
 	local eye = WeaponParts.point(id, mods, "eye")
-	if eye then
-		aimed = CFrame.new(-eye.X, -eye.Y, -EYE_TO_GRIP[stance(rig)])
+	if eye and mods and mods.Optic then
+		local _, scale = WeaponParts.mount(id, mods.Optic)
+		aimed = Aim.behind(mods.Optic, eye, scale)
 	elseif rig.sight and rig.front and rig.grip ~= "Fist" then
-		aimed = CFrame.new(0, 0, rig.sight.Z - EYE_TO_GRIP[stance(rig)]) * CFrame.lookAt(rig.sight, rig.front):Inverse()
+		aimed = Aim.over(rig.sight, rig.front, stance(rig) == "Long")
 	end
 	drawn, drum = 0, 0
 	lastShot = -10
@@ -239,12 +238,23 @@ local function show(dt: number)
 	local aim = if aimed then motion.aim else 0
 	local eased = aim * aim * (3 - 2 * aim)
 	local hold = HIP[kind]
-	if aimed then
-		hold = hold:Lerp(aimed, eased)
+	if aimed and aim > 0 then
+		hold = Aim.path(hold, aimed, aim)
 	end
 	local calm = 1 - 0.88 * eased
-	for _, part in optics do
-		part.LocalTransparencyModifier = if eased > Attachments.LookThrough then 1 else 0
+	local inside = motion.through > 0
+	if inside ~= gone then
+		gone = inside
+		for _, part in list do
+			part.LocalTransparencyModifier = if inside then 1 else 0
+		end
+	end
+	local size = 1 + (Aim.Bigger - 1) * eased
+	if math.abs(size - bigger) > 1e-3 or size == 1 and bigger ~= 1 then
+		bigger = size
+		for _, piece in pieces do
+			piece.part.Size = piece.size * size
+		end
 	end
 
 	lagX.target = math.clamp(motion.turn.X * LAG, -MOST_LAG, MOST_LAG)
@@ -299,7 +309,7 @@ local function show(dt: number)
 			end
 		end
 	end
-	grip = camera.CFrame * offset
+	grip = camera.CFrame * CFrame.new(offset.Position * bigger) * offset.Rotation
 
 	for index, piece in pieces do
 		local at = piece.at
@@ -315,7 +325,7 @@ local function show(dt: number)
 		elseif piece.group == "Left" then
 			at += hand + (if action and action.hand then Vector3.new(0, 0, action.back * bolt) else Vector3.zero)
 		end
-		frames[index] = grip * at
+		frames[index] = grip * CFrame.new(at.Position * bigger) * at.Rotation
 	end
 	for index = #pieces + 1, #frames do
 		frames[index] = nil
@@ -359,7 +369,7 @@ end
 
 -- Where the own shots come out, in the world.
 function Viewmodel.muzzle(): Vector3?
-	return if shownId then grip * tip else nil
+	return if shownId then grip * (tip * bigger) else nil
 end
 
 function Viewmodel.start()

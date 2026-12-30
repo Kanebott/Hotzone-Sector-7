@@ -44,6 +44,10 @@ The server decides everything. The client shows state and sends requests.
 - `Controllers/Movement` decides what sprinting, ducking and aiming are possible and sends `SetSprint`, `SetCrouch` and `SetAim`.
   `Logic/Stamina` counts the breath (numbers in `Config/Game`). The server does not check stamina, only speed.
 - `Controllers/FirstPerson` moves the camera: steps, breath, landing, leaning, recoil. Shots always go through the middle of the picture.
+- Aiming: `Logic/Aim` has the times, the path from the hip to the eye and how far each optic sits from it. `FirstPerson` runs it and sets
+  `motion.aim` (0 to 1) and `motion.through` (0 to 1, inside the scope); `Viewmodel` moves the gun, `UI/Sights` draws the dot and the eyepiece.
+  The aimed gun is drawn 1.9 times bigger and farther away, so the near plane of the camera does not cut it.
+  A scope zooms the whole screen and the eyepiece covers the rest, because Roblox cannot magnify only what is inside a lens.
 - `State.changed`: "step" (one per footfall), "land" (fall speed), "crouch", "aim", "exhausted", "shot".
 - First person locks the mouse. A new window has to be added to the `Components.menu` list in `Main`, which frees it while the window is open.
   V frees it without a window (`State.freeMouse`). Every button on the screen shows its key (`Components.key`), in the depot M, I, T, P, X, Y and N.

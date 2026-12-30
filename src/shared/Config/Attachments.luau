@@ -33,7 +33,7 @@ local Types: { [string]: Attachment } = {
 		text = "A clear red dot. Quick to aim with, whatever the light.",
 		fits = "Fits every gun with a rail.",
 		effects = { aimSpread = 0.7 },
-		zoom = 46,
+		zoom = 50,
 		seconds = 12 * MINUTE,
 		needs = { { id = "ScrapMetal", n = 4 }, { id = "RepairKit", n = 1 }, { id = "Toolset", n = 1, kept = true } },
 		blueprint = true,
@@ -154,7 +154,6 @@ return table.freeze({
 	Slots = { "Optic", "Muzzle", "Foregrip", "Tactical", "Magazine", "Stock" } :: { Slot },
 	-- In the order of the crafting list: the easy ones first.
 	Order = { "OilCan", "StockPad", "Wrap", "Flashlight", "Brake", "VerticalGrip", "AngledGrip", "Laser", "LongMagazine", "RedDot", "Suppressor", "Scope" },
-	LookThrough = 0.75, -- how far the gun is up when the view through an optic replaces its model, 0..1
 	QueueSize = 6, -- places that are shown
 	-- Places that can be used at each level of the hideout; the last one counts for every level above.
 	QueueOpen = { 4, 5, 6 },

@@ -618,6 +618,74 @@ press("Aim")
 live(1)
 Check.equal(ours.aim, false, "and stops")
 
+-- Up to the eye with every gun and every optic it takes
+local shared = World.game:GetService("ReplicatedStorage").Shared
+local Aim, WeaponParts = client(shared.Logic.Aim), client(shared.Models.WeaponParts)
+local GunList, WeaponList = client(shared.Config.Attachments).Guns, client(shared.Config.Weapons)
+local input = World.game:GetService("UserInputService")
+local before = table.clone(ours.items)
+local heldBefore = ours.weapon
+for id, weapon in WeaponList.Types do
+	if weapon.class == "Melee" then
+		continue
+	end
+	for _, optic in { "None", "RedDot", "Scope" } do
+		if optic ~= "None" and not table.find(GunList[id] or {}, optic) then
+			continue
+		end
+		local name = `{id} with {optic}`
+		table.clear(ours.items)
+		Inventory.add(ours.items, ours.nextUid, id, 1, 90, nil, if optic ~= "None" then { Optic = optic } else nil)
+		ours.weapon = ours.items[1].uid
+		Runs.sync(ours)
+		live(0.8)
+		local hip = camera.HotzoneViewmodel:GetChildren()[1]
+		local size = hip.Size
+		press("Aim")
+		live(0.2)
+		Check.that(camera.FieldOfView > 45 and not find("ScopeView"), `{name}: still on its way after 0.2 s`)
+		live(0.4)
+		if optic == "Scope" then
+			Check.near(camera.FieldOfView, 18, 0.01, `{name}: four times closer`)
+			Check.that(find("ScopeView") and hip.LocalTransparencyModifier == 1, `{name}: only the eyepiece is in view`)
+			Check.that(input.MouseDeltaSensitivity < 0.3, `{name}: a calmer hand`)
+		else
+			Check.that(camera.FieldOfView < 60 and not find("ScopeView"), `{name}: a little closer`)
+			Check.equal(find("RedDotView") ~= nil, optic == "RedDot", `{name}: the dot`)
+			Check.near(hip.Size.X, size.X * Aim.Bigger, 1e-3, `{name}: clear of the near plane`)
+			Check.equal(hip.LocalTransparencyModifier or 0, 0, `{name}: the gun stays in view`)
+		end
+		if id == "AssaultRifle" then
+			preview(`8-aim-{optic}`)
+		end
+		if optic == "RedDot" then
+			-- The tube stands round the middle of the picture and far enough from the eye.
+			local sum, tubes, near = V3.zero, 0, math.huge
+			for _, part in camera.HotzoneViewmodel:GetChildren() do
+				if part.Name == "Tube" then
+					local at = camera.CFrame:PointToObjectSpace(part.CFrame.Position)
+					sum, tubes, near = sum + at, tubes + 1, math.min(near, -at.Z - part.Size.Z / 2)
+				end
+			end
+			Check.that(tubes > 60, `{name}: an open tube`)
+			sum /= tubes
+			Check.near(sum.X, 0, 0.02, `{name}: in the middle`)
+			Check.near(sum.Y, 0, 0.02, `{name}: at the height of the eye`)
+			Check.that(near > 0.5, `{name}: {near} studs from the eye`)
+		end
+		press("Aim")
+		live(0.5)
+		Check.near(hip.Size.X, size.X, 1e-6, `{name}: down again`)
+		Check.that(not find("ScopeView") and not find("RedDotView"), `{name}: nothing is left on the screen`)
+		Check.near(input.MouseDeltaSensitivity, 1, 1e-3, `{name}: the mouse is as fast as before`)
+	end
+end
+table.clear(ours.items)
+table.move(before, 1, #before, 1, ours.items)
+ours.weapon = heldBefore
+Runs.sync(ours)
+live(0.8)
+
 local keys = World.game:GetService("UserInputService").InputBegan
 local function key(name)
 	keys.fire({ KeyCode = roblox.Enum.KeyCode[name], UserInputType = roblox.Enum.UserInputType.Keyboard }, false)
