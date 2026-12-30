@@ -728,6 +728,27 @@ Check.equal(rounds.n, had - half, "that many are dropped")
 Check.that(not find("SplitBar"), "and the window closes")
 press("CloseMenu")
 
+-- Loot behind a wall ------------------------------------------------------------------------------------
+do
+	local crate = World.workspace.Placeholder.Markers.Containers:GetChildren()[1].PrimaryPart
+	local prompt = crate:FindFirstChildOfClass("ProximityPrompt")
+	-- The crate comes to the player: the movement guard would not let the player jump to it.
+	local was = crate.CFrame
+	crate.CFrame = CF.new(Runs.get(player).root.Position + V3.new(0, -1, -5))
+	wait(1)
+	Check.that(prompt.Enabled, "a container in plain view has its prompt")
+	World.raycast = function(from, reach)
+		local at = from + reach * 0.5
+		return { Position = at, Instance = { Position = at, Size = V3.new(20, 10, 1), CFrame = CF.new(at) } }
+	end
+	wait(1)
+	Check.equal(prompt.Enabled, false, "behind a wall there is none")
+	World.raycast = nil
+	wait(1)
+	Check.that(prompt.Enabled, "and it comes back")
+	crate.CFrame = was
+end
+
 -- Noise meter --------------------------------------------------------------------------------------------
 Check.equal(text("QUIET"), "QUIET", "a new run starts quiet")
 World.game:GetService("ReplicatedStorage").Shared.Remotes.StealthSync:FireClient(player, { noise = 40, alert = 0.7, rush = true })
