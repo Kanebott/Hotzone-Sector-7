@@ -14,6 +14,7 @@ local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Components = require("../UI/Components")
 local Theme = require("../UI/Theme")
+local Fire = require("./Fire")
 local State = require("./State")
 
 local EVERY = 0.25
@@ -192,6 +193,9 @@ local function build(lobby: Instance)
 		prizeTag, prizeLabel = billboard(crate, "CratePrize", 6)
 		crateSound = sound(crate, Sounds.Crate, 0.7, 70, false)
 	end
+	for _, part in markers("SoundStove") do
+		Fire.light(part :: BasePart)
+	end
 	for kind, id in Sounds :: any do
 		for _, part in markers(`Sound{kind}`) do
 			sound(part, id, 0.5, 60, true)
@@ -351,6 +355,7 @@ function Depot.update(dt: number)
 		elapsed = 0
 		step()
 	end
+	Fire.flicker(os.clock())
 	local goal = if os.clock() < lidUntil then 1 else 0
 	if goal ~= lidAt then
 		lidAt = if goal > lidAt then math.min(1, lidAt + dt * 2.2) else math.max(0, lidAt - dt * 1.4)

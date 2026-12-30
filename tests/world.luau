@@ -417,6 +417,30 @@ end)
 rawset(workspace, "Spherecast", function(_, from, _, reach)
 	return cast(from, reach)
 end)
+local collection = game:GetService("CollectionService")
+local tagSignals = {}
+rawset(collection, "GetInstanceAddedSignal", function(_, tag)
+	tagSignals[tag] = tagSignals[tag] or signal()
+	return tagSignals[tag]
+end)
+rawset(collection, "GetTagged", function()
+	return {}
+end)
+World.tagged = function(tag, object)
+	collection:GetInstanceAddedSignal(tag).fire(object)
+end
+function Methods.HasTag(self, tag)
+	local tags = rawget(self, "_tags")
+	return tags ~= nil and tags[tag] == true
+end
+function Methods.AddTag(self, tag)
+	local tags = rawget(self, "_tags") or {}
+	rawset(self, "_tags", tags)
+	if not tags[tag] then
+		tags[tag] = true
+		World.tagged(tag, self)
+	end
+end
 rawset(workspace, "BulkMoveTo", function(_, parts, frames)
 	for index, part in parts do
 		part.CFrame = frames[index]

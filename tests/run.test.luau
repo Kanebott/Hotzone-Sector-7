@@ -84,12 +84,15 @@ Check.equal(select(2, request(a, "SellItems", { { uid = mask.uid, n = 1 } })), "
 -- Loot ---------------------------------------------------------------------------------------------------
 local crate = markers("Containers")[1]
 move(a, crate.PrimaryPart.Position + V3.new(0, 1, 5))
+local lid = crate:FindFirstChild("Lid") or World.new("Model", { Name = "Lid", Parent = crate })
 crate.PrimaryPart.ProximityPrompt.Triggered.fire(a)
 World.advance(0.3)
+Check.that(not crate:HasTag("OpenCrate"), "the lid stays down during the search")
 Check.equal(a.received.ChannelSync.kind, "open", "opening takes time")
 World.advance(6)
 local shown = a.received.ContainerSync
 Check.that(type(shown) == "table" and #shown.items > 0, "container shows its loot")
+Check.that(lid.Parent == crate and crate:HasTag("OpenCrate"), "the lid swings up")
 Check.equal(select(2, request(a, "TakeLoot", shown.id + 1, 0)), "TooFar", "cannot loot another container")
 Check.that(request(a, "TakeLoot", shown.id, 0), "take all")
 Check.equal(#a.received.ContainerSync.items, 0, "container is empty")

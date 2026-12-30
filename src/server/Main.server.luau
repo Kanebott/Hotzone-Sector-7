@@ -14,6 +14,7 @@ local LobbyService = require(Systems.LobbyService)
 local GateService = require(Systems.GateService)
 local CrateService = require(Systems.CrateService)
 local MatchService = require(Systems.MatchService)
+local Outfit = require(Systems.Outfit)
 local LootService = require(Systems.LootService)
 local AnomalyService = require(Systems.AnomalyService)
 local RadiationService = require(Systems.RadiationService)
@@ -137,6 +138,7 @@ local function arrive(player: Player)
 end
 
 local function join(player: Player)
+	Outfit.prepare(player)
 	if not DataService.load(player) then
 		return
 	end

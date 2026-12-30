@@ -17,7 +17,8 @@
         "EnableMouseLockOption": false
       },
       "StarterPlayerScripts": { "Client": { "$path": "src/client" } },
-      "StarterCharacterScripts": { "$path": "src/character" }
+      "StarterCharacterScripts": { "$path": "src/character" },
+      "StarterCharacter": { "$path": { "optional": "assets/character/StarterCharacter.rbxm" } }
     },
     "StarterGui": { "$properties": { "ScreenOrientation": "LandscapeSensor" } },
     "Workspace": {

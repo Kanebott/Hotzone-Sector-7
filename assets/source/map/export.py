@@ -237,6 +237,9 @@ def lights(piece):
     return [MAP @ (g / k) for g, k in out]
 
 
+REACH = dict(Crate=9)                                        # how far the lamps of a piece shine, where it is not 22
+DARK = {'CrateLid'}                                          # its lamp glows but lights nothing
+LIDS = dict(Crate='CrateLid')                               # containers whose lid opens: a model "Lid" of its own inside the container
 LIGHTING = dict(ClockTime=17.35, GeographicLatitude=48., Brightness=2.6, Ambient=(.30, .27, .27), OutdoorAmbient=(.46, .42, .42), ColorShift_Top=(1., .80, .56), EnvironmentDiffuseScale=.7, EnvironmentSpecularScale=1., ExposureCompensation=.1, ShadowSoftness=.15)
 
 
@@ -268,7 +271,7 @@ def block(B, bid, ids=None, folder='blocks'):
         for c in p.col:
             by.setdefault('' if done else c[6], []).append(c[:6])
         box = [(k, b) for k, g in by.items() for b in merge(g)]
-        M[n] = dict(V=V, done=done, box=box, ramps=p.ramps, lights=[] if n in B.get('dark', ()) else lights(p))
+        M[n] = dict(V=V, done=done, box=box, ramps=p.ramps, lights=[] if n in B.get('dark', ()) or n in DARK else lights(p))
         return M[n]
 
     def body(n, x, y, z, rot, whole=False):
@@ -304,7 +307,7 @@ def block(B, bid, ids=None, folder='blocks'):
             count['box'] += 1
         for c in q['lights']:
             X.open('Part', 'Lamp', part(o + R @ c, R, (.4, .4, .4), 288, LOOK['Glow'][1], 1. if q['done'] else 0., False, False))
-            X.item('PointLight', 'Light', C3('Color', B.get('tint', {}).get(n, (1., .74, .44))) + Fl('Brightness', 1.5) + Fl('Range', B.get('reach', {}).get(n, 22)) + Bo('Shadows', False))
+            X.item('PointLight', 'Light', C3('Color', B.get('tint', {}).get(n, (1., .74, .44))) + Fl('Brightness', 1.5) + Fl('Range', B.get('reach', {}).get(n, REACH.get(n, 22))) + Bo('Shadows', False))
             X.close()
         return ref
     X.open('Model', bid)
@@ -360,6 +363,13 @@ def block(B, bid, ids=None, folder='blocks'):
         ref, at = 'R%d' % X.n, len(X.out)
         X.out.append(None)
         hit = body(*q[:5], whole=True)
+        if q[0] in LIDS:
+            if LIDS[q[0]] not in P:
+                import props
+                P[LIDS[q[0]]] = props.ALL[LIDS[q[0]]]()
+            X.open('Model', 'Lid')
+            body(LIDS[q[0]], *q[1:5])
+            X.close()
         X.out[at] = '<Item class="Model" referent="%s"><Properties><string name="Name">%s%d</string><Ref name="PrimaryPart">%s</Ref>%s%s</Properties>' % (ref, q[0], i + 1, hit, T('ModelStreamingMode', 1), attrs(dict(Type=q[0])))
         X.close()
     for t, x, y, z, sx, sy, sz, rot in B.get('furniture', ()):

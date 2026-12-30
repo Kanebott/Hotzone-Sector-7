@@ -4,10 +4,12 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import depot
 import export
+import props
 
 B = depot.build()
 if 'models' in sys.argv:
-    print(export.models(B, first=32)[1])               # 30 belongs to the floors of the maps, 31 to the arsenal
+    P = dict(B['P'], Crate=props.ALL['Crate'](), CrateLid=props.ALL['CrateLid']())      # the loot crate of the maps comes along
+    print(export.models(dict(P=P, puts=B['puts'] + [('Crate',), ('CrateLid',)]), first=36)[1])
 print(export.block(B, 'Depot7', folder='lobby'))
 t = {n: p.tris() for n, p in B['P'].items()}
 print('triangles', sum(t[q[0]] for q in B['puts']), 'pieces', len(B['puts']))
