@@ -135,7 +135,7 @@ export type MatchView = {
 	entrances: { Vector3 }?, -- doors between the street and what lies under it
 	intel: MapIntel?,
 }
-export type MateView = { position: Vector3, look: Vector3 }
+export type MateView = { userId: number, position: Vector3, look: Vector3 }
 export type Vitals = {
 	rad: number,
 	zone: "Green" | "Yellow" | "Red",

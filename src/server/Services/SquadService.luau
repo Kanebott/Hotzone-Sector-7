@@ -16,7 +16,31 @@ function SquadService.id(player: Player): string?
 	return player:GetAttribute("Squad") :: string?
 end
 
-function SquadService.set(player: Player, id: string?)
+local function colorTaken(id: string, color: number, by: Player): boolean
+	for _, other in Players:GetPlayers() do
+		if other ~= by and SquadService.id(other) == id and other:GetAttribute("SquadColor") == color then
+			return true
+		end
+	end
+	return false
+end
+
+-- Every member gets a colour of their own ("SquadColor", an index of Squads.Colors) and keeps it. `wanted` is the
+-- one they had on the server they come from.
+function SquadService.set(player: Player, id: string?, wanted: number?)
+	if not id then
+		player:SetAttribute("Squad", nil)
+		player:SetAttribute("SquadColor", nil)
+		return
+	end
+	local color = wanted or if SquadService.id(player) == id then player:GetAttribute("SquadColor") :: number? else nil
+	if not color or colorTaken(id, color, player) then
+		color = 1
+		while colorTaken(id, color :: number, player) do
+			color = (color :: number) + 1
+		end
+	end
+	player:SetAttribute("SquadColor", color)
 	player:SetAttribute("Squad", id)
 end
 

@@ -11,7 +11,7 @@ function MateService.send()
 			local mates = {}
 			for other, theirs in Runs.all() do
 				if other ~= player and theirs.squad == run.squad and theirs.spawned and theirs.open and theirs.humanoid.Health > 0 then
-					table.insert(mates, { position = theirs.root.Position, look = theirs.root.CFrame.LookVector })
+					table.insert(mates, { userId = other.UserId, position = theirs.root.Position, look = theirs.root.CFrame.LookVector })
 				end
 			end
 			NetService.send(player, "MateSync", mates)

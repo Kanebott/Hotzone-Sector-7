@@ -18,7 +18,7 @@ local SquadService = require(script.Parent.SquadService)
 
 -- Where a group came from: a public lobby server (job), or the reserved lobby of an earlier meeting (server).
 export type Home = { group: string, size: number, job: string?, server: string? }
-export type Ticket = { gate: number, request: any, squad: string?, from: number, home: Home? }
+export type Ticket = { gate: number, request: any, squad: string?, color: number?, from: number, home: Home? }
 type Entry = { inside: number, endsAt: number, block: string? }
 type Passenger = { player: Player, request: any }
 
@@ -232,6 +232,7 @@ function TravelService.depart(gate: number, party: { Passenger })
 			gate = gate,
 			request = passenger.request,
 			squad = SquadService.id(passenger.player),
+			color = passenger.player:GetAttribute("SquadColor") :: number?,
 			from = game.PlaceId, -- the way back leads here, also when the start place is not Places.Lobby
 			home = home,
 		}

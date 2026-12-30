@@ -1,4 +1,5 @@
 --!strict
+local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local Services = script.Parent.Services
 local Systems = script.Parent.Systems
@@ -114,9 +115,10 @@ if Role == "Combined" then
 			end
 			local _, info = MatchService.gate()
 			CutsceneService.map(riders, info.block)
+			local group = HttpService:GenerateGUID(false) -- they start next to each other
 			for _, passenger in party do
 				task.spawn(function()
-					local ok, code = MatchService.deploy(passenger.player, passenger.request)
+					local ok, code = MatchService.deploy(passenger.player, passenger.request, group)
 					if not ok and passenger.player.Parent == Players then
 						NetService.send(passenger.player, "Notice", code)
 					end
@@ -184,7 +186,7 @@ local function arrive(player: Player)
 		return
 	end
 	came[player] = { gate = ticket.gate, from = ticket.from, died = false, home = ticket.home }
-	SquadService.set(player, ticket.squad)
+	SquadService.set(player, ticket.squad, ticket.color)
 	MatchService.open(ticket.gate)
 	local waited = 0
 	while not ready[player] and waited < READY_TIMEOUT do
@@ -192,7 +194,7 @@ local function arrive(player: Player)
 	end
 	local _, info = MatchService.gate()
 	CutsceneService.map({ player }, info.block)
-	local ok, code = MatchService.deploy(player, ticket.request)
+	local ok, code = MatchService.deploy(player, ticket.request, if ticket.home then ticket.home.group else nil)
 	if not ok and player.Parent == Players then
 		NetService.send(player, "Notice", code)
 		TravelService.sendHome(player, ticket.from, ticket.gate, nil, ticket.home)

@@ -39,8 +39,14 @@ local TutorialService = require(script.Parent.TutorialService)
 
 local SPAWN_CANDIDATES = 4
 local SWAP_DELAY = 1
-local SQUAD_SPREAD = 5 -- studs between squad mates who start together
-local SQUAD_SECONDS = 60 -- how long a squad's starting point waits for its members
+local GROUP_SECONDS = 60 -- how long the starting point of a squad or a party waits for its members
+-- Where each of a group stands, in studs from the spawn marker: enough for a full server.
+local SPOTS = {
+	{ 0, 0 }, { 5, 0 }, { -5, 0 }, { 0, 5 }, { 0, -5 }, { 5, 5 }, { -5, 5 },
+	{ 5, -5 }, { -5, -5 }, { 10, 0 }, { -10, 0 }, { 0, 10 }, { 0, -10 },
+	-- in between, for markers in a narrow place
+	{ 2.5, 2.5 }, { -2.5, 2.5 }, { 2.5, -2.5 }, { -2.5, -2.5 }, { 7.5, 0 }, { -7.5, 0 }, { 0, 7.5 }, { 0, -7.5 },
+}
 
 local MatchService = {}
 
@@ -56,7 +62,8 @@ local spawns: { BasePart } = {}
 local intel: Types.MapIntel? -- loot, places and lairs of this run
 local shownCanDeploy = false
 local single = false -- a run server: one run, no next block
-local squadSpawns: { [string]: { spawn: BasePart, at: number, used: number } } = {}
+type Start = { spawn: BasePart, at: number, used: number } -- used: the last spot taken
+local starts: { [string]: Start } = {} -- by squad id and by party id
 
 local function canDeploy(): boolean
 	if status == "Active" then
@@ -107,7 +114,7 @@ local function loadBlock(gate: number?)
 	local config = Blocks.Pool[name]
 	loadedGate = gate or (if config then config.danger else 1)
 	MutantService.scripted = gate == Tutorial.Gate
-	table.clear(squadSpawns)
+	table.clear(starts)
 	spawns = (markers.PlayerSpawns or {}) :: any
 	RadiationService.setup(markers) -- first, because loot depends on the zones
 	LootService.setup(markers)
@@ -182,39 +189,87 @@ local function swap()
 	swapping = false
 end
 
--- Of a few random edge spawns, the one farthest from other players. Squad mates share one.
-local function pickSpawn(squad: string?): CFrame
-	local shared = squad and squadSpawns[squad]
-	if shared and os.clock() - shared.at < SQUAD_SECONDS then
-		shared.used += 1
-		local side = if shared.used % 2 == 0 then -1 else 1
-		return shared.spawn.CFrame * CFrame.new(side * SQUAD_SPREAD, shared.spawn.Size.Y / 2 + 3.5, 0)
+-- Whether somebody can stand at `spot`, reached from the marker's middle: no wall or crate between, floor below.
+local function standable(middle: Vector3, spot: Vector3): boolean
+	local ignore: { Instance } = {}
+	for _, run in Runs.all() do
+		if run.spawned and run.root.Parent then
+			table.insert(ignore, run.root.Parent)
+		end
 	end
-	local best: BasePart?
-	local bestDistance = -1
-	for _ = 1, SPAWN_CANDIDATES do
-		local spawn = spawns[math.random(#spawns)]
-		local nearest = math.huge
-		for _, other in Runs.all() do
-			if other.spawned then
-				nearest = math.min(nearest, (other.root.Position - spawn.Position).Magnitude)
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = ignore
+	params.RespectCanCollide = true
+	for _, height in { -2.5, 0 } do
+		local from = middle + Vector3.new(0, height, 0)
+		if workspace:Raycast(from, spot - middle, params) then
+			return false
+		end
+	end
+	local floor = workspace:Raycast(spot, Vector3.new(0, -8, 0), params)
+	return floor ~= nil and math.abs(floor.Position.Y - (middle.Y - 3.5)) < 2
+end
+
+-- The next free spot around a group's marker. On the marker itself if there is no room around it.
+local function beside(start: Start): CFrame
+	local middle = start.spawn.CFrame + Vector3.new(0, start.spawn.Size.Y / 2 + 3.5, 0)
+	for index = start.used + 1, #SPOTS do
+		local at = middle * CFrame.new(SPOTS[index][1], 0, SPOTS[index][2])
+		if standable(middle.Position, at.Position) then
+			start.used = index
+			return at
+		end
+	end
+	start.used = 0 -- full: round again
+	return middle
+end
+
+-- Of a few random edge spawns, the one farthest from other players. A squad, and everybody who left through the gate
+-- together, start at the same one.
+local function pickSpawn(squad: string?, party: string?): CFrame
+	local keys: { string } = {}
+	if squad then
+		table.insert(keys, squad)
+	end
+	if party then
+		table.insert(keys, party)
+	end
+	local start: Start? = nil
+	for _, key in keys do
+		local found = starts[key]
+		if found and os.clock() - found.at < GROUP_SECONDS then
+			start = found
+			break
+		end
+	end
+	if not start then
+		local best: BasePart?
+		local bestDistance = -1
+		for _ = 1, SPAWN_CANDIDATES do
+			local spawn = spawns[math.random(#spawns)]
+			local nearest = math.huge
+			for _, other in Runs.all() do
+				if other.spawned then
+					nearest = math.min(nearest, (other.root.Position - spawn.Position).Magnitude)
+				end
+			end
+			if nearest > bestDistance then
+				best, bestDistance = spawn, nearest
 			end
 		end
-		if nearest > bestDistance then
-			best, bestDistance = spawn, nearest
-		end
+		start = { spawn = best :: BasePart, at = os.clock(), used = 0 }
 	end
-	local spawn = best :: BasePart
-	if squad then
-		squadSpawns[squad] = { spawn = spawn, at = os.clock(), used = 0 }
+	for _, key in keys do
+		starts[key] = start :: Start
 	end
-	return spawn.CFrame + Vector3.new(0, spawn.Size.Y / 2 + 3.5, 0)
+	return beside(start :: Start)
 end
 
 -- Yields. Returns false if the player left or the character did not load.
 local function spawnCharacter(run: Runs.Run, health: number): boolean
 	local player = run.player
-	local at = pickSpawn(run.squad)
+	local at = pickSpawn(run.squad, run.party)
 	pcall(function()
 		player:RequestStreamAroundAsync(at.Position, 5)
 	end)
@@ -252,7 +307,7 @@ local function spawnCharacter(run: Runs.Run, health: number): boolean
 end
 
 -- Yields until the player stands in the block. Takes the gear out of the stash.
-function MatchService.deploy(player: Player, request: any): (boolean, string?)
+function MatchService.deploy(player: Player, request: any, party: string?): (boolean, string?)
 	local data = DataService.get(player)
 	if not data or not canDeploy() then
 		return false, "NotReady"
@@ -287,6 +342,7 @@ function MatchService.deploy(player: Player, request: any): (boolean, string?)
 	local run: Runs.Run = {
 		player = player,
 		squad = SquadService.id(player),
+		party = party,
 		startedAt = os.clock(),
 		open = true,
 		spawned = false,

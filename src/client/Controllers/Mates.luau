@@ -2,6 +2,9 @@
 -- Name tags over squad mates, visible through walls.
 local Players = game:GetService("Players")
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Squads = require(ReplicatedStorage.Shared.Config.Squads)
 local Theme = require("../UI/Theme")
 
 local EVERY = 0.5
@@ -12,10 +15,22 @@ local me = Players.LocalPlayer
 local tags: { [Player]: BillboardGui } = {}
 local elapsed = 0
 
+-- The colour of a mate's arrow, tag and name.
+function Mates.color(player: Player?): Color3
+	local index = player and player:GetAttribute("SquadColor") :: number?
+	return Squads.Colors[index or 1] or Squads.Colors[1]
+end
+
+function Mates.name(player: Player?): string
+	return if player then player.DisplayName else ""
+end
+
 local function tag(player: Player, head: BasePart)
 	local old = tags[player]
 	if old then
 		old.Adornee = head
+		local label = old:FindFirstChildOfClass("TextLabel") :: TextLabel
+		label.TextColor3 = Mates.color(player)
 	else
 		local gui = Instance.new("BillboardGui")
 		gui.Name = "SquadTag"
@@ -28,7 +43,7 @@ local function tag(player: Player, head: BasePart)
 		label.Size = UDim2.fromScale(1, 1)
 		label.Font = Theme.Bold
 		label.TextSize = 13
-		label.TextColor3 = Theme.Green
+		label.TextColor3 = Mates.color(player)
 		label.TextStrokeTransparency = 0.3
 		label.Text = `▼ {player.DisplayName}`
 		label.Parent = gui

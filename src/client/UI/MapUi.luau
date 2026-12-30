@@ -108,6 +108,15 @@ function MapUi.icon(parent: Instance, icon: Icon, x: number, y: number, side: nu
 	return label
 end
 
+-- Recolours an icon, which is a picture or, while there is none, a letter.
+function MapUi.tint(icon: GuiObject, color: Color3)
+	if icon:IsA("ImageLabel") then
+		icon.ImageColor3 = color
+	elseif icon:IsA("TextLabel") then
+		icon.TextColor3 = color
+	end
+end
+
 -- A square marker with its icon, centred on a point. The holder has no size, so it can be scaled about that point.
 function MapUi.marker(
 	parent: Instance,
