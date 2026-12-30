@@ -92,45 +92,51 @@ function Parts.weight(parent: Instance, x: number, y: number, weight: number, ca
 	Parts.bar(box, 12, 74, 128, weight / math.max(capacity, 1), if over then Theme.Red else Theme.Muted)
 end
 
--- Portrait, level, the body's state, conditions and the body figure. Returns a function that updates the numbers.
+-- The player's Roblox avatar. A Studio test player has none and gets the menu's soldier.
+local function portrait(parent: Instance, x: number, y: number, size: number)
+	local userId = Players.LocalPlayer.UserId
+	if userId <= 0 then
+		Kit.picture(parent, x, y, size, size, "portrait", nil)
+		return
+	end
+	local image = Instance.new("ImageLabel")
+	image.Name = "portrait"
+	image.BackgroundColor3 = Theme.Slot
+	image.BorderSizePixel = 0
+	image.Image = `rbxthumb://type=AvatarHeadShot&id={userId}&w=420&h=420`
+	image.Position = UDim2.fromOffset(x, y)
+	image.Size = UDim2.fromOffset(size, size)
+	image.Parent = parent
+end
+
+-- Portrait, level and the body's state. Returns a function that updates the numbers.
 function Parts.profile(parent: Instance): () -> ()
 	local profile = State.profile
-	local top = Kit.panel(parent, 35, 91, 322, 389)
-	Kit.picture(top, 4, 8, 150, 185, "portrait", nil)
-	Kit.text(top, 168, 16, Players.LocalPlayer.DisplayName, 30, Theme.Text, "Left", 148).TextTruncate =
-		Enum.TextTruncate.AtEnd
+	local top = Kit.panel(parent, 35, 91, 322, 666)
+	portrait(top, 11, 20, 300)
+	local who = Kit.text(top, 161, 350, Players.LocalPlayer.DisplayName, 32, Theme.Text, "Center", 290)
+	who.TextTruncate = Enum.TextTruncate.AtEnd
 	if profile then
-		Kit.text(top, 168, 58, `LVL {profile.level}`, 24)
-		Parts.bar(top, 168, 90, 140, profile.xp / math.max(profile.xpNeeded, 1), Theme.Text)
-		Kit.text(top, 168, 104, `{profile.xp} / {profile.xpNeeded} XP`, 20, Theme.Muted)
-		Kit.text(top, 168, 140, `{profile.rubles} ₽`, 26, Theme.Orange)
+		Kit.text(top, 16, 396, `LVL {profile.level}`, 24)
+		Kit.text(top, 306, 396, `{profile.rubles} ₽`, 26, Theme.Orange, "Right", 150)
+		Parts.bar(top, 16, 430, 290, profile.xp / math.max(profile.xpNeeded, 1), Theme.Text)
+		Kit.text(top, 16, 442, `{profile.xp} / {profile.xpNeeded} XP`, 20, Theme.Muted)
 	end
 
 	local rows: { [string]: { value: TextLabel, fill: Frame } } = {}
 	local function row(index: number, key: string, icon: string, label: string, color: Color3)
-		local y = 208 + (index - 1) * 44
+		local y = 494 + (index - 1) * 52
 		Kit.picture(top, 16, y + 4, 28, 28, icon, nil, color)
 		Kit.text(top, 62, y, label, 23, color)
-		local value = Kit.text(top, 312, y, "", 22, color, "Right", 150)
+		local value = Kit.text(top, 306, y, "", 22, color, "Right", 120)
 		value.TextWrapped = false
 		value.Name = key
 		rows[key] = { value = value, fill = Parts.bar(top, 62, y + 30, 244, 0, color) }
 	end
-	row(1, "Health", "heart", "HP", Theme.Red)
-	row(2, "Bleeding", "drop", "BLEEDING", Theme.Red)
-	row(3, "Radiation", "rad", "RADIATION", Theme.Orange)
-	row(4, "Stamina", "bolt", "STAMINA", Theme.Text)
-
-	local conditions = Kit.panel(parent, 35, 492, 322, 138, "CONDITIONS")
-	for index, label in { "TEMP", "HYDRATION", "NUTRITION" } do
-		Kit.text(conditions, 24, 50 + (index - 1) * 29, label, 21, Theme.Muted)
-		Kit.text(conditions, 306, 50 + (index - 1) * 29, "SOON", 19, Theme.Bright, "Right", 100)
-	end
-	Kit.picture(Kit.panel(parent, 35, 641, 182, 116), 6, 4, 170, 108, "bodyfig", nil)
-	local status = Kit.panel(parent, 226, 641, 131, 116)
-	Kit.text(status, 65, 14, "STATUS", 19, Theme.Muted, "Center", 120)
 	local sick = profile ~= nil and profile.radSickness
-	Kit.text(status, 65, 52, if sick then "RAD\nSICKNESS" else "HEALTHY", 22, if sick then Theme.Red else Theme.Green, "Center", 120)
+	row(1, "Health", "heart", "HP", Theme.Red)
+	row(2, "Radiation", "rad", if sick then "RAD SICK" else "RADIATION", if sick then Theme.Red else Theme.Orange)
+	row(3, "Stamina", "bolt", "STAMINA", Theme.Text)
 
 	local function set(key: string, text: string, alpha: number)
 		local entry = rows[key]
@@ -141,7 +147,6 @@ function Parts.profile(parent: Instance): () -> ()
 		local health = State.health
 		local hp, max = if health then health.health else 100, if health then health.max else 100
 		set("Health", `{math.ceil(hp)} / {math.ceil(max)}`, hp / math.max(max, 1))
-		set("Bleeding", "SOON", 0)
 		local rad = if State.vitals then State.vitals.rad else 0
 		set("Radiation", `{math.floor(rad)} / 100`, rad / 100)
 		set("Stamina", `{math.floor(State.stamina * 100)} / 100`, State.stamina)
