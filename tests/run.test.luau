@@ -135,7 +135,7 @@ Check.equal(World.workspace.Bag, nil, "the empty bag is gone")
 -- Splitting a stack
 local function rounds()
 	for _, stack in a.received.RunSync.items do
-		if stack.id == "Ammo" and stack.n > 1 then
+		if stack.id:match("^Ammo") and stack.n > 1 then
 			return stack
 		end
 	end

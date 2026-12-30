@@ -27,7 +27,7 @@ local function sound(quest)
 	Check.that((quest.rubles ~= nil) ~= (quest.items ~= nil), `{quest.id} pays rubles or items`)
 	for _, item in quest.items or {} do
 		Check.that(Items[item.id], `{quest.id}: {item.id} exists`)
-		Check.that(item.n <= Items[item.id].stack or item.id == "Ammo", `{quest.id}: {item.id} fits a stack`)
+		Check.that(item.n <= Items[item.id].stack or item.id:match("^Ammo") ~= nil, `{quest.id}: {item.id} fits a stack`)
 	end
 	Check.that(Rules.text(quest) ~= "", `{quest.id} has a text`)
 end
@@ -96,7 +96,7 @@ Check.that(not data.quests.claimed.c_kill and owned("ServicePistol") == 0, "with
 data.progression.stashTabs = tabs
 World.advance(2)
 Check.that(World.request(player, "ClaimQuest", "c_kill"), "with room it is claimed")
-Check.that(owned("ServicePistol") == 1 and owned("Ammo") == 24, "gun and ammunition are in the stash")
+Check.that(owned("ServicePistol") == 1 and owned("AmmoServicePistol") == 24, "gun and ammunition are in the stash")
 
 -- A played run: searching, taking loot out of the block, a kill and the way out
 local roblox = require("@lune/roblox")

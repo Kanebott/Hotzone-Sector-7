@@ -108,7 +108,7 @@ Check.equal(select(2, request(a, "Reload")), "Full", "no reload when full")
 local bound, own = 0, 0
 Runs.unload(runA)
 for _, stack in runA.items do
-	if stack.id == "Ammo" then
+	if stack.id == "AmmoBoltRifle" then
 		if stack.bound then
 			bound += stack.n
 		else
@@ -518,10 +518,11 @@ do
 	runC.magazines = {}
 	Inventory.add(runC.items, runC.nextUid, "AssaultRifle", 1)
 	Inventory.add(runC.items, runC.nextUid, "ServicePistol", 1)
-	Inventory.add(runC.items, runC.nextUid, "Ammo", 20)
+	Inventory.add(runC.items, runC.nextUid, "AmmoAssaultRifle", 12)
+	Inventory.add(runC.items, runC.nextUid, "AmmoServicePistol", 8)
 	local rifle, pistol = runC.items[1], runC.items[2]
 	Runs.loadAll(runC)
-	Check.equal(runC.magazines[rifle.uid].own, 12, "the rifle takes what the pistol leaves")
+	Check.equal(runC.magazines[rifle.uid].own, 12, "the rifle takes its own rounds")
 	Check.equal(runC.magazines[pistol.uid].own, 8, "the pistol is not empty")
 	for _, gun in { rifle, pistol, rifle, pistol } do
 		World.advance(1.1)

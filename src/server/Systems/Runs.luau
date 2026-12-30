@@ -22,7 +22,7 @@ export type Channel = {
 	done: () -> (),
 }
 -- Rounds in a magazine. Free rookie rounds are counted apart, so unloading cannot turn them into real ones.
-export type Magazine = { own: number, bound: number }
+export type Magazine = { own: number, bound: number, ammo: string }
 export type Run = {
 	player: Player,
 	squad: string?,
@@ -163,19 +163,20 @@ end
 
 -- Moves rounds from the bag into the magazine of a weapon. Free rounds go first. `most` caps how full it gets.
 function Runs.load(run: Run, weapon: Stack, most: number?)
-	local size = (Attachments.weapon(weapon) :: Weapons.Weapon).magazine
+	local stats = Attachments.weapon(weapon) :: Weapons.Weapon
+	local size, ammo = stats.magazine, stats.ammo
 	if size and most then
 		size = math.min(size, most)
 	end
-	if not size then
+	if not size or not ammo then
 		return
 	end
-	local magazine = run.magazines[weapon.uid] or { own = 0, bound = 0 }
+	local magazine = run.magazines[weapon.uid] or { own = 0, bound = 0, ammo = ammo }
 	run.magazines[weapon.uid] = magazine
 	for _, bound in { true, false } do
 		for _, stack in table.clone(run.items) do
 			local n = math.min(size - magazine.own - magazine.bound, stack.n)
-			if n > 0 and stack.id == "Ammo" and (stack.bound == true) == bound then
+			if n > 0 and stack.id == ammo and (stack.bound == true) == bound then
 				Inventory.take(run.items, stack.uid, n)
 				if bound then
 					magazine.bound += n
@@ -187,7 +188,19 @@ function Runs.load(run: Run, weapon: Stack, most: number?)
 	end
 end
 
--- At deployment: rounds that are not enough for every gun are shared, so none is empty when switched to.
+-- Rounds in the bag for this gun.
+function Runs.rounds(run: Run, gun: Stack?): number
+	local weapon = gun and Weapons.Types[gun.id]
+	local total = 0
+	if weapon and weapon.ammo then
+		for _, stack in run.items do
+			total += if stack.id == weapon.ammo then stack.n else 0
+		end
+	end
+	return total
+end
+
+-- At deployment: rounds that are not enough for two guns of one kind are shared, so neither is empty when switched to.
 function Runs.loadAll(run: Run)
 	local guns: { Stack } = {}
 	for _, stack in run.items do
@@ -196,11 +209,11 @@ function Runs.loadAll(run: Run)
 		end
 	end
 	for index, gun in guns do
-		local ammo = 0
-		for _, stack in run.items do
-			ammo += if stack.id == "Ammo" then stack.n else 0
+		local same = 0
+		for other = index, #guns do
+			same += if guns[other].id == gun.id then 1 else 0
 		end
-		Runs.load(run, gun, math.ceil(ammo / (#guns - index + 1)))
+		Runs.load(run, gun, math.ceil(Runs.rounds(run, gun) / same))
 	end
 	-- What a small magazine could not take goes to the others.
 	for _, gun in guns do
@@ -212,8 +225,8 @@ end
 function Runs.unload(run: Run, uid: number?)
 	for weapon, magazine in table.clone(run.magazines) do
 		if not uid or uid == weapon then
-			Inventory.add(run.items, run.nextUid, "Ammo", magazine.own)
-			Inventory.add(run.items, run.nextUid, "Ammo", magazine.bound, nil, true)
+			Inventory.add(run.items, run.nextUid, magazine.ammo, magazine.own)
+			Inventory.add(run.items, run.nextUid, magazine.ammo, magazine.bound, nil, true)
 			run.magazines[weapon] = nil
 		end
 	end
@@ -229,10 +242,7 @@ end
 
 function Runs.sync(run: Run)
 	local magazine = if run.weapon then run.magazines[run.weapon] else nil
-	local ammo = 0
-	for _, stack in run.items do
-		ammo += if stack.id == "Ammo" then stack.n else 0
-	end
+	local ammo = Runs.rounds(run, Runs.held(run))
 	local view: Types.RunView = {
 		items = run.items,
 		weight = Inventory.weight(run.items),

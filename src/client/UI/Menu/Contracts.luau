@@ -39,7 +39,7 @@ local function reward(card: Frame, x: number, y: number, quest: any)
 	local parts = {}
 	local items = (quest.items or {}) :: { { id: string, n: number } }
 	for _, item in items do
-		if item.id == "Ammo" then
+		if Items[item.id].category == "ammo" then
 			table.insert(parts, `{item.n} rounds`)
 		else
 			table.insert(parts, if item.n > 1 then `{item.n} × {Items[item.id].name}` else Items[item.id].name)

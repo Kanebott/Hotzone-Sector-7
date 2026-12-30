@@ -45,7 +45,16 @@ local Items: { [string]: Item } = {
 	Shotgun = { name = "Pump Shotgun", category = "weapon", rarity = "Rare", weight = 4.5, value = 430, stack = 1, durability = 100 },
 	LightMachineGun = { name = "Light Machine Gun", category = "weapon", rarity = "Legendary", weight = 10, value = 1300, stack = 1, durability = 100 },
 
-	Ammo = { name = "Ammunition", category = "ammo", rarity = "Common", weight = 0.02, value = 1, price = 3, stack = 60 },
+	-- ammunition: every gun has its own (`ammo` in Weapons). Priced by gun: change `value` and `price` here.
+	AmmoServicePistol = { name = "Pistol Ammo", category = "ammo", rarity = "Common", weight = 0.02, value = 1, price = 3, stack = 60 },
+	AmmoRevolver = { name = "Revolver Ammo", category = "ammo", rarity = "Common", weight = 0.02, value = 2, price = 6, stack = 60 },
+	AmmoMachinePistol = { name = "Machine Pistol Ammo", category = "ammo", rarity = "Common", weight = 0.02, value = 1, price = 3, stack = 60 },
+	AmmoBoltRifle = { name = "Bolt Rifle Ammo", category = "ammo", rarity = "Common", weight = 0.02, value = 3, price = 9, stack = 60 },
+	AmmoCarbine = { name = "Carbine Ammo", category = "ammo", rarity = "Common", weight = 0.02, value = 2, price = 6, stack = 60 },
+	AmmoAssaultRifle = { name = "Assault Rifle Ammo", category = "ammo", rarity = "Common", weight = 0.02, value = 2, price = 6, stack = 60 },
+	AmmoDoubleBarrel = { name = "Double-Barrel Shells", category = "ammo", rarity = "Common", weight = 0.02, value = 2, price = 6, stack = 60 },
+	AmmoShotgun = { name = "Pump Shotgun Shells", category = "ammo", rarity = "Common", weight = 0.02, value = 2, price = 6, stack = 60 },
+	AmmoLightMachineGun = { name = "Machine Gun Ammo", category = "ammo", rarity = "Common", weight = 0.02, value = 2, price = 6, stack = 60 },
 
 	VestLight = { name = "Padded Vest", category = "armor", rarity = "Uncommon", weight = 4, value = 160, price = 400, stack = 1, durability = 100, protection = 0.15 },
 	VestHeavy = { name = "Plate Vest", category = "armor", rarity = "Rare", weight = 9, value = 480, stack = 1, durability = 100, protection = 0.3 },

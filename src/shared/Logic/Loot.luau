@@ -103,7 +103,8 @@ function Loot.container(containerType: string, level: string, danger: number, ra
 		end
 		if id then
 			local item = Items[id]
-			local n = if item.category == "ammo" then 10 + math.floor(random() * 21) else 1
+			-- Dearer rounds come in smaller piles, so a find is worth about the same whatever gun it is for.
+			local n = if item.category == "ammo" then math.ceil((10 + math.floor(random() * 21)) / item.value) else 1
 			table.insert(rolls, { id = id, n = n })
 		end
 	end

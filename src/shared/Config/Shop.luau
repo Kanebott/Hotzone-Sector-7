@@ -95,6 +95,6 @@ return table.freeze({
 	PouchMaxKg = 1,
 	InsurancePerDay = 3,
 	InsuranceHeld = 20, -- a pack cannot be bought above this
-	StarterItems = { { id = "ServicePistol", n = 1 }, { id = "Ammo", n = 60 }, { id = "RadAway", n = 3 }, { id = "BackpackT1", n = 1 } },
+	StarterItems = { { id = "ServicePistol", n = 1 }, { id = "AmmoServicePistol", n = 60 }, { id = "RadAway", n = 3 }, { id = "BackpackT1", n = 1 } },
 	PrivateServerRobux = 100, -- per month, set in Creator Hub
 })

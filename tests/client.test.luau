@@ -97,7 +97,7 @@ DataService.store(data, {
 	{ uid = 0, id = "BackpackT1", n = 1 },
 	{ uid = 0, id = "RadAway", n = 4 },
 	{ uid = 0, id = "Medkit", n = 2 },
-	{ uid = 0, id = "Ammo", n = 48 },
+	{ uid = 0, id = "AmmoServicePistol", n = 48 },
 	{ uid = 0, id = "SilverWatch", n = 2 },
 	{ uid = 0, id = "ShadowStone", n = 1 },
 })
@@ -243,8 +243,8 @@ Check.that(find("TileBoltRifle") and not find("TileSuppressor"), "Anvil sells eq
 press("TabMEDS")
 Check.that(not find("TileBoltRifle") and find("TileMedkit"), "the tabs sort the goods")
 press("TabALL")
-press("TileAmmo")
-press("TileAmmo")
+press("TileAmmoServicePistol")
+press("TileAmmoServicePistol")
 press("TileBandage")
 Check.equal(text("^%- "), "- 210 ₽", "the order adds up")
 preview("post-2-buy")
@@ -764,7 +764,7 @@ Check.that(Runs.get(player), "the next run starts from the same button")
 -- Splitting a stack: the bar goes from nothing to the whole stack.
 local rounds
 for _, stack in Runs.get(player).items do
-	if stack.id == "Ammo" and stack.n > 1 then
+	if stack.id:match("^Ammo") and stack.n > 1 then
 		rounds = stack
 	end
 end

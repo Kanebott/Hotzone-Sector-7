@@ -29,7 +29,7 @@ DataService.store(data, {
 	{ uid = 0, id = "AssaultRifle", n = 1, dur = 90 },
 	{ uid = 0, id = "ServicePistol", n = 1, dur = 90 },
 	{ uid = 0, id = "Knife", n = 1, dur = 90 },
-	{ uid = 0, id = "Ammo", n = 60 },
+	{ uid = 0, id = "AmmoAssaultRifle", n = 60 },
 	{ uid = 0, id = "ScrapMetal", n = 10 },
 	{ uid = 0, id = "Toolset", n = 1 },
 })
@@ -118,7 +118,7 @@ ask("CraftPart", "StockPad")
 refused("NoMaterials", "no scrap left", "CraftPart", "OilCan")
 
 -- The gun in a run
-Check.that(ask("JoinGate", 1, { rookie = true, items = { { uid = rifle, n = 1 }, { uid = stack("Ammo").uid, n = 60 } } }), "waiting at the gate")
+Check.that(ask("JoinGate", 1, { rookie = true, items = { { uid = rifle, n = 1 }, { uid = stack("AmmoAssaultRifle").uid, n = 60 } } }), "waiting at the gate")
 World.advance(28)
 local current = Runs.get(player)
 Check.that(current, "the run starts")
