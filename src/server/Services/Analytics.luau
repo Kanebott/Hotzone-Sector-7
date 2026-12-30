@@ -25,7 +25,8 @@ end
 
 function Analytics.onboarding(player: Player, step: string)
 	local data = DataService.get(player)
-	if not data then
+	-- The training run is not the first real one.
+	if not data or step ~= "join" and DataService.needsTraining(player) then
 		return
 	end
 	local seen = data.settings.funnel or {}

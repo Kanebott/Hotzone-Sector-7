@@ -71,6 +71,13 @@ function RunEnd.finish(run: Runs.Run, outcome: "Extracted" | "Died", cause: stri
 		return
 	end
 	local extracted = outcome == "Extracted"
+	if run.training then
+		if not extracted then
+			RunEnd.refund(run) -- left, or fell out of the world: nothing counts, and it starts over
+			return
+		end
+		data.tutorial = 1
+	end
 	local hit = run.lastHit
 	if not extracted and not cause then
 		cause = if hit and os.clock() - hit.at < RECENT_HIT then hit.cause else "Fall"
@@ -91,10 +98,14 @@ function RunEnd.finish(run: Runs.Run, outcome: "Extracted" | "Died", cause: stri
 	local lootValue = Inventory.value(kept)
 	local xp = 0
 	if extracted then
-		data.stats.extractions += 1
-		data.radSickness = data.radSickness or run.rad > Zones.LastingSicknessAt
+		if not run.training then
+			data.stats.extractions += 1
+			data.radSickness = data.radSickness or run.rad > Zones.LastingSicknessAt
+		end
 		xp = Progression.ExtractionXp + math.floor(lootValue * Progression.XpPerLootValue)
-		Analytics.onboarding(player, "first_extraction_success")
+		if not run.training then
+			Analytics.onboarding(player, "first_extraction_success")
+		end
 		if data.stats.extractions == 2 then
 			Analytics.onboarding(player, "loop_2x")
 		end
@@ -112,7 +123,7 @@ function RunEnd.finish(run: Runs.Run, outcome: "Extracted" | "Died", cause: stri
 	local seconds = os.clock() - run.startedAt
 	Analytics.custom(
 		player,
-		if extracted then "extraction" else "death",
+		if run.training then "tutorial_done" elseif extracted then "extraction" else "death",
 		math.floor(seconds),
 		{ cause or "Extracted", `rad_{math.floor(run.rad / 25) * 25}` }
 	)

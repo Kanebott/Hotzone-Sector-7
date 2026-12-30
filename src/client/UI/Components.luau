@@ -48,6 +48,7 @@ local ERRORS: { [string]: string } = {
 	NoAmmo = "Out of ammo",
 	Full = "Magazine is full",
 	Stunned = "You are stunned",
+	TrainingFirst = "Do the training run with Flare first",
 	GateClosed = "This gate is closed right now",
 	GateFull = "This run is full",
 	LeftGate = "You left the gate",

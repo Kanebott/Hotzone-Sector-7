@@ -23,7 +23,7 @@ return function(block: Instance): { string }
 		return problems
 	end
 
-	for name, minimum in MINIMUM do
+	for name, minimum in if block.Name == "Training" then {} else MINIMUM do
 		local folder = markers:FindFirstChild(name)
 		local count = if folder then #folder:GetChildren() else 0
 		check(count >= minimum, `Markers/{name} has {count} markers, needs at least {minimum}`)

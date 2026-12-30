@@ -24,6 +24,8 @@ local CombatService = require(Systems.CombatService)
 local MutantService = require(Systems.MutantService)
 local DoorService = require(Systems.DoorService)
 local RunEnd = require(Systems.RunEnd)
+local TutorialService = require(Systems.TutorialService)
+local Tutorial = require(game:GetService("ReplicatedStorage").Shared.Config.Tutorial)
 
 local READY_TIMEOUT = 20
 local HOME_AFTER = 45 -- seconds on the result screen before a run server sends a player home by itself
@@ -34,16 +36,25 @@ workspace:SetAttribute("Role", Role)
 local ready: { [Player]: boolean } = {}
 local came: { [Player]: { gate: number, from: number, died: boolean, home: TravelService.Home? } } = {} -- run servers: how a player's run went
 
+-- The guide talks to players who stand in the depot and whose client is listening.
+local function welcome(player: Player)
+	if hasLobby and ready[player] and LobbyService.isHere(player) then
+		TutorialService.welcome(player)
+	end
+end
+
 -- The client asks for a sync once its listeners exist; data may finish loading before or after that.
 NetService.on("ClientReady", function(player)
 	ready[player] = true
 	if hasRun then
 		MatchService.sync(player)
+		TutorialService.sync(player)
 	end
 	if hasLobby then
 		GateService.sync(player)
 	end
 	DataService.sync(player)
+	welcome(player)
 end)
 
 local function isAway(player: Player): boolean
@@ -92,12 +103,31 @@ if Role == "Combined" then
 	})
 	RunEnd.closed = function(player, died)
 		local gate = MatchService.gate()
-		LobbyService.spawn(player, if died then "Beds" else gate)
+		LobbyService.spawn(player, if died then "Beds" elseif gate == Tutorial.Gate then nil else gate)
+		welcome(player)
 	end
+	TutorialService.start(function(player)
+		-- Everybody trains alone, so the block has to be free first.
+		while player.Parent == Players and DataService.needsTraining(player) and not isAway(player) do
+			MatchService.want(Tutorial.Gate)
+			local _, info = MatchService.gate()
+			if MatchService.isLoaded(Tutorial.Gate) and info.inside == 0 and MatchService.deploy(player, Tutorial.Request) then
+				break
+			end
+			task.wait(0.5)
+		end
+		MatchService.want(nil)
+	end)
 elseif Role == "Lobby" then
 	TravelService.startLobby()
 	GateService.start({ view = TravelService.view, depart = TravelService.depart })
+	TutorialService.start(function(player)
+		if not isAway(player) then
+			TravelService.depart(Tutorial.Gate, { { player = player, request = Tutorial.Request } })
+		end
+	end)
 else
+	TutorialService.start(nil)
 	local function home(player: Player)
 		local how = came[player]
 		if how and not MatchService.isInRun(player) then
@@ -108,13 +138,14 @@ else
 		if came[player] then
 			came[player].died = died
 		end
-		task.delay(HOME_AFTER, home, player)
+		-- Without a result screen, after a training run that has to start over, there is nothing to wait for.
+		task.delay(if DataService.needsTraining(player) then 0 else HOME_AFTER, home, player)
 	end
 	NetService.on("ReturnToLobby", home)
 	TravelService.startRun(function()
 		local gate, info = MatchService.gate()
 		local endsAt = info.endsAt
-		if info.status ~= "Open" or not endsAt then
+		if info.status ~= "Open" or not endsAt or gate == Tutorial.Gate then
 			return nil, nil
 		end
 		return gate, { inside = info.inside, endsAt = endsAt, block = info.block }
@@ -153,6 +184,7 @@ local function join(player: Player)
 		arrive(player)
 	else
 		LobbyService.spawn(player, if Role == "Lobby" then TravelService.cameFrom(player) else nil)
+		welcome(player)
 	end
 end
 
@@ -166,6 +198,7 @@ Players.PlayerRemoving:Connect(function(player)
 		GateService.remove(player)
 		LobbyService.leave(player)
 	end
+	TutorialService.leave(player)
 	MatchService.leave(player)
 	DataService.release(player)
 	ready[player] = nil

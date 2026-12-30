@@ -8,9 +8,9 @@ local Blocks = require(Shared.Config.Blocks)
 local Containers = require(Shared.Config.Containers)
 local Game = require(Shared.Config.Game)
 local Zones = require(Shared.Config.Zones)
+local Tutorial = require(Shared.Config.Tutorial)
 local MapIntel = require(Shared.Logic.MapIntel)
 local Loot = require(Shared.Logic.Loot)
-local Extraction = require(Shared.Config.Extraction)
 local Mutants = require(Shared.Config.Mutants)
 local Inventory = require(Shared.Logic.Inventory)
 local Levels = require(Shared.Logic.Levels)
@@ -33,6 +33,7 @@ local MovementGuard = require(script.Parent.MovementGuard)
 local RadiationService = require(script.Parent.RadiationService)
 local RunEnd = require(script.Parent.RunEnd)
 local Runs = require(script.Parent.Runs)
+local TutorialService = require(script.Parent.TutorialService)
 
 local SPAWN_CANDIDATES = 4
 local SWAP_DELAY = 1
@@ -103,6 +104,7 @@ local function loadBlock(gate: number?)
 	block = name
 	local config = Blocks.Pool[name]
 	loadedGate = gate or (if config then config.danger else 1)
+	MutantService.scripted = gate == Tutorial.Gate
 	table.clear(squadSpawns)
 	spawns = (markers.PlayerSpawns or {}) :: any
 	RadiationService.setup(markers) -- first, because loot depends on the zones
@@ -120,6 +122,7 @@ local function loadBlock(gate: number?)
 	end
 	markers.Containers = containers
 	MutantService.setup(markers)
+	TutorialService.setup(markers)
 	local level = if config then config.danger else 1
 	intel = MapIntel.build(RadiationService.areas(), positions(containers), positions(markers.MutantSpawns), function(position)
 		local odds = Loot.odds(RadiationService.levelAt(position), level)
@@ -290,6 +293,7 @@ function MatchService.deploy(player: Player, request: any): (boolean, string?)
 		stunnedUntil = 0,
 		nextStep = 0,
 		kills = 0,
+		training = if loadedGate == Tutorial.Gate then "Steps" else nil,
 		cooldowns = {},
 		root = nil :: any, -- set by spawnCharacter
 		humanoid = nil :: any,
@@ -315,6 +319,9 @@ function MatchService.deploy(player: Player, request: any): (boolean, string?)
 	Runs.sync(run)
 	DataService.sync(player)
 	Analytics.onboarding(player, "spawn")
+	if run.training then
+		TutorialService.begin(run)
+	end
 	broadcast()
 	return true
 end
@@ -327,7 +334,7 @@ local function sendVitals(run: Runs.Run)
 		heat = run.heat,
 		needle = run.needle,
 		filter = if mask then mask.dur else nil,
-		extract = if run.extracting then math.max(0, Extraction.HoldSeconds - run.extract) else nil,
+		extract = if run.extracting then math.max(0, ExtractionService.seconds(run) - run.extract) else nil,
 		pull = run.pull,
 		stunned = Runs.stunned(run),
 		safe = CombatService.isSafe(run),
@@ -352,6 +359,7 @@ local function stepRun(run: Runs.Run, dt: number)
 	Runs.applySpeed(run)
 	ExtractionService.step(run, dt)
 	if run.open then
+		TutorialService.step(run)
 		sendVitals(run)
 	else
 		broadcast()
@@ -361,6 +369,10 @@ end
 local function step(dt: number)
 	if status ~= "Active" then
 		return
+	end
+	if loadedGate == Tutorial.Gate and not canDeploy() then
+		endsAt = workspace:GetServerTimeNow() + Game.RunLength -- training has no time limit
+		broadcast()
 	end
 	local timeUp = workspace:GetServerTimeNow() >= (endsAt :: number)
 	for _, run in table.clone(Runs.all()) do

@@ -34,8 +34,9 @@ function RadiationService.setup(markers: BlockLoader.Markers)
 	end
 	local reds = 0
 	for index, level in Radiation.layout(biases, math.random) do
-		reds += if level == "Red" then 1 else 0
 		local part = parts[index] :: BasePart
+		level = (part:GetAttribute("Level") or level) :: any -- fixed in the training run
+		reds += if level == "Red" then 1 else 0
 		local name: string = part.Name
 		table.insert(areas, { name = name, cframe = part.CFrame, size = part.Size, level = level :: any })
 		-- Green zones equal the open street, so they need no entry.

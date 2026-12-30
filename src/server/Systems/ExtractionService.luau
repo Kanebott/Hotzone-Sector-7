@@ -3,6 +3,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Extraction = require(Shared.Config.Extraction)
 local Noise = require(Shared.Config.Noise)
+local Tutorial = require(Shared.Config.Tutorial)
 local Box = require(Shared.Logic.Box)
 local MapIntel = require(Shared.Logic.MapIntel)
 local Types = require(Shared.Types)
@@ -107,10 +108,15 @@ function ExtractionService.signal()
 	end
 end
 
+-- How long a player has to stay at an exit.
+function ExtractionService.seconds(run: Runs.Run): number
+	return if run.training then Tutorial.HoldSeconds else Extraction.HoldSeconds
+end
+
 -- The player has to stay inside for the whole time; leaving starts over.
 function ExtractionService.step(run: Runs.Run, dt: number)
 	run.extracting = false
-	for _, point in points do
+	for _, point in if run.training == "Steps" then {} else points do -- training: not before the guide says so
 		if Box.distance(point.cframe, point.area, run.root.Position) <= TOLERANCE then
 			run.extracting = true
 			point.usedUntil = os.clock() + 1
@@ -123,7 +129,7 @@ function ExtractionService.step(run: Runs.Run, dt: number)
 	end
 	run.extract += dt
 	Analytics.onboarding(run.player, "first_extraction_attempt")
-	if run.extract >= Extraction.HoldSeconds then
+	if run.extract >= ExtractionService.seconds(run) then
 		RunEnd.finish(run, "Extracted")
 	end
 end

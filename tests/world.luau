@@ -344,7 +344,12 @@ function Methods.Clone(self)
 	end
 	copy._attributes = table.clone(self._attributes)
 	for _, child in self._children do
-		child:Clone().Parent = copy
+		local twin = child:Clone()
+		twin.Parent = copy
+		-- Like the engine: the copy of a model has the copy of its part.
+		if self._p.PrimaryPart == child then
+			copy._p.PrimaryPart = twin
+		end
 	end
 	return copy
 end
@@ -1034,6 +1039,7 @@ end
 World.side = side
 World.wait = task.wait
 function World.startServer()
+	workspace:SetAttribute("SkipTutorial", not World.tutorial) -- only tutorial.test.luau plays the training run
 	local run = side(true)
 	World.serverRun = run
 	run(services.ServerScriptService.Server.Main)

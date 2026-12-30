@@ -31,6 +31,7 @@ local State = {
 	squad = nil :: string?,
 	debrief = nil :: Types.Debrief?,
 	ping = nil :: { Types.PingZone }?,
+	guide = nil :: Types.GuideView?, -- the tutorial
 	anomaly = nil :: Types.AnomalyView?,
 	health = nil :: Health?,
 	-- Set by Movement every frame. Events without a value here: "step", "land", "shot".
@@ -123,6 +124,7 @@ function State.start()
 	receive("Travel", "travel")
 	receive("RunEnded", "debrief")
 	receive("GeigerPing", "ping")
+	receive("GuideSync", "guide")
 	receive("AnomalySync", "anomaly")
 	Net.event("MateSync").OnClientEvent:Connect(function(mates: { Types.MateView })
 		State.matesAt = os.clock()
