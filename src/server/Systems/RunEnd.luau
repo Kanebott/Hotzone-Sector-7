@@ -127,14 +127,16 @@ function RunEnd.finish(run: Runs.Run, outcome: "Extracted" | "Died", cause: stri
 		end
 		LootService.spawn("Remains", run.root.Position - Vector3.new(0, 2.4, 0), dropped)
 	end
-	SeasonLogic.record(data.season, os.time(), {
-		runs = 1,
-		extractions = if extracted then 1 else 0,
-		kills = run.kills,
-		containers = run.opened,
-		loot = lootValue,
-		hotExtracts = if extracted and run.rad >= 50 then 1 else 0,
-	})
+	if not run.training then
+		SeasonLogic.record(data.season, os.time(), {
+			runs = 1,
+			extractions = if extracted then 1 else 0,
+			kills = run.kills,
+			containers = run.opened,
+			loot = lootValue,
+			hotExtracts = if extracted and run.rad >= 50 then 1 else 0,
+		})
+	end
 	if extracted and data.shop.effect ~= "" then
 		NetService.sendAll("ExtractFx", { effect = data.shop.effect, position = run.root.Position })
 	end
