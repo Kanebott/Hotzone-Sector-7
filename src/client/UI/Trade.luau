@@ -131,10 +131,10 @@ local function draw()
 				end
 			end
 		end
-		Kit.text(mine, 18, 700, "Click an item to offer it. Click it again to take it back.\nBAG marks what is in your backpack.", 21, Theme.Muted, "Left", 600)
+		Kit.text(mine, 18, 700, "Click to offer, click again to take back.\nBAG marks what is in your backpack.", 21, Theme.Muted, "Left", 600)
 
 		offer(681, "YOUR OFFER", now.mine, now.accepted, take)
-		offer(1166, `{string.upper(partner)}'S OFFER`, now.theirs, now.partnerAccepted, nil)
+		offer(1166, "THEIR OFFER", now.theirs, now.partnerAccepted, nil)
 
 		local give, get = Stacks.value(now.mine), Stacks.value(now.theirs)
 		local gain = get - give

@@ -9,6 +9,7 @@ Players walk through an old factory hall between runs. It has four gates, one pe
 | Relief Crate, once every 12 hours, never for sale | `server/Systems/CrateService`, `Config/Crate`, `Logic/Relief` |
 | The stash: a place, opened at the `Lockers` marker. No button or key for it | `client/Controllers/Depot` (`atStash`), `client/UI/Menu` |
 | Walking onto the gate a squad mate waits at joins them | `client/Controllers/Depot`, `Hideout.join` |
+| Trading between players at two booths; both accept, any change takes both acceptances back, 5 s countdown | `server/Services/TradeService`, `shared/Logic/Trade`, `client/UI/Trade`, `Config/Trade` |
 | Squads of 2 to 3 | `server/Services/SquadService` (attribute `Squad` on the player) |
 | Lobby servers and run servers | `server/Services/Role`, `server/Services/TravelService`, `Config/Places` |
 | Signs, pads, counters, lid, sounds | `client/Controllers/Depot` |

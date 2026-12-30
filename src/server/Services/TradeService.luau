@@ -232,6 +232,7 @@ function TradeService.start(lobby: Instance, origin: CFrame, canTrade: (Player) 
 		for side, spot in spots do
 			local prompt = Instance.new("ProximityPrompt")
 			prompt.Name = "OpenTrade"
+			prompt.Style = Enum.ProximityPromptStyle.Custom -- drawn by the client's UI/Prompts
 			prompt.ActionText = "Trade"
 			prompt.ObjectText = `Trade booth {number}`
 			prompt.MaxActivationDistance = Config.Range - 2
