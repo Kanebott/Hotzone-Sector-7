@@ -100,6 +100,19 @@ function Inventory.take(stacks: { Stack }, uid: number, n: number): Stack?
 	return { uid = uid, id = stack.id, n = n, dur = stack.dur, bound = stack.bound, mods = stack.mods }
 end
 
+-- Splits n off a stack into a stack of its own, right behind it. Returns it, or nil if n is not a part of the stack.
+function Inventory.split(stacks: { Stack }, nextUid: NextUid, uid: number, n: number): Stack?
+	local stack, index = Inventory.find(stacks, uid)
+	if not stack or n < 1 or n >= stack.n then
+		return nil
+	end
+	local part = table.clone(stack)
+	part.uid, part.n = nextUid(), n
+	stack.n -= n
+	table.insert(stacks, (index :: number) + 1, part)
+	return part
+end
+
 function Inventory.capacity(stacks: { Stack }, baseKg: number): number
 	local pack = Inventory.ofCategory(stacks, "backpack")
 	return baseKg + (if pack then Items[pack.id].carryKg or 0 else 0)

@@ -406,6 +406,22 @@ function LootService.start()
 		return drop(player, uid)
 	end)
 	NetService.on("SplitItem", drop)
+
+	-- Makes two stacks of one. Nothing leaves the bag.
+	NetService.on("SplitStack", function(player, uid: number, n: number)
+		local run = Runs.get(player)
+		if not run then
+			return false, "NotReady"
+		end
+		if not Inventory.find(run.items, uid) then
+			return false, "NotOwned"
+		end
+		if not Inventory.split(run.items, run.nextUid, uid, n) then
+			return false, "NotAllowed"
+		end
+		Runs.sync(run)
+		return true
+	end)
 end
 
 return LootService

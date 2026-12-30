@@ -29,6 +29,8 @@ local Remotes: { [string]: Remote } = {
 	DropLoot = { class = "RemoteFunction", args = { "int", "int" }, limit = { calls = 5, per = 1 } }, -- container id, stack uid: onto the ground
 	DiscardStash = { class = "RemoteFunction", args = { "int" }, limit = { calls = 3, per = 1 } }, -- stash uid, gone for good
 	QuickFit = { class = "RemoteFunction", args = { "int" }, limit = { calls = 4, per = 1 } }, -- attachment uid, onto the gun in hand
+	SplitStack = { class = "RemoteFunction", args = { "int", "int" }, limit = { calls = 5, per = 1 } }, -- uid in the run, how many go to a new stack
+	SplitStash = { class = "RemoteFunction", args = { "int", "int" }, limit = { calls = 5, per = 1 } }, -- the same for a stash uid, in the depot
 	SplitItem = { class = "RemoteFunction", args = { "int", "int" }, limit = { calls = 5, per = 1 } }, -- uid, how many to drop
 	SetPouch = { class = "RemoteFunction", args = { "int" }, limit = { calls = 3, per = 1 } }, -- uid (0 = empty)
 	UseConsumable = { class = "RemoteFunction", args = { "int" }, limit = { calls = 2, per = 1 } }, -- uid

@@ -10,6 +10,7 @@ local Progression = require(Shared.Config.Progression)
 local Items = require(Shared.Config.Items)
 local Event = require(Shared.Config.Event)
 local Attachments = require(Shared.Logic.Attachments)
+local AmmoConvert = require(Shared.Logic.AmmoConvert)
 local Inventory = require(Shared.Logic.Inventory)
 local Levels = require(Shared.Logic.Levels)
 local Relief = require(Shared.Logic.Relief)
@@ -21,7 +22,7 @@ local NetService = require(script.Parent.NetService)
 type Data = Types.ProfileData
 type Stack = Types.Stack
 
-local VERSION = 1
+local VERSION = 2
 local MAX_PACKED = 40 -- as many stacks as a departure may list
 
 local TEMPLATE: Data = {
@@ -59,7 +60,31 @@ local TEMPLATE: Data = {
 }
 
 -- MIGRATIONS[n] turns data of version n into version n + 1.
-local MIGRATIONS: { [number]: (any) -> () } = {}
+local MIGRATIONS: { [number]: (any) -> () } = {
+	-- One kind of ammunition per gun.
+	[1] = function(data)
+		local stash = {}
+		for _, bucket in data.inventory do
+			table.move(bucket, 1, #bucket, #stash + 1, stash)
+		end
+		local before = table.clone(stash)
+		-- Rubles are added here directly: the profile is not handed out yet, so EconomyService cannot see it.
+		data.currencies.rubles += AmmoConvert.apply(stash, data.loadout)
+		for _, bucket in data.inventory do
+			for index = #bucket, 1, -1 do
+				if table.find(before, bucket[index]) and not table.find(stash, bucket[index]) then
+					table.remove(bucket, index)
+				end
+			end
+		end
+		if data.run then
+			data.currencies.rubles += AmmoConvert.apply(data.run.items, {})
+		end
+		if data.haul then
+			AmmoConvert.apply(data.haul, {}) -- only the list the depot shows; the items are in the stash
+		end
+	end,
+}
 
 local BUCKETS: { [string]: string } = {
 	weapon = "weapons",

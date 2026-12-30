@@ -219,6 +219,29 @@ function HideoutService.start(isInRun: (Player) -> boolean)
 		return true
 	end)
 
+	-- Makes two stacks of one. A packed stack stays packed, both halves of it.
+	on("SplitStash", function(_, data, uid: number, n: number)
+		local stash = Inventory.copy(DataService.stash(data))
+		if not Inventory.find(stash, uid) then
+			return false, "NotOwned"
+		end
+		local packed = table.find(data.loadout, uid) ~= nil
+		local part = Inventory.split(stash, DataService.uids(data), uid, n)
+		if not part then
+			return false, "NotAllowed"
+		end
+		if #stash > DataService.stashSlots(data) then
+			return false, "StashFull"
+		elseif packed and #data.loadout >= MAX_PACKED then
+			return false, "TooMany"
+		end
+		DataService.setStash(data, stash)
+		if packed then
+			table.insert(data.loadout, part.uid)
+		end
+		return true
+	end)
+
 	-- Throws a whole stack out of the stash. The client asks twice before sending this.
 	on("DiscardStash", function(_, data, uid: number)
 		local stash = DataService.stash(data)

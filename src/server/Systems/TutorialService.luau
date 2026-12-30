@@ -90,6 +90,15 @@ local function supply(run: Runs.Run, id: string, n: number)
 	Runs.sync(run)
 end
 
+-- Free rounds for the gun in hand, if it has none left in the bag.
+local function restock(run: Runs.Run)
+	local held = Runs.held(run)
+	local weapon = held and Weapons.Types[held.id]
+	if weapon and weapon.ammo and Runs.rounds(run, held) == 0 then
+		supply(run, weapon.ammo, RELOAD_ROUNDS)
+	end
+end
+
 -- Rounds that fit and rounds that are in. A knife is always loaded.
 local function magazine(run: Runs.Run): (number, number)
 	local held = Runs.held(run)
@@ -110,9 +119,7 @@ end
 -- What a step prepares when it begins.
 local ENTER: { [string]: (run: Runs.Run, guide: Guide) -> () } = {
 	Reload = function(run)
-		if not has(run, "Ammo") then
-			supply(run, "Ammo", RELOAD_ROUNDS)
-		end
+		restock(run)
 	end,
 	Heal = function(run, guide)
 		run.rad = math.max(run.rad, RAD)
@@ -174,14 +181,14 @@ local CHECK: { [string]: (run: Runs.Run, guide: Guide) -> boolean } = {
 			guide.mutant = spawned
 		end
 		local size, loaded = magazine(run)
-		if size > 0 and loaded == 0 and not has(run, "Ammo") then
-			supply(run, "Ammo", RELOAD_ROUNDS)
+		if size > 0 and loaded == 0 then
+			restock(run)
 		end
 		return false
 	end,
 	Reload = function(run)
 		local size, loaded = magazine(run)
-		return loaded >= size or loaded > 0 and not has(run, "Ammo")
+		return loaded >= size or loaded > 0 and Runs.rounds(run, Runs.held(run)) == 0
 	end,
 	Heal = function(run, guide)
 		return run.rad <= guide.from.rad - 10

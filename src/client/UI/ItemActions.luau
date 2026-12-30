@@ -47,7 +47,7 @@ local function useInRun(stack: Types.Stack): boolean
 end
 
 -- An item the player carries during a run. `done` closes the window after it was used.
-function ItemActions.carried(stack: Types.Stack, done: () -> ())
+function ItemActions.carried(stack: Types.Stack, done: () -> (), split: () -> ())
 	local run = State.run
 	if not run then
 		return
@@ -59,6 +59,9 @@ function ItemActions.carried(stack: Types.Stack, done: () -> ())
 				done()
 			end
 		end))
+	end
+	if stack.n > 1 then
+		table.insert(options, option("Split", "SPLIT STACK", nil, split))
 	end
 	table.insert(options, option("Drop", "DROP", Theme.Red, function()
 		Components.request("DropItem", stack.uid)
@@ -101,7 +104,7 @@ function ItemActions.loot(container: number, stack: Types.Stack)
 end
 
 -- An item in the depot, in the stash or packed in the backpack.
-function ItemActions.stored(stack: Types.Stack, done: () -> ())
+function ItemActions.stored(stack: Types.Stack, done: () -> (), split: () -> ())
 	local profile = State.profile
 	if not profile then
 		return
@@ -137,6 +140,9 @@ function ItemActions.stored(stack: Types.Stack, done: () -> ())
 				done()
 			end
 		end))
+	end
+	if stack.n > 1 then
+		table.insert(options, option("Split", "SPLIT STACK", nil, split))
 	end
 	table.insert(options, option("Drop", "DROP", Theme.Red, function()
 		if packed then

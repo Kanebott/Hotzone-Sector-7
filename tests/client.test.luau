@@ -97,7 +97,7 @@ DataService.store(data, {
 	{ uid = 0, id = "BackpackT1", n = 1 },
 	{ uid = 0, id = "RadAway", n = 4 },
 	{ uid = 0, id = "Medkit", n = 2 },
-	{ uid = 0, id = "Ammo", n = 48 },
+	{ uid = 0, id = "AmmoServicePistol", n = 48 },
 	{ uid = 0, id = "SilverWatch", n = 2 },
 	{ uid = 0, id = "ShadowStone", n = 1 },
 })
@@ -243,8 +243,8 @@ Check.that(find("TileBoltRifle") and not find("TileSuppressor"), "Anvil sells eq
 press("TabMEDS")
 Check.that(not find("TileBoltRifle") and find("TileMedkit"), "the tabs sort the goods")
 press("TabALL")
-press("TileAmmo")
-press("TileAmmo")
+press("TileAmmoServicePistol")
+press("TileAmmoServicePistol")
 press("TileBandage")
 Check.equal(text("^%- "), "- 210 ₽", "the order adds up")
 preview("post-2-buy")
@@ -775,7 +775,7 @@ Check.that(Runs.get(player), "the next run starts from the same button")
 -- Splitting a stack: the bar goes from nothing to the whole stack.
 local rounds
 for _, stack in Runs.get(player).items do
-	if stack.id == "Ammo" and stack.n > 1 then
+	if stack.id:match("^Ammo") and stack.n > 1 then
 		rounds = stack
 	end
 end
@@ -785,7 +785,7 @@ wait(0.5)
 press(`Item{rounds.uid}`)
 press("Split")
 preview("4-split-empty")
-Check.that(find("SplitBar") and find("SplitDrop").Text == "DRAG THE BAR", "split opens at nothing")
+Check.that(find("SplitBar") and find("SplitKeep").Text == "CHOOSE AN AMOUNT", "split opens at nothing")
 press("SplitDrop")
 Check.equal(rounds.n, had, "nothing chosen, nothing dropped")
 for _ = 1, 3 do
@@ -805,9 +805,25 @@ local half = math.floor(had / 2 + 0.5)
 Check.that(find("SplitDrop").Text == `DROP {half}`, "the middle is half")
 World.game:GetService("UserInputService").InputEnded.fire(touch)
 preview("4-split")
+Check.that(find("SplitKeep").Text == `SPLIT OFF {half}`, "the same number can be split off")
 press("SplitDrop")
 Check.equal(rounds.n, had - half, "that many are dropped")
 Check.that(not find("SplitBar"), "and the window closes")
+-- Right click, and a typed number: two stacks of one.
+local whole = rounds.n
+rightClick(rounds)
+press("ContextSplit")
+find("SplitCount").Text = "3"
+Check.that(find("SplitKeep").Text == "SPLIT OFF 3", "the number can be typed")
+press("SplitKeep")
+Check.equal(rounds.n, whole - 3, "the old stack keeps the rest")
+local made
+for _, stack in Runs.get(player).items do
+	if stack.id == rounds.id and stack.uid ~= rounds.uid and stack.n == 3 then
+		made = stack
+	end
+end
+Check.that(made and not find("SplitBar"), "and the three are a stack of their own")
 press("CloseMenu")
 
 -- Loot behind a wall ------------------------------------------------------------------------------------

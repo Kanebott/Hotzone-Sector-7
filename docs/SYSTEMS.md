@@ -53,6 +53,10 @@ season goals do not count it. The attribute `SkipTutorial` on the workspace turn
 - `MutantAbilities.step` runs before a mutant's normal behaviour and can take over the tick. Kinds without their own
   rules in `MutantService` hunt alone by sight and sound.
 - The director (`Logic/Director` and `direct()` in `MutantService`) decides how many mutants there are. Tuning: `Config/Mutants`.
+- Every gun has its own ammunition (`ammo` in `Config/Weapons`, priced in `Config/Items`). A loot pile of dearer rounds is
+  smaller, so it is worth about the same. Saves with the old single `Ammo` are converted at the same ruble value
+  (`Logic/AmmoConvert`). When this is published, restart all servers: an old server would drop the new items.
+- A stack can be split (`SplitStack` in a run, `SplitStash` in the depot; `UI/Menu/Split`).
 - Rookie ammo is `bound`. Magazines count free and real rounds apart, so free rounds never become real ones.
 - `WeaponModels` puts the weapon into the character's hand for the others; `Controllers/Viewmodel` shows the own one. Both take the parts
   from `Models/WeaponParts`: `assets/weapons/Weapons.rbxm`, or simple stand-ins while a weapon has no asset ids yet.

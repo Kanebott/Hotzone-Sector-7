@@ -1,5 +1,6 @@
 -- Plays whole runs against the real server scripts on a virtual clock (see world.luau).
 local process = require("@lune/process")
+local serde = require("@lune/serde")
 local roblox = require("@lune/roblox")
 local Check = require("./check")
 local World = require("./world")
@@ -135,7 +136,7 @@ Check.equal(World.workspace.Bag, nil, "the empty bag is gone")
 -- Splitting a stack
 local function rounds()
 	for _, stack in a.received.RunSync.items do
-		if stack.id == "Ammo" and stack.n > 1 then
+		if stack.id:match("^Ammo") and stack.n > 1 then
 			return stack
 		end
 	end
@@ -394,6 +395,66 @@ World.shutdown()
 World.advance(1)
 Check.equal(count(c.received.ProfileSync.stash, "MaskT1"), 1, "a shutdown returns the gear")
 Check.equal(DataService.get(c).run, nil, "and closes the run")
+
+-- Splitting a stack in the depot ---------------------------------------------------------------------------
+do
+	local d = join()
+	request(d, "ClientReady")
+	World.advance(1)
+	local data = DataService.get(d)
+	DataService.store(data, { { uid = 0, id = "AmmoCarbine", n = 40 } })
+	DataService.sync(d)
+	local function rounds()
+		local list = {}
+		for _, stack in DataService.stash(data) do
+			if stack.id == "AmmoCarbine" then
+				table.insert(list, stack)
+			end
+		end
+		return list
+	end
+	local uid = rounds()[1].uid
+	Check.that(request(d, "SetLoadout", uid, true), "the rounds are packed")
+	Check.equal(select(2, request(d, "SplitStash", uid, 40)), "NotAllowed", "all of it is not a split")
+	World.advance(1)
+	Check.that(request(d, "SplitStash", uid, 15), "split 15 off")
+	local two = rounds()
+	Check.that(#two == 2 and two[1].n + two[2].n == 40 and #data.loadout == 2, "two stacks, both still packed")
+	Check.that(request(d, "SetLoadout", if two[1].n == 15 then two[1].uid else two[2].uid, false), "one half stays home")
+	World.advance(1)
+	local tabs = data.progression.stashTabs
+	data.progression.stashTabs = 0
+	Check.equal(select(2, request(d, "SplitStash", uid, 5)), "StashFull", "a split needs a free slot")
+	data.progression.stashTabs = tabs
+	Check.equal(#rounds(), 2, "and nothing changed")
+
+	-- A save from before every gun had its own ammunition.
+	DataService.saveNow(d)
+	World.saves["900"] = serde.encode("json", serde.decode("json", World.saves[tostring(d.UserId)]))
+	local old = serde.decode("json", World.saves["900"])
+	old.version = 1
+	old.currencies.rubles = 100
+	old.inventory = {
+		weapons = { { uid = 1, id = "BoltRifle", n = 1, dur = 80 } },
+		armor = {},
+		consumables = { { uid = 2, id = "Ammo", n = 50 } },
+		artifacts = {},
+		misc = {},
+	}
+	old.loadout = { 1, 2 }
+	old.nextUid = 3
+	old.run = nil
+	World.saves["900"] = serde.encode("json", old)
+	local back = World.join(900)
+	World.enter(back)
+	World.advance(1)
+	local now = DataService.get(back)
+	Check.equal(now.version, 2, "the save is new")
+	local ammo = now.inventory.consumables[1]
+	Check.that(ammo.id == "AmmoBoltRifle" and ammo.n == 16 and ammo.uid == 2, "its rounds fit its rifle")
+	Check.equal(now.currencies.rubles, 102, "and the two rubles left over are paid")
+	Check.that(table.find(now.loadout, 2), "and they are still packed")
+end
 
 Check.equal(RadiationService.levelAt(V3.new(0, 3, 10000)), "Green", "outside every zone is green")
 for _, err in World.errors do

@@ -266,7 +266,7 @@ function CombatService.start()
 		if magazine and magazine.own + magazine.bound >= weapon.magazine then
 			return false, "Full"
 		end
-		if not Inventory.ofCategory(run.items, "ammo") then
+		if Runs.rounds(run, held) == 0 then
 			return false, "NoAmmo"
 		end
 		Runs.startChannel(run, "reload", `Reloading {Items[held.id].name}`, weapon.reload, function()

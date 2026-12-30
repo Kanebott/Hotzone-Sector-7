@@ -170,6 +170,13 @@ end
 
 -- A picture from the atlases, fitted into the box. Until the atlases are uploaded it shows `fallback` instead.
 function Kit.picture(parent: Instance, x: number, y: number, w: number, h: number, key: string, fallback: string?, tint: Color3?)
+	-- Every kind of ammunition is the ammo box with its gun in front of it.
+	local gun = key:match("^Ammo(%a+)$")
+	if gun and Icons.get("Ammo") then
+		Kit.picture(parent, x, y, w, h, "Ammo", fallback, tint)
+		Kit.picture(parent, x, y + math.floor(h * 0.55), math.floor(w * 0.8), math.ceil(h * 0.45), gun, nil, tint)
+		return
+	end
 	local icon = Icons.get(key)
 	if not icon then
 		if fallback then
