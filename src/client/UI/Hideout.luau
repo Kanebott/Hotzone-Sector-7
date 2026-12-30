@@ -363,6 +363,22 @@ local function setShown(on: boolean)
 	changed()
 end
 
+-- Walking onto the pad a squad mate waits at: the same as pressing DEPLOY there.
+function Hideout.join(atGate: number)
+	if deploying or State.place ~= "Lobby" or State.travel then
+		return
+	end
+	deploying = true
+	gate = atGate
+	local joined = Components.request("JoinGate", atGate, request())
+	deploying = false
+	if joined then
+		Hideout.close()
+		Components.toast(`You joined your squad: {Gates.List[atGate].name}`, Theme.Green)
+	end
+	showDeploy()
+end
+
 function Hideout.isOpen(): boolean
 	return shown
 end

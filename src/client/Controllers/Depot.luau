@@ -38,6 +38,15 @@ local waited = 0
 local lid: { [BasePart]: CFrame } = {}
 local hinge: BasePart?
 local lidAt, lidUntil = 0, 0
+-- The stash. Its model brings the lid Geometry/StashLid and the marker StashHinge; without them nothing swings.
+local stashLid: { [BasePart]: CFrame } = {}
+local stashHinge: BasePart?
+local stashAt = 0
+local stashOpen: () -> boolean = function()
+	return false
+end
+local join: (gate: number) -> ()
+local visit: number? -- the pad the player walked onto and has not yet answered
 local crateSound: Sound?
 local horns: { [number]: Sound } = {}
 local starts: { [number]: number? } = {}
@@ -163,7 +172,7 @@ local function build(lobby: Instance)
 	end
 	for _, part in markers("CrateSign") do
 		local gui = surface(part)
-		text(gui, 0.02, 0.24, Theme.Title, Theme.Yellow).Text = "FREE ONCE A DAY"
+		text(gui, 0.02, 0.24, Theme.Title, Theme.Yellow).Text = "FREE EVERY 12 HOURS"
 		for index, prize in Crate.Prizes do
 			local names = {}
 			for _, set in prize.sets do
@@ -179,13 +188,24 @@ local function build(lobby: Instance)
 		end
 	end
 	hinge = markers("CrateHinge")[1] :: any
+	stashHinge = markers("StashHinge")[1] :: any
 	local geometry = lobby:FindFirstChild("Geometry")
-	local model = geometry and geometry:FindFirstChild("CrateLid")
-	local lidParts: { Instance } = if model then model:GetDescendants() else {}
-	for _, part in lidParts do
-		if part:IsA("BasePart") then
-			lid[part] = part.CFrame
+	for name, into in { CrateLid = lid, StashLid = stashLid } :: { [string]: { [BasePart]: CFrame } } do
+		local model = geometry and geometry:FindFirstChild(name)
+		local lidParts: { Instance } = if model then model:GetDescendants() else {}
+		for _, part in lidParts do
+			if part:IsA("BasePart") then
+				into[part] = part.CFrame
+			end
 		end
+	end
+	local stash = markers("Lockers")[1] :: any
+	if stash then
+		local gui, label = billboard(stash, "StashName", 5)
+		label.Text = "STASH"
+		gui.AlwaysOnTop = false
+		gui.MaxDistance = 60
+		gui.Enabled = true
 	end
 	local crate = markers("Crate")[1] :: any
 	if crate then
@@ -264,6 +284,43 @@ local function onPad(position: Vector3): number?
 	return found
 end
 
+-- Close enough to the stash to use it.
+function Depot.atStash(): boolean
+	local root = State.root()
+	local stash = markers("Lockers")[1] :: any
+	if not root or State.place ~= "Lobby" or not stash then
+		return false
+	end
+	local offset = stash.CFrame:PointToObjectSpace(root.Position)
+	local outside = Vector3.new(
+		math.max(math.abs(offset.X) - stash.Size.X / 2, 0),
+		0,
+		math.max(math.abs(offset.Z) - stash.Size.Z / 2, 0)
+	)
+	return outside.Magnitude <= Game.InteractDistance + 4
+end
+
+-- `open` says whether the stash is on screen; the lid follows it.
+function Depot.watchStash(open: () -> boolean)
+	stashOpen = open
+end
+
+-- Is somebody of the player's squad waiting at this gate?
+local function mateWaits(gate: number): boolean
+	local squad = me:GetAttribute("Squad")
+	local view = State.gates and State.gates[gate] :: Types.GateView?
+	if not squad or not view then
+		return false
+	end
+	for _, id in view.waiting do
+		local other = Players:GetPlayerByUserId(id)
+		if other and other ~= me and other:GetAttribute("Squad") == squad then
+			return true
+		end
+	end
+	return false
+end
+
 local function step()
 	local lobby = workspace:FindFirstChild("Lobby")
 	if lobby and lobby ~= built then
@@ -293,15 +350,23 @@ local function step()
 	end
 	local pad = onPad(root.Position)
 	-- Two looks in a row, so the news that the player already waits here arrives first.
+	local entered = false
 	if pad and pad == standing and walkedOff then
 		walkedOff = false
-		if not Depot.waiting() then
-			openMenu("Deploy", pad)
-		end
+		visit, entered = pad, true
 	elseif not pad and os.clock() > settled then
 		walkedOff = true
 	end
 	standing = pad
+	if not pad or pad ~= visit or Depot.waiting() then
+		visit = nil
+	elseif mateWaits(pad) then
+		-- The squad is already going: walking up is enough.
+		visit = nil
+		task.spawn(join, pad)
+	elseif entered then
+		openMenu("Deploy", pad)
+	end
 end
 
 local function treat()
@@ -345,7 +410,22 @@ local function showPrize(view: Types.CrateView)
 	end
 end
 
+local function swing(pivot: BasePart?, parts: { [BasePart]: CFrame }, open: number)
+	if pivot then
+		local eased = 1 - (1 - open) ^ 3
+		local turn = pivot.CFrame * CFrame.Angles(eased * LID_ANGLE, 0, 0) * pivot.CFrame:Inverse()
+		for part, closed in parts do
+			part.CFrame = turn * closed
+		end
+	end
+end
+
 function Depot.update(dt: number)
+	local want = if stashOpen() then 1 else 0
+	if want ~= stashAt then
+		stashAt = if want > stashAt then math.min(1, stashAt + dt * 2.2) else math.max(0, stashAt - dt * 1.4)
+		swing(stashHinge, stashLid, stashAt)
+	end
 	elapsed += dt
 	if elapsed >= EVERY then
 		elapsed = 0
@@ -357,22 +437,21 @@ function Depot.update(dt: number)
 		if goal == 0 and prizeTag then
 			prizeTag.Enabled = false
 		end
-		local pivot = hinge
-		if pivot then
-			local eased = 1 - (1 - lidAt) ^ 3
-			local turn = pivot.CFrame * CFrame.Angles(eased * LID_ANGLE, 0, 0) * pivot.CFrame:Inverse()
-			for part, closed in lid do
-				part.CFrame = turn * closed
-			end
-		end
+		swing(hinge, lid, lidAt)
 	end
 end
 
-function Depot.start(open: (tab: string, gate: number?) -> (), bench: () -> (), post: (counter: "Sell" | "Buy") -> ())
-	openMenu, openBench, openPost = open, bench, post
+function Depot.start(
+	open: (tab: string, gate: number?) -> (),
+	bench: () -> (),
+	post: (counter: "Sell" | "Buy") -> (),
+	joinSquad: (gate: number) -> ()
+)
+	openMenu, openBench, openPost, join = open, bench, post, joinSquad
 	local function arrive()
 		settled = os.clock() + SETTLE
 		walkedOff = false
+		visit = nil
 	end
 	State.changed("place", arrive)
 	me.CharacterAdded:Connect(arrive)

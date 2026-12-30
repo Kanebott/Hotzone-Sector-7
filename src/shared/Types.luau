@@ -23,7 +23,7 @@ export type ProfileData = {
 	crafting: { CraftJob },
 	radSickness: boolean,
 	run: { id: string, items: { Stack } }?, -- gear taken into a run that has not ended yet
-	daily: { lastClaimDay: number, streak: number },
+	daily: { lastClaimAt: number, streak: number },
 	quests: { active: { any }, completed: { any } },
 	receipts: { [string]: boolean },
 	settings: { [string]: any },

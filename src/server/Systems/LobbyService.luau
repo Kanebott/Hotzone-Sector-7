@@ -160,7 +160,7 @@ function LobbyService.start()
 	prompt("Buy", "Buy equipment", "Anvil")
 	prompt("Arsenal", "Customise the guns you carry", "Weapon Workbench")
 	prompt("Medic", "Get treated", "Medic")
-	prompt("Lockers", "Open stash", "Lockers")
+	prompt("Lockers", "Open stash", "Stash")
 	prompt("Crate", "Open", "Relief Crate", 0.5)
 	model:SetAttribute("Size", #model:GetDescendants())
 	built = true

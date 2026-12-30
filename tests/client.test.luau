@@ -109,6 +109,13 @@ preview("0-lobby")
 press("OpenDeploy")
 preview("1-deploy")
 Check.that(text("^DEPLOY$"), "the menu starts on the open gate")
+-- The stash is a place: walking there is part of using it.
+local function toStash()
+	local marker = World.workspace.Lobby.Markers.Lockers:GetChildren()[1]
+	player.Character:PivotTo(marker.CFrame + roblox.Vector3.new(-6, 0, 0))
+	wait(0.3)
+end
+Check.that(not find("OpenStash"), "there is no stash button")
 -- Somebody else waits at gate 1, so the map is taken.
 run(server.Systems.MatchService).want(1)
 wait(1)
@@ -119,6 +126,11 @@ press("StartRun")
 Check.that(text("^DEPLOY$") and not text("one map at a time"), "and its button leads to the open one")
 run(server.Systems.MatchService).want(nil)
 wait(1)
+press("PackBackpack")
+Check.that(not find("OpenStash"), "the stash cannot be opened from across the hall")
+press("CloseMenu")
+toStash()
+press("OpenDeploy")
 press("PackBackpack")
 preview("2-backpack")
 Check.that(not find("StartRun") and find("TabINVENTORY"), "the backpack opens over the depot menu")
@@ -263,8 +275,12 @@ press("CloseMenu")
 useBench()
 Check.that(text("NO GUNS IN YOUR BACKPACK"), "without a gun in the backpack the bench says what to do")
 preview("bench-0-empty")
-press("OpenStash")
-Check.that(find("OpenBackpack") and not text("WEAPON WORKBENCH"), "and leads to the stash")
+press("CloseWorkbench")
+toStash()
+local stashPrompt = World.workspace.Lobby.Markers.Lockers:GetChildren()[1]:FindFirstChildOfClass("ProximityPrompt")
+World.game:GetService("ProximityPromptService").PromptTriggered.fire(stashPrompt, player)
+wait(0.3)
+Check.that(find("OpenBackpack") and not text("WEAPON WORKBENCH"), "the lockers open the stash")
 local ownRifle
 for _, stack in DataService.stash(data) do
 	if stack.id == "AssaultRifle" then
@@ -326,6 +342,34 @@ Check.that(not find("StartRun") and text("leaves in"), "the menu closes and the 
 preview("3-waiting")
 press("LeaveGate")
 Check.that(not text("leaves in"), "Cancel stops the countdown")
+
+-- Walking up to the gate a squad mate waits at joins them, with no DEPLOY to press
+local mate = World.join()
+World.enter(mate)
+wait(1.5)
+World.request(mate, "ClientReady")
+World.request(player, "InviteSquad", mate.UserId)
+World.request(mate, "AnswerSquad", true)
+local markers = World.workspace.Lobby.Markers
+local pad = markers.Gates["1"]
+local function walk(to)
+	player.Character:PivotTo(CF.new(to))
+	wait(2)
+end
+walk(markers.Spawns.Spawn.Position + V3.new(0, 3, 0))
+Check.that(World.request(mate, "JoinGate", 1, { rookie = true, items = {} }), "the mate waits at gate 1")
+walk(pad.Position + V3.new(0, 3, 0))
+Check.that(text("leaves in") and not find("StartRun"), "walking up is enough")
+press("LeaveGate")
+wait(1)
+Check.that(not text("leaves in"), "Cancel is not overruled while standing there")
+World.request(mate, "LeaveGate")
+World.request(mate, "LeaveSquad")
+World.leave(mate)
+if mate.Character then
+	mate.Character:Destroy() -- the engine does this by itself
+end
+walk(markers.Spawns.Spawn.Position + V3.new(0, 3, 0))
 press("OpenDeploy")
 press("StartRun")
 wait(17)

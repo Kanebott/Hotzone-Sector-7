@@ -9,6 +9,7 @@ local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
 local Stacks = require(ReplicatedStorage.Shared.Logic.Inventory)
 local MapIntel = require(ReplicatedStorage.Shared.Logic.MapIntel)
 local Types = require(ReplicatedStorage.Shared.Types)
+local Depot = require("../../Controllers/Depot")
 local State = require("../../Controllers/State")
 local Components = require("../Components")
 local Theme = require("../TacticalTheme")
@@ -77,7 +78,7 @@ local function details(canvas: Instance, stack: Types.Stack?, run: Types.RunView
 			then "Pick something to use, equip, drop or protect it."
 			else "Your backpack is what you take into the next run.\n\nWhat stays in the stash stays at home. Only what you carry can be lost, used or sold.\n\nShift+click an item to put it straight back."
 		Kit.text(panel, 24, 66, help, 22, Theme.Muted, "Left", 346).Size = UDim2.fromOffset(346, 260)
-		if not run then
+		if not run and Depot.atStash() then
 			Kit.button(panel, "OpenStash", 24, 586, 347, 52, "OPEN STASH", "plain", host.stash)
 		end
 		return
@@ -105,7 +106,9 @@ local function details(canvas: Instance, stack: Types.Stack?, run: Types.RunView
 				host.redraw()
 			end
 		end)
-		Kit.button(panel, "OpenStash", 24, 586, 347, 52, "OPEN STASH", "plain", host.stash)
+		if Depot.atStash() then
+			Kit.button(panel, "OpenStash", 24, 586, 347, 52, "OPEN STASH", "plain", host.stash)
+		end
 		return
 	end
 

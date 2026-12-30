@@ -39,7 +39,6 @@ local gui: ScreenGui
 local stage: Frame
 local shown = false
 local onChange: () -> ()
-local openStash: () -> ()
 
 local mode: "Guns" | "Slot" | "Craft" = "Guns"
 local filter = "ALL"
@@ -588,11 +587,10 @@ local function pageGuns()
 	end
 	tiles(body, entries)
 	text(body, 0, 692, 444, 24, "Guns in your stash do not show here.", 15, Look.Muted)
-	button(body, "OpenStash", 92, 722, 260, 38, "OPEN STASH", { size = 18, on = count == 0 }, openStash)
 	if not chosen then
 		local message = box(stage, 716, 330, 440, 150, Look.Bg, { stroke = Look.Bright, clear = 0.05 })
 		text(message, 0, 20, 440, 40, "TAKE A GUN OUT OF YOUR STASH", 24, nil, nil, true)
-		text(message, 30, 66, 380, 64, "Put a gun in your backpack at the lockers next door, then lay it on this table to customise it.", 16, Look.Muted)
+		text(message, 30, 66, 380, 64, "Put a gun in your backpack at your stash, the lockers next door, then come back to customise it.", 16, Look.Muted)
 		return
 	end
 	card(
@@ -818,12 +816,8 @@ function Workbench.open()
 	setShown(true)
 end
 
-function Workbench.start(changed: () -> (), stash: () -> ())
+function Workbench.start(changed: () -> ())
 	onChange = changed
-	openStash = function()
-		Workbench.close()
-		stash()
-	end
 	gui = Instance.new("ScreenGui")
 	gui.Name = "HotzoneWorkbench"
 	gui.DisplayOrder = 6

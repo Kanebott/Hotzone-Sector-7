@@ -214,7 +214,7 @@ end
 prompt.Triggered.fire(c)
 World.advance(0.2)
 Check.equal(c.received.Notice, "StashFull", "a full stash keeps the crate shut")
-Check.equal(full.daily.lastClaimDay, 0, "and the day is not used up")
+Check.equal(full.daily.lastClaimAt, 0, "and the opening is not used up")
 DataService.setStash(full, {})
 
 local total, seen = 0, {}
@@ -234,8 +234,8 @@ for _ = 1, rolls do
 end
 Check.near(seen.RadAway / rolls, 0.6, 0.02, "60 % medicine")
 Check.near((seen.BackpackT3 + seen.MaskT3) / rolls, 0.02, 0.005, "2 % legendary")
-Check.equal(Relief.readyAt(10, 10 * 86400 + 5), 11 * 86400, "opens again at midnight UTC")
-Check.equal(Relief.readyAt(9, 10 * 86400 + 5), 0, "a new day")
+Check.equal(Relief.readyAt(1000, 1000 + 43199), 1000 + 43200, "shut for 12 hours")
+Check.equal(Relief.readyAt(1000, 1000 + 43200), 0, "then open again")
 
 -- Squads --------------------------------------------------------------------------------------------------
 local d = join()

@@ -19,7 +19,6 @@ local FADE_SECONDS = 0.8
 local FADE = TweenInfo.new(FADE_SECONDS)
 
 local TAB_KEYS: { [Enum.KeyCode]: string } = {
-	[Enum.KeyCode.K] = "Stash",
 	[Enum.KeyCode.P] = "Squad",
 }
 
@@ -105,11 +104,11 @@ function LobbyHud.start(
 )
 	isMenuOpen = menuIsOpen
 	isPageOpen = pageIsOpen
-	-- The backpack and the stash are pages of the full-screen menu.
+	-- The backpack is a page of the full-screen menu. The stash is a place in the depot.
 	local function show(tab: string)
-		if tab == "Stash" or tab == "Backpack" then
+		if tab == "Backpack" then
 			closeMenu()
-			openPage(if tab == "Stash" then "stash" else "inventory")
+			openPage("inventory")
 		else
 			openMenu(tab)
 		end
@@ -135,10 +134,10 @@ function LobbyHud.start(
 	crate = Components.label(purse, "", UDim2.fromOffset(240 - indent, 20), UDim2.fromOffset(indent, 30), 14)
 	crate.TextXAlignment = Enum.TextXAlignment.Left
 
-	local bar = Components.frame(root, UDim2.fromOffset(448, 52), UDim2.new(0.5, 0, 1, -8))
+	local bar = Components.frame(root, UDim2.fromOffset(348, 52), UDim2.new(0.5, 0, 1, -8))
 	bar.AnchorPoint = Vector2.new(0.5, 1)
 	local x = 0
-	local tabs: { { any } } = { { "Deploy", "DEPLOY", 136, "green", "M" }, { "Backpack", "Backpack", 108, "olive", "I" }, { "Stash", "Stash", 96, "olive", "K" }, { "Squad", "Squad", 96, "olive", "P" } }
+	local tabs: { { any } } = { { "Deploy", "DEPLOY", 136, "green", "M" }, { "Backpack", "Backpack", 108, "olive", "I" }, { "Squad", "Squad", 96, "olive", "P" } }
 	for _, entry in tabs do
 		local tab, label, width, color = entry[1] :: string, entry[2] :: string, entry[3] :: number, entry[4] :: string
 		Components.button(bar, {

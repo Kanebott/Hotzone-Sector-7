@@ -16,13 +16,10 @@ function Relief.roll(random: () -> number): { { id: string, n: number } }
 	return Crate.Prizes[1].sets[1]
 end
 
-function Relief.day(now: number): number
-	return now // Crate.Day
-end
-
 -- Unix time at which the crate opens for this player again; 0 = now.
-function Relief.readyAt(lastClaimDay: number, now: number): number
-	return if lastClaimDay >= Relief.day(now) then (Relief.day(now) + 1) * Crate.Day else 0
+function Relief.readyAt(lastClaimAt: number, now: number): number
+	local at = lastClaimAt + Crate.Cooldown
+	return if now < at then at else 0
 end
 
 return Relief
