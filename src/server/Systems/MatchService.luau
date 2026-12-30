@@ -5,6 +5,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Blocks = require(Shared.Config.Blocks)
+local Containers = require(Shared.Config.Containers)
 local Game = require(Shared.Config.Game)
 local Zones = require(Shared.Config.Zones)
 local MapIntel = require(Shared.Logic.MapIntel)
@@ -46,6 +47,7 @@ local wanted: number? -- the gate where players wait for a departure
 local swapping = false
 local endsAt: number?
 local extractions: { Types.ExtractionView } = {}
+local entrances: { Vector3 } = {}
 local spawns: { BasePart } = {}
 local intel: Types.MapIntel? -- loot, places and lairs of this run
 local shownCanDeploy = false
@@ -67,6 +69,7 @@ local function view(): Types.MatchView
 		canDeploy = canDeploy(),
 		alive = Runs.count(),
 		extractions = extractions,
+		entrances = entrances,
 		intel = intel,
 	}
 end
@@ -82,7 +85,8 @@ end
 
 local function positions(list: { Instance }?): { Vector3 }
 	local found: { Vector3 } = {}
-	for _, marker in list or {} do
+	local markers: { Instance } = list or {}
+	for _, marker in markers do
 		if marker:IsA("BasePart") then
 			table.insert(found, marker.Position)
 		elseif marker:IsA("Model") then
@@ -104,8 +108,18 @@ local function loadBlock(gate: number?)
 	LootService.setup(markers)
 	AnomalyService.setup(markers)
 	extractions = ExtractionService.setup(markers)
+	entrances = positions(markers.Entrances)
+	-- Furniture is everywhere, so only real containers count as loot points and hiding places.
+	local containers = {}
+	for _, marker in (markers.Containers or {}) :: { Instance } do
+		local kind = Containers.Types[marker:GetAttribute("Type") :: string]
+		if not (kind and kind.furniture) then
+			table.insert(containers, marker)
+		end
+	end
+	markers.Containers = containers
 	MutantService.setup(markers)
-	intel = MapIntel.build(RadiationService.areas(), positions(markers.Containers), positions(markers.MutantSpawns))
+	intel = MapIntel.build(RadiationService.areas(), positions(containers), positions(markers.MutantSpawns))
 	DoorService.setup(markers)
 	endsAt = nil
 	status = "Ready"

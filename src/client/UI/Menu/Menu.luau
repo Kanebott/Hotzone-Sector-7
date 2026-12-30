@@ -70,7 +70,7 @@ function draw()
 end
 
 function Menu.isOpen(): boolean
-	return gui ~= nil and gui.Enabled
+	return if gui then gui.Enabled else false
 end
 
 function Menu.close()

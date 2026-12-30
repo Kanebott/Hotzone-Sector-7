@@ -1,14 +1,16 @@
 --!strict
--- Geiger clicks: random (Poisson) intervals whose rate follows vitals.heat. In the depot only the gates click.
+-- Geiger clicks: random (Poisson) intervals. The zone the player stands in sets how often and how loud (Config/Zones).
+-- Only during a run: the lobby has no radiation.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
 
+local Zones = require(ReplicatedStorage.Shared.Config.Zones)
 local Sfx = require("./Sfx")
 local State = require("./State")
 
-local QUIET_RATE = 1
-local HOT_RATE = 25
 local POOL = 8
 local MAX_PER_FRAME = 3
+local BUILT_IN = 0.45 -- the built-in click is louder than the own one
 
 local Geiger = {}
 
@@ -23,7 +25,6 @@ function Geiger.start()
 		local sound = Instance.new("Sound")
 		sound.Name = "GeigerClick"
 		sound.SoundId = "rbxasset://sounds/clickfast.wav"
-		sound.Volume = 0.35
 		sound.Parent = SoundService
 		table.insert(pool, sound)
 	end
@@ -31,25 +32,20 @@ end
 
 function Geiger.update(dt: number)
 	local vitals = State.vitals
-	local rate: number
-	if State.run then
-		if not vitals then
-			return
-		end
-		rate = QUIET_RATE + (HOT_RATE - QUIET_RATE) * math.clamp(vitals.heat, 0, 1)
-	elseif State.gateHeat > 0 then
-		rate = HOT_RATE * State.gateHeat
-	else
+	if not State.run or not vitals then
+		progress = 0
 		return
 	end
-	progress += rate * dt
+	local clicks = Zones.Levels[vitals.zone].clicks
+	progress += clicks.rate * dt
 	local played = 0
 	while progress >= threshold and played < MAX_PER_FRAME do
 		progress -= threshold
 		threshold = -math.log(1 - random:NextNumber())
 		played += 1
-		if not Sfx.play("Geiger", { volume = 0.8 }) then
+		if not Sfx.play("Geiger", { volume = clicks.volume, pool = "GeigerClick" }) then
 			index = index % POOL + 1
+			pool[index].Volume = clicks.volume * BUILT_IN
 			pool[index].PlaybackSpeed = random:NextNumber(0.85, 1.15)
 			pool[index]:Play()
 		end

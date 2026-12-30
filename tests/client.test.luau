@@ -76,9 +76,13 @@ local function press(name)
 		wait(0.3)
 	end
 end
+local pictures = {}
+for number, file in fs.readFile("src/shared/Config/Icons.luau"):gmatch("= (%d+), %-%- (HZ_Menu_%w+%.png)") do
+	pictures[`rbxassetid://{number}`] = `file://{process.cwd}/UPLOAD TO ROBLOX/Menu pictures/{file}`
+end
 local function preview(name)
 	if process.env.PREVIEW_DIR then
-		fs.writeFile(`{process.env.PREVIEW_DIR}/{name}.html`, render(gui, World.viewport))
+		fs.writeFile(`{process.env.PREVIEW_DIR}/{name}.html`, render(gui, World.viewport, pictures))
 	end
 end
 
@@ -132,6 +136,20 @@ for _, stack in { data.inventory.weapons[1], data.inventory.armor[1], data.inven
 	press(`Item{stack.uid}`)
 	press("Pack")
 end
+press("OpenBackpack")
+Check.that(text("^VALUE [%d,]+ ₽$"), "the backpack shows what it is worth")
+-- Shift+click moves things across without selecting them.
+World.keys.LeftShift = true
+press(`Item{pistol}`)
+Check.that(not table.find(data.loadout, pistol), "shift+click puts it back into the stash")
+press("TabINVENTORY")
+press("OpenStash")
+press(`Item{pistol}`)
+Check.that(table.find(data.loadout, pistol), "and from the stash into the backpack")
+press(`Item{pistol}`)
+Check.that(not table.find(data.loadout, pistol), "and back again")
+press(`Item{pistol}`)
+World.keys.LeftShift = nil
 press("OpenBackpack")
 press(`Item{pistol}`)
 preview("2-backpack-packed")
@@ -267,6 +285,7 @@ Check.that(text("80 M  >  35 M"), "with what it changes")
 preview("bench-2-buy")
 press("MainAction")
 Check.equal(data.currencies.rubles, 1620, "the part is bought")
+preview("bench-2-owned")
 press("MainAction")
 local function mods()
 	for _, stack in DataService.stash(data) do
@@ -360,11 +379,59 @@ wait(1)
 World.game:GetService("ReplicatedStorage").Shared.Remotes.StealthSync:FireClient(player, { noise = 40, alert = 0.7, rush = true })
 preview("5-opening")
 wait(5)
-Check.that(text("Take all"), "the loot window opens")
+Check.that(find("TakeAll"), "the loot window opens")
+Check.that(text("^BACKPACK$") and text("^VALUE [%d,]+ ₽$"), "laid out like the inventory, with values")
 preview("6-loot")
+local LootService = run(server.Systems.LootService)
+local UserInput = World.game:GetService("UserInputService")
+-- A bag with enough things in it for every way of taking one.
+local bagged = {}
+for index, id in { "Bandage", "Medkit", "SilverWatch", "OldBanknotes" } do
+	table.insert(bagged, { uid = index, id = id, n = 1 })
+end
+local dropped = LootService.spawn("Bag", current.root.Position, bagged)
+dropped.prompt.Triggered.fire(player)
+wait(3)
+local shownLoot = player.received.ContainerSync
+Check.equal(shownLoot.id, dropped.id, "the bag is open")
+local first = shownLoot.items[1]
+local function inCrate(uid)
+	return Inventory.find(player.received.ContainerSync.items, uid) ~= nil
+end
+press(`Loot{first.uid}`)
+Check.that(find("Take") and text("^WORTH "), "a click shows the item")
+Check.that(inCrate(first.uid), "without taking it")
+preview("6-loot-picked")
+World.keys.LeftShift = true
+local count = #player.received.ContainerSync.items
+press(`Loot{first.uid}`)
+World.keys.LeftShift = nil
+Check.equal(#player.received.ContainerSync.items, count - 1, "shift+click takes it")
+-- Dragging: onto the backpack takes it, anywhere else does not.
+local function drag(uid, to)
+	local slot = find(`Loot{uid}`)
+	local mouse = { UserInputType = roblox.Enum.UserInputType.MouseButton1, Position = V3.new(100, 100, 0) }
+	slot.InputBegan.fire(mouse)
+	UserInput.InputChanged.fire({ UserInputType = roblox.Enum.UserInputType.MouseMovement, Position = to })
+	Check.that(find("Dragged"), "the item follows the mouse")
+	UserInput.InputEnded.fire({ UserInputType = roblox.Enum.UserInputType.MouseButton1, Position = to })
+	wait(0.3)
+	Check.that(not find("Dragged"), "and is let go")
+end
+local bag = find("BackpackPanel")
+bag.AbsolutePosition, bag.AbsoluteSize = roblox.Vector2.new(300, 50), roblox.Vector2.new(200, 300)
+find("Canvas").AbsolutePosition = roblox.Vector2.new(0, 0)
+local second = player.received.ContainerSync.items[1]
+count = #player.received.ContainerSync.items
+drag(second.uid, V3.new(120, 340, 0))
+Check.equal(#player.received.ContainerSync.items, count, "dropped outside the backpack it stays")
+bag = find("BackpackPanel")
+bag.AbsolutePosition, bag.AbsoluteSize = roblox.Vector2.new(300, 50), roblox.Vector2.new(200, 300)
+drag(second.uid, V3.new(400, 200, 0))
+Check.equal(#player.received.ContainerSync.items, count - 1, "dropped on the backpack it is taken")
 local before = #current.items
-press("Take all")
-Check.that(#current.items ~= before or current.viewing, "Take all takes loot")
+press("TakeAll")
+Check.that(#current.items ~= before or current.viewing, "Loot all takes loot")
 press("Bag")
 Check.that(find("TabINVENTORY"), "the bag opens")
 press(`Item{current.items[1].uid}`)
@@ -595,9 +662,9 @@ do
 end
 local ways = { V3.new(100, 0, 0), V3.new(-100, 0, 0) }
 local street, tunnel = V3.new(80, 3, 0), V3.new(90, -18, 0)
-Check.equal(MapIntel.guide(ways, -8, street, V3.new(0, 3, 50)), V3.new(0, 3, 50), "a marker on the own level leads straight there")
-Check.equal(MapIntel.guide(ways, -8, street, tunnel), ways[1], "a marker in the tunnels leads to the nearest stairs first")
-Check.equal(MapIntel.guide(ways, -8, V3.new(-90, -18, 0), V3.new(-80, 3, 0)), ways[2], "and out of the tunnels the same way")
+Check.equal(MapIntel.way(ways, street, V3.new(0, 3, 50)), V3.new(0, 3, 50), "a marker on the own level leads straight there")
+Check.equal(MapIntel.way(ways, street, tunnel), ways[1], "a marker in the tunnels leads to the nearest stairs first")
+Check.equal(MapIntel.way(ways, V3.new(-90, -18, 0), V3.new(-80, 3, 0)), ways[2], "and out of the tunnels the same way")
 Check.equal(MapIntel.title("House3North"), "House 3 North", "place names read well")
 Check.equal(MapIntel.title("DepartmentStore"), "Department Store", "place names have spaces")
 Check.finish("client")

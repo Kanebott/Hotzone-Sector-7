@@ -13,7 +13,7 @@ from block_north import HALF, WALL, text
 
 class Site:
     def __init__(s, pre, seed, whole=()):
-        s.pre, s.rng, s.P, s.puts, s.marks, s.foot, s.holes, s.lids, s.solid, s.whole = pre, np.random.default_rng(seed), {}, [], [], [], [], [], [], set(whole)
+        s.pre, s.rng, s.P, s.puts, s.marks, s.foot, s.holes, s.lids, s.cuts, s.clear, s.solid, s.whole = pre, np.random.default_rng(seed), {}, [], [], [], [], [], [], [], [], set(whole)
         s.asphalt, s.walk, s.paint, s.wet, s.loot = [], [], [], [], 0
         s.U = lambda a, b: float(s.rng.uniform(a, b))
 
@@ -144,8 +144,10 @@ class Site:
         s.sign('SignSewer', ['CANAL ACCESS'], 8, 1.4)
         s.put('SignSewer', x, y + 64.1, 8.5, 180, 'Canal'), s.put('SignSewer', e, y - 64.1, 8.5, 0, 'Canal')
         s.solid += [(x, y + 48, 20), (e, y - 48, 20)]
+        s.clear += north.canal_exits(s.put, x, e, y)
         for k, a in (('CanalWest', x), ('CanalEast', e)):
             s.mark('Extractions', k, a, y, -12.5, 24, 40, 13, 0, Kind='Sewer')
+        s.mark('Entrances', 'Stairs', x, y + 66, 3, 4, 4, 6), s.mark('Entrances', 'Stairs', e, y - 66, 3, 4, 4, 6)
         s.mark('RadZones', 'Canal', (x + e) / 2, y, -12, e - x + 56, 60, 20, 0, Bias='Hot')
         m = (x + e) / 2
         s.mark('MutantSpawns', 'Tunnel', m, y + 4.8, -18, 4, 4, 1)
@@ -267,6 +269,7 @@ class Site:
 
     # ---------- result ----------
     def done(s):
+        s.puts = [q for q in s.puts if q[5] not in ('Plants', 'Trees') or all(math.hypot(q[1] - x, q[2] - y) > r for x, y, r in s.clear)]
         p = Piece(s.pre + 'RoadPaint')
         for c, a, u, v in s.paint:
             p.decal(c, a, u, v)
@@ -279,12 +282,12 @@ class Site:
         return dict(P=s.P, puts=s.puts, marks=s.marks, foot=s.foot, whole=s.whole, site=s)
 
     def ground(s, foot):
-        keep = north.ROADS, north.HOLES, north.LIDS, north.PRE, north.OUTER
+        keep = north.ROADS, north.HOLES, north.LIDS, north.CUTS, north.PRE, north.OUTER
         F, out = 960., []
         for a, b, c, d in s.asphalt:
             out += [(a, -F, c, -HALF)] * (b <= -HALF) + [(a, HALF, c, F)] * (d >= HALF) + [(-F, b, -HALF, d)] * (a <= -HALF) + [(HALF, b, F, d)] * (c >= HALF)
-        north.ROADS, north.HOLES, north.LIDS, north.PRE, north.OUTER = dict(asphalt=s.asphalt, walk=s.walk), s.holes, s.lids, s.pre, out
+        north.ROADS, north.HOLES, north.LIDS, north.CUTS, north.PRE, north.OUTER = dict(asphalt=s.asphalt, walk=s.walk), s.holes, s.lids, s.cuts, s.pre, out
         try:
             return north.ground(foot)
         finally:
-            north.ROADS, north.HOLES, north.LIDS, north.PRE, north.OUTER = keep
+            north.ROADS, north.HOLES, north.LIDS, north.CUTS, north.PRE, north.OUTER = keep

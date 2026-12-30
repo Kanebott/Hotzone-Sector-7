@@ -167,32 +167,50 @@ function WeaponParts.attachment(id: string): Placed
 	return { part = part :: BasePart, at = CFrame.new(look.at) * turn, group = "Body" }
 end
 
+-- The pieces of a gun without any attachment.
+WeaponParts.bare = base
+
+-- An attachment as it sits on a gun, in the gun's own frame, and the point it is fastened at. Empty if it has no place there.
+function WeaponParts.fitted(gun: string, name: string): ({ Placed }, CFrame)
+	local slot = Attachments.Types[name].slot
+	local longer = AttachmentRigs.Longer[gun]
+	if slot == "Magazine" and longer then
+		-- The gun's own magazine, and the same one again further out.
+		local list: { Placed } = {}
+		for _, placed in base(gun) do
+			if placed.group == "Magazine" then
+				table.insert(list, placed)
+				table.insert(list, { part = placed.part:Clone(), at = placed.at + longer, group = "Magazine" })
+			else
+				placed.part:Destroy()
+			end
+		end
+		return list, CFrame.identity
+	end
+	local at, scale = WeaponParts.mount(gun, name)
+	if not at then
+		return {}, CFrame.identity
+	end
+	local placed = WeaponParts.attachment(name)
+	placed.part.Size *= scale
+	placed.at = at * CFrame.new(placed.at.Position * scale) * placed.at.Rotation
+	placed.group = if slot == "Magazine" or slot == "Optic" then slot else "Body"
+	return { placed }, at
+end
+
 function WeaponParts.build(id: string, mods: Mods?): { Placed }
 	local list = base(id)
 	for slot, name in (mods or {}) :: Mods do
-		local at, scale = WeaponParts.mount(id, name)
-		local longer = AttachmentRigs.Longer[id]
-		if slot == "Magazine" and longer then
-			for _, placed in table.clone(list) do
-				if placed.group == "Magazine" then
-					table.insert(list, { part = placed.part:Clone(), at = placed.at + longer, group = "Magazine" })
+		local pieces = WeaponParts.fitted(id, name)
+		if slot == "Magazine" and #pieces > 0 then
+			for index = #list, 1, -1 do
+				if list[index].group == "Magazine" then
+					list[index].part:Destroy()
+					table.remove(list, index)
 				end
 			end
-		elseif at then
-			if slot == "Magazine" then
-				for index = #list, 1, -1 do
-					if list[index].group == "Magazine" then
-						list[index].part:Destroy()
-						table.remove(list, index)
-					end
-				end
-			end
-			local placed = WeaponParts.attachment(name)
-			placed.part.Size *= scale
-			placed.at = at * CFrame.new(placed.at.Position * scale) * placed.at.Rotation
-			placed.group = if slot == "Magazine" or slot == "Optic" then slot else "Body"
-			table.insert(list, placed)
 		end
+		table.move(pieces, 1, #pieces, #list + 1, list)
 	end
 	return list
 end

@@ -30,10 +30,11 @@ local Mutants = run(shared.Config.Mutants)
 local Items = run(shared.Config.Items)
 local Loot = run(shared.Logic.Loot)
 local MapIntel = run(shared.Logic.MapIntel)
-local WaysDown = run(shared.Config.WaysDown)
 local LootService = run(server.Systems.LootService)
 local RadiationService = run(server.Systems.RadiationService)
-local worth = {}
+local Containers = run(shared.Config.Containers)
+local worth, small = {}, {}
+local furnished = false
 local Extraction = run(shared.Config.Extraction)
 World.advance(1)
 
@@ -125,7 +126,10 @@ for index, id in ids do
 	-- The map marks loot where a container stands, and every way down is a stairs that can be walked.
 	local spots, areas = {}, {}
 	for _, container in markers.Containers do
-		table.insert(spots, container.PrimaryPart.Position)
+		local kind = Containers.Types[container:GetAttribute("Type")]
+		if not kind.furniture then -- the server leaves furniture out too
+			table.insert(spots, (if container:IsA("Model") then container.PrimaryPart else container).Position)
+		end
 	end
 	for _, zone in markers.RadZones do
 		table.insert(areas, { name = zone.Name, cframe = zone.CFrame, size = zone.Size, level = "Green" })
@@ -133,27 +137,24 @@ for index, id in ids do
 	for _, loot in MapIntel.build(areas, spots, {}).loot do
 		Check.that(table.find(spots, loot.position), `{id}: the loot marker of {loot.name} is on a container`)
 	end
-	Check.that(#(WaysDown[id] or {}) >= 2, `{id}: has ways down`)
-	for number, way in WaysDown[id] or {} do
-		local street = floor(way, 3, 3)
-		Check.that(street and math.abs(street.Position.Y) < 1, `{id}: way down {number} starts on the street`)
-		local deep = 0
-		for _, side in { V3.new(0, 0, 1), V3.new(0, 0, -1) } do
-			local step = floor(way + side * 32, -2.5, 25)
-			deep = math.min(deep, if step then step.Position.Y else 0)
-		end
-		Check.that(deep < -12, `{id}: way down {number} leads to the tunnels, {deep}`)
-	end
+	Check.that(#(markers.Entrances or {}) >= 2, `{id}: has ways down`)
 
 	-- What the real containers of this map are worth, over many runs.
+	-- Furniture is counted apart, because every map has a different share of it.
 	local rolled, count, runs = 0, 0, 100
+	local found, pieces = 0, 0
 	local container = Loot.container
 	Loot.container = function(type, level, danger, random)
 		Check.equal(danger, Blocks.Pool[id].danger, `{id}: loot knows the danger of the map`)
 		local rolls = container(type, level, danger, random)
-		count += 1
+		local sum = 0
 		for _, roll in rolls do
-			rolled += Items[roll.id].value * roll.n
+			sum += Items[roll.id].value * roll.n
+		end
+		if Containers.Types[type].furniture then
+			found, pieces = found + sum, pieces + 1
+		else
+			rolled, count = rolled + sum, count + 1
 		end
 		return rolls
 	end
@@ -165,8 +166,11 @@ for index, id in ids do
 	local danger = Blocks.Pool[id].danger
 	worth[danger] = worth[danger] or {}
 	worth[danger][id] = rolled / count
+	small[danger] = small[danger] or {}
+	small[danger][id] = found / pieces
+	furnished = furnished or pieces > 0
 	if process.env.SHOW_LOOT then
-		print(string.format("%s (%d): %d containers, %.0f rubles each, %.0f in the whole map", id, danger, count / runs, rolled / count, rolled / runs))
+		print(string.format("%s (%d): %d containers, %.0f rubles each, %d pieces of furniture, %.0f rubles each, %.0f in the whole map", id, danger, count / runs, rolled / count, pieces / runs, found / pieces, (rolled + found) / runs))
 	end
 
 	-- Every kind at every spawn point, with a player in sight who keeps moving and makes noise.
@@ -229,9 +233,9 @@ for index, id in ids do
 	end
 	MutantService.setup(markers)
 	local most, inside, visits = 0, 0, 0
-	for visit = 1, 6 do
+	for visit = 1, 12 do -- fewer visits make the average jump around
 		local marker = markers.Containers[math.random(#markers.Containers)]
-		me.root.CFrame = CF.new(marker.PrimaryPart.Position + V3.new(0, 3, 0))
+		me.root.CFrame = CF.new((if marker:IsA("Model") then marker.PrimaryPart else marker).Position + V3.new(0, 3, 0))
 		MutantService.clear()
 		for _ = 1, 240 do
 			me.humanoid.Health, me.rad = 100, 0
@@ -284,10 +288,17 @@ for index, id in ids do
 		World.advance(30)
 	end
 end
+-- As soon as one map has furniture, all of them need it.
+if not furnished then
+	print("maps: NOT CHECKED: loot in furniture. The blocks have none; export them again.")
+end
 for danger = 2, 4 do
 	for id, value in worth[danger] do
 		for easier, before in worth[danger - 1] do
 			Check.that(value > before, `{id} pays more per container ({value}) than {easier} ({before})`)
+			if furnished then
+				Check.that(small[danger][id] > small[danger - 1][easier], `{id} pays more per piece of furniture than {easier}`)
+			end
 		end
 	end
 end

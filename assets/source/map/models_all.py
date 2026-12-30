@@ -16,7 +16,7 @@ try:
         for p in M.ground(B['foot']):
             B['P'][p.name] = p
             B['puts'].append((p.name, 0., 0., 0., 0., 'Ground'))
-        export.doors(B)
+        export.finish(B)
         n = [q for q in B['puts'] if q[5] == 'Doors']
         print(b, 'doors', len(n), 'wood', sum(q[7] == 'Wood' for q in n))
         P.update(B['P'])

@@ -9,7 +9,6 @@ local Danger = require(ReplicatedStorage.Shared.Config.Danger)
 local Extraction = require(ReplicatedStorage.Shared.Config.Extraction)
 local Game = require(ReplicatedStorage.Shared.Config.Game)
 local MapPictures = require(ReplicatedStorage.Shared.Config.MapPictures)
-local WaysDown = require(ReplicatedStorage.Shared.Config.WaysDown)
 local Zones = require(ReplicatedStorage.Shared.Config.Zones)
 local MapIntel = require(ReplicatedStorage.Shared.Logic.MapIntel)
 local Types = require(ReplicatedStorage.Shared.Types)
@@ -48,8 +47,8 @@ local clock: TextLabel? -- of the menu's tab bar
 local view: Frame
 local backdrop: ImageLabel
 local underneath: ImageLabel
-local layers: { [Kind]: Frame } = {}
-local shown: { [Kind]: boolean } = { loot = true, danger = true, rad = true, exit = true }
+local layers: { [string]: Frame } = {}
+local shown: { [string]: boolean } = { loot = true, danger = true, rad = true, exit = true }
 local labels: { TextLabel } = {}
 local holders: { UIScale } = {}
 local you: Frame
@@ -77,11 +76,11 @@ function MapScreen.waypoint(): Vector3?
 	if not waypoint or not body or not match then
 		return waypoint
 	end
-	return MapIntel.guide(WaysDown[match.block] or {}, MapPictures.UnderBelow, body.Position, waypoint)
+	return MapIntel.way(match.entrances, body.Position, waypoint)
 end
 
 function MapScreen.isOpen(): boolean
-	return gui ~= nil and gui.Enabled
+	return if gui then gui.Enabled else false
 end
 
 local function below(): boolean
@@ -90,7 +89,7 @@ local function below(): boolean
 end
 
 local function sameLevel(position: Vector3): boolean
-	return (position.Y < MapPictures.UnderBelow) == below()
+	return MapIntel.isUnder(position) == below()
 end
 
 -- What a name on the map gets when the place is not on the player's own level.
@@ -187,7 +186,7 @@ showDetails = function()
 	if picked.kind ~= "exit" then
 		MapUi.frame(details, 18, 316, 308, 2, Tactical.Line)
 		MapUi.text(details, "LOOT ODDS", 18, 328, 200, 20, Tactical.Green)
-		local odds = Zones.Levels[level].loot
+		local odds = (Zones.Levels :: any)[level].loot
 		local row = 0
 		for _, rarity in RARITIES do
 			local weight = odds[rarity.name]
@@ -302,7 +301,8 @@ local function draw()
 	end
 	-- A red place carries one name: the count of its containers joins the name of its radiation marker.
 	local counts: { [number]: Types.MapLoot } = {}
-	for _, loot in if intel then intel.loot else {} :: { Types.MapLoot } do
+	local spots: { Types.MapLoot } = if intel then intel.loot else {}
+	for _, loot in spots do
 		if loot.area then
 			counts[loot.area] = loot
 		end
@@ -360,7 +360,10 @@ local function draw()
 			)
 		end
 	end
-	local exits: { Types.ExtractionView } = if match then match.extractions else {}
+	-- The picture shows the street, so an exit under it is marked at the door that leads down.
+	local root = State.root()
+	local street = if root then Vector3.new(root.Position.X, 0, root.Position.Z) else Vector3.zero
+	local exits: { Types.ExitSign } = if match then MapIntel.guide(match.extractions, match.entrances, street) else {}
 	for _, exit in exits do
 		local kind: string = (Extraction.Kinds :: any)[exit.kind] or exit.kind
 		addZone("exit", exit.position, 50, 50, Tactical.Green)
@@ -620,7 +623,7 @@ function MapScreen.update()
 		youIcon.Rotation = math.deg(math.atan2(ax - x, y - ay))
 		if not target and match then
 			local best = math.huge
-			for _, exit in match.extractions do
+			for _, exit in MapIntel.guide(match.extractions, match.entrances, body.Position) do
 				local distance = (exit.position - body.Position).Magnitude
 				if distance < best then
 					target, best = exit.position, distance

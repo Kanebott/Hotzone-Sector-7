@@ -111,20 +111,36 @@ function MapIntel.build(areas: { Types.MapArea }, containers: { Vector3 }, spawn
 	return { areas = areas, loot = loot(areas, containers), danger = danger(areas, spawns) }
 end
 
--- Where to walk first to reach `to`: the place itself, or the best stairs when it lies on the other side of the street.
--- surface: whoever is below this height is in the tunnels.
-function MapIntel.guide(ways: { Vector3 }, surface: number, from: Vector3, to: Vector3): Vector3
-	if (from.Y < surface) == (to.Y < surface) then
+local UNDER = -4 -- studs; everything lower is under the street
+
+-- Where to walk first to reach `to`: the place itself, or the door with the shortest way when it is on the other level.
+function MapIntel.way(entrances: { Vector3 }?, from: Vector3, to: Vector3): Vector3
+	if (from.Y < UNDER) == (to.Y < UNDER) then
 		return to
 	end
 	local best, bestLength = to, math.huge
-	for _, way in ways do
-		local length = (way - from).Magnitude + (to - way).Magnitude
+	for _, entrance in (entrances or {}) :: { Vector3 } do
+		local length = (entrance - from).Magnitude + (to - entrance).Magnitude
 		if length < bestLength then
-			best, bestLength = way, length
+			best, bestLength = entrance, length
 		end
 	end
 	return best
+end
+
+-- Where the signs for the ways out point. An exit in a tunnel is no use as a dot on the road above it, so as long as the player is
+-- on the other level the sign leads to the door with the shortest way.
+function MapIntel.guide(exits: { Types.ExtractionView }, entrances: { Vector3 }?, from: Vector3): { Types.ExitSign }
+	local signs: { Types.ExitSign } = {}
+	for index, exit in exits do
+		local position = MapIntel.way(entrances, from, exit.position)
+		signs[index] = { id = exit.id, kind = exit.kind, position = position, rise = exit.position.Y - from.Y }
+	end
+	return signs
+end
+
+function MapIntel.isUnder(position: Vector3): boolean
+	return position.Y < UNDER
 end
 
 -- The full-map picture is taken at an angle. These numbers are the camera of assets/source/map/mapshot.py.

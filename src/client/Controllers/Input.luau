@@ -52,7 +52,7 @@ function Input.start(windows: Windows)
 		-- With a GUI selection the D-pad moves it instead of triggering actions.
 		local taken = processed
 			or GuiService.SelectedObject ~= nil and input.UserInputType == Enum.UserInputType.Gamepad1
-		-- Shift, Control and Tab are also used by Roblox itself, so `taken` is ignored for them.
+		-- Shift, Control, Tab and I (camera zoom) are also used by Roblox itself, so `taken` is ignored for them.
 		if key == Enum.KeyCode.LeftShift then
 			Movement.sprint(true)
 		elseif key == Enum.KeyCode.LeftControl then
@@ -74,7 +74,7 @@ function Input.start(windows: Windows)
 			end
 		elseif key == Enum.KeyCode.ButtonL3 then
 			Movement.toggleSprint()
-		elseif key == Enum.KeyCode.Tab or not taken and (key == Enum.KeyCode.I or key == Enum.KeyCode.DPadLeft) then
+		elseif key == Enum.KeyCode.Tab or key == Enum.KeyCode.I or not taken and key == Enum.KeyCode.DPadLeft then
 			windows.toggleInventory()
 		elseif not taken and (key == Enum.KeyCode.M or key == Enum.KeyCode.DPadRight) then
 			windows.toggleMap()

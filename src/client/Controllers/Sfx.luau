@@ -14,6 +14,7 @@ export type Options = {
 	volume: number?, -- on top of that
 	pitch: number?,
 	fresh: boolean?, -- heard without a mask: open and close instead of muffled
+	pool: string?, -- a name of its own for the Sound, so Settings can put it in another volume group
 }
 export type Playing = { stop: () -> () }
 
@@ -78,15 +79,15 @@ local function pointAt(position: Vector3): Attachment
 	return attachment
 end
 
-local function take(sheet: string): Sound
-	local pool = pools[sheet] or {}
-	pools[sheet] = pool
+local function take(sheet: string, name: string): Sound
+	local pool = pools[name] or {}
+	pools[name] = pool
 	local free = table.remove(pool)
 	if free then
 		return free
 	end
 	local sound = Instance.new("Sound")
-	sound.Name = sheet
+	sound.Name = name
 	sound.SoundId = Sfx.id(sheet)
 	sound.RollOffMode = Enum.RollOffMode.InverseTapered
 	sound.RollOffMinDistance = NEAR
@@ -133,7 +134,8 @@ function Sfx.play(name: string, options: Options?): Playing?
 	local at = o.at
 	local attachment = if typeof(at) == "Vector3" then pointAt(at :: Vector3) else nil
 
-	local sound = take(region.sheet)
+	local pool = o.pool or region.sheet
+	local sound = take(region.sheet, pool)
 	local volume = (o.volume or 1) * (if o.metres then Sfx.loudness(o.metres) else 1)
 	sound.Volume = volume
 	sound.PlaybackSpeed = speed
@@ -163,7 +165,7 @@ function Sfx.play(name: string, options: Options?): Playing?
 		sound:Stop()
 		if sound.Parent then
 			sound.Parent = home()
-			table.insert(pools[region.sheet], sound)
+			table.insert(pools[pool], sound)
 		end -- otherwise it was destroyed with the character it was on
 		if attachment then
 			attachment:Destroy()
@@ -194,7 +196,7 @@ function Sfx.start()
 		local list: { Instance } = {}
 		for sheet, id in Config.Ids do
 			if id ~= 0 and sheet ~= "Wind" then
-				local sound = take(sheet)
+				local sound = take(sheet, sheet)
 				sound.Parent = home()
 				table.insert(pools[sheet], sound)
 				table.insert(list, sound)

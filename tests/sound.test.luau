@@ -59,7 +59,7 @@ for _, file in { "Sounds", "Doors", "WeaponFx", "Geiger", "Combat" } do
 	local source = fs.readFile(`src/client/Controllers/{file}.luau`)
 	for call in source:gmatch("Sfx%.play(%b())") do
 		for name in call:gmatch('"([%a]+)"') do
-			if name:match("^%u") and not ({ Sprint = 1, Crouch = 1, Electric = 1, Walk = 1, Step = 1, Shot = 1, Tired = 1 })[name] then
+			if name:match("^%u") and not ({ Sprint = 1, Crouch = 1, Electric = 1, Walk = 1, Step = 1, Shot = 1, Tired = 1, GeigerClick = 1 })[name] then
 				used += 1
 				Check.that(Regions[name], `{file} plays {name}, which is in no sound file`)
 			end
@@ -115,6 +115,32 @@ Check.that(#walking >= 12 and #walking <= 14, `steps in 5 s of walking: {#walkin
 Check.that(#sprinting > #walking, `sprinting has more steps: {#sprinting}`)
 Check.that(sneaking[1].volume < walking[1].volume and walking[1].volume < sprinting[1].volume, "sneaking < walking < sprinting")
 Check.near(walking[1].range, Noise.Walk * 3.57 * 1.25, 0.1, "steps carry as far as the noise, a little farther for players")
+
+-- The Geiger counter
+local function clicks(zone, seconds)
+	World.played = {}
+	for _ = 1, seconds / 0.05 do
+		local vitals = table.clone(State.vitals)
+		vitals.zone = zone
+		State.vitals = vitals
+		wait(0.05)
+	end
+	local list = {}
+	for _, entry in World.played do
+		if entry.sheet == "GeigerClick" then
+			table.insert(list, entry)
+		end
+	end
+	return list
+end
+local vitalsBefore = State.vitals
+local green, yellow, red = clicks("Green", 60), clicks("Yellow", 30), clicks("Red", 30)
+Check.that(#green < 45 and #yellow > 60 and #red > 2 * #yellow, `clicks per zone: {#green} in 60 s, {#yellow} and {#red} in 30 s`)
+Check.that(yellow[1].volume < red[1].volume and red[1].volume <= 0.25, "louder in a worse zone, but always quiet")
+local running = State.run
+State.run = nil
+Check.equal(#clicks("Red", 5), 0, "no clicks outside a run")
+State.run, State.vitals = running, vitalsBefore
 
 World.played = {}
 wait(3)

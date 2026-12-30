@@ -91,6 +91,26 @@ def live(reg, name):
     return name
 
 
+# buildings that stand on their own, whose walls end in the open
+CLOSED = ('Garage', 'Substation', 'Shop', 'Magazine', 'MessHall', 'Gym', 'GuardHouse', 'SwimmingPool', 'MarketEnd', 'BoilerHouse', 'HallEndLG', 'HallEndRG', 'Church', 'SewerStairs')
+DEEP = {'SwimmingPool'}                                      # pieces with a floor below the street: no base under them
+
+
+def finish(B):
+    """last steps for every block: closed wall ends, doors, a dark base under the buildings"""
+    for n in CLOSED:
+        if n in B['P'] and not getattr(B['P'][n], 'closed', False):
+            B['P'][n].closed = bool(B['P'][n].close())
+    doors(B)
+    # The ground is left out below buildings, and cracks between floor and wall would show the sky. So there is a dark base just under the floors,
+    # a little wider than the building (away from stairs that lead down), and one far below everything that is under the street
+    down = [q for q in B['puts'] if q[0] in DEEP or q[0] in ('SewerStairs', 'MetroHall')]
+    near = lambda f, m: any(f[0] - m < q[1] < f[2] + m and f[1] - m < q[2] < f[3] + m for q in down)
+    B['base'] = [(a - w, b - w, c + w, d + w, -.5, -.1) for a, b, c, d in B['foot'] for w in (0 if near((a, b, c, d), 40) else 4,) if not near((a, b, c, d), 1)]
+    z = -54 if any(q[3] < -30 for q in B['puts']) else -24
+    B['base'].append((-719, -719, 719, 719, z, z + .4))
+
+
 def doors(B):
     """the leaves that players can open: from the placed pieces to things of their own, standing closed. Extra fields: swing, kind, width, height"""
     from facade import leaf
@@ -227,7 +247,7 @@ def rojo():
 
 def block(B, bid, ids=None, folder='blocks'):
     ids = load('ids.json') if ids is None else ids
-    reg = load('meshes.json')
+    reg, two = load('meshes.json'), set(load('double.json') or ())
     turn = np.diag(ids.get('_turn', [1, 1, 1])).astype(float)
     P, X = B['P'], Xml()
     M = {}                                                   # prepared pieces
@@ -257,7 +277,7 @@ def block(B, bid, ids=None, folder='blocks'):
         for key, name, c, s in q['V']:
             pic, _, tint = key.partition(':')
             X.open('MeshPart', key.replace(':', ' '), CF(o + R @ c, R @ turn) + V3('size', np.maximum(s, .05)) + V3('InitialSize', np.maximum(s, .05)) + '<Content name="MeshId"><url>rbxassetid://%d</url></Content>' % ids[name] + Bo('Anchored', True) + Bo('CanCollide', False)
-                   + Bo('CanQuery', False) + Bo('CanTouch', False) + T('CollisionFidelity', 2) + T('RenderFidelity', 0) + T('Material', 288 if pic == 'Glow' else 272) + C8(LOOK['Glow'][1] if pic == 'Glow' else (1, 1, 1)) + Bo('CastShadow', pic not in ('Decal', 'Puddle', 'Glass', 'Glow')))
+                   + Bo('CanQuery', False) + Bo('CanTouch', False) + (Bo('DoubleSided', True) if mesh_name(n, key) in two else '') + T('CollisionFidelity', 2) + T('RenderFidelity', 0) + T('Material', 288 if pic == 'Glow' else 272) + C8(LOOK['Glow'][1] if pic == 'Glow' else (1, 1, 1)) + Bo('CastShadow', pic not in ('Decal', 'Puddle', 'Glass', 'Glow')))
             if pic != 'Glow':
                 maps = ''.join('<Content name="%s"><url>rbxassetid://%d</url></Content>' % (k, ids['HZ_%s_%s' % (pic, v)]) for k, v in (('ColorMap', 'C'), ('NormalMap', 'N'), ('RoughnessMap', 'R')) if 'HZ_%s_%s' % (pic, v) in ids)
                 X.item('SurfaceAppearance', 'Look', T('AlphaMode', 1 if pic in CLEAR else 0) + C3('Color', TINT[tint] if tint else (1, 1, 1)) + maps)
@@ -318,6 +338,11 @@ def block(B, bid, ids=None, folder='blocks'):
         X.close()
     if B.get('extra'):                                       # things that come from other exporters
         B['extra'](X)
+    if B.get('base'):
+        X.open('Model', 'Base')
+        for a, b, c, d, z, t in B['base']:
+            X.item('Part', 'Base', part(((a + c) / 2, (z + t) / 2, -(b + d) / 2), ry(0), (c - a, t - z, d - b), 1360, (.16, .14, .11), 0., False, False))
+        X.close()
     X.close()
     # markers
     X.open('Folder', 'Markers')
@@ -337,6 +362,8 @@ def block(B, bid, ids=None, folder='blocks'):
         hit = body(*q[:5], whole=True)
         X.out[at] = '<Item class="Model" referent="%s"><Properties><string name="Name">%s%d</string><Ref name="PrimaryPart">%s</Ref>%s%s</Properties>' % (ref, q[0], i + 1, hit, T('ModelStreamingMode', 1), attrs(dict(Type=q[0])))
         X.close()
+    for t, x, y, z, sx, sy, sz, rot in B.get('furniture', ()):
+        X.item('Part', t, part((x, z, -y), ry(rot), (sx, sz, sy), 272, (1, .8, .3), 1., False, False), Type=t)
     X.close()
     X.open('Folder', 'Doors')
     for i, (n, x, y, z, rot, _, swing, kind, w, h) in enumerate(q for q in B['puts'] if q[5] == 'Doors'):

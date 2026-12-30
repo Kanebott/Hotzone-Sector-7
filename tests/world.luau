@@ -103,6 +103,19 @@ end
 World.signal = signal
 
 local V3, V2, CF, C3 = roblox.Vector3, roblox.Vector2, roblox.CFrame, roblox.Color3
+-- Lune turns lookAt the wrong way when it does not look along the ground.
+local LunesCF = CF
+CF = setmetatable({
+	lookAt = function(from, to, up)
+		local z = (from - to).Unit
+		local x = (up or V3.new(0, 1, 0)):Cross(z).Unit
+		return LunesCF.fromMatrix(from, x, z:Cross(x), z)
+	end,
+}, {
+	__index = function(_, key)
+		return LunesCF[key]
+	end,
+})
 local U2 = roblox.UDim2
 
 local BASE = {
@@ -505,6 +518,10 @@ input.TouchEnabled = true
 input.KeyboardEnabled = false
 rawset(input, "GetLastInputType", function()
 	return roblox.Enum.UserInputType.Touch
+end)
+World.keys = {} -- keys held down, by name
+rawset(input, "IsKeyDown", function(_, key)
+	return World.keys[key.Name] == true
 end)
 rawset(input, "GetFocusedTextBox", function()
 	return nil

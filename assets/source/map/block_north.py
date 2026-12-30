@@ -3,6 +3,7 @@ A put is (piece, x, y, z, rot, group); a mark is (folder, name, x, y, z, sx, sy,
 import math
 import numpy as np
 import homes
+import exits                                                 # noqa: F401  adds its pieces to props.ALL
 import props
 from mb import Piece
 from homes import H, BASE
@@ -123,7 +124,23 @@ ROADS = dict(
 HOLES = [(-93.5, -172, -82.5, -138), (186.5, -262, 197.5, -228)]      # canal stairs
 
 
+CUTS = []                                                    # holes that only their own tile knows about, so the other tiles stay as they are
 LIDS = [(-93.5, -172, -82.5, -164), (186.5, -236, 197.5, -228)]      # part of a hole between the chamber below and the stair house: lawn again
+
+
+def without(r, cuts):
+    """rectangle minus the cuts, as rectangles"""
+    L = [r]
+    for u, v, w, h in cuts:
+        N = []
+        for a, b, c, d in L:
+            if w <= a or c <= u or h <= b or d <= v:
+                N.append((a, b, c, d))
+                continue
+            x0, x1 = max(a, u), min(c, w)
+            N += [q for q in ((a, b, x0, d), (x1, b, c, d), (x0, b, x1, max(b, v)), (x0, min(d, h), x1, d)) if q[2] - q[0] > 1e-6 and q[3] - q[1] > 1e-6]
+        L = N
+    return L
 
 
 def ground(boxes):
@@ -162,8 +179,9 @@ def ground(boxes):
         t = int(((a + b) / 2 + HALF) // tile), int(((c + d) / 2 + HALF) // tile)
         p = P.setdefault(t, Piece(PRE + 'Ground_%d_%d' % t))
         m, z = k
-        p.rect(m, a, c, b, d, z)
-        p.solid(a, c, -4, b, d, z, m)
+        for q in without((a, c, b, d), CUTS):
+            p.rect(m, *q, z)
+            p.solid(q[0], q[1], -4, q[2], q[3], z, m)
         for di, dj, e, f, n in ((1, 0, (b, c), (b, d), (1, 0)), (-1, 0, (a, c), (a, d), (-1, 0)), (0, 1, (a, d), (b, d), (0, 1)), (0, -1, (a, c), (b, c), (0, -1))):
             o = G.get((i + di, j + dj))
             if not o:
@@ -313,6 +331,8 @@ def build(seed=1986):
     put('SewerRoom', -88, -200, 0, 0, 'Canal'), put('SewerRoom', 192, -200, 0, 180, 'Canal')
     put('SewerStairs', -88, -172, 0, 0, 'Canal'), put('SewerStairs', 192, -228, 0, 180, 'Canal')
     dress(put, box, mark, add, foot, rng)
+    clear = canal_exits(put, -88, 192, -200)
+    puts[:] = [q for q in puts if q[5] not in ('Plants', 'Trees') or all(math.hypot(q[1] - x, q[2] - y) > r for x, y, r in clear)]
     return dict(P=P, puts=puts, marks=marks, foot=foot, put=put, box=box, mark=mark, add=add, rng=rng)
 
 
@@ -452,10 +472,18 @@ def dress(put, box, mark, add, foot, rng):
         mark('Anomalies', 'Anomaly%d' % (i + 1), x, y, 3, 4, 4, 4, 0, **({'Type': t} if t else {}))
     for n, x, y, z, sx, sy, sz, k in (('Truck', 524, -400, 7, 26, 40, 14, 'Truck'), ('Helipad', 514, 485, 9, 56, 56, 18, 'Helipad'), ('CanalWest', -88, -200, -12.5, 24, 40, 13, 'Sewer'), ('CanalEast', 192, -200, -12.5, 24, 40, 13, 'Sewer')):
         mark('Extractions', n, x, y, z, sx, sy, sz, 0, Kind=k)
+    mark('Entrances', 'Stairs', -88, -134, 3, 4, 4, 6), mark('Entrances', 'Stairs', 192, -266, 3, 4, 4, 6)
     for i, (x, y, t) in enumerate(((-460, -60, ''), (-480, 200, ''), (-200, 420, ''), (60, 440, ''), (480, 20, ''), (200, -80, ''), (-60, 20, ''), (-300, -400, ''), (150, -480, ''), (10, -200, ''), (0, 120, 'PackHunter'), (-250, -60, 'PackHunter'), (460, 250, 'PackHunter'), (150, 40, 'Burrower'), (-200, -500, 'Burrower'), (300, 350, 'BlindOne'), (-400, 230, 'BlindOne'), (0, -240, 'BlindOne'))):
         mark('MutantSpawns', 'Mutant%d' % (i + 1), x, y, -18 if (x, y) == (10, -200) else 1, 4, 4, 1, 0, **({'Type': t} if t else {}))
     add(markings(), puddles([(-380, -412, 6), (-160, -386, 7), (90, -396, 5), (200, -384, 8), (340, -416, 7), (408, -260, 7), (392, 60, 6), (414, 300, 8), (-346, -180, 5), (-344, 100, 5), (20, 172, 5), (245, -160, 5), (-430, 360, 8), (-20, -278, 5), (-20, 318, 6)]))
     put(PRE + 'RoadPaint', 0, 0, 0, 0, 'Ground'), put(PRE + 'Puddles', 0, 0, 0, 0, 'Ground')
+
+
+def canal_exits(put, x, e, y):
+    """rescue shaft in both chambers, lit post at both ways down. Returns circles without plants"""
+    put('ExitShaft', x, y - 17, -19, 180, 'Canal'), put('ExitShaft', e, y + 17, -19, 0, 'Canal')
+    put('ExitPost', x + 8.6, y + 65, 0, 180, 'Canal'), put('ExitPost', e - 8.6, y - 65, 0, 0, 'Canal')
+    return [(x + 8.6, y + 65, 5), (e - 8.6, y - 65, 5)]
 
 
 def topslab():
