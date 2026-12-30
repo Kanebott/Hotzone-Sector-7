@@ -215,6 +215,10 @@ function Runs.stepChannel(run: Run)
 		return
 	end
 	run.channel = nil
+	local character = run.root.Parent
+	if character then
+		character:SetAttribute("Search", nil)
+	end
 	NetService.send(run.player, "ChannelSync", nil)
 	if ok then
 		channel.done()

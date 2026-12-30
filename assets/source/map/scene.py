@@ -32,6 +32,9 @@ def material(key):
         b.inputs['Emission Strength'].default_value = 9
         return m
     c = img('C', False)
+    if not c:                                                # the picture is not on this computer
+        b.inputs['Base Color'].default_value = (.05, .05, .05, 1)
+        return m
     if tint:
         x = t.new('ShaderNodeMix')
         x.data_type, x.blend_type = 'RGBA', 'MULTIPLY'

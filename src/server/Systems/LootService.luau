@@ -85,6 +85,11 @@ local function open(player: Player, container: Container)
 	local quiet = run.crouch == true
 	local nextNoise = 0
 	local function rummage()
+		-- Other clients play the search from it (client/Controllers/Sounds).
+		local character = current.root.Parent
+		if character then
+			character:SetAttribute("Search", if quiet and current.crouch then `{container.type}:quiet` else container.type)
+		end
 		local now = os.clock()
 		if now >= nextNoise then
 			nextNoise = now + Noise.SearchEvery

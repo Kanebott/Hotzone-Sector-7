@@ -41,6 +41,7 @@ local Remotes: { [string]: Remote } = {
 	MatchSync = { class = "RemoteEvent" }, -- MatchView
 	GateSync = { class = "RemoteEvent" }, -- { GateView }, by gate number
 	CrateOpened = { class = "RemoteEvent" }, -- CrateView
+	StashOpened = { class = "RemoteEvent" }, -- BasePart: where the lid is heard
 	SquadInvite = { class = "RemoteEvent" }, -- { name: string, seconds: number }
 	Notice = { class = "RemoteEvent" }, -- an error code, shown like a refused request
 	Travel = { class = "RemoteEvent" }, -- string? (where to; nil = the journey was called off)

@@ -1,5 +1,5 @@
 --!strict
--- The Relief Crate in the middle of the depot.
+-- The Relief Crate in the middle of the depot, and the sound of the stash for everybody around.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Inventory = require(Shared.Logic.Inventory)
@@ -10,7 +10,11 @@ local DataService = require(script.Parent.Parent.Services.DataService)
 local NetService = require(script.Parent.Parent.Services.NetService)
 local LobbyService = require(script.Parent.LobbyService)
 
+local STASH_EVERY = 1.5 -- seconds between two sounds of the same player
+
 local CrateService = {}
+
+local nextStash: { [Player]: number } = setmetatable({}, { __mode = "k" }) :: any
 
 function CrateService.open(player: Player): (boolean, string?)
 	local data = DataService.get(player)
@@ -48,6 +52,16 @@ function CrateService.start()
 			local ok, code = CrateService.open(player)
 			if not ok then
 				NetService.send(player, "Notice", code)
+			end
+		end)
+	end
+	local stash = LobbyService.marker("Lockers")
+	local open = stash and stash:FindFirstChildOfClass("ProximityPrompt")
+	if open then
+		open.Triggered:Connect(function(player)
+			if os.clock() >= (nextStash[player] or 0) then
+				nextStash[player] = os.clock() + STASH_EVERY
+				NetService.sendAll("StashOpened", stash)
 			end
 		end)
 	end

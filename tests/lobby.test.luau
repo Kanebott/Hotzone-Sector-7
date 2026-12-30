@@ -194,6 +194,14 @@ a.Character:Destroy()
 World.advance(3)
 Check.that(a.Character and a.Character.Parent, "a lost character is replaced")
 
+-- Stash --------------------------------------------------------------------------------------------------
+local lockers = lobby.Markers.Lockers:GetChildren()[1]
+lockers.OpenLockers.Triggered.fire(b)
+Check.equal(c.received.StashOpened, lockers, "everybody hears the stash of a player")
+c.received.StashOpened = nil
+lockers.OpenLockers.Triggered.fire(b)
+Check.equal(c.received.StashOpened, nil, "but not a hammering on the prompt")
+
 -- Relief Crate --------------------------------------------------------------------------------------------
 local prompt = lobby.Markers.Crate.Crate.OpenCrate
 local before = #DataService.stash(DataService.get(b))
