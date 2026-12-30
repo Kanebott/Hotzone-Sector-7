@@ -128,7 +128,10 @@ render = function(object, index, parent)
 	end
 
 	local text = ""
-	if object.ClassName == "ImageLabel" and images[object.Image] then
+	if object.ClassName == "ImageLabel" and images[object.Image] and object.ImageRectSize and object.ImageRectSize.X > 0 then
+		local from, cut = object.ImageRectOffset, object.ImageRectSize
+		text = `<svg viewBox="{from.X} {from.Y} {cut.X} {cut.Y}" style="position:absolute;width:100%;height:100%;opacity:{1 - (object.ImageTransparency or 0)}"><image href="{images[object.Image]}" width="1024" height="1024"/></svg>`
+	elseif object.ClassName == "ImageLabel" and images[object.Image] then
 		local tint = if object.ImageColor3 then object.ImageColor3.R else 1
 		text = `<img src="{images[object.Image]}" style="position:absolute;width:100%;height:100%;opacity:{1 - (object.ImageTransparency or 0)};filter:brightness({tint})">`
 	end

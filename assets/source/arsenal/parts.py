@@ -140,7 +140,7 @@ MOUNT = dict(
     AssaultRifle=dict(Optic=(96, 0, 78), Muzzle=(560, 0, 53), Foregrip=(350, 0, 19), Tactical=(425, 8, 74), Magazine=(0, 0, 0), Stock=(-290, 0, -26), Wrap=(345, 0, 48)),
     LightMachineGun=dict(Optic=(96, 0, 78), Muzzle=(778, 0, 53), Foregrip=(350, 0, 14), Tactical=(425, 8, 74), Stock=(-291, 0, -26), Wrap=(345, 0, 45, 1.13)),
     BoltRifle=dict(Optic=(100, 0, 61), Muzzle=(706, 0, 44), Tactical=(490, 13, 36), Stock=(-305, 0, -37, .96), Wrap=(450, 0, 32, .66)),
-    Carbine=dict(Optic=(120, 0, 69), Muzzle=(655, 0, 46), Tactical=(440, 9, 46), Stock=(-291, 0, -40, .95), Wrap=(370, 0, 43.5, .8)),
+    Carbine=dict(Optic=(120, 0, 69), Muzzle=(655, 0, 46), Tactical=(440, 9, 46), Magazine=(0, 0, -8), Stock=(-291, 0, -40, .95), Wrap=(370, 0, 43.5, .8)),
     Shotgun=dict(Optic=(110, 0, 65), Muzzle=(690, 0, 50), Tactical=(560, 11, 38), Stock=(-318, 0, -45, .97)),
     DoubleBarrel=dict(Stock=(-317, 0, -48, .99)),
     ServicePistol=dict(Muzzle=(138, 0, 34, .62), Tactical=(108, 0, 9, .6, -90), Magazine=[-6, 0, -22]),

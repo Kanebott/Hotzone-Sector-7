@@ -1,7 +1,6 @@
 --!strict
--- The weapon workbench in the arsenal: put parts on the guns in the backpack, buy them, craft them. The gun itself lies in the
--- stand on the bench, and the camera looks at it. Drawn on a fixed sheet of 1672x941 that is scaled to the screen.
-local Players = game:GetService("Players")
+-- The table in the middle of the arsenal: put parts on the guns in the backpack, buy them, craft them. The gun itself lies on
+-- the table (Controllers/BenchGun moves it and its parts), and the camera looks down at it. Drawn on a fixed sheet of 1672x941 that is scaled to the screen.
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
@@ -13,6 +12,7 @@ local Attachments = require(ReplicatedStorage.Shared.Logic.Attachments)
 local Inventory = require(ReplicatedStorage.Shared.Logic.Inventory)
 local WeaponParts = require(ReplicatedStorage.Shared.Models.WeaponParts)
 local Types = require(ReplicatedStorage.Shared.Types)
+local BenchGun = require("../Controllers/BenchGun")
 local State = require("../Controllers/State")
 local Components = require("./Components")
 local Icons = require(ReplicatedStorage.Shared.Config.Icons)
@@ -32,9 +32,6 @@ local CLASSES: { [string]: { string } } = {
 }
 local FILTERS = { "ALL", "RIFLES", "PISTOLS", "HEAVY" }
 local SHORT: { [string]: string } = { Optic = "OPTIC", Muzzle = "MUZZLE", Foregrip = "GRIP", Tactical = "TAC", Magazine = "MAG", Stock = "STOCK" }
--- Seen from the grip of the gun in the stand; -Z is the muzzle, which is on the left of the screen.
-local EYE, TARGET = Vector3.new(-4.9, 1.25, -1.55), Vector3.new(0, -0.2, -1.55)
-local FOV = 36
 
 local Workbench = {}
 
@@ -55,8 +52,6 @@ local clocks: { () -> () } = {} -- labels that count down
 local ticked = 0
 local wasReady = 0
 local received = 0
-local model: Model? -- the gun in the stand
-local modelKey = ""
 local look: CFrame? -- of the camera before the menu opened
 
 local render: () -> ()
@@ -299,70 +294,24 @@ local function effects(id: string): { Row }
 	return rows
 end
 
--- The gun in the stand and the camera --------------------------------------------------------------------------
+-- The gun on the table -----------------------------------------------------------------------------------------
 
-local function stand(): BasePart?
-	local lobby = workspace:FindFirstChild("Lobby")
-	local markers = lobby and lobby:FindFirstChild("Markers")
-	local folder = markers and markers:FindFirstChild("ArsenalGun")
-	return folder and folder:FindFirstChildWhichIsA("BasePart") :: BasePart?
-end
-
-local function clearGun()
-	if model then
-		model:Destroy()
-		model = nil
-	end
-	modelKey = ""
-end
-
--- Shows the gun with the selected part already on it, so it can be judged before it is bought.
+-- Tells the table what to show; it finds out by itself what has to move.
 local function layGun()
-	local stack, at = gun(), stand()
-	if not shown or not stack or not at then
-		clearGun()
+	local stack = gun()
+	if not shown or not stack then
+		BenchGun.clear()
 		return
 	end
-	local mods = stack.mods
-	if mode == "Slot" and part then
-		mods = Attachments.with(stack.id, mods, part) or mods
-	end
-	local key = stack.id
-	for _, name in Parts.Slots do
-		key ..= "/" .. (mods and mods[name] or "")
-	end
-	if key == modelKey then
-		return
-	end
-	clearGun()
-	modelKey = key
-	local new = Instance.new("Model")
-	new.Name = "HotzoneBenchGun"
-	for _, placed in WeaponParts.build(stack.id, mods) do
-		placed.part.Anchored = true
-		placed.part.CastShadow = true
-		placed.part.CFrame = at.CFrame * placed.at
-		placed.part.Parent = new
-	end
-	new.Parent = workspace
-	model = new
+	local inSlot = mode == "Slot"
+	BenchGun.show(stack, if inSlot then part else nil, if inSlot then slot else nil, function(id)
+		return (spare(id))
+	end)
 end
 
 -- Every frame after the first person camera.
 function Workbench.camera(): CFrame?
-	local at = stand()
-	if not shown or not at then
-		return nil
-	end
-	-- The player stands where the camera is.
-	local character = Players.LocalPlayer.Character
-	local limbs: { Instance } = if character then character:GetDescendants() else {}
-	for _, limb in limbs do
-		if limb:IsA("BasePart") then
-			limb.LocalTransparencyModifier = 1
-		end
-	end
-	return CFrame.lookAt(at.CFrame * EYE, at.CFrame * TARGET)
+	return if shown then BenchGun.camera() else nil
 end
 
 -- Actions -----------------------------------------------------------------------------------------------------
@@ -643,7 +592,7 @@ local function pageGuns()
 	if not chosen then
 		local message = box(stage, 716, 330, 440, 150, Look.Bg, { stroke = Look.Bright, clear = 0.05 })
 		text(message, 0, 20, 440, 40, "TAKE A GUN OUT OF YOUR STASH", 24, nil, nil, true)
-		text(message, 30, 66, 380, 64, "Put a gun in your backpack at the lockers next door, then bring it to this bench to customise it.", 16, Look.Muted)
+		text(message, 30, 66, 380, 64, "Put a gun in your backpack at the lockers next door, then lay it on this table to customise it.", 16, Look.Muted)
 		return
 	end
 	card(
@@ -837,13 +786,14 @@ local function setShown(on: boolean)
 	local camera = workspace.CurrentCamera
 	if on then
 		look = camera.CFrame
+		BenchGun.open(camera.CFrame)
 		render()
 		local first = stage:FindFirstChildWhichIsA("GuiButton", true)
 		if first then
 			Components.focus(first)
 		end
 	else
-		clearGun()
+		BenchGun.close()
 		Components.unfocus(stage)
 		if look then
 			camera.CFrame = look -- the camera script goes on from here
@@ -918,6 +868,7 @@ function Workbench.update(dt: number)
 	if not shown then
 		return
 	end
+	BenchGun.update(dt)
 	ticked += dt
 	if ticked < 0.5 then
 		return
@@ -931,6 +882,6 @@ function Workbench.update(dt: number)
 	end
 end
 
-Workbench.FieldOfView = FOV
+Workbench.FieldOfView = BenchGun.FieldOfView
 
 return Workbench

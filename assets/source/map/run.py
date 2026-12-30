@@ -5,9 +5,11 @@ import os
 import sys
 import time
 import traceback
+from collections import Counter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 import export
+import furniture
 import look_block
 import scene
 
@@ -23,9 +25,11 @@ def main(mod, bid, *do):
         for p in M.ground(B['foot']):
             B['P'][p.name] = p
             B['puts'].append((p.name, 0., 0., 0., 0., 'Ground'))
-        export.doors(B)
+        export.finish(B)
     print('built', round(time.time() - t, 1))
     if 'export' in do:
+        B['furniture'] = furniture.reachable(B, bid, furniture.spots(B))
+        print('furniture', len(B['furniture']), dict(sorted(Counter(t[0] for t in B['furniture']).items())))
         print(export.block(B, bid))
         print(look_block.stats(B))
     if 'models' in do:

@@ -2,8 +2,10 @@
 -- Pieces that several pages share: the profile column, item slots and the weight box.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 
 local Items = require(ReplicatedStorage.Shared.Config.Items)
+local Stacks = require(ReplicatedStorage.Shared.Logic.Inventory)
 local Types = require(ReplicatedStorage.Shared.Types)
 local State = require("../../Controllers/State")
 local Components = require("../Components")
@@ -11,6 +13,20 @@ local Theme = require("../TacticalTheme")
 local Kit = require("./Kit")
 
 local Parts = {}
+
+-- What a trader would pay for all of it, at the right of a panel `width` wide, by default in its title bar.
+-- Free rookie gear counts for nothing.
+function Parts.value(panel: Instance, width: number, stacks: { Types.Stack }, y: number?)
+	local text = `VALUE {Kit.money(Stacks.value(stacks))} ₽`
+	local label = Kit.text(panel, width - 16, y or 9, text, 23, Theme.Orange, "Right", 220)
+	label.Name = "Value"
+	label.TextWrapped = false
+end
+
+-- Shift+click moves an item straight across instead of selecting it.
+function Parts.shiftHeld(): boolean
+	return UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) or UserInputService:IsKeyDown(Enum.KeyCode.RightShift)
+end
 
 local function note(stack: Types.Stack, narrow: boolean): string
 	if stack.n > 1 then

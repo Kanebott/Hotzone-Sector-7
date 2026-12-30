@@ -4,6 +4,7 @@ local Check = require("./check")
 local Blocks = require("../src/shared/Config/Blocks")
 local Danger = require("../src/shared/Config/Danger")
 local Items = require("../src/shared/Config/Items")
+local MapIntel = require("../src/shared/Logic/MapIntel")
 local Containers = require("../src/shared/Config/Containers")
 local Zones = require("../src/shared/Config/Zones")
 local Guard = require("../src/shared/Logic/Guard")
@@ -224,5 +225,40 @@ Inventory.add(rack, nextUid, "Toolset", 1)
 Check.that(Attachments.pay(rack, "OilCan"), "crafting with everything there")
 Check.that(Attachments.owned(rack, "ScrapMetal") == 1 and Attachments.owned(rack, "Toolset") == 1, "uses the scrap and keeps the tools")
 Check.that(not Guard.args({ "int", "slot" }, 1, "Nose") and Guard.args({ "int", "slot" }, 1, "All"), "slots are checked")
+
+-- Furniture: found everywhere, so it is worth less than a real container and more on harder maps.
+do
+	local function worth(furniture: boolean, danger: number): number
+		local sum, kinds = 0, 0
+		for type, config in Containers.Types do
+			if (config.furniture == true) == furniture then
+				kinds += 1
+				for _ = 1, 3000 do
+					for _, roll in Loot.container(type, "Yellow", danger, math.random) do
+						sum += Items[roll.id].value * roll.n
+					end
+				end
+			end
+		end
+		return sum / kinds / 3000
+	end
+	Check.that(worth(true, 1) < worth(false, 1) / 2, "furniture is worth less than half a container")
+	Check.that(worth(true, 4) > worth(true, 1) * 1.3, "furniture pays more on the hardest maps")
+end
+
+-- Signs for exits under the street lead to a door until the player is on the same level.
+do
+	local V3 = require("@lune/roblox").Vector3
+	local exits = { { id = 1, kind = "Metro", position = V3.new(0, -12, 0), size = V3.one }, { id = 2, kind = "Truck", position = V3.new(90, 7, 0), size = V3.one } }
+	local doors = { V3.new(300, 3, 0), V3.new(40, 3, 0) }
+	local street = MapIntel.guide(exits :: any, doors, V3.new(60, 3, 0))
+	Check.equal(street[1].position, doors[2], "from the street the sign points at the nearest stairs")
+	Check.that(street[1].rise < 0, "and says that it is below")
+	Check.equal(street[2].position, exits[2].position, "an exit on the street is shown where it is")
+	local tunnel = MapIntel.guide(exits :: any, doors, V3.new(60, -16, 0))
+	Check.equal(tunnel[1].position, exits[1].position, "down there it points at the exit")
+	Check.equal(tunnel[2].position, doors[2], "and the way to the street goes up the stairs")
+	Check.equal(MapIntel.guide(exits :: any, nil, V3.new(60, 3, 0))[1].position, exits[1].position, "a block without doors still works")
+end
 
 Check.finish("logic")

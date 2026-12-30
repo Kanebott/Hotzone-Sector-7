@@ -10,7 +10,7 @@ TILE = dict(Panel=(14, 12), Concrete=(16, 16), Brick=(8, 8), Stone=(10, 10), Stu
 TINT = dict(cream=(.86, .80, .68), grey=(.72, .72, .70), red=(.46, .17, .12), ochre=(.80, .60, .32), white=(.88, .87, .83), green=(.38, .46, .36), mint=(.56, .68, .60),
             blue=(.33, .43, .52), sky=(.55, .66, .72), rose=(.78, .58, .52), brown=(.40, .27, .18), dark=(.17, .16, .155), yellow=(.86, .62, .14), steel=(.46, .48, .49),
             olive=(.34, .36, .24), birch=(.90, .88, .82), bark=(.36, .29, .23), amber=(.88, .62, .24), rust=(.66, .37, .17), gold=(1., .82, .34), moss=(.47, .50, .25),
-            fir=(.42, .48, .37), dry=(.74, .66, .44), teal=(.20, .40, .42), lemon=(.90, .80, .50), wine=(.36, .10, .10), pale=(.86, .83, .77), old=(.62, .60, .57), zinc=(.60, .64, .66), glow=(1, 1, 1), sand=(.74, .64, .48))
+            fir=(.42, .48, .37), dry=(.74, .66, .44), teal=(.20, .40, .42), lemon=(.90, .80, .50), wine=(.36, .10, .10), pale=(.86, .83, .77), old=(.62, .60, .57), zinc=(.60, .64, .66), glow=(1, 1, 1), sand=(.74, .64, .48), exit=(.13, .55, .30))
 
 
 # few tints per picture keep the draw calls low
@@ -24,9 +24,18 @@ def norm(v):
     return v / max(np.linalg.norm(v), 1e-9)
 
 
+def faces(P, Q, d, x):
+    """does the flat convex face P with normal Q look along d and cover the point x?"""
+    if Q @ d < .99 or abs((x - P[0]) @ Q) > .02:
+        return False
+    e = np.roll(P, -1, 0) - P
+    c = np.cross(e, x - P) @ Q
+    return (c > -1e-6).all() or (c < 1e-6).all()
+
+
 class Piece:
     def __init__(s, name):
-        s.name, s.faces, s.col, s.ramps, s.doors, s.M = name, {}, [], [], [], np.eye(4)
+        s.name, s.faces, s.col, s.ramps, s.doors, s.walls, s.M = name, {}, [], [], [], [], np.eye(4)
 
     # ---------- transform ----------
     @contextmanager
@@ -174,6 +183,7 @@ class Piece:
         """straight wall along ax ('x' or 'y') with rectangular openings (a, b, c, d[, arch rise]).
         mn = picture on the low side, mp on the high side"""
         mp, reveal = mp or mn, reveal or mn
+        s.walls.append((s.M, ax, pos, th, u0, u1, z0, z1, tuple(ops), mn, mp, off))
         w0, w1 = pos - th / 2, pos + th / 2
         pt = (lambda u, w, z: (u, w, z)) if ax == 'x' else (lambda u, w, z: (w, u, z))
         nn = np.array((0, -1, 0) if ax == 'x' else (-1, 0, 0))
@@ -228,6 +238,33 @@ class Piece:
                 s.poly(m, [pt(a, w, d), pt(mid, w, d), pt(mid, w, e + rise)], g, off=off)
         if top:
             s.poly(reveal, [pt(u0, w0, z1), pt(u1, w0, z1), pt(u1, w1, z1), pt(u0, w1, z1)], (0, 0, 1))
+
+    def close(s, skip=()):
+        """closes every end of a wall that no other wall covers; without it one looks into the hollow wall and out below the ground. Call it last.
+        Returns the closed ends"""
+        n, keep = [], s.M
+        old = [(np.asarray(P, float), np.asarray(Q[0], float)) for F in s.faces.values() for P, _, Q in F]
+        for i, (M, ax, pos, th, u0, u1, z0, z1, ops, mn, mp, off) in enumerate(s.walls):
+            if i in skip or th < .2 or u1 - u0 < .1:
+                continue
+            m = next((q for q in (mn, mp) if q.split(':')[0] in ('Brick', 'Stone', 'Panel')), mp if mn == '-' else mn)
+            pt = (lambda u, w, z: (u, w, z)) if ax == 'x' else (lambda u, w, z: (w, u, z))
+            for u, q in ((u0, -1), (u1, 1)):
+                cut = sorted({z0, z1} | {z for o in ops if min(o[0], o[1]) < u + 1e-6 < max(o[0], o[1]) + 2e-6 for z in o[2:4] if z0 < z < z1})
+                for a, b in zip(cut, cut[1:]):
+                    if any(o[0] - 1e-6 < u < o[1] + 1e-6 and o[2] < (a + b) / 2 < o[3] for o in ops):
+                        continue
+                    P = [M[:3, :3] @ np.array(pt(u + q * .06, pos + th * f, a + (b - a) * g)) + M[:3, 3] for f in (-.3, .3) for g in (.1, .35, .65, .9)]
+                    if np.mean([any((np.array(c[:3]) < p).all() and (p < np.array(c[3:6])).all() for c in s.col) for p in P]) > .5:
+                        continue
+                    s.M = M
+                    d = M[:3, :3] @ np.array(pt(q, 0, 0), float)
+                    if np.mean([any(faces(P, Q, d, M[:3, :3] @ np.array(pt(u, pos + th * f, a + (b - a) * g)) + M[:3, 3]) for P, Q in old) for f in (-.3, .3) for g in (.1, .5, .9)]) > .5:
+                        continue                              # somebody closed it by hand (ends)
+                    s.poly(m, [pt(u, pos - th / 2, a), pt(u, pos + th / 2, a), pt(u, pos + th / 2, b), pt(u, pos - th / 2, b)], pt(q, 0, 0), off=off)
+                    n.append((m, ax, pos, u, a, b))
+        s.M = keep
+        return n
 
     def ends(s, m, x0, y0, x1, y1, z0, z1, show):
         """closes the open ends where two walls meet: an upright block with only the sides named in show (x X y Y)"""

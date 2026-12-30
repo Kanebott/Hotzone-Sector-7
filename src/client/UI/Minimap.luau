@@ -1,6 +1,6 @@
 --!strict
 -- The minimap at the top right: the block from above with north up, what is nearby, the button for the full map
--- and the nearest way out. Sizes are those of the design; a UIScale shrinks the whole panel to the screen.
+-- and the nearest way out. Sizes are those of the design; a UIScale shrinks the whole panel to 40 %.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
@@ -14,10 +14,12 @@ local MapUi = require("./MapUi")
 local Tactical = require("./TacticalTheme")
 
 local WIDTH = 412
+local SHARE = 0.4
 local VIEW = 400
 local MAP_STUDS = Zones.PingRange * Game.StudsPerMeter -- from the centre to the rim
 local OTHER_LEVEL = 9 -- studs up or down before an exit gets an arrow
 local IN_SIGHT = 60 -- metres
+local MARKER = 24 -- the side of a marker's dot, in the units of the design
 local UNDER_TINT = Color3.new(0.28, 0.28, 0.3)
 
 export type Point = { position: Vector3, icon: MapUi.Icon, color: Color3, fill: Color3, edge: boolean }
@@ -83,7 +85,7 @@ function Minimap.start(parent: GuiObject, open: () -> ())
 		across.ZIndex = 3
 	end
 	MapUi.text(view, "N", VIEW / 2 - 15, 4, 30, 24, nil, Enum.TextXAlignment.Center).ZIndex = 8
-	arrow = MapUi.icon(view, "you", 0, 0, 36, Color3.new(1, 1, 1))
+	arrow = MapUi.icon(view, "you", 0, 0, 26, Color3.new(1, 1, 1))
 	arrow.Name = "You"
 	arrow.AnchorPoint = Vector2.new(0.5, 0.5)
 	arrow.Position = UDim2.fromScale(0.5, 0.5)
@@ -131,7 +133,10 @@ function Minimap.setPoints(points: { Point })
 	end
 	table.clear(markers)
 	for _, point in points do
-		local frame = MapUi.marker(view, point.icon, 34, point.color, point.fill, if point.edge then 7 else 5)
+		local frame, dot = MapUi.marker(view, point.icon, MARKER, point.color, point.fill, if point.edge then 7 else 5)
+		local round = Instance.new("UICorner")
+		round.CornerRadius = UDim.new(0.5, 0)
+		round.Parent = dot
 		table.insert(markers, { frame = frame, point = point })
 	end
 end
@@ -173,7 +178,7 @@ function Minimap.update(
 	block: string?,
 	position: Vector3,
 	facing: Vector3,
-	exits: { Types.ExtractionView }
+	exits: { Types.ExitSign }
 )
 	showPicture(block, position.Y < MapPictures.UnderBelow)
 	local scale = VIEW / 2 / MAP_STUDS
@@ -193,7 +198,7 @@ function Minimap.update(
 		local point = entry.point
 		local x = (point.position.X - position.X) * scale
 		local y = (point.position.Z - position.Z) * scale
-		local rim = VIEW / 2 - 20
+		local rim = VIEW / 2 - MARKER / 2 - 3
 		local far = math.max(math.abs(x), math.abs(y))
 		if point.edge and far > rim then
 			x, y = x * rim / far, y * rim / far
@@ -219,7 +224,7 @@ function Minimap.update(
 		entry.frame.Rotation = math.deg(math.atan2(right.Z, right.X))
 	end
 
-	local nearest: Types.ExtractionView? = nil
+	local nearest: Types.ExitSign? = nil
 	local best = math.huge
 	for _, exit in exits do
 		local distance = (exit.position - position).Magnitude
@@ -230,7 +235,7 @@ function Minimap.update(
 	exitCard.Visible = nearest ~= nil
 	if nearest then
 		local metres = math.floor(best / Game.StudsPerMeter)
-		local rise = nearest.position.Y - position.Y
+		local rise = nearest.rise
 		-- Exits can be on another level, for example a tunnel under the street.
 		local level = if rise > OTHER_LEVEL then " ▲" elseif rise < -OTHER_LEVEL then " ▼" else ""
 		local kind: string = (Extraction.Kinds :: any)[nearest.kind] or nearest.kind
@@ -239,10 +244,10 @@ function Minimap.update(
 	end
 end
 
--- The width the panel gets on a screen of this size, in screen pixels, and whether it is the compact one.
--- room: screen pixels between the top and the touch buttons below.
-function Minimap.screenWidth(screen: Vector2, touch: boolean, room: number): (number, boolean)
-	local width = math.max(math.min(screen.X * 0.185, screen.Y * 0.34), 148)
+-- The width the panel gets, in screen pixels, and whether it is the compact one: 40 % of the design's size.
+-- hudScale: the HUD's UIScale. room: screen pixels between the top and the touch buttons below.
+function Minimap.screenWidth(hudScale: number, touch: boolean, room: number): (number, boolean)
+	local width = WIDTH * SHARE * hudScale
 	if touch then
 		return math.max(math.min(width, room * WIDTH / 460), 90), true
 	end

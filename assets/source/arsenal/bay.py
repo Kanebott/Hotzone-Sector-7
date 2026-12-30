@@ -113,7 +113,7 @@ def ammo():
 
 
 def island():
-    """parts table in the middle of the bay: glass-topped trays for attachments, 9 x 3.4"""
+    """the table in the middle of the bay where guns are customised, 9 x 3.4; mat, lamp and tool case come from place.py"""
     p = Piece('ArsenalIsland')
     p.box('Rust:red', -4.4, -1.6, .25, 4.4, 1.6, 3.0), p.box('Rust:dark', -4.2, -1.4, 0, 4.2, 1.4, .25), p.box('Rust:steel', -4.6, -1.8, 3.0, 4.6, 1.8, 3.2)
     for s in (-1, 1):
@@ -138,6 +138,7 @@ def stool():
     return p
 
 
+TOP = 3.32                                                 # top of the mat on the island
 PIECES = (wall, shell, lockers, ammo, island, stool)
 # piece, x, y, rotation in the bay's frame
 PUTS = (('ArsenalWall', 0, 0, 0), ('ArsenalShell', 0, 0, 0), ('ArsenalLockers', -14.2, -13.4, 90), ('ArsenalAmmo', 14.2, -13.4, -90), ('ArsenalIsland', 0, -12.6, 0), ('ArsenalStool', -4.6, -5.6, 0), ('ArsenalStool', 6.8, -6.0, 0))

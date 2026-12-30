@@ -12,6 +12,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 MIN = dict(PlayerSpawns=6, Containers=10, RadZones=4, Anomalies=4, Extractions=2)
 TYPES = {'Wardrobe', 'Crate', 'Corpse', 'Safe', 'Toolbox', 'MedCabinet', 'AmmoBox'}
+FURNITURE = {'Locker', 'Toilet', 'Desk', 'LabTable', 'Files', 'Bookcase', 'Cabinet', 'Fridge', 'Stove', 'Cupboard', 'Sofa', 'MedShelf', 'Shelf', 'Workbench', 'Counter', 'Suitcase', 'Pram', 'Trash', 'Car', 'Ambulance', 'ArmyTruck', 'Cargo'}  # invisible parts, see furniture.py
 Z0, H = -24, 150
 
 
@@ -68,7 +69,11 @@ def run(bid):
         for m in L:
             p, a = props(m), attributes(props(m))
             t = a.get('Type')
-            if name == 'Containers':
+            if name == 'Containers' and m.get('class') == 'Part':
+                if t not in FURNITURE:
+                    bad.append('container %s' % p['Name'].text)
+                    continue
+            elif name == 'Containers':
                 parts = [k for k in m.findall('Item') if k.get('referent') == (p['PrimaryPart'].text or '')]
                 if not parts or t not in TYPES:
                     bad.append('container %s' % p['Name'].text)
@@ -147,7 +152,7 @@ def run(bid):
             bad.append('spawn %s is cut off' % n)
     for f, r, up in (('Containers', 6, 6), ('Extractions', 4, 9), ('Anomalies', 5, 5), ('MutantSpawns', 3, 4)):
         for n, c, R, s in marks.get(f, ()):
-            if not seen[near(c, r, up)].any():
+            if not seen[near(c, max(r, max(s) / 2 + 4) if f == 'Containers' else r, up)].any():
                 bad.append('%s %s cannot be reached %s' % (f, n, np.round(c).tolist()))
     print(bid, {k: len(v) for k, v in marks.items()}, 'walkable cells', int(seen.sum()), 'highest', int(np.argwhere(seen.any((0, 1))).max() + Z0))
     print('\n'.join(bad) if bad else 'no problems')

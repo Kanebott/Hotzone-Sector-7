@@ -67,6 +67,16 @@ function Page.draw(canvas: Instance, host: Host): () -> ()
 	local packed = Inventory.packed(profile)
 	local stack = if selected then (Stacks.find(profile.stash, selected)) else nil
 	local function pick(uid: number)
+		-- Shift+click moves it to the other side: stash to backpack or back.
+		if Parts.shiftHeld() then
+			if Components.request("SetLoadout", uid, table.find(profile.loadout, uid) == nil) then
+				if selected == uid then
+					selected = nil
+				end
+				host.redraw()
+			end
+			return
+		end
 		selected = uid
 		host.redraw()
 	end
@@ -99,7 +109,7 @@ function Page.draw(canvas: Instance, host: Host): () -> ()
 		91,
 		864,
 		824,
-		`STASH   {#profile.stash} / {profile.stashSlots} SLOTS   ·   WORTH {Stacks.value(profile.stash)} ₽`
+		`STASH   {#profile.stash} / {profile.stashSlots} SLOTS   ·   WORTH {Kit.money(Stacks.value(profile.stash))} ₽`
 	)
 	local columns, cell = 6, 140
 	local rows = math.max(5, math.ceil(#items / columns))
@@ -136,7 +146,8 @@ function Page.draw(canvas: Instance, host: Host): () -> ()
 	end)
 	move.setEnabled(stack ~= nil)
 
-	local bag = Kit.panel(canvas, 1196, 91, 442, 824, `BACKPACK   {#packed} {if #packed == 1 then "ITEM" else "ITEMS"}`)
+	local bag = Kit.panel(canvas, 1196, 91, 442, 824, "BACKPACK")
+	Parts.value(bag, 442, packed)
 	local bagRows = math.max(5, math.ceil(#packed / 4))
 	local holder = Instance.new("ScrollingFrame")
 	holder.Name = "Bag"
@@ -152,7 +163,7 @@ function Page.draw(canvas: Instance, host: Host): () -> ()
 	for index = 1, bagRows * 4 do
 		menu(Parts.slot(holder, (index - 1) % 4 * 104, (index - 1) // 4 * 104, 104, 104, packed[index], selected, pick), packed[index])
 	end
-	Kit.text(bag, 16, 596, "Only what is in the backpack comes along.", 21, Theme.Muted, "Left", 410)
+	Kit.text(bag, 16, 596, "Only the backpack comes along.\nShift+click moves an item across.", 21, Theme.Muted, "Left", 410)
 	Parts.weight(bag, 144, 652, Stacks.weight(packed), Stacks.capacity(packed, profile.capacityKg))
 	Kit.button(bag, "OpenBackpack", 16, 760, 410, 52, "OPEN BACKPACK", "plain", host.backpack)
 	return function() end
