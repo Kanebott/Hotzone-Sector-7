@@ -11,6 +11,7 @@ local Regions = require(ReplicatedStorage.Shared.Config.SfxRegions)
 export type Options = {
 	at: any, -- Instance | Vector3 | nil: a part, an attachment or a point; nil = inside the listener's head
 	metres: number?, -- how far the action carries, as in Config/Noise: sets volume and range
+	near: number?, -- studs around it without any fading
 	volume: number?, -- on top of that
 	pitch: number?,
 	fresh: boolean?, -- heard without a mask: open and close instead of muffled
@@ -139,6 +140,7 @@ function Sfx.play(name: string, options: Options?): Playing?
 	local volume = (o.volume or 1) * (if o.metres then Sfx.loudness(o.metres) else 1)
 	sound.Volume = volume
 	sound.PlaybackSpeed = speed
+	sound.RollOffMinDistance = o.near or NEAR
 	sound.RollOffMaxDistance = (o.metres or Config.LoudestMetres) * Game.StudsPerMeter * Config.HeardFactor
 	sound.Parent = attachment or (at :: Instance?) or home()
 

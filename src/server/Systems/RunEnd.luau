@@ -12,12 +12,13 @@ local DataService = require(script.Parent.Parent.Services.DataService)
 local EconomyService = require(script.Parent.Parent.Services.EconomyService)
 local ProgressionService = require(script.Parent.Parent.Services.ProgressionService)
 local Analytics = require(script.Parent.Parent.Services.Analytics)
+local Bodies = require(script.Parent.Bodies)
 local LootService = require(script.Parent.LootService)
 local Runs = require(script.Parent.Runs)
 
 type Stack = Types.Stack
 
-local BODY_SECONDS = 3
+local BODY_SECONDS = 3 -- until a player who died goes home; the body stays
 local RECENT_HIT = 5
 
 local RunEnd = {}
@@ -46,8 +47,20 @@ local function keep(player: Player, data: Types.ProfileData, items: { Stack }): 
 	return kept
 end
 
+-- The body stays for the rest of the match, with everything in it that others can take.
+local function layDown(run: Runs.Run, items: { Stack })
+	local floor = Bodies.floor(run)
+	local ok, body = pcall(Bodies.make, run, floor)
+	if not ok then
+		warn(`[RunEnd] no body for {run.player.Name}: {body}`) -- the loot is there all the same
+	end
+	LootService.remains(floor.Position, items, if ok then body else nil)
+	if ok and body then
+		Bodies.hide(run)
+	end
+end
+
 local function close(run: Runs.Run, bodySeconds: number, died: boolean)
-	run.open = false
 	Runs.set(run.player, nil)
 	NetService.send(run.player, "ChannelSync", nil)
 	NetService.send(run.player, "ContainerSync", nil)
@@ -70,6 +83,7 @@ function RunEnd.finish(run: Runs.Run, outcome: "Extracted" | "Died", cause: stri
 	if not run.open or not data then
 		return
 	end
+	run.open = false -- first of all: whatever goes wrong below, nothing is paid out twice
 	local extracted = outcome == "Extracted"
 	local hit = run.lastHit
 	if not extracted and not cause then
@@ -106,7 +120,7 @@ function RunEnd.finish(run: Runs.Run, outcome: "Extracted" | "Died", cause: stri
 				table.insert(dropped, stack)
 			end
 		end
-		LootService.spawn("Remains", run.root.Position - Vector3.new(0, 2.4, 0), dropped)
+		layDown(run, dropped)
 	end
 	local levelUps = ProgressionService.addXp(player, xp)
 	local seconds = os.clock() - run.startedAt
@@ -141,6 +155,7 @@ function RunEnd.refund(run: Runs.Run)
 	if not run.open or not data then
 		return
 	end
+	run.open = false
 	if data.run then
 		DataService.carry(data, data.run.items)
 		data.run = nil

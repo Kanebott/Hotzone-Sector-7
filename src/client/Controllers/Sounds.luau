@@ -7,6 +7,7 @@ local SoundService = game:GetService("SoundService")
 
 local Config = require(ReplicatedStorage.Shared.Config.Sfx)
 local Containers = require(ReplicatedStorage.Shared.Config.Containers)
+local Extraction = require(ReplicatedStorage.Shared.Config.Extraction)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Attachments = require(ReplicatedStorage.Shared.Logic.Attachments)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -519,6 +520,15 @@ function Sounds.start()
 		if stash then -- otherwise it is not streamed in
 			local name = if Sfx.ready("Open") then "OpenStash" else "OpenMetal"
 			Sfx.play(name, { at = stash, metres = Noise.Stash, volume = 1.3 })
+		end
+	end)
+	Net.event("ExtractionAlarm").OnClientEvent:Connect(function(id: number)
+		local match = State.match
+		local exits: { Types.ExtractionView } = if match then match.extractions else {}
+		for _, exit in exits do
+			if exit.id == id then
+				Sfx.play("Alarm", { at = exit.position, metres = Extraction.AlarmMetres, near = Extraction.AlarmNear })
+			end
 		end
 	end)
 	Players.PlayerAdded:Connect(listenTo)

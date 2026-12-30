@@ -68,6 +68,7 @@ local Remotes: { [string]: Remote } = {
 	MutantSync = { class = "UnreliableRemoteEvent" }, -- buffer, see MutantCodec, 10x per second
 	MateSync = { class = "UnreliableRemoteEvent" }, -- { MateView }, squad mates in the raid, 4x per second
 	DoorMove = { class = "RemoteEvent" }, -- DoorView
+	ExtractionAlarm = { class = "RemoteEvent" }, -- number: id of the exit somebody else is leaving through
 	RunEnded = { class = "RemoteEvent" }, -- Debrief
 }
 

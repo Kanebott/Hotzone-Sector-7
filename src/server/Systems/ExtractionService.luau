@@ -2,14 +2,13 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Extraction = require(Shared.Config.Extraction)
-local Noise = require(Shared.Config.Noise)
 local Box = require(Shared.Logic.Box)
 local MapIntel = require(Shared.Logic.MapIntel)
 local Types = require(Shared.Types)
 local Analytics = require(script.Parent.Parent.Services.Analytics)
+local NetService = require(script.Parent.Parent.Services.NetService)
 local BlockLoader = require(script.Parent.BlockLoader)
 local RunEnd = require(script.Parent.RunEnd)
-local NoiseService = require(script.Parent.NoiseService)
 local Runs = require(script.Parent.Runs)
 
 local GREEN = Color3.fromRGB(70, 220, 110)
@@ -17,7 +16,7 @@ local TOLERANCE = 3 -- studs; the root part sits above the ground and jumps
 
 local ExtractionService = {}
 
-type Point = { cframe: CFrame, size: Vector3, area: Vector3, flare: ParticleEmitter, usedUntil: number, nextNoise: number }
+type Point = { cframe: CFrame, size: Vector3, area: Vector3, flare: ParticleEmitter, usedUntil: number, nextAlarm: number }
 
 local points: { Point } = {}
 
@@ -70,7 +69,7 @@ function ExtractionService.setup(markers: BlockLoader.Markers): { Types.Extracti
 		local part = table.remove(spots, math.random(#spots)) :: BasePart
 		local kind = (part:GetAttribute("Kind") or "Truck") :: string
 		local reach = (Extraction.Reach[kind] or 0) * 2
-		points[id] = { cframe = part.CFrame, size = part.Size, area = part.Size + Vector3.new(reach, 0, reach), flare = flare(part), usedUntil = 0, nextNoise = 0 }
+		points[id] = { cframe = part.CFrame, size = part.Size, area = part.Size + Vector3.new(reach, 0, reach), flare = flare(part), usedUntil = 0, nextAlarm = 0 }
 		signal(part)
 		views[id] = {
 			id = id,
@@ -92,17 +91,22 @@ function ExtractionService.isNear(position: Vector3, studs: number): boolean
 	return false
 end
 
--- Once per tick, after all players.
+-- Once per tick, after all players. An exit in use sounds an alarm for everybody else in the block. It does not go through
+-- NoiseService, so mutants cannot hear it and it does not fill the alert meter of the player who is leaving.
 function ExtractionService.signal()
 	local now = os.clock()
-	for _, point in points do
+	for id, point in points do
 		local used = now < point.usedUntil
 		if point.flare.Enabled ~= used then
 			point.flare.Enabled = used
 		end
-		if used and now >= point.nextNoise then
-			point.nextNoise = now + Noise.ExtractionEvery
-			NoiseService.emit(point.cframe.Position, Noise.Extraction)
+		if used and now >= point.nextAlarm then
+			point.nextAlarm = now + Extraction.AlarmEvery
+			for player, run in Runs.all() do
+				if run.spawned and run.open and run.exit ~= id then
+					NetService.send(player, "ExtractionAlarm", id)
+				end
+			end
 		end
 	end
 end
@@ -110,9 +114,11 @@ end
 -- The player has to stay inside for the whole time; leaving starts over.
 function ExtractionService.step(run: Runs.Run, dt: number)
 	run.extracting = false
-	for _, point in points do
+	run.exit = nil
+	for id, point in points do
 		if Box.distance(point.cframe, point.area, run.root.Position) <= TOLERANCE then
 			run.extracting = true
+			run.exit = id
 			point.usedUntil = os.clock() + 1
 			break
 		end

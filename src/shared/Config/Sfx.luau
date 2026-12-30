@@ -11,6 +11,7 @@ local Ids: { [string]: number } = {
 	Open = 115930453352815,
 	Wind = 113693990748682,
 	Fresh = 81677970331901, -- breath and searching without a mask
+	Alarm = 0, -- somebody is extracting
 }
 
 return table.freeze({
