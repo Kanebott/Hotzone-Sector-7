@@ -468,13 +468,26 @@ function Poses.Burrower(motion: Motion): (Pose, Vector3, boolean)
 		pair(pose, "arm", 44 + dig * 22, 44 - dig * 22, 0, 10)
 		pair(pose, "claw", 20 - dig * 26, 20 + dig * 26)
 		return pose, v(20, -4.6 + 2 * up, dig * 1.5), false
-	elseif state == "Attack" and time < 0.55 then
-		local rise, sink = ramp(time, 0, 0.16), ramp(time, 0.24, 0.5)
-		pose.head = v(16 * rise - 16 * sink, 0, 0)
-		pose.jaw = v(-24 * rise + 10 * sink, 0, 0)
-		pair(pose, "arm", 44 + 30 * rise - 74 * sink, 44 + 30 * rise - 74 * sink, 0, 16 * rise - 16 * sink)
-		pair(pose, "claw", 24 * rise - 24 * sink, 24 * rise - 24 * sink)
-		return pose, v(20 + 24 * rise - 44 * sink, -2.6 + 3.8 * rise - 1.2 * sink, 0), false
+	elseif state == "Attack" and time < 0.85 then
+		-- Bursts out of the ground with its claws wide, hangs there, and crashes down on whoever stood above it.
+		local rise = ramp(time, 0, 0.16)
+		local slam = ramp(time, 0.28, 0.42)
+		local settle = ramp(time, 0.55, 0.85)
+		local up = rise * (1 - slam)
+		local down = slam * (1 - settle)
+		local thrash = sin(clock * 48) * 6 * up
+		pose.chest = v(20 * up - 14 * down, thrash * 0.6, thrash * 0.4)
+		pose.head = v(26 * up - 22 * down, thrash, 0)
+		pose.jaw = v(-44 * up - 6 * down, 0, 0)
+		pose.tail = v(30 * down - 12 * up, thrash * 2, 0)
+		pair(pose, "arm", 44 * (1 - rise) + 96 * up - 30 * down, 44 * (1 - rise) + 96 * up - 30 * down, 0, 46 * up - 12 * down)
+		pair(pose, "fore", 20 * up - 16 * down, 20 * up - 16 * down)
+		pair(pose, "claw", 44 * up - 30 * down, 44 * up - 30 * down)
+		pair(pose, "leg", -30 * up + 18 * down, -30 * up + 18 * down, 0, 12 * up)
+		-- Ends flat on the ground, where the surfaced pose takes over.
+		local tilt = 20 * (1 - rise) + 52 * up - 12 * down
+		local height = -2.6 * (1 - rise) + 2.3 * up
+		return pose, v(tilt, height, 0), false
 	elseif state == "Shriek" then
 		-- Rears up: the warning before the shockwave (0.9 s).
 		local up = ramp(time, 0, 0.7)

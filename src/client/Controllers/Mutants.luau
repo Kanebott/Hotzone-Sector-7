@@ -53,7 +53,7 @@ local FADE = 0.14 -- seconds from one state's pose to the next
 local FLINCH = 0.35
 local FLINCH_BONES: { [string]: number } = { chest = 0.6, head = 1 }
 -- The server moves on as soon as the blow has landed; the swing is drawn to its end.
-local SWING: { [string]: number } = { BlindOne = 1.1, PackHunter = 0.8, Ripper = 0.9, Burrower = 0.55 }
+local SWING: { [string]: number } = { BlindOne = 1.1, PackHunter = 0.8, Ripper = 0.9, Burrower = 0.85 }
 local AFTER_SWING = { Idle = true, Walk = true, Run = true }
 local FORGET = 0.6 -- seconds without news until a mutant is hidden
 local FAR = 110 -- studs from the camera: beyond it only every third frame is animated
