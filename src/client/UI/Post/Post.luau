@@ -1,6 +1,6 @@
 --!strict
 -- The two traders of the trading post. Magpie buys what the player carries: things go on a tray first, and only holding the button sells
--- them. Anvil sells equipment, which goes into the stash. Drawn like the other full-screen menus; the camera looks over the counter.
+-- them. Anvil sells equipment, which goes into the backpack, or into the stash when the backpack cannot take it. Drawn like the other full-screen menus; the camera looks over the counter.
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -197,12 +197,16 @@ local function finish()
 	end
 	busy = true
 	local selling = shown == "Sell"
-	local done = Components.request(if selling then "SellItems" else "BuyItems", list)
+	local done, where = Components.request(if selling then "SellItems" else "BuyItems", list)
 	busy = false
 	if done then
 		table.clear(chosen)
 		line = if selling then Lines.sold else Lines.bought
-		Components.toast(if selling then `Sold for {money(total)} ₽` else "It is in your stash", Theme.Green)
+		local bought = if where == "AllStash"
+			then "Backpack full. It is in your stash"
+			elseif where == "PartStash" then "Backpack full. Some of it is in your stash"
+			else "It is in your backpack"
+		Components.toast(if selling then `Sold for {money(total)} ₽` else bought, if where then Look.Orange else Theme.Green)
 	end
 	render()
 end
@@ -431,7 +435,7 @@ local function pageBuy(profile: Types.ProfileView)
 	local list = rows(profile)
 	local body = panel(1180, "YOUR ORDER", if #list == 0 then "EMPTY" elseif #list == 1 then "1 ITEM" else `{#list} ITEMS`)
 	rowsOf(body, list)
-	note(body, 448, "Goes into your stash", Look.Muted)
+	note(body, 448, "To your backpack. If full, to your stash", Look.Muted)
 	note(body, 472, "Weapon parts are at the arsenal workbench", Look.Muted)
 	account(body, profile, "YOU PAY", -1, sum(list), "CLEAR THE ORDER", "BuyOrder")
 end

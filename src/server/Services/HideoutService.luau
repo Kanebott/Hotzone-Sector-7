@@ -6,6 +6,7 @@ local Items = require(Shared.Config.Items)
 local Attachments = require(Shared.Logic.Attachments)
 local AttachmentConfig = require(Shared.Config.Attachments)
 local Inventory = require(Shared.Logic.Inventory)
+local Levels = require(Shared.Logic.Levels)
 local Quests = require(Shared.Logic.Quests)
 local Limits = require(Shared.Config.Game).PackLimits
 local Types = require(Shared.Types)
@@ -15,6 +16,74 @@ local NetService = require(script.Parent.NetService)
 
 local MAX_BUY = 60
 local MAX_PACKED = 40
+
+-- Where a purchase goes: into the backpack as far as a departure would take it (so much of a kind, so much weight,
+-- so many stacks), and the rest into the stash. Weapon parts are fitted at the bench and always go to the stash.
+-- Returns everything owned, what is packed, and how much went to each place. Changes nothing in the save but the uids.
+local function deliver(data: any, order: { { id: string, n: number } }): ({ Types.Stack }, { number }, number, number)
+	local nextUid = DataService.uids(data)
+	local slots = DataService.stashSlots(data)
+	local baseKg = Levels.carryKg(data.progression.level)
+	local bag: { Types.Stack }, stored: { Types.Stack } = {}, {}
+	for _, stack in DataService.stash(data) do
+		table.insert(if table.find(data.loadout, stack.uid) then bag else stored, table.clone(stack))
+	end
+	local packed = table.clone(data.loadout)
+	local toBag, toStash = 0, 0
+
+	-- The backpack with n more of an item in it, or nil if it cannot take them.
+	local function with(id: string, n: number): ({ Types.Stack }?, { number }?)
+		local more = Inventory.copy(bag)
+		Inventory.add(more, nextUid, id, n)
+		local uids = table.clone(packed)
+		for _, stack in more do
+			if not table.find(uids, stack.uid) then
+				table.insert(uids, stack.uid)
+			end
+		end
+		local category = Items[id].category
+		local limit = Limits[category]
+		if limit then
+			local count = 0
+			for _, stack in more do
+				count += if Items[stack.id].category == category then stack.n else 0
+			end
+			if count > limit then
+				return nil, nil
+			end
+		end
+		if #uids > MAX_PACKED or #more + #stored > slots or Inventory.weight(more) > Inventory.capacity(more, baseKg) then
+			return nil, nil
+		end
+		return more, uids
+	end
+
+	-- A backpack in the same order is put on first, so it can carry the rest.
+	local sorted: { { id: string, n: number } } = {}
+	for _, entry in order do
+		table.insert(sorted, if Items[entry.id].category == "backpack" then 1 else #sorted + 1, entry)
+	end
+	for _, entry in sorted do
+		local left = entry.n
+		if Items[entry.id].category ~= "attachment" then
+			for n = entry.n, 1, -1 do
+				local more, uids = with(entry.id, n)
+				if more and uids then
+					bag, packed = more, uids
+					left -= n
+					toBag += n
+					break
+				end
+			end
+		end
+		if left > 0 then
+			Inventory.add(stored, nextUid, entry.id, left)
+			toStash += left
+		end
+	end
+	table.move(stored, 1, #stored, #bag + 1, bag)
+	return bag, packed, toBag, toStash
+end
 
 local HideoutService = {}
 
@@ -63,13 +132,12 @@ function HideoutService.start(isInRun: (Player) -> boolean)
 		return true
 	end)
 
-	-- Anvil sells equipment, the workbench sells weapon parts. Everything goes into the stash.
+	-- Anvil sells equipment, which goes into the backpack (see deliver); the workbench sells weapon parts.
+	-- On success the code says when not everything is in the backpack: "PartStash" or "AllStash".
 	on("BuyItems", function(player, data, order: { { id: string, n: number } })
 		if #order == 0 then
 			return false, "NotAllowed"
 		end
-		local stash = Inventory.copy(DataService.stash(data))
-		local nextUid = DataService.uids(data)
 		local total = 0
 		for _, entry in order do
 			local price = Items[entry.id].price
@@ -77,18 +145,20 @@ function HideoutService.start(isInRun: (Player) -> boolean)
 				return false, "NotAllowed"
 			end
 			total += price * entry.n
-			Inventory.add(stash, nextUid, entry.id, entry.n)
 		end
 		if data.currencies.rubles < total then
 			return false, "NoMoney"
-		elseif #stash > DataService.stashSlots(data) then
+		end
+		local stash, packed, toBag, toStash = deliver(data, order)
+		if #stash > DataService.stashSlots(data) then
 			return false, "StashFull"
 		end
 		for _, entry in order do
 			EconomyService.change(player, -(Items[entry.id].price :: number) * entry.n, "Shop", entry.id)
 		end
+		data.loadout = packed
 		DataService.setStash(data, stash)
-		return true
+		return true, if toStash == 0 then nil elseif toBag == 0 then "AllStash" else "PartStash"
 	end)
 
 	-- The reward of a finished quest: rubles to the account, items into the stash, all or nothing.

@@ -79,6 +79,61 @@ refused("NotAllowed", "nor one with something that is not for sale", "BuyItems",
 Check.that(not stack("Bandage") and data.currencies.rubles == rubles, "leaves everything as it was")
 Check.that(ask("BuyItems", { { id = "Bandage", n = 2 }, { id = "Filter", n = 1 } }), "a list is bought at once")
 Check.equal(data.currencies.rubles, rubles - 135, "for the whole price")
+Check.that(table.find(data.loadout, stack("Bandage").uid) and table.find(data.loadout, stack("Filter").uid), "what Anvil sells goes into the backpack")
+Check.that(not table.find(data.loadout, stack("Suppressor") and stack("Suppressor").uid or -1), "a weapon part does not")
+ask("SetLoadout", stack("Bandage").uid, false)
+ask("SetLoadout", stack("Filter").uid, false)
+
+-- A backpack that cannot take it: the stash does, and nothing is lost or paid twice
+local saved, loadoutBefore, money = DataService.stash(data), table.clone(data.loadout), data.currencies.rubles
+local function restore()
+	DataService.setStash(data, saved)
+	data.loadout = table.clone(loadoutBefore)
+	data.currencies.rubles = money
+end
+local function count(id, packedOnly)
+	local n = 0
+	for _, found in DataService.stash(data) do
+		if found.id == id and (not packedOnly or table.find(data.loadout, found.uid)) then
+			n += found.n
+		end
+	end
+	return n
+end
+data.currencies.rubles = 100000
+local ok, code = ask("BuyItems", { { id = "MaskT1", n = 2 } })
+Check.that(ok and code == "PartStash", `a second mask goes into the stash: {ok} {code}`)
+Check.equal(count("MaskT1", true), 1, "one mask is packed")
+Check.equal(count("MaskT1"), 2, "both are owned")
+ok, code = ask("BuyItems", { { id = "MaskT1", n = 1 } })
+Check.that(ok and code == "AllStash", `and a third one wholly: {ok} {code}`)
+restore()
+data.currencies.rubles = 100000
+local ammo = count("Ammo")
+for _ = 1, 40 do
+	local bought, where = ask("BuyItems", { { id = "Ammo", n = 60 } })
+	Check.that(bought, `rounds are always delivered: {where}`)
+	if where then
+		break
+	end
+end
+local Inventory = run(Shared.Logic.Inventory)
+local Levels = run(Shared.Logic.Levels)
+local bag = {}
+for _, found in DataService.stash(data) do
+	if table.find(data.loadout, found.uid) then
+		table.insert(bag, found)
+	end
+end
+Check.that(Inventory.weight(bag) <= Inventory.capacity(bag, Levels.carryKg(data.progression.level)), "the backpack is never filled past what a run allows")
+Check.equal((count("Ammo") - ammo) % 60, 0, "every round paid for is owned")
+Check.equal(data.currencies.rubles, 100000 - (count("Ammo") - ammo) * run(Shared.Config.Items).Ammo.price, "and paid once")
+restore()
+local tabsBefore = data.progression.stashTabs
+data.progression.stashTabs = 0
+refused("StashFull", "with no room anywhere nothing is bought", "BuyItems", { { id = "Bandage", n = 1 } })
+Check.that(data.currencies.rubles == money and count("Bandage") == 2, "and nothing is paid")
+data.progression.stashTabs = tabsBefore
 
 -- Magpie's tray: only what is carried, all or nothing
 local bandage, scrap = stack("Bandage").uid, stack("ScrapMetal").uid

@@ -454,12 +454,13 @@ function Components.refuse(code: string)
 end
 
 -- Sends a request to the server and shows why it was refused.
-function Components.request(name: string, ...: any): boolean
+-- The second value is what the server had to add to a yes, if anything.
+function Components.request(name: string, ...: any): (boolean, string?)
 	local called, ok, code = pcall(function(...)
 		return Net.func(name):InvokeServer(...)
 	end, ...)
 	if called and ok then
-		return true
+		return true, code
 	end
 	Components.toast(called and ERRORS[code] or "Something went wrong", Theme.Red)
 	return false

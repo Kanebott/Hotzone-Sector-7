@@ -251,7 +251,7 @@ preview("post-2-buy")
 before = data.currencies.rubles
 press("BuyOrder")
 Check.equal(data.currencies.rubles, before - 210, "the order is paid at once")
-Check.that(owned("Bandage"), "and lies in the stash")
+Check.that(owned("Bandage") and table.find(data.loadout, owned("Bandage").uid), "and lies in the backpack")
 press("TileDoctorsKit")
 press("TileDoctorsKit")
 press("TileDoctorsKit")
@@ -691,6 +691,17 @@ wait(0.5)
 preview("10-home-backpack")
 Check.that(find("TabINVENTORY"), "the loot can be looked at in the backpack")
 press("CloseMenu")
+-- O opens the shop in the depot. Roblox's camera takes O to zoom out, so the key arrives as already used.
+do
+	local o = { KeyCode = roblox.Enum.KeyCode.O, UserInputType = roblox.Enum.UserInputType.Keyboard }
+	Check.that(not find("TabSHOP"), "no shop before the key")
+	World.game:GetService("UserInputService").InputBegan.fire(o, true)
+	wait(0.5)
+	Check.that(find("TabSHOP"), "O opens the shop")
+	World.game:GetService("UserInputService").InputBegan.fire(o, true)
+	wait(0.5)
+	Check.that(not find("TabSHOP"), "and O closes it again")
+end
 -- The quests tab, back in the depot
 local Menu = client(scripts.UI.Menu.Menu)
 local questsBefore = data.currencies.rubles
