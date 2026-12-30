@@ -666,6 +666,32 @@ wait(0.5)
 preview("10-home-backpack")
 Check.that(find("TabINVENTORY"), "the loot can be looked at in the backpack")
 press("CloseMenu")
+-- The quests tab, back in the depot
+local Menu = client(scripts.UI.Menu.Menu)
+local questsBefore = data.currencies.rubles
+Check.that((data.quests.progress.c_search or 0) >= 1, "searching in the run counted")
+Check.equal(data.quests.progress.c_haul, nil, "loot out of a dropped bag is not a haul")
+data.quests.progress.c_first = 1
+data.quests.progress.c_search = 10
+data.quests.progress.c_search2 = 41
+data.quests.progress.c_kill = 6
+data.quests.claimed = {}
+DataService.sync(player)
+Menu.open("quests")
+wait(0.5)
+Check.that(find("Daily3") and find("Contract12"), "the quests tab lists daily quests and contracts")
+wait(3)
+preview("2-quests")
+local walletBefore = questsBefore
+press("Claim_c_first")
+Check.equal(data.currencies.rubles, walletBefore + 200, "a finished contract is claimed with its button")
+Check.equal(find("Claim_c_first").Text, "CLAIMED", "and shows it")
+wait(3)
+preview("2-quests-claimed")
+data.currencies.rubles = questsBefore
+DataService.sync(player)
+Menu.close()
+wait(0.3)
 wait(7)
 Check.that(not find("StartRun"), "arriving on a gate does not open the menu")
 press("OpenDeploy")

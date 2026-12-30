@@ -123,13 +123,13 @@ function Quests.text(quest: Quest): string
 	elseif quest.goal == "extract" then
 		return if n > 1 then `Extract {n} times` else "Extract from the Sector"
 	end
-	return `Carry out {n} ₽ of loot you found`
+	return `Carry out {n} ₽ of found loot`
 end
 
 -- What the reward is worth if it is sold.
 function Quests.worth(quest: Quest): number
 	local total = quest.rubles or 0
-	for _, item in quest.items or {} do
+	for _, item in (quest.items or {}) :: { { id: string, n: number } } do
 		total += Items[item.id].value * item.n
 	end
 	return total
