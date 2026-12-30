@@ -10,5 +10,5 @@ Do not push to main or the user's HotZone folder until they have given asset ids
 - All 15 test suites pass; `build/` rebuilt. No new assets or ids needed.
 
 ## Left
-- Render the shots from the Blender models (assets/source/map) and adjust camera positions that clip into geometry.
+- Shots were checked against Blender renders (start and end of each, straight paths ray-cast for walls).
 - Not tried in Roblox Studio (streaming, own body visibility, teleport in the published game).
