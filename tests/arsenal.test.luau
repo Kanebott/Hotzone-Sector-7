@@ -109,9 +109,9 @@ ok, code = ask("BuyItems", { { id = "MaskT1", n = 1 } })
 Check.that(ok and code == "AllStash", `and a third one wholly: {ok} {code}`)
 restore()
 data.currencies.rubles = 100000
-local ammo = count("Ammo")
+local ammo = count("AmmoAssaultRifle")
 for _ = 1, 40 do
-	local bought, where = ask("BuyItems", { { id = "Ammo", n = 60 } })
+	local bought, where = ask("BuyItems", { { id = "AmmoAssaultRifle", n = 60 } })
 	Check.that(bought, `rounds are always delivered: {where}`)
 	if where then
 		break
@@ -126,8 +126,8 @@ for _, found in DataService.stash(data) do
 	end
 end
 Check.that(Inventory.weight(bag) <= Inventory.capacity(bag, Levels.carryKg(data.progression.level)), "the backpack is never filled past what a run allows")
-Check.equal((count("Ammo") - ammo) % 60, 0, "every round paid for is owned")
-Check.equal(data.currencies.rubles, 100000 - (count("Ammo") - ammo) * run(Shared.Config.Items).Ammo.price, "and paid once")
+Check.equal((count("AmmoAssaultRifle") - ammo) % 60, 0, "every round paid for is owned")
+Check.equal(data.currencies.rubles, 100000 - (count("AmmoAssaultRifle") - ammo) * run(Shared.Config.Items).AmmoAssaultRifle.price, "and paid once")
 restore()
 local tabsBefore = data.progression.stashTabs
 data.progression.stashTabs = 0
