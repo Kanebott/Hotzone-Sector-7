@@ -11,9 +11,11 @@ local Game = require(ReplicatedStorage.Shared.Config.Game)
 local MapPictures = require(ReplicatedStorage.Shared.Config.MapPictures)
 local Zones = require(ReplicatedStorage.Shared.Config.Zones)
 local MapIntel = require(ReplicatedStorage.Shared.Logic.MapIntel)
+local Loot = require(ReplicatedStorage.Shared.Logic.Loot)
 local Types = require(ReplicatedStorage.Shared.Types)
 local State = require("../Controllers/State")
 local Components = require("./Components")
+local LootAreas = require("./LootAreas")
 local MapUi = require("./MapUi")
 local Tactical = require("./TacticalTheme")
 
@@ -28,15 +30,8 @@ local HOSTILES: { [string]: string } = {
 	Yellow = "Blind Ones, Burrowers, Rippers",
 	Red = "Burrowers, Rippers, Pack Hunters",
 }
-local RARITIES: { { name: string, color: Color3 } } = {
-	{ name = "Common", color = Color3.fromRGB(154, 156, 140) },
-	{ name = "Uncommon", color = Color3.fromRGB(106, 182, 68) },
-	{ name = "Rare", color = Color3.fromRGB(72, 150, 214) },
-	{ name = "Legendary", color = Color3.fromRGB(245, 176, 40) },
-}
-
 type Kind = "loot" | "danger" | "rad" | "exit"
-type Picked = { kind: Kind, name: string, position: Vector3, area: Types.MapArea?, count: number? }
+type Picked = { kind: Kind, name: string, position: Vector3, area: Types.MapArea?, count: number?, odds: { number }? }
 
 local MapScreen = {}
 
@@ -64,6 +59,7 @@ local scaleBar: Frame
 local scaleText: TextLabel
 local selected: Picked?
 local waypoint: Vector3?
+local mates: { GuiObject } = {}
 local angled = false
 local drawn: any -- the intel on screen
 local drawnBelow = false
@@ -170,14 +166,19 @@ showDetails = function()
 	if picked.kind ~= "exit" then
 		MapUi.frame(details, 18, 316, 308, 2, Tactical.Line)
 		MapUi.text(details, "LOOT ODDS", 18, 328, 200, 20, Tactical.Green)
-		local odds = (Zones.Levels :: any)[level].loot
+		-- A loot area knows its own chances; other places go by their radiation and the danger of the map.
+		local odds = picked.odds
+		if not odds then
+			local by = Loot.odds(level, if block then block.danger else 1)
+			odds = { by.Common, by.Uncommon, by.Rare, by.Legendary }
+		end
 		local row = 0
-		for _, rarity in RARITIES do
-			local weight = odds[rarity.name]
+		for index, rarity in LootAreas.Rarities do
+			local weight = (odds :: { number })[index]
 			if weight and weight > 0 then
 				MapUi.frame(details, 18, 366 + row * 30, 8, 18, rarity.color)
 				MapUi.text(details, rarity.name, 36, 362 + row * 30, 160, 19)
-				MapUi.text(details, `{weight}%`, 200, 362 + row * 30, 126, 19, rarity.color, Enum.TextXAlignment.Right)
+				MapUi.text(details, LootAreas.percent(weight), 200, 362 + row * 30, 126, 19, rarity.color, Enum.TextXAlignment.Right)
 				row += 1
 			end
 		end
@@ -225,6 +226,41 @@ local function addZone(layer: Kind, position: Vector3, width: number, depth: num
 	local w, h = spanOf(position, width, depth)
 	local zone = MapUi.zone(layers[layer], w, h, color, 3)
 	zone.Position = UDim2.fromOffset(x, y)
+end
+
+-- A highlighted area where loot is likely, with its chances of rarity. No crate: the loot is somewhere in there.
+local function addLoot(picked: Picked, radius: number, label: string?, lift: number)
+	local odds = picked.odds :: { number }
+	local color = LootAreas.color(odds)
+	local x, y = toView(picked.position)
+	local w, h = spanOf(picked.position, radius * 2, radius * 2)
+	local zone = MapUi.zone(layers.loot, w, h, color, 3)
+	zone.Name = "LootArea"
+	zone.Position = UDim2.fromOffset(x, y)
+	zone.BackgroundTransparency = LootAreas.transparency(picked.count or 1)
+
+	local holder = MapUi.frame(layers.loot, x, y - lift * markerScale, 0, 0)
+	holder.Name = "loot"
+	holder.ZIndex = 6
+	local grow = Instance.new("UIScale")
+	grow.Scale = markerScale
+	grow.Parent = holder
+	table.insert(holders, grow)
+	LootAreas.bar(holder, 0, 0, 78, 10, odds)
+	local good = `RARE {LootAreas.percent(odds[3])} · LEG {LootAreas.percent(odds[4])}`
+	local wide = math.max(9 * #(label or "") + 16, 140)
+	local back = MapUi.frame(holder, -wide / 2, 9, wide, if label then 40 else 21, Tactical.Bg)
+	back.BackgroundTransparency = 0.14
+	if label then
+		table.insert(labels, MapUi.text(back, label, 0, 1, wide, 16, nil, Enum.TextXAlignment.Center))
+	end
+	table.insert(labels, MapUi.text(back, good, 0, if label then 20 else 1, wide, 14, color, Enum.TextXAlignment.Center))
+	back.Visible = markerScale <= 1.2
+	local hit = MapUi.frame(holder, -39, -20, 78, 40)
+	MapUi.button(hit, "Pickloot", function()
+		selected = picked
+		showDetails()
+	end)
 end
 
 -- Everything that stays put during a raid: picture and markers.
@@ -321,16 +357,14 @@ local function draw()
 		end
 		for _, loot in intel.loot do
 			local area = if loot.area then areas[loot.area] else nil
-			-- A place that is already named by its radiation marker shows only the count, beside it.
+			-- A place that is already named by its radiation marker shows only its chances, above it.
 			local red = area ~= nil and area.level == "Red"
 			local label = if red then nil else `{MapIntel.title(loot.name):upper()} · {loot.count}`
-			addMarker(
-				{ kind = "loot", name = loot.name, position = loot.position, area = area, count = loot.count },
-				"loot",
-				Tactical.Text,
-				Tactical.Slot,
+			addLoot(
+				{ kind = "loot", name = loot.name, position = loot.position, area = area, count = loot.count, odds = loot.odds },
+				loot.radius,
 				label,
-				if red then 40 else 0
+				if red then 46 else 0 -- above the radiation marker and its name
 			)
 		end
 	end
@@ -396,16 +430,17 @@ function MapScreen.toggle()
 end
 
 local function legend()
-	local box = MapUi.frame(view, 16, 28, 232, 232, Tactical.Panel, Tactical.Line)
+	local box = MapUi.frame(view, 16, 28, 232, 344, Tactical.Panel, Tactical.Line)
 	box.ZIndex = 20
 	local head = MapUi.frame(box, 0, 0, 232, 46, Tactical.Head, Tactical.Line)
 	MapUi.text(head, "LEGEND", 16, 5, 200, 30)
 	local rows: { { icon: MapUi.Icon, name: string, color: Color3, kind: Kind? } } = {
-		{ icon = "loot", name = "LOOT POINT", color = Tactical.Text, kind = "loot" },
+		{ icon = "loot", name = "LOOT AREA", color = Tactical.Text, kind = "loot" },
 		{ icon = "danger", name = "DANGER", color = Tactical.Red, kind = "danger" },
 		{ icon = "rad", name = "HIGH RADIATION", color = Tactical.Orange, kind = "rad" },
 		{ icon = "exit", name = "EXTRACTION", color = Tactical.Green, kind = "exit" },
 		{ icon = "you", name = "YOU", color = Color3.new(1, 1, 1) },
+		{ icon = "you", name = "SQUAD", color = Tactical.Green },
 	}
 	for index, row in rows do
 		local y = 56 + (index - 1) * 34
@@ -422,6 +457,33 @@ local function legend()
 				layers[kind].Visible = shown[kind]
 			end)
 		end
+	end
+	for index, rarity in LootAreas.Rarities do
+		local x, y = 14 + ((index - 1) % 2) * 100, 268 + math.floor((index - 1) / 2) * 30
+		MapUi.frame(box, x, y + 3, 10, 16, rarity.color)
+		MapUi.text(box, rarity.name, x + 16, y, 90, 16)
+	end
+end
+
+local function showMates()
+	local squad = State.squadmates()
+	for index, mate in squad do
+		local icon = mates[index]
+		if not icon then
+			icon = MapUi.icon(view, "you", 0, 0, 34, Tactical.Green)
+			icon.Name = "Mate"
+			icon.AnchorPoint = Vector2.new(0.5, 0.5)
+			icon.ZIndex = 10
+			mates[index] = icon
+		end
+		local x, y = toView(mate.position)
+		local ax, ay = toView(mate.position + mate.look * 10)
+		icon.Position = UDim2.fromOffset(x, y)
+		icon.Rotation = math.deg(math.atan2(ax - x, y - ay))
+		icon.Visible = true
+	end
+	for index = #squad + 1, #mates do
+		mates[index].Visible = false
 	end
 end
 
@@ -605,6 +667,7 @@ function MapScreen.update()
 		end
 	end
 	you.Visible = body ~= nil
+	showMates()
 	waypointFrame.Visible = waypoint ~= nil
 	if waypoint then
 		local x, y = toView(waypoint)

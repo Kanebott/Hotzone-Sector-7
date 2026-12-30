@@ -74,7 +74,8 @@ export type ExtractionView = { id: number, kind: string, position: Vector3, size
 export type ExitSign = { id: number, kind: string, position: Vector3, rise: number }
 -- A named place of the block and its radiation in this run.
 export type MapArea = { name: string, cframe: CFrame, size: Vector3, level: "Green" | "Yellow" | "Red" }
-export type MapLoot = { name: string, position: Vector3, count: number, area: number? } -- area: index into areas
+-- area: index into areas. radius: studs that hold its containers. odds: percent per item, Common to Legendary.
+export type MapLoot = { name: string, position: Vector3, count: number, area: number?, radius: number, odds: { number } }
 export type MapDanger = { position: Vector3, level: "Yellow" | "Red" }
 export type MapIntel = { areas: { MapArea }, loot: { MapLoot }, danger: { MapDanger } }
 export type MatchView = {
@@ -87,6 +88,7 @@ export type MatchView = {
 	entrances: { Vector3 }?, -- doors between the street and what lies under it
 	intel: MapIntel?,
 }
+export type MateView = { position: Vector3, look: Vector3 }
 export type Vitals = {
 	rad: number,
 	zone: "Green" | "Yellow" | "Red",

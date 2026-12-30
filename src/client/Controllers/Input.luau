@@ -89,12 +89,17 @@ function Input.start(windows: Windows)
 			Combat.setTrigger(true)
 		elseif not taken and (key == Enum.KeyCode.R or key == Enum.KeyCode.ButtonR1) then
 			Combat.reload()
+		-- While aiming, Q and E lean. E also opens things, so `taken` is ignored for it.
+		elseif State.aim and (key == Enum.KeyCode.Q or key == Enum.KeyCode.E) then
+			Movement.lean(if key == Enum.KeyCode.Q then -1 else 1, true)
 		elseif not taken and (key == Enum.KeyCode.Q or key == Enum.KeyCode.ButtonY) then
 			Combat.nextWeapon()
 		end
 	end)
 	UserInputService.InputEnded:Connect(function(input)
-		if input.KeyCode == Enum.KeyCode.LeftShift then
+		if input.KeyCode == Enum.KeyCode.Q or input.KeyCode == Enum.KeyCode.E then
+			Movement.lean(if input.KeyCode == Enum.KeyCode.Q then -1 else 1, false)
+		elseif input.KeyCode == Enum.KeyCode.LeftShift then
 			Movement.sprint(false)
 		elseif input.KeyCode == Enum.KeyCode.LeftControl then
 			Movement.duck(false)

@@ -18,6 +18,7 @@ local Runs = require(script.Parent.Runs)
 
 local METRE = Game.StudsPerMeter
 local HEAD = Vector3.new(0, 1.5, 0)
+local PEEK_STUDS = 1.1 -- the same as the camera of a leaning player
 local PLAYER_RADIUS = 2.2
 local EARLY = 0.05 -- seconds a shot may arrive too soon because of network jitter
 
@@ -69,6 +70,12 @@ local function attack(run: Runs.Run, aim: Vector3)
 		return
 	end
 	local from = run.root.Position + HEAD
+	if run.aim and run.lean then
+		-- A leaning head shoots from beside the body, but never from behind a wall.
+		local side = run.root.CFrame.RightVector * run.lean
+		local stop = wall(from, side, PEEK_STUDS + 0.3)
+		from += side * math.max(0, math.min(PEEK_STUDS, (stop or math.huge) - 0.3))
+	end
 	if (aim - from).Magnitude < 0.1 then
 		return
 	end
@@ -153,10 +160,22 @@ function CombatService.start()
 		end
 	end)
 
+	NetService.on("SetLean", function(player, side: number)
+		local run = Runs.get(player)
+		if run and side <= 2 then
+			run.lean = if side == 1 then -1 elseif side == 2 then 1 else nil
+			Runs.pose(run)
+		end
+	end)
+
 	NetService.on("SetAim", function(player, aim: boolean)
 		local run = Runs.get(player)
 		if run then
 			run.aim = aim
+			if not aim then
+				run.lean = nil
+				Runs.pose(run)
+			end
 			Runs.applySpeed(run)
 		end
 	end)
