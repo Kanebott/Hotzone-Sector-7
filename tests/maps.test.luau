@@ -29,6 +29,8 @@ local AnomalyService = run(server.Systems.AnomalyService)
 local Mutants = run(shared.Config.Mutants)
 local Items = run(shared.Config.Items)
 local Loot = run(shared.Logic.Loot)
+local MapIntel = run(shared.Logic.MapIntel)
+local WaysDown = run(shared.Config.WaysDown)
 local LootService = run(server.Systems.LootService)
 local RadiationService = run(server.Systems.RadiationService)
 local worth = {}
@@ -118,6 +120,29 @@ for index, id in ids do
 	end
 	for _, spot in markers.Anomalies do
 		Check.that(floor(spot.Position, 0, 6), `{id}: {spot.Name} floats close to the floor`)
+	end
+
+	-- The map marks loot where a container stands, and every way down is a stairs that can be walked.
+	local spots, areas = {}, {}
+	for _, container in markers.Containers do
+		table.insert(spots, container.PrimaryPart.Position)
+	end
+	for _, zone in markers.RadZones do
+		table.insert(areas, { name = zone.Name, cframe = zone.CFrame, size = zone.Size, level = "Green" })
+	end
+	for _, loot in MapIntel.build(areas, spots, {}).loot do
+		Check.that(table.find(spots, loot.position), `{id}: the loot marker of {loot.name} is on a container`)
+	end
+	Check.that(#(WaysDown[id] or {}) >= 2, `{id}: has ways down`)
+	for number, way in WaysDown[id] or {} do
+		local street = floor(way, 3, 3)
+		Check.that(street and math.abs(street.Position.Y) < 1, `{id}: way down {number} starts on the street`)
+		local deep = 0
+		for _, side in { V3.new(0, 0, 1), V3.new(0, 0, -1) } do
+			local step = floor(way + side * 32, -2.5, 25)
+			deep = math.min(deep, if step then step.Position.Y else 0)
+		end
+		Check.that(deep < -12, `{id}: way down {number} leads to the tunnels, {deep}`)
 	end
 
 	-- What the real containers of this map are worth, over many runs.

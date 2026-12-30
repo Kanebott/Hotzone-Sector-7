@@ -593,6 +593,11 @@ do
 	Check.near(u, mark[2], 1, "map picture, across")
 	Check.near(v, mark[3], 1, "map picture, down")
 end
+local ways = { V3.new(100, 0, 0), V3.new(-100, 0, 0) }
+local street, tunnel = V3.new(80, 3, 0), V3.new(90, -18, 0)
+Check.equal(MapIntel.guide(ways, -8, street, V3.new(0, 3, 50)), V3.new(0, 3, 50), "a marker on the own level leads straight there")
+Check.equal(MapIntel.guide(ways, -8, street, tunnel), ways[1], "a marker in the tunnels leads to the nearest stairs first")
+Check.equal(MapIntel.guide(ways, -8, V3.new(-90, -18, 0), V3.new(-80, 3, 0)), ways[2], "and out of the tunnels the same way")
 Check.equal(MapIntel.title("House3North"), "House 3 North", "place names read well")
 Check.equal(MapIntel.title("DepartmentStore"), "Department Store", "place names have spaces")
 Check.finish("client")

@@ -13,12 +13,14 @@ export type Options = {
 	metres: number?, -- how far the action carries, as in Config/Noise: sets volume and range
 	volume: number?, -- on top of that
 	pitch: number?,
+	fresh: boolean?, -- heard without a mask: open and close instead of muffled
 }
 export type Playing = { stop: () -> () }
 
 local NEAR = 5 -- studs without any fading
 local FAR_AWAY = 160 -- studs; from here on loud noises lose their treble
 local FADE_SECONDS = 0.12
+local FRESH_LOW, FRESH_MID, FRESH_HIGH = -7, 1, 9 -- dB, on a masked sound that has no fresh recording yet
 
 local Sfx = {}
 
@@ -112,11 +114,20 @@ function Sfx.seconds(name: string): number
 end
 
 function Sfx.play(name: string, options: Options?): Playing?
+	local o: Options = options or {}
+	local brighter = false
+	if o.fresh then
+		local open = Regions[name .. "Fresh"]
+		if open and Sfx.ready(open.sheet) then
+			name ..= "Fresh"
+		else
+			brighter = true
+		end
+	end
 	local region = Regions[name]
 	if not region or not Sfx.ready(region.sheet) then
 		return nil
 	end
-	local o: Options = options or {}
 	local start = region.takes[pick(name, #region.takes)]
 	local speed = (o.pitch or 1) * random:NextNumber(0.95, 1.05)
 	local at = o.at
@@ -136,7 +147,9 @@ function Sfx.play(name: string, options: Options?): Playing?
 		elseif at and (at :: Instance):IsA("BasePart") then (at :: BasePart).Position
 		else nil
 	local distance = if where then (where - workspace.CurrentCamera.CFrame.Position).Magnitude else 0
-	eq.HighGain = -30 * math.clamp((distance - FAR_AWAY) / 400, 0, 1)
+	eq.LowGain = if brighter then FRESH_LOW else 0
+	eq.MidGain = if brighter then FRESH_MID else 0
+	eq.HighGain = (if brighter then FRESH_HIGH else 0) - 30 * math.clamp((distance - FAR_AWAY) / 400, 0, 1)
 
 	sound.TimePosition = start[1]
 	sound:Play()

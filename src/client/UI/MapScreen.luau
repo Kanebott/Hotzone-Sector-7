@@ -9,6 +9,7 @@ local Danger = require(ReplicatedStorage.Shared.Config.Danger)
 local Extraction = require(ReplicatedStorage.Shared.Config.Extraction)
 local Game = require(ReplicatedStorage.Shared.Config.Game)
 local MapPictures = require(ReplicatedStorage.Shared.Config.MapPictures)
+local WaysDown = require(ReplicatedStorage.Shared.Config.WaysDown)
 local Zones = require(ReplicatedStorage.Shared.Config.Zones)
 local MapIntel = require(ReplicatedStorage.Shared.Logic.MapIntel)
 local Types = require(ReplicatedStorage.Shared.Types)
@@ -69,9 +70,14 @@ local drawn: any -- the intel on screen
 local drawnBelow = false
 local markerScale = 1
 
--- Set by the player on this screen; the minimap shows it too.
+-- Set by the player on this screen; the minimap shows it too. While the marked place is on the other side of the street,
+-- in the tunnels or above them, this is the stairs that lead there.
 function MapScreen.waypoint(): Vector3?
-	return waypoint
+	local body, match = State.root(), State.match
+	if not waypoint or not body or not match then
+		return waypoint
+	end
+	return MapIntel.guide(WaysDown[match.block] or {}, MapPictures.UnderBelow, body.Position, waypoint)
 end
 
 function MapScreen.isOpen(): boolean
@@ -81,6 +87,15 @@ end
 local function below(): boolean
 	local body = State.root()
 	return body ~= nil and body.Position.Y < MapPictures.UnderBelow
+end
+
+local function sameLevel(position: Vector3): boolean
+	return (position.Y < MapPictures.UnderBelow) == below()
+end
+
+-- What a name on the map gets when the place is not on the player's own level.
+local function levelNote(position: Vector3): string
+	return if sameLevel(position) then "" elseif below() then " · UP" else " · TUNNELS"
 end
 
 -- A point of the world in the pixels of the map view.
@@ -145,7 +160,9 @@ showDetails = function()
 		then `Stay inside for {Extraction.HoldSeconds} seconds to get out.`
 		elseif picked.kind == "danger" then "Mutants gather here in the radiation."
 		elseif picked.kind == "rad" then "High radiation in this raid. Watch your mask filter."
-		else "Containers in and around this place."
+		elseif sameLevel(picked.position) then "Containers in and around this place."
+		elseif below() then "Containers up on the surface. A marker leads you to the nearest stairs first."
+		else "Containers down in the tunnels. A marker leads you to the nearest stairs first."
 	local note = MapUi.text(details, about, 18, 100, 308, 18, Tactical.Muted)
 	note.TextWrapped = true
 	note.Size = UDim2.fromOffset(308, 52)
@@ -284,24 +301,35 @@ local function draw()
 		return best
 	end
 	-- A red place carries one name: the count of its containers joins the name of its radiation marker.
-	local counts: { [number]: number } = {}
+	local counts: { [number]: Types.MapLoot } = {}
 	for _, loot in if intel then intel.loot else {} :: { Types.MapLoot } do
 		if loot.area then
-			counts[loot.area] = loot.count
+			counts[loot.area] = loot
 		end
 	end
 	for index, area in areas do
 		if area.level == "Red" then
 			local position = area.cframe.Position
+			local here = counts[index]
+			-- Loot stands exactly where it is, so this sign makes room when both fall on one spot.
+			local aside = 0
+			if here then
+				local x, y = toView(position)
+				local lootX, lootY = toView(here.position)
+				if math.abs(lootX - x) < 40 and math.abs(lootY - y) < 40 then
+					aside = lootX + 40 - x
+				end
+			end
 			addZone("rad", position, area.size.X, area.size.Z, Tactical.Orange)
 			addMarker(
 				{ kind = "rad", name = area.name, position = position, area = area },
 				"rad",
 				Tactical.Orange,
 				Tactical.Bg,
-				if counts[index]
-					then `{MapIntel.title(area.name):upper()} · {counts[index]}`
-					else MapIntel.title(area.name):upper()
+				if here
+					then `{MapIntel.title(area.name):upper()} · {here.count}{levelNote(here.position)}`
+					else MapIntel.title(area.name):upper(),
+				aside
 			)
 		end
 	end
@@ -320,16 +348,15 @@ local function draw()
 		end
 		for _, loot in intel.loot do
 			local area = if loot.area then areas[loot.area] else nil
-			-- A place that is already named by its radiation marker shows only the count, beside it.
+			-- A place that is already named by its radiation marker has no second name here.
 			local red = area ~= nil and area.level == "Red"
-			local label = if red then nil else `{MapIntel.title(loot.name):upper()} · {loot.count}`
+			local label = if red then nil else `{MapIntel.title(loot.name):upper()} · {loot.count}{levelNote(loot.position)}`
 			addMarker(
 				{ kind = "loot", name = loot.name, position = loot.position, area = area, count = loot.count },
 				"loot",
 				Tactical.Text,
 				Tactical.Slot,
-				label,
-				if red then 40 else 0
+				label
 			)
 		end
 	end
@@ -584,7 +611,8 @@ function MapScreen.update()
 		else "--:--"
 
 	local body = State.root()
-	local target: Vector3? = waypoint
+	local marked = MapScreen.waypoint()
+	local target: Vector3? = marked
 	if body then
 		local x, y = toView(body.Position)
 		you.Position = UDim2.fromOffset(x, y)
@@ -601,9 +629,9 @@ function MapScreen.update()
 		end
 	end
 	you.Visible = body ~= nil
-	waypointFrame.Visible = waypoint ~= nil
-	if waypoint then
-		local x, y = toView(waypoint)
+	waypointFrame.Visible = marked ~= nil
+	if marked then
+		local x, y = toView(marked)
 		waypointFrame.Position = UDim2.fromOffset(x, y - 30)
 	end
 

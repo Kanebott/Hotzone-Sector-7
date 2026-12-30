@@ -21,8 +21,19 @@ local function flatDistance(cframe: CFrame, size: Vector3, position: Vector3): n
 	return Box.distance(cframe, size, Vector3.new(position.X, cframe.Position.Y, position.Z))
 end
 
+local function nearest(spots: { Vector3 }, to: Vector3): Vector3
+	local best = spots[1]
+	for _, spot in spots do
+		if (spot - to).Magnitude < (best - to).Magnitude then
+			best = spot
+		end
+	end
+	return best
+end
+
+-- Every group is marked on one of its containers, the one closest to their middle: the middle itself can be an empty street.
 local function loot(areas: { Types.MapArea }, containers: { Vector3 }): { Types.MapLoot }
-	local groups: { [string]: { name: string, sum: Vector3, count: number, area: number? } } = {}
+	local groups: { [string]: { name: string, spots: { Vector3 }, sum: Vector3, area: number? } } = {}
 	local order: { string } = {}
 	for _, position in containers do
 		-- Nearest by distance to the box; between boxes that both hold it, the nearest middle on the same level.
@@ -42,23 +53,24 @@ local function loot(areas: { Types.MapArea }, containers: { Vector3 }): { Types.
 			else `{math.floor(position.X / CELL)}:{math.floor(position.Z / CELL)}`
 		local group = groups[key]
 		if not group then
-			group = { name = if best then areas[best].name else "Stash", sum = Vector3.zero, count = 0, area = best }
+			group = { name = if best then areas[best].name else "Stash", spots = {}, sum = Vector3.zero, area = best }
 			groups[key] = group
 			table.insert(order, key)
 		end
 		group.sum += position
-		group.count += 1
+		table.insert(group.spots, position)
 	end
 	table.sort(order)
 	local list: { Types.MapLoot } = {}
 	for _, key in order do
 		local group = groups[key]
 		-- A lonely container away from every named place is not worth a marker.
-		if group.area or group.count >= 3 then
+		local count = #group.spots
+		if group.area or count >= 3 then
 			table.insert(list, {
 				name = group.name,
-				position = group.sum / group.count,
-				count = group.count,
+				position = nearest(group.spots, group.sum / count),
+				count = count,
 				area = group.area,
 			})
 		end
@@ -97,6 +109,22 @@ end
 
 function MapIntel.build(areas: { Types.MapArea }, containers: { Vector3 }, spawns: { Vector3 }): Types.MapIntel
 	return { areas = areas, loot = loot(areas, containers), danger = danger(areas, spawns) }
+end
+
+-- Where to walk first to reach `to`: the place itself, or the best stairs when it lies on the other side of the street.
+-- surface: whoever is below this height is in the tunnels.
+function MapIntel.guide(ways: { Vector3 }, surface: number, from: Vector3, to: Vector3): Vector3
+	if (from.Y < surface) == (to.Y < surface) then
+		return to
+	end
+	local best, bestLength = to, math.huge
+	for _, way in ways do
+		local length = (way - from).Magnitude + (to - way).Magnitude
+		if length < bestLength then
+			best, bestLength = way, length
+		end
+	end
+	return best
 end
 
 -- The full-map picture is taken at an angle. These numbers are the camera of assets/source/map/mapshot.py.

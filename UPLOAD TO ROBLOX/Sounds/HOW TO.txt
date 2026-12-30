@@ -1,7 +1,7 @@
-HOTZONE: SECTOR 7 - the sounds (14 files, once)
+HOTZONE: SECTOR 7 - the sounds (15 files, once)
 
 1. Open the game's place in Roblox Studio, signed in to the account (or group) that owns the game.
-2. Open the Asset Manager, click Import, and choose all 14 sound files in this folder (7 .ogg and 7 .wav). Do not rename them.
+2. Open the Asset Manager, click Import, and choose all 15 sound files in this folder (8 .ogg and 7 .wav). Do not rename them.
 3. Wait until Roblox has checked them. Then right-click each one and choose Copy Asset ID.
 4. Send the ids in the chat with the full file name, one per line. The full name matters: HZ_Wind and HZ_SFX_Wind are different sounds.
 
@@ -12,6 +12,7 @@ HOTZONE: SECTOR 7 - the sounds (14 files, once)
    HZ_SFX_Monsters 123
    HZ_SFX_World 123
    HZ_SFX_Wind 123
+   HZ_SFX_Fresh 123      (new: breath and searching without a mask)
    HZ_Generator 123
    HZ_Stove 123
    HZ_Radio 123

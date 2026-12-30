@@ -56,6 +56,12 @@ local indoors = false
 local nextProbe, nextFar = 0, 0
 local lastRun: Types.RunView?
 
+-- With a mask on, breath and hands are heard from behind rubber. Without one they are open and close.
+local function bare(): boolean
+	local vitals = State.vitals
+	return vitals ~= nil and vitals.filter == nil
+end
+
 -- Footsteps ----------------------------------------------------------------------------------------------
 
 local function step(character: Model, gait: Gait, own: boolean)
@@ -119,7 +125,7 @@ local function breathe(now: number)
 	end
 	-- The breath out is longer and louder than the breath in.
 	nextBreath = now + (1.15 - 0.62 * effort) * (if inhale then 0.85 else 1.15) * random:NextNumber(0.93, 1.07)
-	Sfx.play(if inhale then "Inhale" else "Exhale", { volume = 0.25 + 0.75 * effort, pitch = 0.92 + 0.14 * effort })
+	Sfx.play(if inhale then "Inhale" else "Exhale", { volume = 0.25 + 0.75 * effort, pitch = 0.92 + 0.14 * effort, fresh = bare() })
 	inhale = not inhale
 end
 
@@ -142,7 +148,7 @@ local function hurt(health: State.Health)
 	if State.run and before and before.humanoid == health.humanoid and health.health <= before.health - HURT_FROM then
 		Sfx.play("Hurt")
 		if before.health - health.health >= 15 then
-			Sfx.play("Gasp", { volume = 0.8 })
+			Sfx.play("Gasp", { volume = 0.8, fresh = bare() })
 		end
 	end
 end
@@ -163,7 +169,7 @@ local function rummage(current: number)
 		return
 	end
 	local name = if not s.loud then "SearchQuiet" elseif s.metal then "SearchMetal" else "SearchLoud"
-	s.playing = Sfx.play(name, { metres = if s.loud then Noise.SearchLoud else Noise.SearchQuiet, volume = if s.loud then 0.9 else 1.8 })
+	s.playing = Sfx.play(name, { metres = if s.loud then Noise.SearchLoud else Noise.SearchQuiet, volume = if s.loud then 0.9 else 1.8, fresh = bare() })
 	task.delay(Sfx.seconds(name) * random:NextNumber(0.95, 1.15), rummage, current)
 end
 
@@ -224,7 +230,7 @@ local function channel(view: Types.ChannelView?)
 		local loud = not view.quiet
 		search = { token = token, loud = loud, metal = metal }
 		if loud then
-			Sfx.play(if metal then "OpenMetal" else "OpenWood")
+			Sfx.play(if metal then "OpenMetal" else "OpenWood", { fresh = bare() })
 			task.delay(0.35, rummage, token)
 		else
 			rummage(token)
@@ -246,7 +252,7 @@ local function bag(run: Types.RunView?)
 		Sfx.play("Draw")
 	end
 	if State.container and run.weight > before.weight + 1e-3 then
-		Sfx.play("Take")
+		Sfx.play("Take", { fresh = bare() })
 	end
 	if run.bolts < before.bolts then
 		local camera = workspace.CurrentCamera.CFrame
