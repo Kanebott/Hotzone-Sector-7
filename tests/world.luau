@@ -49,6 +49,7 @@ local task = {
 }
 
 local steppers = {}
+local bound = {} -- the render steps by name
 -- Runs server code that waits, the way a script of the game would.
 function World.spawn(fn, ...)
 	spawn(fn, ...)
@@ -77,7 +78,7 @@ function World.now()
 end
 -- Runs RenderStepped listeners once.
 function World.frame(dt)
-	for _, fn in steppers do
+	for _, fn in table.clone(steppers) do
 		spawn(fn, dt or 1 / 60)
 	end
 end
@@ -373,6 +374,10 @@ function Methods.PivotTo(self, cframe)
 		end
 	end
 	self.WorldPivot = cframe
+end
+function Methods.GetPivot(self)
+	local root = self:FindFirstChild("HumanoidRootPart")
+	return if root then root.CFrame else self.WorldPivot or CF.new()
 end
 function Methods.TakeDamage(self, amount)
 	self.Health = self.Health - amount
@@ -961,8 +966,15 @@ local function side(isServer)
 		IsStudio = function()
 			return World.studio
 		end,
-		BindToRenderStep = function(_, _, _, fn)
+		BindToRenderStep = function(_, name, _, fn)
+			bound[name] = fn
 			table.insert(steppers, fn)
+		end,
+		UnbindFromRenderStep = function(_, name)
+			local at = table.find(steppers, bound[name])
+			if at then
+				table.remove(steppers, at)
+			end
 		end,
 		PreSimulation = {
 			Connect = function(_, fn)

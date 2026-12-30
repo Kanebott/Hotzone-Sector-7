@@ -23,7 +23,7 @@ local function clear()
 end
 
 local function current(): string
-	return if State.place == "Sector" then "LookBlock" else "LookLobby"
+	return State.scenery or if State.place == "Sector" then "LookBlock" else "LookLobby"
 end
 
 local function apply()
@@ -50,6 +50,7 @@ end
 
 function Look.start()
 	State.changed("place", apply)
+	State.changed("scenery", apply)
 	ReplicatedStorage.ChildAdded:Connect(function(child)
 		if child.Name == current() then
 			task.defer(apply) -- its children arrive with it

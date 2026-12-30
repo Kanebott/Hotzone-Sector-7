@@ -1,6 +1,7 @@
 --!strict
 -- The four gates: who waits at which one, the countdown, and the departure. What happens on departure, and whether a
 -- gate is open, is up to the backend: the block in this server, or run servers (TravelService).
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Game = require(Shared.Config.Game)
@@ -11,6 +12,7 @@ local Types = require(Shared.Types)
 local NetService = require(script.Parent.Parent.Services.NetService)
 local DataService = require(script.Parent.Parent.Services.DataService)
 local LobbyService = require(script.Parent.LobbyService)
+local CutsceneService = require(script.Parent.CutsceneService)
 
 export type Passenger = { player: Player, request: any }
 export type Backend = {
@@ -151,6 +153,16 @@ local function depart(number: number, gate: Gate)
 	gate.leaving = true
 	local party = gate.party
 	local ok, err: any = pcall(function(): any
+		local riders = {}
+		for _, passenger in party do
+			table.insert(riders, passenger.player)
+		end
+		CutsceneService.leave(riders, number)
+		for index = #party, 1, -1 do
+			if party[index].player.Parent ~= Players then
+				table.remove(party, index)
+			end
+		end
 		backend.depart(number, party)
 		return nil
 	end)

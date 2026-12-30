@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 local Shared = ReplicatedStorage.Shared
 local Game = require(Shared.Config.Game)
+local NetService = require(script.Parent.Parent.Services.NetService)
 
 local AT = CFrame.new(0, 0, 4000) -- far from the block, which stands on the origin
 local FALLEN = 60 -- studs below the floor
@@ -97,7 +98,8 @@ function LobbyService.spawn(player: Player, where: (string | number)?)
 	spawning[player] = true
 	here[player] = nil
 	local ok, err: any = pcall(function(): any
-		local at = if type(where) == "number" then onPad(where) else pick(where or "Spawns")
+		-- Coming out of a gate, the hall is ahead.
+		local at = if type(where) == "number" then onPad(where) * CFrame.Angles(0, math.pi, 0) else pick(where or "Spawns")
 		pcall(function()
 			player:RequestStreamAroundAsync(at.Position, 5)
 		end)
@@ -114,6 +116,12 @@ function LobbyService.spawn(player: Player, where: (string | number)?)
 			character:PivotTo(at)
 			here[player] = true
 			player:SetAttribute("Place", "Lobby")
+			-- Back from a run: through a gate, or in the ward.
+			if type(where) == "number" then
+				NetService.send(player, "Cutscene", { kind = "Return", gate = where })
+			elseif where == "Beds" then
+				NetService.send(player, "Cutscene", { kind = "Return", died = true })
+			end
 		end
 		return nil
 	end)

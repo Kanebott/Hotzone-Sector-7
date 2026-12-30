@@ -15,6 +15,7 @@ local Role = require(Services.Role)
 local LobbyService = require(Systems.LobbyService)
 local GateService = require(Systems.GateService)
 local CrateService = require(Systems.CrateService)
+local CutsceneService = require(Systems.CutsceneService)
 local MatchService = require(Systems.MatchService)
 local Outfit = require(Systems.Outfit)
 local LootService = require(Systems.LootService)
@@ -92,6 +93,12 @@ if Role == "Combined" then
 		want = MatchService.want,
 		isReady = MatchService.isLoaded,
 		depart = function(gate, party)
+			local riders = {}
+			for _, passenger in party do
+				table.insert(riders, passenger.player)
+			end
+			local _, info = MatchService.gate()
+			CutsceneService.map(riders, info.block)
 			for _, passenger in party do
 				task.spawn(function()
 					local ok, code = MatchService.deploy(passenger.player, passenger.request)
@@ -148,6 +155,8 @@ local function arrive(player: Player)
 	while not ready[player] and waited < READY_TIMEOUT do
 		waited += task.wait(0.2)
 	end
+	local _, info = MatchService.gate()
+	CutsceneService.map({ player }, info.block)
 	local ok, code = MatchService.deploy(player, ticket.request)
 	if not ok and player.Parent == Players then
 		NetService.send(player, "Notice", code)

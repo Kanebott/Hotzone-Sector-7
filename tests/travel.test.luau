@@ -59,7 +59,7 @@ if part == "lobby" then
 	Check.that(World.request(a, "JoinGate", 3, { rookie = true, items = { { uid = mask.uid, n = 1 } } }), "a at gate 3")
 	Check.that(World.request(b, "JoinGate", 3, ROOKIE), "b at gate 3")
 	Check.that(World.request(c, "JoinGate", 2, ROOKIE), "c at gate 2 at the same time")
-	World.advance(17)
+	World.advance(21)
 	Check.equal(#World.teleports, 2, "two journeys")
 	local trip = World.teleports[1]
 	if #trip.players ~= 2 then
@@ -98,7 +98,7 @@ if part == "lobby" then
 	Check.equal(d.received.GateSync[4].info.block, "Hospital", "and its map")
 	Check.equal(d.received.GateSync[1].info.inside, 0, "a run that is nearly over is not offered")
 	World.request(d, "JoinGate", 4, ROOKIE)
-	World.advance(17)
+	World.advance(21)
 	Check.equal(World.teleports[#World.teleports].options.ReservedServerId, "other-run", "latecomers join it")
 	World.memory.Runs4, World.memory.Runs1 = nil, nil
 

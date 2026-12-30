@@ -48,7 +48,7 @@ end
 
 local function refresh()
 	local profile = State.profile
-	gui.Enabled = State.place == "Lobby" and profile ~= nil and not isMenuOpen() and not isPageOpen()
+	gui.Enabled = State.place == "Lobby" and profile ~= nil and not State.cutscene and not isMenuOpen() and not isPageOpen()
 	if not gui.Enabled or not profile then
 		return
 	end
@@ -65,6 +65,10 @@ local function refresh()
 end
 
 local function cover()
+	if State.cutscene then
+		curtainGui.Enabled = false -- the cutscene has its own black
+		return
+	end
 	local travel = State.travel
 	local waiting = State.place == nil or travel ~= nil
 	curtainText.Text = if travel then `Travelling: {travel}` elseif waiting then "Loading..." else ""
@@ -232,6 +236,10 @@ function LobbyHud.start(
 		refresh()
 	end)
 	State.changed("travel", cover)
+	State.changed("cutscene", function()
+		cover()
+		refresh()
+	end)
 	State.changed("invite", function(view: { name: string, seconds: number })
 		inviteUntil = os.clock() + view.seconds
 		inviteText.Text = `{view.name} invites you to a squad`

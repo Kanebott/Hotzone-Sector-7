@@ -372,7 +372,7 @@ end
 walk(markers.Spawns.Spawn.Position + V3.new(0, 3, 0))
 press("OpenDeploy")
 press("StartRun")
-wait(17)
+wait(27)
 
 -- In the run
 local current = Runs.get(player)
@@ -659,6 +659,11 @@ wait(1)
 Check.that(text("EXTRACTED"), "the result screen shows")
 preview("9-result")
 press("Continue")
+wait(1)
+Check.that(player:GetAttribute("Cutscene") == true, "the way home is a cutscene")
+Check.that(not find("OpenDeploy"), "and the hub buttons wait for it")
+wait(6)
+Check.that(player:GetAttribute("Cutscene") == nil, "which ends by itself")
 Check.that(find("OpenDeploy"), "back in the depot")
 Check.that(player:GetAttribute("Place") == "Lobby" and player.Character ~= inLobby, "with a new character")
 -- What was brought out slides in, and leaves once nobody has touched it for five seconds.
@@ -753,7 +758,7 @@ end
 DataService.sync(player)
 wait(1)
 press("StartRun")
-wait(17)
+wait(27)
 Check.that(Runs.get(player), "the next run starts from the same button")
 
 -- Splitting a stack: the bar goes from nothing to the whole stack.

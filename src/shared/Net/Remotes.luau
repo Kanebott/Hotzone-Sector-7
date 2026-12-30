@@ -81,6 +81,7 @@ local Remotes: { [string]: Remote } = {
 	DoorMove = { class = "RemoteEvent" }, -- DoorView
 	RunEnded = { class = "RemoteEvent" }, -- Debrief
 	HaulSync = { class = "RemoteEvent" }, -- { Stack }, once in the depot after an extraction
+	Cutscene = { class = "RemoteEvent" }, -- CutsceneOrder
 }
 
 return table.freeze(Remotes)

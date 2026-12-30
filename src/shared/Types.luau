@@ -188,4 +188,7 @@ export type TradeView = {
 	dealAt: number?, -- server time of the swap, once both accepted
 }
 
+-- Which cutscene to play (Config/Cutscenes).
+export type CutsceneOrder = { kind: "Leave" | "Map" | "Return", gate: number?, block: string?, died: boolean? }
+
 return nil

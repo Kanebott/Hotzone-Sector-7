@@ -119,7 +119,7 @@ refused("NoMaterials", "no scrap left", "CraftPart", "OilCan")
 
 -- The gun in a run
 Check.that(ask("JoinGate", 1, { rookie = true, items = { { uid = rifle, n = 1 }, { uid = stack("Ammo").uid, n = 60 } } }), "waiting at the gate")
-World.advance(18)
+World.advance(28)
 local current = Runs.get(player)
 Check.that(current, "the run starts")
 Check.equal(#data.loadout, 1, "what was taken along is not packed any more")

@@ -147,6 +147,7 @@ function Haul.update(dt: number)
 	local seen = State.place == "Lobby"
 		and State.travel == nil
 		and not Components.menuOpen()
+		and not State.cutscene
 		and not Players.LocalPlayer:GetAttribute("Cutscene")
 	if phase == "waiting" then
 		settle = if seen then settle + dt else 0
