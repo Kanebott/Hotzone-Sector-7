@@ -139,7 +139,7 @@ function Parts.profile(parent: Instance): () -> ()
 	end
 	local sick = profile ~= nil and profile.radSickness
 	row(1, "Health", "heart", "HP", Theme.Red)
-	row(2, "Radiation", "rad", if sick then "RAD SICKNESS" else "RADIATION", if sick then Theme.Red else Theme.Orange)
+	row(2, "Radiation", "rad", if sick then "RAD SICK" else "RADIATION", if sick then Theme.Red else Theme.Orange)
 	row(3, "Stamina", "bolt", "STAMINA", Theme.Text)
 
 	local function set(key: string, text: string, alpha: number)
