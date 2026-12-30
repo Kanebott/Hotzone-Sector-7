@@ -82,9 +82,13 @@ local function press(name)
 		wait(0.5)
 	end
 end
+local pictures = {}
+for number, file in fs.readFile("src/shared/Config/Icons.luau"):gmatch("= (%d+), %-%- (HZ_Menu_%w+%.png)") do
+	pictures[`rbxassetid://{number}`] = `file://{process.cwd}/UPLOAD TO ROBLOX/Menu pictures/{file}`
+end
 local function preview(name)
 	if process.env.PREVIEW_DIR then
-		fs.writeFile(`{process.env.PREVIEW_DIR}/{name}.html`, render(gui, World.viewport, {}))
+		fs.writeFile(`{process.env.PREVIEW_DIR}/{name}.html`, render(gui, World.viewport, pictures))
 	end
 end
 -- Nothing of the screen may reach past its canvas.

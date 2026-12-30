@@ -12,7 +12,7 @@ local Theme = require("../UI/Theme")
 local CLAIMED = Color3.fromRGB(96, 220, 110)
 local READY = Color3.fromRGB(255, 176, 40)
 local LOCKED = Color3.fromRGB(58, 60, 58)
-local GLOW = Color3.fromRGB(120, 255, 190)
+local GLOW = Color3.fromRGB(255, 158, 70)
 local FLASH = 1.6 -- seconds the light takes to calm down after a claim
 
 local EventStage = {}
