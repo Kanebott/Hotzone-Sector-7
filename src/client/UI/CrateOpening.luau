@@ -110,22 +110,6 @@ local function weaponOf(key: string): string
 	return Skins[key].weapon or "AssaultRifle"
 end
 
--- The real weapon in its skin. A ViewportFrame shows little of a SurfaceAppearance, so its colours go on as a plain texture.
-local function skinned(key: string): { any }
-	local list = WeaponParts.build(weaponOf(key), nil, false, key)
-	if Skins[key].surface then
-		for _, placed in list do
-			local part = placed.part
-			local look = part:FindFirstChildOfClass("SurfaceAppearance")
-			if look and part:IsA("MeshPart") then
-				part.TextureID = look.ColorMap
-				look:Destroy()
-			end
-		end
-	end
-	return list
-end
-
 -- Simple icons, drawn in a square of side `s` round (x, y).
 type Icon = (parent: Instance, x: number, y: number, s: number, color: Color3) -> ()
 local ICONS: { [string]: Icon } = {
@@ -174,7 +158,7 @@ local function picture(parent: Instance, x: number, y: number, w: number, h: num
 	if kind == "charm" then
 		model(box, w, h, Cosmetics.charm(key, "AssaultRifle"))
 	elseif kind == "skin" then
-		model(box, w, h, skinned(key), Rigs[weaponOf(key)].grip == "Fist")
+		model(box, w, h, WeaponParts.preview(key), Rigs[weaponOf(key)].grip == "Fist")
 	else
 		ICONS[kind](box, w / 2, h / 2, math.min(w, h), rarity(key):Lerp(WHITE, 0.15))
 	end

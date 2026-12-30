@@ -297,6 +297,24 @@ function WeaponParts.build(id: string, mods: Mods?, own: boolean?, skin: string?
 	return list
 end
 
+-- The weapon of a skin, painted for a ViewportFrame. It shows little of a SurfaceAppearance, so the skin's colours go
+-- on as a plain texture.
+function WeaponParts.preview(key: string): { Placed }
+	local skin = Skins[key]
+	local list = WeaponParts.build(skin.weapon or "AssaultRifle", nil, false, key)
+	if skin.surface then
+		for _, placed in list do
+			local part = placed.part
+			local look = part:FindFirstChildOfClass("SurfaceAppearance")
+			if look and part:IsA("MeshPart") then
+				part.TextureID = look.ColorMap
+				look:Destroy()
+			end
+		end
+	end
+	return list
+end
+
 -- The beam of a flashlight; `at` looks along it, in the world.
 function WeaponParts.light(parent: BasePart, at: CFrame): SpotLight
 	local attachment = Instance.new("Attachment")

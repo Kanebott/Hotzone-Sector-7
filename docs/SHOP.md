@@ -33,6 +33,7 @@ Private servers: switch on in Creator Hub. A private server runs lobby and raid 
 ## Weapon skins
 
 Add an entry to `src/shared/Config/Skins.luau` (the fields are described there). Nothing else needs to change.
+The shop lists them on their own page, WEAPON SKINS, where the eye button opens one in a 3D view (`client/UI/SkinViewer`).
 The 60 painted skins (`docs/skins/all.jpg`) come from `assets/source/skins`; its README says how they go live.
 
 ## Season

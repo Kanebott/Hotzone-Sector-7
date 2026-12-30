@@ -1043,6 +1043,14 @@ local function side(isServer)
 		RenderStepped = {
 			Connect = function(_, fn)
 				table.insert(steppers, fn)
+				return {
+					Disconnect = function()
+						local at = table.find(steppers, fn)
+						if at then
+							table.remove(steppers, at)
+						end
+					end,
+				}
 			end,
 		},
 	}

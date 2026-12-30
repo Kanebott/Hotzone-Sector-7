@@ -1,28 +1,32 @@
 --!strict
--- The shop tab: crates of looks with their odds, ruble pouches, upgrades and looks. Robux prices come from Roblox.
+-- The shop tab: crates of looks with their odds, ruble pouches, upgrades, looks and weapon skins. Robux prices come from Roblox.
 local MarketplaceService = game:GetService("MarketplaceService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Shop = require(ReplicatedStorage.Shared.Config.Shop)
+local Skins = require(ReplicatedStorage.Shared.Config.Skins)
 local ShopLogic = require(ReplicatedStorage.Shared.Logic.Shop)
 local Types = require(ReplicatedStorage.Shared.Types)
 local State = require("../../Controllers/State")
 local Components = require("../Components")
+local SkinViewer = require("../SkinViewer")
 local Colors = require("../Theme")
 local Theme = require("../TacticalTheme")
 local Kit = require("./Kit")
 
 export type Host = { redraw: () -> (), close: () -> () }
 
-local CATEGORIES = { "CRATES", "RUBLES", "UPGRADES", "LOOKS" }
-local KINDS = { { "skin", "WEAPON SKINS" }, { "charm", "CHARMS" }, { "outfit", "SQUAD OUTFITS" }, { "effect", "EFFECTS" }, { "emote", "EMOTES" } }
+local CATEGORIES = { "CRATES", "RUBLES", "UPGRADES", "LOOKS", "WEAPON SKINS" }
+local KINDS = { { "charm", "CHARMS" }, { "outfit", "SQUAD OUTFITS" }, { "effect", "EFFECTS" }, { "emote", "EMOTES" } }
 local RARITY_ORDER: { [string]: number } = { Common = 1, Rare = 2, Legendary = 3 }
 
 local Page = {}
 
 local category = 1
-local kind = 2
+local kind = 1
 local scrolled = Vector2.zero
+local skinsScrolled = Vector2.zero
 
 local prices: { [number]: number } = {}
 local asked: { [number]: boolean } = {}
@@ -169,7 +173,7 @@ end
 local function looks(canvas: Instance, profile: Types.ProfileView, host: Host)
 	local panel = Kit.panel(canvas, 316, 91, 1322, 824, "LOOKS")
 	for index, entry in KINDS do
-		Kit.button(panel, `Kind{entry[1]}`, 12 + (index - 1) * 260, 54, 252, 48, entry[2], if index == kind then "on" else "plain", function()
+		Kit.button(panel, `Kind{entry[1]}`, 12 + (index - 1) * 325, 54, 317, 48, entry[2], if index == kind then "on" else "plain", function()
 			kind = index
 			scrolled = Vector2.zero
 			host.redraw()
@@ -215,8 +219,6 @@ local function looks(canvas: Instance, profile: Types.ProfileView, host: Host)
 			end)
 		elseif shown == "charm" then
 			Kit.text(card, 157, 162, "OWNED · put it on at the arsenal table", 17, Theme.Green, "Center", 300)
-		elseif shown == "skin" then
-			Kit.text(card, 157, 162, "OWNED · put it on at the arsenal table", 17, Theme.Green, "Center", 300)
 		else
 			local on = state.outfit == key or state.effect == key
 			Kit.button(card, `Wear{key}`, 16, 150, 282, 46, if on then "EQUIPPED ✓" else "EQUIP", if on then "on" else "plain", function()
@@ -224,8 +226,82 @@ local function looks(canvas: Instance, profile: Types.ProfileView, host: Host)
 			end)
 		end
 	end
-	if shown == "skin" and #list == 0 then
+end
+
+-- An eye on a button, drawn from frames: the lids, the iris and a glint.
+local function eye(face: GuiObject, w: number, h: number)
+	local function oval(x: number, y: number, across: number, high: number, fill: Color3?, line: Color3?)
+		local shape = Kit.rect(face, x - across / 2, y - high / 2, across, high, fill, line)
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(0.5, 0)
+		corner.Parent = shape
+	end
+	oval(w / 2, h / 2, 34, 20, nil, Theme.Text)
+	oval(w / 2, h / 2, 14, 14, Theme.Text)
+	oval(w / 2 + 2, h / 2 - 2, 5, 5, Theme.Panel)
+end
+
+-- One row for each weapon, its skins from common to legendary.
+local function skins(canvas: Instance, profile: Types.ProfileView, host: Host)
+	local panel = Kit.panel(canvas, 316, 91, 1322, 824, "WEAPON SKINS")
+	Kit.text(panel, 18, 52, "Press the eye to look at a skin. Skins you own are put on at the arsenal table.", 20, Theme.Muted, "Left", 1280)
+	local state = profile.shop
+	local byWeapon: { [string]: { string } } = {}
+	local weapons = {}
+	for key, skin in Skins do
+		-- What only a season or the starter pack gives shows once it is owned.
+		if skin.weapon and (not skin.only or state.owned[key]) then
+			if not byWeapon[skin.weapon] then
+				byWeapon[skin.weapon] = {}
+				table.insert(weapons, skin.weapon)
+			end
+			table.insert(byWeapon[skin.weapon], key)
+		end
+	end
+	if #weapons == 0 then
 		Kit.text(panel, 661, 360, "Weapon skins are coming soon.", 30, Theme.Muted, "Center", 900)
+		return
+	end
+	table.sort(weapons, function(a, b)
+		return Items[a].name < Items[b].name
+	end)
+	local ROW = 258
+	local grid = scroller(panel, "Skins", 12, 88, 1302, 724, #weapons * ROW)
+	grid.CanvasPosition = skinsScrolled
+	grid:GetPropertyChangedSignal("CanvasPosition"):Connect(function()
+		skinsScrolled = grid.CanvasPosition
+	end)
+	for row, weapon in weapons do
+		local top = (row - 1) * ROW
+		Kit.text(grid, 4, top + 2, string.upper(Items[weapon].name), 24)
+		local list = byWeapon[weapon]
+		table.sort(list, function(a, b)
+			local left, right = RARITY_ORDER[Skins[a].rarity], RARITY_ORDER[Skins[b].rarity]
+			return if left == right then a < b else left < right
+		end)
+		for column, key in list do
+			local skin = Skins[key]
+			local card = Kit.panel(grid, (column - 1) * 259, top + 36, 251, 212)
+			card.Name = key
+			Kit.rect(card, 0, 0, 251, 5, Colors.Rarity[skin.rarity])
+			Kit.text(card, 12, 16, skin.name, 23)
+			Kit.text(card, 12, 46, string.upper(skin.rarity), 17, Colors.Rarity[skin.rarity])
+			Kit.text(card, 12, 72, skin.text, 17, Theme.Muted, "Left", 228)
+			if state.owned[key] == true then
+				Kit.text(card, 92, 170, "OWNED ✓", 21, Theme.Green, "Center", 160)
+			else
+				local cost = Shop.CosmeticPrice[skin.rarity]
+				local get = Kit.button(card, `Get{key}`, 12, 158, 165, 44, `BUY · {Kit.money(cost)} ₽`, if profile.rubles >= cost then "green" else "plain", function()
+					Components.request("BuyCosmetic", key)
+				end)
+				get.face.TextSize = 18
+				get.setEnabled(profile.rubles >= cost)
+			end
+			local view = Kit.button(card, `View{key}`, 185, 158, 54, 44, "", "plain", function()
+				SkinViewer.open(key)
+			end)
+			eye(view.face, 54, 44)
+		end
 	end
 end
 
@@ -237,7 +313,7 @@ function Page.draw(canvas: Instance, host: Host): () -> ()
 	end
 	local side = Kit.panel(canvas, 35, 91, 266, 824)
 	for index, name in CATEGORIES do
-		Kit.button(side, `Shop{name}`, 8, 8 + (index - 1) * 60, 250, 52, name, if index == category then "on" else "plain", function()
+		Kit.button(side, `Shop{(string.gsub(name, " ", ""))}`, 8, 8 + (index - 1) * 60, 250, 52, name, if index == category then "on" else "plain", function()
 			category = index
 			host.redraw()
 		end)
@@ -250,8 +326,10 @@ function Page.draw(canvas: Instance, host: Host): () -> ()
 		rubles(canvas, host)
 	elseif category == 3 then
 		upgrades(canvas, profile, host)
-	else
+	elseif category == 4 then
 		looks(canvas, profile, host)
+	else
+		skins(canvas, profile, host)
 	end
 	return function() end
 end

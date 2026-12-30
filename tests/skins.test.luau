@@ -1,8 +1,12 @@
 --!nocheck
 -- Every weapon skin in the crate opening: the card and the prize show the real weapon model with the skin's own colours.
 local process = require("@lune/process")
+local fs = require("@lune/fs")
 local Check = require("./check")
+local render = require("./render")
 local World = require("./world")
+local roblox = require("@lune/roblox")
+local V3 = roblox.Vector3
 
 World.mount(process.args[1])
 local shared = World.game:GetService("ReplicatedStorage").Shared
@@ -89,5 +93,91 @@ World.advance(12)
 Check.that(CrateOpening.isOpen(), "the prize stays until CONTINUE")
 check(player.PlayerGui, "AX_Raven", "after the spin")
 CrateOpening.close()
+
+-- The shop's own page for weapon skins, and the view that spins one. With PREVIEW_DIR set, both are written as HTML.
+do
+	local State = run(scripts.Controllers.State)
+	local ShopPage = run(scripts.UI.Menu.ShopPage)
+	local SkinViewer = run(scripts.UI.SkinViewer)
+	local Kit = run(scripts.UI.Menu.Kit)
+	local Shop = run(shared.Config.Shop)
+	State.profile = {
+		rubles = 2400,
+		time = 0,
+		crates = true,
+		shop = { owned = { AR_Ronin = true }, skins = {}, passes = {}, charms = {}, policies = 0 },
+	}
+	local canvas, menu = Kit.screen("HotzoneMenu", 7)
+	local page = Kit.rect(canvas, 0, 0, Kit.WIDTH, Kit.HEIGHT)
+	local host
+	host = {
+		redraw = function()
+			Kit.clear(page)
+			ShopPage.draw(page, host)
+		end,
+		close = function() end,
+	}
+	local function find(root, name)
+		for _, child in root:GetDescendants() do
+			if child.Name == name then
+				return child
+			end
+		end
+		return nil
+	end
+	local function preview(name)
+		if process.env.PREVIEW_DIR then
+			fs.writeFile(`{process.env.PREVIEW_DIR}/{name}.html`, render(player.PlayerGui, World.viewport, {}))
+		end
+	end
+	if process.env.PREVIEW_DIR then
+		World.viewport = roblox.Vector2.new(1672, 941)
+		menu.AbsoluteSize = World.viewport
+	end
+	host.redraw()
+	find(page, "ShopLOOKS").Activated.fire()
+	Check.that(find(page, "Kindcharm") and not find(page, "Kindskin"), "weapon skins are no longer under looks")
+	find(page, "ShopWEAPONSKINS").Activated.fire()
+	preview("skins-tab")
+	local eyes, buys = 0, 0
+	for key in Skins do
+		eyes += if find(page, `View{key}`) then 1 else 0
+		buys += if find(page, `Get{key}`) then 1 else 0
+	end
+	Check.equal(eyes, 60, "an eye on every skin")
+	Check.equal(buys, 59, "buy on every skin that is not owned")
+	for key in Skins do
+		find(page, `View{key}`).Activated.fire()
+		Check.that(SkinViewer.isOpen(), `{key}: the eye opens the viewer`)
+		local screen = find(player.PlayerGui, "HotzoneSkinViewer")
+		local view = find(screen, "Model")
+		local painted = 0
+		for _, child in view:GetDescendants() do
+			painted += if child.ClassName == "MeshPart" and child.TextureID == `map:{key}` then 1 else 0
+		end
+		Check.that(painted > 0, `{key}: the viewer shows the gun in its skin`)
+		Check.that(math.abs(view.CurrentCamera.CFrame.RightVector.Z) > 0.9, `{key}: starts side on`)
+		if key == "AR_Ronin" then
+			preview("viewer")
+			local before = view.CurrentCamera.CFrame
+			World.frame()
+			Check.that(view.CurrentCamera.CFrame ~= before, "turns by itself until touched")
+			local input = World.game:GetService("UserInputService")
+			local press = { UserInputType = roblox.Enum.UserInputType.MouseButton1, KeyCode = roblox.Enum.KeyCode.Unknown, Position = V3.new(500, 400, 0) }
+			find(screen, "Spin").InputBegan.fire(press)
+			input.InputChanged.fire({ UserInputType = roblox.Enum.UserInputType.MouseMovement, KeyCode = roblox.Enum.KeyCode.Unknown, Position = V3.new(725, 400, 0) })
+			Check.that(math.abs(view.CurrentCamera.CFrame.RightVector.X) > 0.8, "dragging spins the gun a quarter turn")
+			input.InputEnded.fire(press)
+			local held = view.CurrentCamera.CFrame
+			World.frame()
+			Check.that(view.CurrentCamera.CFrame == held, "and then stays where it was left")
+			find(screen, "ZoomIn").Activated.fire()
+			Check.that(view.CurrentCamera.CFrame ~= held, "zooms")
+		end
+		SkinViewer.close()
+	end
+	Check.that(not find(player.PlayerGui, "HotzoneSkinViewer"), "closed again")
+end
+
 Check.equal(#World.errors, 0, `no errors: {World.errors[1]}`)
 Check.finish("skins")

@@ -14,6 +14,7 @@ local Stash = require("./Stash")
 local Quests = require("./Quests")
 local Settings = require("./Settings")
 local ShopPage = require("./ShopPage")
+local SkinViewer = require("../SkinViewer")
 
 local TITLES: { [string]: string } = { inventory = "INVENTORY", stash = "INVENTORY", quests = "QUESTS", settings = "SETTINGS", shop = "SHOP" }
 
@@ -87,6 +88,7 @@ function Menu.close()
 		return
 	end
 	ContextMenu.close()
+	SkinViewer.close()
 	gui.Enabled = false
 	Components.unfocus(canvas)
 	changed()
@@ -110,6 +112,7 @@ function Menu.open(name: string)
 		Stash.reset()
 	end
 	tab = name
+	SkinViewer.close()
 	local was = gui.Enabled
 	gui.Enabled = true
 	draw()
