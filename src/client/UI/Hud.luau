@@ -183,14 +183,14 @@ local function buildCentre()
 	local _, clockText = tag(root, "Clock", "", UDim2.fromOffset(104, 30), UDim2.new(0.5, -52, 0, 4), Tactical.Hazard)
 	timer = clockText
 	timer.TextSize = 18
-	for index = 1, 3 do
+	for index = 1, 4 do
 		local row, label = tag(root, "Exit", "", UDim2.fromOffset(176, 20), UDim2.new(0.5, -88, 0, 16 + index * 22), Tactical.Green)
 		label.TextSize = 12
 		row.Visible = false
 		exitRows[index] = { root = row, label = label }
 	end
 
-	countdownHolder, countdown = tag(root, "Exit", "", UDim2.fromOffset(260, 40), UDim2.new(0.5, -130, 0, 104), Tactical.Green)
+	countdownHolder, countdown = tag(root, "Exit", "", UDim2.fromOffset(260, 40), UDim2.new(0.5, -130, 0, 128), Tactical.Green)
 	countdown.TextSize = 26
 	countdown.TextColor3 = Theme.Green
 	countdownHolder.Visible = false

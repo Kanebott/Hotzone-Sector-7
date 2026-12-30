@@ -272,8 +272,21 @@ for index, id in ids do
 		if number == #markers.Extractions and ids[index + 1] then
 			only(ids[index + 1])
 		end
-		local views = ExtractionService.setup({ Extractions = { exit } })
-		Check.that(Extraction.Kinds[views[1].kind], `{id}: {views[1].kind} has a name`)
+		-- The way a run sets them up: every exit has to be open, not only the one that is tested.
+		local views = ExtractionService.setup({ Extractions = World.workspace[id].Markers.Extractions:GetChildren() })
+		Check.equal(#views, #markers.Extractions, `{id}: all exits are open`)
+		local kind = exit:GetAttribute("Kind")
+		Check.that(Extraction.Kinds[kind] and Extraction.Reach[kind], `{id}: {kind} has a name and a reach`)
+		-- The rim of what looks like the exit counts too, and the street above a tunnel does not.
+		local rim = exit.Size / 2 + V3.new(Extraction.Reach[kind], 0, Extraction.Reach[kind])
+		for _, side in { V3.new(1, 0, 0), V3.new(-1, 0, 0), V3.new(0, 0, 1), V3.new(0, 0, -1), V3.new(1, 0, 1), V3.new(-1, 0, -1) } do
+			me.root.CFrame = CF.new(exit.Position + rim * side)
+			ExtractionService.step(me, 0.25)
+			Check.that(me.extracting, `{id}: the rim of {exit.Name} counts`)
+		end
+		me.root.CFrame = CF.new(exit.Position + V3.new(0, if exit.Position.Y < 0 then 15 else 40, 0))
+		ExtractionService.step(me, 0.25)
+		Check.that(not me.extracting and me.extract == 0, `{id}: not above {exit.Name}`)
 		-- Standing on the floor in the middle of the marker.
 		local ground = World.castInto(cells[id], exit.Position, V3.new(0, -exit.Size.Y, 0))
 		Check.that(ground, `{id}: {exit.Name} has a floor`)
