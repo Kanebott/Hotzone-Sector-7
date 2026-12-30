@@ -10,6 +10,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local AttachmentRigs = require(ReplicatedStorage.Shared.Config.AttachmentRigs)
 local Parts = require(ReplicatedStorage.Shared.Config.Attachments)
+local State = require("./State")
+local Cosmetics = require(ReplicatedStorage.Shared.Models.Cosmetics)
 local WeaponParts = require(ReplicatedStorage.Shared.Models.WeaponParts)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Look = require("../UI/TacticalTheme")
@@ -108,6 +110,14 @@ local root: Model?
 local gunId = ""
 local gunUid: number?
 local body: { Placed } = {}
+local worn = "" -- skin and charm on the gun on the table
+
+local function looks(id: string): (string?, string?, string)
+	local profile = State.profile
+	local skin = if profile then profile.shop.skins[id] else nil
+	local charm = if profile then profile.shop.charms[id] else nil
+	return skin, charm, `{skin}/{charm}`
+end
 local units: { [string]: Unit } = {}
 local lying = CFrame.identity -- the gun on the table
 local span = 4 -- length of what the camera has to see
@@ -411,6 +421,8 @@ end
 local function lift(stack: Types.Stack, at: CFrame)
 	BenchGun.clear()
 	gunId, gunUid = stack.id, stack.uid
+	local skin, charm, key = looks(stack.id)
+	worn = key
 	dropped = 0
 	local new = Instance.new("Model")
 	new.Name = "HotzoneBenchGun"
@@ -418,7 +430,12 @@ local function lift(stack: Types.Stack, at: CFrame)
 	local ids = table.clone(Parts.Guns[gunId])
 	local swaps = table.find(ids, "LongMagazine") ~= nil
 	local own = false
-	for _, piece in WeaponParts.bare(gunId) do
+	local bare = WeaponParts.bare(gunId)
+	WeaponParts.paint(gunId, bare, skin)
+	for _, placed in if charm then Cosmetics.charm(charm, gunId) else {} do
+		table.insert(bare, { part = placed.part, at = placed.at, group = "Body" })
+	end
+	for _, piece in bare do
 		if swaps and piece.group == "Magazine" then
 			own = true
 			piece.part:Destroy()
@@ -453,7 +470,7 @@ function BenchGun.show(stack: Types.Stack, picked: string?, slot: string?, count
 	if not at then
 		return
 	end
-	local fresh = not root or stack.uid ~= gunUid or stack.id ~= gunId
+	local fresh = not root or stack.uid ~= gunUid or stack.id ~= gunId or select(3, looks(stack.id)) ~= worn
 	if fresh then
 		lift(stack, at)
 	end

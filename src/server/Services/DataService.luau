@@ -4,6 +4,8 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Game = require(Shared.Config.Game)
+local Shop = require(Shared.Config.Shop)
+local ShopLogic = require(Shared.Logic.Shop)
 local Progression = require(Shared.Config.Progression)
 local Items = require(Shared.Config.Items)
 local Attachments = require(Shared.Logic.Attachments)
@@ -30,6 +32,20 @@ local TEMPLATE: Data = {
 	crafting = {},
 	radSickness = false,
 	run = nil,
+	shop = {
+		owned = {},
+		charms = {},
+		skins = {},
+		outfit = "",
+		effect = "",
+		passes = {},
+		policies = 0,
+		armed = false,
+		insuredDay = 0,
+		insuredToday = 0,
+		starter = false,
+	},
+	season = { id = "", points = 0, premium = false, claimed = {}, day = -1, week = -1, progress = {} },
 	daily = { lastClaimAt = 0, streak = 0 },
 	quests = { active = {}, completed = {} },
 	receipts = {},
@@ -61,6 +77,7 @@ ProfileStore.SetConstant("AUTO_SAVE_PERIOD", 120)
 local store = ProfileStore.New("PlayerData", TEMPLATE)
 local profiles: { [Player]: any } = {}
 local travelling: { [Player]: boolean } = {}
+local crates: { [Player]: boolean } = {} -- where Roblox allows paid random items
 
 function DataService.get(player: Player): Data?
 	local profile = profiles[player]
@@ -142,7 +159,17 @@ function DataService.carry(data: Data, stacks: { Stack })
 end
 
 function DataService.stashSlots(data: Data): number
-	return data.progression.stashTabs * Game.StashSlotsPerTab
+	local tabs = data.progression.stashTabs + (if data.shop.passes.Stash then Shop.StashPassTabs else 0)
+	return tabs * Game.StashSlotsPerTab
+end
+
+-- The free slot comes with the level, the second one with the pass.
+function DataService.pouchSlots(data: Data): number
+	return (if data.progression.level >= Progression.SecurePouchLevel then 1 else 0) + (if data.shop.passes.Pouch then 1 else 0)
+end
+
+function DataService.setCrates(player: Player, allowed: boolean)
+	crates[player] = allowed
 end
 
 function DataService.sync(player: Player)
@@ -159,7 +186,10 @@ function DataService.sync(player: Player)
 		stash = DataService.stash(data),
 		stashSlots = DataService.stashSlots(data),
 		capacityKg = Levels.carryKg(progression.level),
-		pouch = progression.level >= Progression.SecurePouchLevel,
+		pouch = DataService.pouchSlots(data) > 0,
+		shop = data.shop,
+		season = data.season,
+		crates = crates[player] == true,
 		radSickness = data.radSickness,
 		blueprints = progression.blueprints,
 		stats = { extractions = data.stats.extractions, deaths = data.stats.deaths },
@@ -192,6 +222,13 @@ function DataService.saveNow(player: Player)
 	end
 end
 
+-- True once a save that holds this receipt has reached the data store.
+function DataService.isSaved(player: Player, receipt: string): boolean
+	local profile = profiles[player]
+	local saved = profile and profile.LastSavedData
+	return saved ~= nil and saved.receipts[receipt] == true
+end
+
 local function clean(stacks: { Stack })
 	for index = #stacks, 1, -1 do
 		local stack = stacks[index]
@@ -221,6 +258,9 @@ local function prepare(data: Data)
 	-- A run that is still open means the server went down during it: the player gets the gear back, without loot.
 	if data.run then
 		local gear = data.run.items
+		if data.run.insured then
+			ShopLogic.refundInsurance(data.shop)
+		end
 		data.run = nil
 		clean(gear)
 		DataService.carry(data, gear)
@@ -271,6 +311,7 @@ function DataService.release(player: Player)
 		profile:EndSession()
 	end
 	travelling[player] = nil
+	crates[player] = nil
 end
 
 return DataService

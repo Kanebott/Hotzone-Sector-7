@@ -32,7 +32,11 @@ export type Run = {
 	baseKg: number,
 	items: { Stack },
 	nextUid: () -> number,
-	pouchUid: number?,
+	pouch: { number }, -- uids in the secure pouch
+	insured: number?, -- uid of the gun gear insurance covers in this run
+	charms: { [string]: string }, -- by weapon id
+	skins: { [string]: string },
+	opened: number, -- containers searched
 	bolts: number,
 	xp: number,
 	rad: number,
@@ -132,6 +136,14 @@ function Runs.stunned(run: Run): boolean
 	return os.clock() < run.stunnedUntil
 end
 
+-- Out of the pouch, because it left the bag.
+function Runs.unpouch(run: Run, uid: number)
+	local at = table.find(run.pouch, uid)
+	if at then
+		table.remove(run.pouch, at)
+	end
+end
+
 function Runs.held(run: Run): Stack?
 	return if run.weapon then (Inventory.find(run.items, run.weapon)) else nil
 end
@@ -140,7 +152,8 @@ function Runs.equip(run: Run, uid: number?)
 	run.weapon = uid
 	local held = Runs.held(run)
 	if run.root.Parent then
-		WeaponModels.hold(run.root.Parent, if held then held.id else nil, if held then held.mods else nil, run.lightOff)
+		local charm = if held then run.charms[held.id] else nil
+		WeaponModels.hold(run.root.Parent, if held then held.id else nil, if held then held.mods else nil, run.lightOff, charm, if held then run.skins[held.id] else nil)
 	end
 end
 
@@ -220,7 +233,7 @@ function Runs.sync(run: Run)
 		items = run.items,
 		weight = Inventory.weight(run.items),
 		capacity = Inventory.capacity(run.items, run.baseKg),
-		pouchUid = run.pouchUid,
+		pouch = run.pouch,
 		bolts = run.bolts,
 		weapon = run.weapon,
 		magazine = if magazine then magazine.own + magazine.bound else 0,

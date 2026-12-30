@@ -10,6 +10,7 @@ local SquadService = require(Services.SquadService)
 local TravelService = require(Services.TravelService)
 local TradeService = require(Services.TradeService)
 local Analytics = require(Services.Analytics)
+local ShopService = require(Services.ShopService)
 local Role = require(Services.Role)
 local LobbyService = require(Systems.LobbyService)
 local GateService = require(Systems.GateService)
@@ -62,6 +63,7 @@ local function isAway(player: Player): boolean
 end
 
 HideoutService.start(MatchService.isInRun)
+ShopService.start(MatchService.isInRun)
 SquadService.start(function(player)
 	return hasLobby and not isAway(player)
 end)
@@ -179,6 +181,7 @@ local function join(player: Player)
 		return
 	end
 	Analytics.onboarding(player, "join")
+	ShopService.join(player)
 	DataService.sync(player)
 	if Role == "Run" then
 		arrive(player)

@@ -49,12 +49,21 @@ local Remotes: { [string]: Remote } = {
 	TradeAccept = { class = "RemoteFunction", args = { "boolean", "int" }, limit = { calls = 4, per = 1 } }, -- yes or no, offer version seen
 	TradeLeave = { class = "RemoteEvent", args = {}, limit = { calls = 4, per = 1 } },
 
+	ShopBuy = { class = "RemoteFunction", args = { "key" }, limit = { calls = 3, per = 2 } }, -- product key, or "pass:<key>"
+	BuyCosmetic = { class = "RemoteFunction", args = { "key" }, limit = { calls = 4, per = 1 } },
+	EquipCosmetic = { class = "RemoteFunction", args = { "key", "key" }, limit = { calls = 6, per = 1 } }, -- slot, cosmetic ("" = none)
+	ArmInsurance = { class = "RemoteFunction", args = { "boolean" }, limit = { calls = 4, per = 1 } },
+	ClaimSeason = { class = "RemoteFunction", args = { "int", "boolean" }, limit = { calls = 5, per = 1 } }, -- tier, premium track
+	PlayEmote = { class = "RemoteFunction", args = { "key" }, limit = { calls = 2, per = 1 } },
+
 	-- server -> client (payload types in Types.luau)
 	TradeSync = { class = "RemoteEvent" }, -- TradeView, or { closed: string }
 	ProfileSync = { class = "RemoteEvent" }, -- ProfileView
 	MatchSync = { class = "RemoteEvent" }, -- MatchView
 	GateSync = { class = "RemoteEvent" }, -- { GateView }, by gate number
 	CrateOpened = { class = "RemoteEvent" }, -- CrateView
+	CrateResult = { class = "RemoteEvent" }, -- { crate, key, rubles }: what a bought crate held; rubles for a duplicate
+	ExtractFx = { class = "RemoteEvent" }, -- { effect: string, position: Vector3 }
 	StashOpened = { class = "RemoteEvent" }, -- BasePart: where the lid is heard
 	SquadInvite = { class = "RemoteEvent" }, -- { name: string, seconds: number }
 	Notice = { class = "RemoteEvent" }, -- an error code, shown like a refused request

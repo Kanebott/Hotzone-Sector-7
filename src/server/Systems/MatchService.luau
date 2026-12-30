@@ -7,6 +7,8 @@ local Shared = ReplicatedStorage.Shared
 local Blocks = require(Shared.Config.Blocks)
 local Containers = require(Shared.Config.Containers)
 local Game = require(Shared.Config.Game)
+local Items = require(Shared.Config.Items)
+local ShopLogic = require(Shared.Logic.Shop)
 local Zones = require(Shared.Config.Zones)
 local Tutorial = require(Shared.Config.Tutorial)
 local MapIntel = require(Shared.Logic.MapIntel)
@@ -268,7 +270,18 @@ function MatchService.deploy(player: Player, request: any): (boolean, string?)
 		return false, problem
 	end
 	DataService.setStash(data, left)
-	data.run = { id = `{game.JobId}-{nextUid()}`, items = Inventory.copy(gear) }
+	-- Insurance covers the most valuable gun that goes in.
+	local insured: number? = nil
+	local worth = 0
+	for _, stack in gear do
+		if not stack.bound and Items[stack.id].category == "weapon" and Items[stack.id].value > worth then
+			insured, worth = stack.uid, Items[stack.id].value
+		end
+	end
+	if insured and not ShopLogic.insure(data.shop, os.time()) then
+		insured = nil
+	end
+	data.run = { id = `{game.JobId}-{nextUid()}`, items = Inventory.copy(gear), insured = insured }
 
 	local run: Runs.Run = {
 		player = player,
@@ -280,6 +293,11 @@ function MatchService.deploy(player: Player, request: any): (boolean, string?)
 		items = gear,
 		nextUid = nextUid,
 		bolts = Game.Bolts,
+		pouch = {},
+		insured = insured,
+		charms = table.clone(data.shop.charms),
+		skins = table.clone(data.shop.skins),
+		opened = 0,
 		xp = 0,
 		rad = 0,
 		zone = "Green",

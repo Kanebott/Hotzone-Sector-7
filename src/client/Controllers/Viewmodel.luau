@@ -11,6 +11,7 @@ local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Aim = require(ReplicatedStorage.Shared.Logic.Aim)
 local Spring = require(ReplicatedStorage.Shared.Logic.Spring)
+local Cosmetics = require(ReplicatedStorage.Shared.Models.Cosmetics)
 local WeaponParts = require(ReplicatedStorage.Shared.Models.WeaponParts)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Components = require("../UI/Components")
@@ -125,13 +126,28 @@ local function sameMods(a: { [string]: string }?, b: { [string]: string }?): boo
 	return true
 end
 
+local shownLooks = ""
+
+-- The skin and charm the player put on this gun.
+local function looks(id: string): (string?, string?, string)
+	local profile = State.profile
+	local skin = if profile then profile.shop.skins[id] else nil
+	local charm = if profile then profile.shop.charms[id] else nil
+	return skin, charm, `{skin}/{charm}`
+end
+
 local function build(id: string, mods: { [string]: string }?)
 	clear()
+	local skin, charm, worn = looks(id)
+	shownLooks = worn
 	local rig = Rigs[id]
 	local new = Instance.new("Model")
 	new.Name = "HotzoneViewmodel"
-	for _, placed in WeaponParts.build(id, mods, true) do
+	for _, placed in WeaponParts.build(id, mods, true, skin) do
 		add(placed, placed.at, placed.group, new)
+	end
+	for _, placed in if charm then Cosmetics.charm(charm, id) else {} do
+		add({ part = placed.part, at = placed.at, group = "Body" }, placed.at, "Body", new)
 	end
 	local right = WeaponParts.hand(rig.grip)
 	if right then
@@ -228,7 +244,7 @@ local function show(dt: number)
 		end
 		return
 	end
-	if shownId ~= stack.id or not sameMods(shownMods, stack.mods) or not model or model.Parent ~= camera then
+	if shownId ~= stack.id or select(3, looks(stack.id)) ~= shownLooks or not sameMods(shownMods, stack.mods) or not model or model.Parent ~= camera then
 		build(stack.id, stack.mods)
 	end
 	local now = os.clock()

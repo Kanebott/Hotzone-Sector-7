@@ -6,6 +6,29 @@ export type Stack = { uid: number, id: string, n: number, dur: number?, bound: b
 -- An attachment in the works. `doneAt` is Unix time; they are made one after the other.
 export type CraftJob = { id: string, doneAt: number }
 
+export type ShopState = {
+	owned: { [string]: boolean }, -- looks
+	charms: { [string]: string }, -- by weapon id
+	skins: { [string]: string }, -- by weapon id
+	outfit: string,
+	effect: string,
+	passes: { [string]: boolean },
+	policies: number, -- gear insurance
+	armed: boolean,
+	insuredDay: number,
+	insuredToday: number,
+	starter: boolean,
+}
+export type SeasonState = {
+	id: string,
+	points: number,
+	premium: boolean,
+	claimed: { [string]: boolean },
+	day: number,
+	week: number,
+	progress: { [string]: number },
+}
+
 export type ProfileData = {
 	version: number,
 	currencies: { rubles: number, artifactDust: number },
@@ -22,7 +45,9 @@ export type ProfileData = {
 	loadout: { number }, -- uids in the stash that are packed for the next run
 	crafting: { CraftJob },
 	radSickness: boolean,
-	run: { id: string, items: { Stack } }?, -- gear taken into a run that has not ended yet
+	run: { id: string, items: { Stack }, insured: number? }?, -- gear taken into a run that has not ended yet
+	shop: ShopState,
+	season: SeasonState,
 	daily: { lastClaimAt: number, streak: number },
 	quests: { active: { any }, completed: { any } },
 	receipts: { [string]: boolean },
@@ -43,6 +68,9 @@ export type ProfileView = {
 	stashSlots: number,
 	capacityKg: number, -- without a backpack
 	pouch: boolean, -- secure pouch unlocked
+	shop: ShopState,
+	season: SeasonState,
+	crates: boolean, -- false where Roblox restricts paid random items
 	radSickness: boolean,
 	blueprints: { [string]: boolean },
 	stats: { extractions: number, deaths: number },
@@ -64,7 +92,7 @@ export type RunView = {
 	items: { Stack },
 	weight: number,
 	capacity: number,
-	pouchUid: number?,
+	pouch: { number }, -- uids in the secure pouch
 	bolts: number,
 	weapon: number?, -- uid of the weapon in hand
 	magazine: number, -- rounds in it
@@ -133,6 +161,7 @@ export type Debrief = {
 	kills: number, -- mutants
 	seconds: number,
 	sickness: boolean,
+	insured: string?, -- item id of the gun that insurance brought back
 }
 
 -- What the guide of the tutorial says: a step of Config/Tutorial during the training run, or one of the two talks in the depot.

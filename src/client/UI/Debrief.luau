@@ -3,6 +3,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
+local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Types = require(ReplicatedStorage.Shared.Types)
 local State = require("../Controllers/State")
 local Components = require("./Components")
@@ -62,6 +63,9 @@ local function fill(result: Types.Debrief)
 	}
 	if result.lostValue > 0 then
 		table.insert(lines, `Lost: {result.lostValue} ₽`)
+	end
+	if result.insured then
+		table.insert(lines, `Insurance returned your {Items[result.insured].name}`)
 	end
 	if result.sickness then
 		table.insert(lines, "☣ You have radiation sickness")
