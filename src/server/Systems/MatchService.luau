@@ -315,7 +315,7 @@ function MatchService.deploy(player: Player, request: any, party: string?): (boo
 	if Runs.all()[player] then
 		return false, "InRun"
 	end
-	if #DataService.stash(data) > DataService.stashSlots(data) then
+	if DataService.stored(data) > DataService.stashSlots(data) then
 		return false, "StashFull"
 	end
 

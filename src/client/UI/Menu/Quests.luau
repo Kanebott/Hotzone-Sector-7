@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Season = require(ReplicatedStorage.Shared.Config.Season)
 local Shop = require(ReplicatedStorage.Shared.Config.Shop)
+local Net = require(ReplicatedStorage.Shared.Net)
 local SeasonLogic = require(ReplicatedStorage.Shared.Logic.Season)
 local State = require("../../Controllers/State")
 local Components = require("../Components")
@@ -19,7 +20,7 @@ local function reward(entry: Season.Reward): string
 	return if entry.cosmetic then Shop.Cosmetics[entry.cosmetic].name else `{Kit.money(entry.rubles or 0)} ₽`
 end
 
-local function draw(canvas: Instance): () -> ()
+local function draw(canvas: Instance, redraw: () -> ()): () -> ()
 	local profile = State.profile
 	if not profile then
 		Kit.text(canvas, Kit.WIDTH / 2, 440, "Loading...", 34, Theme.Muted, "Center")
@@ -28,7 +29,7 @@ local function draw(canvas: Instance): () -> ()
 	-- A copy, so that a new day shows fresh quests before the server has saved anything.
 	local state = table.clone(profile.season)
 	state.claimed, state.progress = table.clone(state.claimed), table.clone(state.progress)
-	local now = profile.time
+	local now = math.max(profile.time, os.time())
 	local running = SeasonLogic.running(now)
 	if running then
 		SeasonLogic.roll(state, now)
@@ -36,6 +37,21 @@ local function draw(canvas: Instance): () -> ()
 
 	local left = Kit.panel(canvas, 35, 91, 600, 824, "QUESTS")
 	local y = 56
+	local timer: TextLabel? = nil
+	local resetsAt = 0
+	if running then
+		resetsAt = SeasonLogic.resetsAt(now)
+		-- The countdown in a cut orange frame.
+		local box = Kit.rect(left, 12, 52, 576, 52, Theme.Head, Theme.Orange)
+		box.Name = "Countdown"
+		Kit.rect(box, 0, 0, 6, 52, Theme.Orange)
+		Kit.text(box, 22, 13, "NEW QUESTS IN", 24, Theme.Muted)
+		local clock = Kit.text(box, 560, 9, "", 32, Theme.Orange, "Right", 260)
+		clock.Name = "Resets"
+		clock.Size = UDim2.fromOffset(260, 38)
+		timer = clock
+		y = 116
+	end
 	local function group(title: string, quests: { Season.Quest }, points: number)
 		Kit.text(left, 18, y, title, 24)
 		Kit.text(left, 582, y, `+{points} POINTS EACH`, 20, Theme.Muted, "Right", 260)
@@ -53,8 +69,8 @@ local function draw(canvas: Instance): () -> ()
 		y += 14
 	end
 	if running then
-		group("TODAY", SeasonLogic.daily(now), Season.DailyPoints)
-		group("THIS WEEK", SeasonLogic.weekly(now), Season.WeeklyPoints)
+		group("SHORT JOBS", SeasonLogic.daily(now), Season.DailyPoints)
+		group("BIG JOBS", SeasonLogic.weekly(now), Season.WeeklyPoints)
 	else
 		Kit.text(left, 300, 380, "The next season has not started yet.", 26, Theme.Muted, "Center", 560)
 	end
@@ -109,13 +125,28 @@ local function draw(canvas: Instance): () -> ()
 			end
 		end
 	end
-	return function() end
+	local asked = false
+	local function update()
+		local clock = timer
+		if not clock then
+			return
+		end
+		local seconds = math.max(0, resetsAt - os.time())
+		clock.Text = string.format("%02d:%02d:%02d", seconds // 3600, seconds % 3600 // 60, seconds % 60)
+		if seconds == 0 and not asked then
+			asked = true
+			Net.event("ClientReady"):FireServer() -- brings the time up to date, which shows the new quests
+			redraw()
+		end
+	end
+	update()
+	return update
 end
 
 -- Draws the page that is open, with the button to the other one in a panel's head.
 local function drawTab(canvas: Instance, redraw: () -> ()): () -> ()
 	local contracts = page == "contracts"
-	local update = if contracts then Contracts.draw(canvas) else draw(canvas)
+	local update = if contracts then Contracts.draw(canvas) else draw(canvas, redraw)
 	-- In canvas pixels: the head of the contracts panel, or of the season's quests panel.
 	local x = if contracts then 553 + 660 else 35 + 418
 	local switch = Kit.button(canvas, if contracts then "ShowSeason" else "ShowContracts", x, 94, 170, 36, if contracts then "SEASON PASS" else "CONTRACTS", "plain", function()

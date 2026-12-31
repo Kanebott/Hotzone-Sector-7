@@ -32,6 +32,7 @@ local ERRORS: { [string]: string } = {
 	QuestClaimed = "Already claimed",
 	QuestOpen = "Not finished yet",
 	StashFull = "Your stash is full",
+	NoRoom = "No room in your backpack or your stash",
 	NotTrading = "Nobody is trading with you",
 	TradeLimit = "That is as much as one trade takes",
 	TradeChanged = "The offer changed, check it again",

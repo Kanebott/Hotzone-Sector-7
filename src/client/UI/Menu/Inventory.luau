@@ -104,8 +104,17 @@ local function details(canvas: Instance, stack: Types.Stack?, run: Types.RunView
 
 	local splits = stack.n > 1
 	if not run then
+		local repair = ItemActions.repairOf(stack)
+		if repair then
+			local mend = repair
+			Kit.button(panel, "Repair", 24, 454, if splits then 168 else 347, 52, "REPAIR", "green", function()
+				if mend() then
+					host.redraw()
+				end
+			end)
+		end
 		if splits then
-			Kit.button(panel, "Split", 24, 454, 347, 52, "SPLIT STACK", "plain", function()
+			Kit.button(panel, "Split", if repair then 203 else 24, 454, if repair then 168 else 347, 52, if repair then "SPLIT" else "SPLIT STACK", "plain", function()
 				Split.open(stack.uid)
 				host.redraw()
 			end)

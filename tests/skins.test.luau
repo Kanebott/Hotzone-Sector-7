@@ -147,6 +147,11 @@ do
 	end
 	Check.equal(eyes, 60, "an eye on every skin")
 	Check.equal(buys, 59, "buy on every skin that is not owned")
+	Check.equal(find(page, "WearAR_Ronin").Text, "EQUIP", "an owned skin offers equip where buy was")
+	State.profile.shop.skins.AssaultRifle = "AR_Ronin"
+	host.redraw()
+	Check.equal(find(page, "WearAR_Ronin").Text, "UNEQUIP", "and unequip once it is on")
+	preview("skins-equipped")
 	for key in Skins do
 		find(page, `View{key}`).Activated.fire()
 		Check.that(SkinViewer.isOpen(), `{key}: the eye opens the viewer`)

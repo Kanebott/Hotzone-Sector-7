@@ -130,9 +130,12 @@ Check.equal((count("AmmoAssaultRifle") - ammo) % 60, 0, "every round paid for is
 Check.equal(data.currencies.rubles, 100000 - (count("AmmoAssaultRifle") - ammo) * run(Shared.Config.Items).AmmoAssaultRifle.price, "and paid once")
 restore()
 local tabsBefore = data.progression.stashTabs
-data.progression.stashTabs = 0
-refused("StashFull", "with no room anywhere nothing is bought", "BuyItems", { { id = "Bandage", n = 1 } })
-Check.that(data.currencies.rubles == money and count("Bandage") == 2, "and nothing is paid")
+data.progression.stashTabs = -10
+refused("NoRoom", "a part has nowhere to go with a full stash", "BuyItems", { { id = "Suppressor", n = 1 } })
+Check.that(data.currencies.rubles == money, "and nothing is paid")
+Check.that(ask("BuyItems", { { id = "Bandage", n = 1 } }), "a full stash does not stop what goes into the backpack")
+Check.equal(count("Bandage"), 3, "and it arrives")
+restore()
 data.progression.stashTabs = tabsBefore
 
 -- Magpie's tray: only what is carried, all or nothing
@@ -151,10 +154,29 @@ Check.that(not stack("Bandage") and not table.find(data.loadout, bandage), "and 
 
 -- A full stash never swallows a part
 local tabs = data.progression.stashTabs
-data.progression.stashTabs = 0
+data.progression.stashTabs = -10
 refused("StashFull", "no room for the part", "RemovePart", rifle, "All")
 data.progression.stashTabs = tabs
 Check.equal(stack("AssaultRifle").mods.Muzzle, "Suppressor", "so it stays on the gun")
+
+-- A repair kit in the depot
+do
+	local kept, loadout = DataService.stash(data), table.clone(data.loadout)
+	DataService.setStash(data, {})
+	DataService.store(data, { { uid = 0, id = "RepairKit", n = 2 }, { uid = 0, id = "Shotgun", n = 1, dur = 30 }, { uid = 0, id = "Bandage", n = 1 } })
+	local kit, gun = stack("RepairKit"), stack("Shotgun")
+	refused("NotOwned", "a bandage repairs nothing", "RepairGun", stack("Bandage").uid, gun.uid)
+	Check.that(ask("RepairGun", kit.uid, gun.uid), "a kit repairs a worn gun")
+	Check.equal(stack("Shotgun").dur, 80, "by half")
+	Check.equal(stack("RepairKit").n, 1, "and one kit is used up")
+	Check.that(ask("RepairGun", kit.uid, 0), "or the most worn one, unpicked")
+	Check.equal(stack("Shotgun").dur, 100, "never past whole")
+	Check.that(not stack("RepairKit"), "the last kit is gone")
+	DataService.store(data, { { uid = 0, id = "RepairKit", n = 1 } })
+	refused("NotNeeded", "nothing to repair", "RepairGun", stack("RepairKit").uid, 0)
+	DataService.setStash(data, kept)
+	data.loadout = loadout
+end
 
 -- Crafting
 refused("NoBlueprint", "a scope needs its blueprint", "CraftPart", "Scope")

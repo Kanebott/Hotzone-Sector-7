@@ -108,7 +108,7 @@ local function join(player: Player, number: number, request: any): (boolean, str
 		return false, "Busy"
 	end
 	local stash = DataService.stash(data)
-	if #stash > DataService.stashSlots(data) then
+	if DataService.stored(data) > DataService.stashSlots(data) then
 		return false, "StashFull"
 	end
 	-- The same check runs again at departure, on the stash as it is then.
