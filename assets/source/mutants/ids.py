@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.join(HERE, '..', 'map'))
 import rbxm
 from export import Xml, T, Bo, V3, C3, C8, CF
 
-KINDS = ('BlindOne', 'Burrower', 'PackHunter', 'Ripper')
+KINDS = ('BlindOne', 'Burrower', 'PackHunter', 'Ripper', 'StillOne', 'Moth', 'Snatcher', 'Crier', 'Brute')
 HALF = np.diag([-1., 1, -1])
 
 

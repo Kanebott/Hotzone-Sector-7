@@ -5,6 +5,7 @@
     "ReplicatedStorage": {
       "Shared": { "$path": "src/shared" },
       "Mutants": { "$path": { "optional": "assets/mutants" } },
+      "Travel": { "$path": { "optional": "assets/travel/Travel.rbxm" } },
       "Weapons": { "$path": "assets/weapons/Weapons.rbxm" },
       "Attachments": { "$path": { "optional": "assets/weapons/Attachments.rbxm" } },
       "Skins": { "$path": { "optional": "assets/weapons/Skins.rbxm" } }
