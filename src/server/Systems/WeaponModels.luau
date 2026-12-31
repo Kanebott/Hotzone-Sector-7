@@ -12,6 +12,9 @@ local WeaponModels = {}
 
 -- Switches the torch on the held weapon, as everybody else sees it.
 function WeaponModels.light(character: Instance, on: boolean)
+	if not on then
+		character:SetAttribute("Laser", nil)
+	end
 	local held = character:FindFirstChild(NAME)
 	for _, child in (if held then held:GetDescendants() else {}) :: { Instance } do
 		if child:IsA("SpotLight") then
@@ -21,6 +24,7 @@ function WeaponModels.light(character: Instance, on: boolean)
 end
 
 function WeaponModels.hold(character: Instance, id: string?, mods: { [string]: string }?, lightOff: boolean?, charm: string?, skin: string?)
+	character:SetAttribute("Laser", nil) -- the next gun may have none
 	local old = character:FindFirstChild(NAME)
 	if old then
 		old:Destroy()

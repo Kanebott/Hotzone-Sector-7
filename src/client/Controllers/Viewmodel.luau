@@ -86,9 +86,6 @@ local reloadStart, reloadSeconds = 0, 0
 local lagX, lagY = Spring.new(2.6, 0.7), Spring.new(2.6, 0.7)
 local back, lift, twist = Spring.new(5, 0.6), Spring.new(4.5, 0.6), Spring.new(4, 0.5)
 
-local LASER_REACH = 220
-local laser: Part? -- the red point on whatever is ahead
-
 local params = RaycastParams.new()
 params.FilterType = Enum.RaycastFilterType.Exclude
 params.RespectCanCollide = true
@@ -358,43 +355,18 @@ local function show(dt: number)
 	workspace:BulkMoveTo(list, frames, Enum.BulkMoveMode.FireCFrameChanged)
 end
 
-local function point(on: boolean)
-	local character = player.Character
-	local camera = workspace.CurrentCamera
-	local hit: RaycastResult?
-	if on and character then
-		params.FilterDescendantsInstances = { character :: any, camera }
-		hit = workspace:Raycast(camera.CFrame.Position, camera.CFrame.LookVector * LASER_REACH, params)
-	end
-	local dot = laser
-	if not hit then
-		if dot then
-			dot.Transparency = 1
-		end
-		return
-	end
-	if not dot or dot.Parent ~= camera then
-		local new = Instance.new("Part")
-		new.Name = "HotzoneLaser"
-		new.Shape = Enum.PartType.Ball
-		new.Material = Enum.Material.Neon
-		new.Color = Color3.fromRGB(255, 30, 24)
-		new.Anchored = true
-		new.CastShadow = false
-		new.CanCollide, new.CanQuery, new.CanTouch = false, false, false
-		new.Parent = camera
-		laser, dot = new, new
-	end
-	local shown = dot :: Part
-	-- Grows with the distance, so it stays a point that can be seen.
-	shown.Size = Vector3.one * math.clamp(hit.Distance * 0.004, 0.06, 0.5)
-	shown.Transparency = 0
-	shown.CFrame = CFrame.new(hit.Position)
-end
-
 -- Where the own shots come out, in the world.
 function Viewmodel.muzzle(): Vector3?
 	return if shownId then grip * (tip * bigger) else nil
+end
+
+-- Where the own laser sight starts, in the world; nil while there is none or it is switched off.
+function Viewmodel.laser(): Vector3?
+	if not model or not shownId or not shownMods or shownMods.Tactical ~= "Laser" or not tacticalOn or lowered >= 0.5 then
+		return nil
+	end
+	local beam = WeaponParts.point(shownId :: string, shownMods, "beam")
+	return grip * ((beam or tip) * bigger)
 end
 
 -- F: the torch or laser of the weapon in hand, off and on again. Nothing happens without one.
@@ -425,7 +397,6 @@ function Viewmodel.start()
 	-- After the first person camera of the same frame.
 	RunService:BindToRenderStep("HotzoneViewmodel", Enum.RenderPriority.Camera.Value + 2, function(dt)
 		show(dt)
-		point(model ~= nil and shownMods ~= nil and shownMods.Tactical == "Laser" and tacticalOn and lowered < 0.5)
 	end)
 end
 

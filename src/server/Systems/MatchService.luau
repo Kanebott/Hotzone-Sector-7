@@ -110,6 +110,7 @@ end
 
 local function loadBlock(gate: number?)
 	local name, markers = BlockLoader.load(gate)
+	workspace:SetAttribute("Training", gate == Tutorial.Gate) -- the training raid is always by day
 	block = name
 	local config = Blocks.Pool[name]
 	loadedGate = gate or (if config then config.danger else 1)

@@ -1,7 +1,7 @@
 --!strict
 -- Every item in the game. `price` = the trader (or the workbench) sells it; `value` = what selling it pays.
 export type Category =
-	"weapon" | "armor" | "mask" | "backpack" | "ammo" | "medicine" | "radaway" | "filter" | "tool" | "valuable" | "blueprint" | "artifact" | "attachment"
+	"weapon" | "armor" | "mask" | "headgear" | "backpack" | "ammo" | "medicine" | "radaway" | "filter" | "tool" | "valuable" | "blueprint" | "artifact" | "attachment"
 export type Rarity = "Common" | "Uncommon" | "Rare" | "Legendary"
 export type Use = {
 	seconds: number,
@@ -70,6 +70,8 @@ local Items: { [string]: Item } = {
 	MaskT1 = { name = "Dust Mask", category = "mask", rarity = "Uncommon", weight = 0.6, value = 90, price = 220, stack = 1, durability = FILTER_SECONDS, protection = 0.3 },
 	MaskT2 = { name = "Gas Mask", category = "mask", rarity = "Rare", weight = 1.2, value = 340, stack = 1, durability = FILTER_SECONDS, protection = 0.6 },
 	MaskT3 = { name = "Sealed Respirator", category = "mask", rarity = "Legendary", weight = 1.8, value = 1100, stack = 1, durability = FILTER_SECONDS, protection = 0.9 },
+
+	NightVision = { name = "Night Vision Goggles", category = "headgear", rarity = "Rare", weight = 0.7, value = 380, price = 900, stack = 1 },
 
 	BackpackSmall = { name = "Small Backpack", category = "backpack", rarity = "Common", weight = 1, value = 0, stack = 1, carryKg = 0, noLoot = true },
 	BackpackT1 = { name = "Field Pack", category = "backpack", rarity = "Uncommon", weight = 1.5, value = 140, price = 350, stack = 1, carryKg = 10 },

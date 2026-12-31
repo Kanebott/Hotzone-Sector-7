@@ -60,6 +60,9 @@ local Remotes: { [string]: Remote } = {
 	ClaimSeason = { class = "RemoteFunction", args = { "int", "boolean" }, limit = { calls = 5, per = 1 } }, -- tier, premium track
 	PlayEmote = { class = "RemoteFunction", args = { "key" }, limit = { calls = 2, per = 1 } },
 
+	-- where the laser sight on the gun in hand points (below -9000 = it is off), 10x per second
+	LaserAim = { class = "UnreliableRemoteEvent", args = { "vector3" }, limit = { calls = 15, per = 1 } },
+
 	-- server -> client (payload types in Types.luau)
 	TradeSync = { class = "RemoteEvent" }, -- TradeView, or { closed: string }
 	ProfileSync = { class = "RemoteEvent" }, -- ProfileView

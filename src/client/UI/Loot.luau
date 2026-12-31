@@ -210,8 +210,9 @@ local function contents(container: Types.ContainerView, run: Types.RunView?)
 			end)
 		end
 	end
-	for index, entry in { { "mask", "MASK" }, { "armor", "ARMOR" }, { "backpack", "PACK" }, { "primary", "PRIMARY" }, { "holster", "HOLSTER" } } do
-		menu(Parts.slot(bag, 12 + (index - 1) * CELL, 52, CELL, 132, worn[entry[1]], chosen, pickBag, entry[2], "EMPTY"), worn[entry[1]])
+	local NARROW = CELL * 5 // 6 -- six places in the width of five cells
+	for index, entry in { { "headgear", "HEAD" }, { "mask", "MASK" }, { "armor", "ARMOR" }, { "backpack", "PACK" }, { "primary", "PRIMARY" }, { "holster", "HOLSTER" } } do
+		menu(Parts.slot(bag, 12 + (index - 1) * NARROW, 52, NARROW, 132, worn[entry[1]], chosen, pickBag, entry[2], "EMPTY"), worn[entry[1]])
 	end
 	local scroll, cells = grid(bag, "Bag", 196, 5, 4, #rest)
 	for index = 1, cells do

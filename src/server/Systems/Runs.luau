@@ -12,6 +12,7 @@ local Inventory = require(Shared.Logic.Inventory)
 local Types = require(Shared.Types)
 local NetService = require(script.Parent.Parent.Services.NetService)
 local Outfit = require(script.Parent.Outfit)
+local Goggles = require(Shared.Models.Goggles)
 local WeaponModels = require(script.Parent.WeaponModels)
 
 type Stack = Types.Stack
@@ -263,6 +264,7 @@ function Runs.sync(run: Run)
 	if run.spawned and character then
 		local mask = Inventory.ofCategory(run.items, "mask")
 		Outfit.face(character, if mask then mask.id else nil)
+		Goggles.wear(character, Inventory.ofCategory(run.items, "headgear") ~= nil)
 	end
 end
 

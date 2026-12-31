@@ -90,6 +90,7 @@ local BUCKETS: { [string]: string } = {
 	weapon = "weapons",
 	armor = "armor",
 	mask = "armor",
+	headgear = "armor",
 	backpack = "armor",
 	medicine = "consumables",
 	radaway = "consumables",

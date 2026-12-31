@@ -87,6 +87,17 @@ local function outOfAmmo()
 	end
 end
 
+-- Where the gun in hand is aimed, as a shot would be sent.
+function Combat.aimPoint(range: number): Vector3?
+	local character = player.Character
+	local root = State.root()
+	if not character or not root then
+		return nil
+	end
+	local head = character:FindFirstChild("Head") :: BasePart?
+	return aimPoint(character, (head or root).Position, range)
+end
+
 function Combat.reload()
 	local _, weapon = State.held()
 	if not weapon or not weapon.magazine or reloading or State.channel then

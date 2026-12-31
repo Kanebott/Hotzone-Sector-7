@@ -45,6 +45,7 @@ local Theme = {
 local CATEGORY_ICONS: { [string]: string } = {
 	weapon = "🔫",
 	armor = "🦺",
+	headgear = "🥽",
 	mask = "😷",
 	backpack = "🎒",
 	ammo = "📦",
