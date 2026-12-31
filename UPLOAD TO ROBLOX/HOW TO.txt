@@ -1,5 +1,15 @@
 HOTZONE: SECTOR 7 - UPLOADS
 
-Everything has been uploaded; nothing is waiting.
-The saved models are in "Saved back", and the picture numbers are in the .csv files next to them.
+Waiting (new enemies, new player, travel scenes):
+
+1. In Studio: Home > Import 3D (or Asset Manager > Import), one file after the other, from the folder "Models":
+     HZM_StillOne.glb   HZM_Moth.glb   HZM_Snatcher.glb   HZM_Crier.glb   HZM_Brute.glb
+     HZ_Operator.glb
+     HZ_Travel.glb
+   Leave the settings as they are, and import each file as a whole.
+2. Right-click each imported model in the Explorer > Save to File, as .rbxm with the same name, into "Saved back".
+3. Upload the 8 pictures of the folder "Operator pictures" and send the list of names and ids, as the .csv files next to "Saved back"
+   (or paste them as: HZ_Operator_C 123456789).
+
+Everything older has been uploaded.
 Other HOW TO files in the sub folders are kept as notes and may list things that are already done.

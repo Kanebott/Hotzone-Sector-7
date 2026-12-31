@@ -270,14 +270,19 @@ local function flee(mutant: any, mind: Mind, threat: Runs.Run?, speed: number, n
 	then
 		local out = if from then flat(mutant.position - from) else forward(mutant.yaw)
 		out = if out.Magnitude > 0.1 then out.Unit else forward(mutant.yaw)
-		local found: Vector3?
+		-- The first way that leads farther from the threat; without one, the way that keeps the most distance.
+		local gone = if from then flat(mutant.position - from).Magnitude else 0
+		local found: Vector3?, best: number = nil, math.min(near, gone)
 		local shift = if stuck then math.random(#TURNS) else 0
 		for _, distance in { near + math.random() * (far - near), near * 0.4 } do
 			for index = 1, #TURNS do
 				local spot = open(mutant.position, turned(out, TURNS[(index - 1 + shift) % #TURNS + 1]), distance)
-				if spot and (not from or flat(spot - from).Magnitude >= math.min(near, flat(mutant.position - from).Magnitude)) then
-					found = spot
-					break
+				local reach = if spot and from then flat(spot - from).Magnitude else math.huge
+				if spot and reach > best then
+					found, best = spot, reach
+				end
+				if found and best >= gone then
+					break -- it ends farther away than it stands
 				end
 			end
 			if found then

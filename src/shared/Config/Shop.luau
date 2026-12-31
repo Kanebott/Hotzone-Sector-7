@@ -28,10 +28,10 @@ local Cosmetics: { [string]: Cosmetic } = {
 	CharmFirstOut = { name = "First-Out Tag", kind = "charm", rarity = "Rare", only = "starter", text = "Only in the Starter Pack." },
 	-- squad outfits
 	OutfitMedic = { name = "Field Medic", kind = "outfit", rarity = "Common", text = "White armbands and a red cross patch." },
-	OutfitNight = { name = "Night Shift", kind = "outfit", rarity = "Rare", text = "Dark hood gear with blue reflective bands." },
-	OutfitHazmat = { name = "Yellow Hazmat", kind = "outfit", rarity = "Rare", text = "Bright hazmat hood and tape." },
+	OutfitNight = { name = "Night Shift", kind = "outfit", rarity = "Rare", text = "Dark helmet cover and pack with blue reflective bands." },
+	OutfitHazmat = { name = "Yellow Hazmat", kind = "outfit", rarity = "Rare", text = "Bright hazmat helmet cover, collar and tape." },
 	OutfitLiquidator = { name = "Liquidator", kind = "outfit", rarity = "Legendary", text = "Lead apron and helmet of the clean-up crews." },
-	OutfitWinter = { name = "Winter Stalker", kind = "outfit", rarity = "Legendary", only = "season", text = "Season 1: fur collar, white wraps and goggles." },
+	OutfitWinter = { name = "Winter Stalker", kind = "outfit", rarity = "Legendary", only = "season", text = "Season 1: fur collar, white wraps and helmet cover." },
 	-- emotes
 	EmoteWave = { name = "Wave", kind = "emote", rarity = "Common", text = "A plain wave." },
 	EmoteSalute = { name = "Salute", kind = "emote", rarity = "Common", text = "A sharp salute." },
