@@ -4,7 +4,7 @@
 local Rects = require("./IconRects")
 
 local ASSETS: { [string]: number } = {
-	items = 132173953396444, -- HZ_Menu_Items.png
+	items = 111852294081779, -- HZ_Menu_Items.png
 	weapons = 120711585295651, -- HZ_Menu_Weapons.png
 	art = 139988437675432, -- HZ_Menu_Art.png
 	snipers = 0, -- HZ_Menu_Snipers.png: the sniper rifles, their ammunition and attachments, the night vision goggles
