@@ -6,7 +6,9 @@ local Items = require(ReplicatedStorage.Shared.Config.Items)
 local AttachmentConfig = require(ReplicatedStorage.Shared.Config.Attachments)
 local Attachments = require(ReplicatedStorage.Shared.Logic.Attachments)
 local Stacks = require(ReplicatedStorage.Shared.Logic.Inventory)
+local Repair = require(ReplicatedStorage.Shared.Logic.Repair)
 local Types = require(ReplicatedStorage.Shared.Types)
+local Sfx = require("../Controllers/Sfx")
 local State = require("../Controllers/State")
 local Components = require("./Components")
 local ContextMenu = require("./ContextMenu")
@@ -44,6 +46,32 @@ local function useInRun(stack: Types.Stack): boolean
 	local item = Items[stack.id]
 	local request = if item.use then "UseConsumable" elseif item.category == "weapon" then "EquipWeapon" else "QuickFit"
 	return Components.request(request, stack.uid)
+end
+
+-- What repairing from this item would use, out of a run: a kit on a worn gun, picked from either side.
+function ItemActions.repairOf(stack: Types.Stack): (() -> boolean)?
+	local profile = State.profile
+	if not profile then
+		return nil
+	end
+	local use = Items[stack.id].use
+	local kit: Types.Stack?, gun: Types.Stack? = nil, nil
+	if use and use.repair then
+		kit, gun = stack, Repair.mostWorn(profile.stash, profile.loadout)
+	elseif Repair.needed(stack) then
+		kit, gun = Repair.kit(profile.stash), stack
+	end
+	if not kit or not gun then
+		return nil
+	end
+	local kitUid, gunUid = (kit :: Types.Stack).uid, (gun :: Types.Stack).uid
+	return function()
+		local done = Components.request("RepairGun", kitUid, gunUid)
+		if done then
+			Sfx.play("Rack")
+		end
+		return done
+	end
 end
 
 -- An item the player carries during a run. `done` closes the window after it was used.
@@ -133,6 +161,15 @@ function ItemActions.stored(stack: Types.Stack, done: () -> (), split: () -> ())
 	end
 
 	local options = {}
+	local repair = ItemActions.repairOf(stack)
+	if repair then
+		local mend = repair
+		table.insert(options, option("Repair", if item.use then "REPAIR WORN GUN" else "REPAIR", Theme.Green, function()
+			if mend() then
+				done()
+			end
+		end))
+	end
 	if use then
 		local run = use
 		table.insert(options, option("Use", "USE", Theme.Green, function()

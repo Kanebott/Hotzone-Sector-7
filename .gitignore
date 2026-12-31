@@ -8,3 +8,11 @@ sourcemap.json
 UPLOAD TO ROBLOX/Pictures/
 
 __pycache__/
+
+# worked out again by assets/source/skins (see its README)
+assets/source/skins/geo/
+assets/source/skins/art_png/
+assets/source/skins/out/
+assets/source/skins/look/
+assets/source/crates/out/
+assets/source/travel/out/

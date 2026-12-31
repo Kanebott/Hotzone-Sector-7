@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Game = require(Shared.Config.Game)
 local Gates = require(Shared.Config.Gates)
+local Travel = require(Shared.Config.Travel)
 local Levels = require(Shared.Logic.Levels)
 local loadout = require(Shared.Logic.Loadout)
 local Types = require(Shared.Types)
@@ -19,8 +20,11 @@ export type Backend = {
 	view: (gate: number) -> Types.GateInfo,
 	want: ((gate: number?) -> ())?, -- the first player waits at a gate, or the last one left (nil)
 	isReady: ((gate: number) -> boolean)?, -- false holds the departure back
-	depart: (gate: number, party: { Passenger }) -> (), -- may yield
+	map: ((gate: number, count: number) -> string?)?, -- the map the party is off to, where `view` cannot tell
+	depart: (gate: number, party: { Passenger }, seen: Seen) -> (), -- may yield
 }
+-- What the party has been shown on the way out.
+export type Seen = { ride: boolean, members: { Types.TravelMember } }
 type Gate = { party: { Passenger }, startsAt: number?, leaving: boolean }
 
 local GateService = {}
@@ -108,7 +112,7 @@ local function join(player: Player, number: number, request: any): (boolean, str
 		return false, "Busy"
 	end
 	local stash = DataService.stash(data)
-	if #stash > DataService.stashSlots(data) then
+	if DataService.stored(data) > DataService.stashSlots(data) then
 		return false, "StashFull"
 	end
 	-- The same check runs again at departure, on the stash as it is then.
@@ -160,13 +164,16 @@ local function depart(number: number, gate: Gate)
 		for _, passenger in party do
 			table.insert(riders, passenger.player)
 		end
-		CutsceneService.leave(riders, number)
+		local map = backend.map
+		local block = if map then map(number, #party) else backend.view(number).block
+		local members = CutsceneService.party(party)
+		CutsceneService.leave(riders, number, block, members)
 		for index = #party, 1, -1 do
 			if party[index].player.Parent ~= Players then
 				table.remove(party, index)
 			end
 		end
-		backend.depart(number, party)
+		backend.depart(number, party, { ride = block ~= nil and Travel.Maps[block] ~= nil, members = members })
 		return nil
 	end)
 	if not ok then

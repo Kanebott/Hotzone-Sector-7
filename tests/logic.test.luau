@@ -33,10 +33,42 @@ for type in Containers.Types do
 			local rolls = Loot.container(type, level, try % #Danger.Levels + 1, math.random)
 			Check.that(#rolls >= Containers.Types[type].rolls.min, `{type} in {level} is never empty`)
 			for _, roll in rolls do
-				local allowed = Containers.Types[type].weights[Items[roll.id].category]
-				if not allowed then
+				local weights = Containers.Types[type].weights
+				local allowed = weights[roll.id] or weights[Items[roll.id].category]
+				if not allowed or allowed == 0 then
 					Check.that(false, `{type} gave {roll.id}`)
 				end
+			end
+		end
+	end
+end
+-- loot fits the name: every weight means something, and the first thing in a crate is what it is named for
+local categories = {}
+for _, item in Items do
+	categories[item.category] = true
+end
+for type, container in Containers.Types do
+	for key in container.weights do
+		Check.that(categories[key] or Items[key], `{type}: {key} is a category or an item`)
+	end
+	for key in container.amounts or {} do
+		Check.that(key == "ammo" or Items[key] and Items[key].stack > 1, `{type}: there can be several {key}`)
+	end
+	local sure = container.sure
+	if sure then
+		for try = 1, 300 do
+			local first = Loot.container(type, "Green", try % #Danger.Levels + 1, math.random)[1]
+			if first.id ~= sure and Items[first.id].category ~= sure then
+				Check.that(false, `{type} started with {first.id}, not {sure}`)
+			end
+		end
+	end
+end
+for _, type in { "WeaponCase", "GunSafe", "AirDrop", "SmugglerTrunk", "ArmyTruck" } do
+	for _ = 1, 500 do
+		for _, roll in Loot.container(type, "Yellow", 2, math.random) do
+			if roll.id == "Knife" or roll.id == "Crowbar" or roll.id == "Axe" then
+				Check.that(false, `{type} holds guns, not a {roll.id}`)
 			end
 		end
 	end
@@ -163,7 +195,7 @@ for id in Weapons.Types do
 	weapons += 1
 	Check.that(Items[id] and Items[id].category == "weapon", `{id} is an item`)
 end
-Check.equal(weapons, 15, "fifteen weapons")
+Check.equal(weapons, 20, "twenty weapons")
 for id, item in Items do
 	Check.that(item.category ~= "weapon" or Weapons.Types[id], `{id} can fight`)
 end
@@ -171,7 +203,7 @@ end
 -- attachments
 local Parts = require("../src/shared/Config/Attachments")
 local Attachments = require("../src/shared/Logic/Attachments")
-Check.equal(#Parts.Order, 19, "nineteen attachments")
+Check.equal(#Parts.Order, 22, "twenty-two attachments")
 for id, part in Parts.Types do
 	local item = Items[id]
 	Check.that(item and item.category == "attachment" and item.price, `{id} is an item that can be bought`)
@@ -268,13 +300,13 @@ do
 	for id, weapon in Weapons.Types do
 		Check.that((weapon.magazine ~= nil) == (weapon.ammo ~= nil), `{id}: a gun with a magazine has its ammunition`)
 		if weapon.ammo then
-			Check.equal(weapon.ammo, `Ammo{id}`, `{id} fires its own`)
+			Check.that(table.find({ "AmmoLight", "AmmoMedium", "AmmoHeavy" }, weapon.ammo), `{id} fires light, medium or heavy`)
 			Check.equal(Items[weapon.ammo].category, "ammo", `{id}'s ammunition is an item`)
 		end
 	end
 
 	local stacks = {}
-	Inventory.add(stacks, nextUid, "AmmoCarbine", 40)
+	Inventory.add(stacks, nextUid, "AmmoMedium", 40)
 	local first = stacks[1].uid
 	Check.that(not Inventory.split(stacks, nextUid, first, 0) and not Inventory.split(stacks, nextUid, first, 40), "a part, not nothing and not all")
 	local part = Inventory.split(stacks, nextUid, first, 15)
@@ -290,12 +322,12 @@ do
 	-- No gun: one for one.
 	local none = { { uid = 1, id = "Ammo", n = 47 } }
 	Check.equal(AmmoConvert.apply(none, {}), 0, "no rubles left over")
-	Check.that(none[1].id == "AmmoServicePistol" and none[1].n == 47, "who has no gun gets pistol rounds")
+	Check.that(none[1].id == "AmmoLight" and none[1].n == 47, "who has no gun gets light rounds")
 	-- A bolt rifle: worth the same, the rest in rubles, and no stack more.
 	local bolt = { { uid = 1, id = "BoltRifle", n = 1 }, { uid = 2, id = "Ammo", n = 50 }, { uid = 3, id = "Ammo", n = 2 } }
 	local rubles = AmmoConvert.apply(bolt, {})
-	Check.that(bolt[2].id == "AmmoBoltRifle" and bolt[2].n == 16 and #bolt == 2, "bolt rounds for the bolt rifle")
-	Check.equal(old({ bolt[2] }) + rubles, 52, "nothing gained, nothing lost")
+	Check.that(bolt[2].id == "AmmoMedium" and bolt[2].n == 25 and bolt[3].n == 1, "medium rounds for the bolt rifle")
+	Check.equal(old({ bolt[2], bolt[3] }) + rubles, 52, "nothing gained, nothing lost")
 	-- The packed gun comes first for packed rounds; the others share what is left in the stash.
 	local mixed = {
 		{ uid = 1, id = "AssaultRifle", n = 1 },
@@ -305,8 +337,17 @@ do
 		{ uid = 5, id = "Ammo", n = 60 },
 	}
 	AmmoConvert.apply(mixed, { 2, 3 })
-	Check.equal(mixed[3].id, "AmmoServicePistol", "packed rounds fit the packed gun")
-	Check.that(mixed[4].id == "AmmoServicePistol" and mixed[5].id == "AmmoAssaultRifle", "stored rounds go round the guns, the packed one first")
+	Check.equal(mixed[3].id, "AmmoLight", "packed rounds fit the packed gun")
+	Check.that(mixed[4].id == "AmmoLight" and mixed[5].id == "AmmoMedium", "stored rounds go round the guns, the packed one first")
+end
+
+-- A kind for every gun becomes light, medium or heavy, worth the same.
+do
+	local AmmoConvert = require("../src/shared/Logic/AmmoConvert")
+	local stacks = { { uid = 1, id = "AmmoShotgun", n = 7 }, { uid = 2, id = "AmmoRevolver", n = 9 }, { uid = 3, id = "AmmoDoubleBarrel", n = 1 } }
+	Check.equal(AmmoConvert.merge(stacks), 4, "what makes no whole round is paid")
+	Check.that(#stacks == 2 and stacks[1].id == "AmmoHeavy" and stacks[1].n == 3, "7 shells of 2 are 3 heavy rounds of 4")
+	Check.that(stacks[2].id == "AmmoLight" and stacks[2].n == 18, "revolver rounds are light")
 end
 
 Check.finish("logic")

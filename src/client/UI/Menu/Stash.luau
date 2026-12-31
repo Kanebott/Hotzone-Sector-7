@@ -114,7 +114,7 @@ function Page.draw(canvas: Instance, host: Host): () -> ()
 		91,
 		864,
 		824,
-		`STASH   {#profile.stash} / {profile.stashSlots} SLOTS   ·   WORTH {Kit.money(Stacks.value(profile.stash))} ₽`
+		`STASH   {Stacks.stored(profile.stash, profile.loadout)} / {profile.stashSlots} SLOTS   ·   WORTH {Kit.money(Stacks.value(profile.stash))} ₽`
 	)
 	local columns, cell = 6, 140
 	local rows = math.max(5, math.ceil(#items / columns))
@@ -150,6 +150,15 @@ function Page.draw(canvas: Instance, host: Host): () -> ()
 		end
 	end)
 	move.setEnabled(stack ~= nil)
+	local repair = stack and ItemActions.repairOf(stack)
+	if stack and repair then
+		local mend = repair
+		Kit.button(store, "Repair", if stack.n > 1 then 266 else 414, 760, if stack.n > 1 then 136 else 148, 52, "REPAIR", "green", function()
+			if mend() then
+				host.redraw()
+			end
+		end)
+	end
 	if stack and stack.n > 1 then
 		Kit.button(store, "Split", 414, 760, 148, 52, "SPLIT", "plain", function()
 			Split.open(stack.uid)

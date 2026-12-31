@@ -30,9 +30,14 @@ local ACTIONS: { [string]: Action } = {
 	BoltRifle = { back = 0.32, seconds = 0.6, delay = 0.4 },
 	Shotgun = { back = 0.34, seconds = 0.45, delay = 0.25, hand = true },
 	Revolver = { back = 0, seconds = 0.12, turn = 60 },
-	MarksmanRifle = { back = 0.28, seconds = 0.11 },
+	Submachine = { back = 0.2, seconds = 0.07 },
+	Whisper = { back = 0.24, seconds = 0.09 },
+	MarksmanRifle = { back = 0.3, seconds = 0.12 },
+	DrumShotgun = { back = 0.3, seconds = 0.16 },
+	HeavySniper = { back = 0.4, seconds = 0.9, delay = 0.6 },
+	RangerRifle = { back = 0.28, seconds = 0.11 },
 	SniperRifle = { back = 0.32, seconds = 0.7, delay = 0.5 },
-	HeavySniper = { back = 0.38, seconds = 0.9, delay = 0.6 },
+	FiftyCal = { back = 0.38, seconds = 0.9, delay = 0.6 },
 }
 
 local function pose(x: number, y: number, z: number, pitch: number, yaw: number, roll: number): CFrame
@@ -220,7 +225,7 @@ local function reloading(weapon: Weapons.Weapon, rig: Rigs.Rig, t: number): (CFr
 	local gun = pose(-0.06 * tilt, 0.08 * tilt, 0.06 * tilt, 9 * tilt, 5 * tilt, -20 * tilt)
 	local rack = smooth(t, 0.78, 0.86) - smooth(t, 0.87, 0.9)
 	local rounds = weapon.magazine or 1
-	if rounds <= 6 then
+	if rounds <= 6 and not weapon.swaps then
 		-- Round by round: the hand dives for each one and comes back to the gun.
 		local each = ((t - 0.1) / 0.7 * rounds) % 1
 		local away = if t > 0.1 and t < 0.8 then math.sin(math.pi * each) else 0

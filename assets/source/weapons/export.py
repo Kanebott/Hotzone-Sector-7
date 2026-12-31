@@ -1,5 +1,5 @@
 """blender -b --factory-startup --python export.py -- : baked weapons (HZ_OUT/*.blend) to the game. HZ_OUT=<full path>/baked uses the committed ones.
-1. UPLOAD TO ROBLOX/Models/HZ_Weapons.glb for the import in Studio, and Pictures/HZ_<Weapon>_*.jpg
+1. UPLOAD TO ROBLOX/Models/HZ_Weapons.glb and HZ_Weapons2.glb (the second set of guns) for the import in Studio, and Pictures/HZ_<Weapon>_*.jpg
 2. src/shared/Config/WeaponRigs.luau: where muzzle, sights and hands are, in studs from the grip
 3. assets/weapons/Weapons.rbxm: the parts with their numbers from ids.json (written by ids.py); empty until the upload"""
 import hashlib
@@ -15,7 +15,7 @@ import bpy
 import numpy as np
 import guns
 import hands
-from make import MAKE, OUT
+from make import MAKE, NEW, OUT
 
 # the map's exporter has the same name as this file
 import importlib.util
@@ -55,7 +55,8 @@ def main():
     ids = json.load(open(os.path.join(HERE, 'ids.json'))) if os.path.exists(os.path.join(HERE, 'ids.json')) else {}
     turn = np.diag(mx.load('ids.json').get('_turn', [1, 1, 1])).astype(float)
     M, reg, rigs = [], {}, []
-    for name in [*MAKE, 'Hands']:
+    ORDER = [n for n in MAKE if n not in NEW] + ['Hands', *NEW]  # the new ones last: the numbers of the first ones stay
+    for name in ORDER:
         bpy.ops.wm.open_mainfile(filepath='%s/%s.blend' % (OUT, name))
         for o in sorted(bpy.data.objects, key=lambda o: o.name):
             if o.type != 'MESH':
@@ -70,7 +71,8 @@ def main():
     changed = [n for n in reg if n in ids and old.get(n, {}).get('h') != reg[n]['h']]
     assert not changed, 'uploaded mesh changed: %s' % changed
     json.dump(reg, open(os.path.join(HERE, 'meshes.json'), 'w'), indent=0, sort_keys=True)
-    mx.write_glb(os.path.join(mx.UP, 'Models', 'HZ_Weapons.glb'), M)
+    for f, own in (('HZ_Weapons', False), ('HZ_Weapons2', True)):  # one file per upload
+        mx.write_glb(os.path.join(mx.UP, 'Models', f + '.glb'), [(n, m) for n, m in M if (n.split('_')[1] in NEW) == own])
     pics = os.path.join(mx.UP, 'Weapon pictures')
     os.makedirs(pics, exist_ok=True)
     for name in [*MAKE, 'Hands']:
@@ -128,7 +130,7 @@ return table.freeze(Rigs)
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     open(src, 'w').write(''.join(X.out))
     json.dump({'name': 'Weapons', 'tree': {'$path': 'Weapons.rbxmx'}}, open(os.path.join(OUT, 'Weapons.project.json'), 'w'))
-    r = subprocess.run([os.path.expanduser('~/.aftman/bin/rojo.exe'), 'build', os.path.join(OUT, 'Weapons.project.json'), '-o', dst], cwd=ROOT, capture_output=True, text=True, timeout=100)
+    r = subprocess.run([mx.rojo(), 'build', os.path.join(OUT, 'Weapons.project.json'), '-o', dst], cwd=ROOT, capture_output=True, text=True, timeout=100)
     print('meshes', len(M), 'triangles', sum(r['tris'] for r in reg.values()), 'without a number', len(missing), r.stdout[-200:], r.stderr[-300:], flush=True)
 
 

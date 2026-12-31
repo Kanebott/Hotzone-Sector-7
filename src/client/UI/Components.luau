@@ -32,6 +32,7 @@ local ERRORS: { [string]: string } = {
 	QuestClaimed = "Already claimed",
 	QuestOpen = "Not finished yet",
 	StashFull = "Your stash is full",
+	NoRoom = "No room in your backpack or your stash",
 	NotTrading = "Nobody is trading with you",
 	TradeLimit = "That is as much as one trade takes",
 	TradeChanged = "The offer changed, check it again",
@@ -450,6 +451,12 @@ function Components.toast(text: string, color: Color3?, seconds: number?)
 end
 
 function Components.refuse(code: string)
+	-- The one notice with a name in it: "Snatched:<item id>".
+	local stolen = Items[string.match(code, "^Snatched:(%w+)$") or ""]
+	if stolen then
+		Components.toast(`A Snatcher took your {stolen.name}! Kill it to get it back.`, Theme.Red, 5)
+		return
+	end
 	Components.toast(ERRORS[code] or "Something went wrong", Theme.Red)
 end
 

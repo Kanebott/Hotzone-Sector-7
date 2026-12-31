@@ -33,7 +33,7 @@ function EventService.claim(player: Player): (boolean, string?)
 		for _, item in reward.items do
 			Inventory.add(stash, DataService.uids(data), item.id, item.n)
 		end
-		if #stash > DataService.stashSlots(data) then
+		if DataService.stored(data, stash) > DataService.stashSlots(data) then
 			return false, "StashFull"
 		end
 		DataService.setStash(data, stash)

@@ -23,6 +23,7 @@ local Remotes: { [string]: Remote } = {
 	RemovePart = { class = "RemoteFunction", args = { "int", "slot" }, limit = { calls = 5, per = 1 } }, -- gun uid, slot or "All"
 	CraftPart = { class = "RemoteFunction", args = { "part" }, limit = { calls = 5, per = 1 } },
 	ClaimParts = { class = "RemoteFunction", args = {}, limit = { calls = 3, per = 1 } }, -- everything that is finished
+	RepairGun = { class = "RemoteFunction", args = { "int", "int" }, limit = { calls = 3, per = 1 } }, -- repair kit uid, gun uid (0 = most worn)
 	TreatSickness = { class = "RemoteFunction", args = {}, limit = { calls = 1, per = 1 } }, -- uses a Doctor's Kit from the stash
 	TakeLoot = { class = "RemoteFunction", args = { "int", "int" }, limit = { calls = 8, per = 1 } }, -- container id, stack uid (0 = all)
 	DropItem = { class = "RemoteFunction", args = { "int" }, limit = { calls = 5, per = 1 } }, -- uid
@@ -94,7 +95,7 @@ local Remotes: { [string]: Remote } = {
 	ExtractionAlarm = { class = "RemoteEvent" }, -- number: id of the exit somebody else is leaving through
 	RunEnded = { class = "RemoteEvent" }, -- Debrief
 	HaulSync = { class = "RemoteEvent" }, -- { Stack }, once in the depot after an extraction
-	Cutscene = { class = "RemoteEvent" }, -- CutsceneOrder
+	Cutscene = { class = "RemoteEvent" }, -- CutsceneOrder (server to client only)
 }
 
 return table.freeze(Remotes)

@@ -86,6 +86,7 @@ Check.that(owned > 5, "crates give looks")
 
 -- Passes and buying -----------------------------------------------------------------------------------------
 local slots = DataService.stashSlots(data)
+Check.equal(slots, 65, "the stash holds 65 slots")
 market.PromptGamePassPurchaseFinished.fire(player, Shop.Passes.Stash.id, true)
 Check.equal(DataService.stashSlots(data), slots + 40, "stash pass")
 Check.equal(select(2, request("ShopBuy", "pass:Stash")), "Owned", "a pass is bought once")
@@ -126,6 +127,18 @@ Check.equal(data.shop.policies, 2, "three used, the daily limit")
 
 -- Season ------------------------------------------------------------------------------------------------------
 local state = data.season
+local half = Season.ResetHours * 3600
+Check.equal(SeasonLogic.resetsAt(Season.Starts + 100), Season.Starts + half, "the quests start over after 12 hours")
+do
+	local early = { id = "", points = 0, premium = false, claimed = {}, day = -1, week = -1, progress = {} }
+	local all = { runs = 9, extractions = 9, kills = 99, containers = 99, loot = 99999, hotExtracts = 9 }
+	SeasonLogic.record(early, Season.Starts + 100, all)
+	local paid = early.points
+	SeasonLogic.record(early, Season.Starts + half - 1, all)
+	Check.equal(early.points, paid, "once in 12 hours")
+	SeasonLogic.record(early, Season.Starts + half, all)
+	Check.equal(early.points, 2 * paid, "and again after it")
+end
 state.id = ""
 SeasonLogic.roll(state, Season.Starts + 100)
 for _ = 1, 3 do

@@ -1,10 +1,12 @@
 --!strict
 -- The camera moves between hub and block. Positions are studs in Roblox axes (x, height, z).
---   Leave[gate]   the way out, in the hall (relative to the lobby's origin), before anybody travels
+--   Leave[gate]   the way out in the hall (relative to the lobby's origin), only while the map is not known;
+--                 otherwise the map's own ride plays (Config/Travel)
 --   Maps[block]   the arrival over the block the player is about to enter, before they are deployed into it
---   Extracted     coming home through a gate (x is relative to the middle of that gate)
+--   Extracted     coming home through a gate from an unknown map (x is relative to the middle of that gate)
 --   Died          waking up on a ward bed (relative to the character's HumanoidRootPart)
-export type Shot = { seconds: number, fov: number, eye: Vector3, look: Vector3, toEye: Vector3, toLook: Vector3 }
+-- `on` (Config/Travel): "Ride" = eye and look are seen from the moving vehicle, "Track" = only the look is.
+export type Shot = { seconds: number, fov: number, eye: Vector3, look: Vector3, toEye: Vector3, toLook: Vector3, on: string? }
 export type Scene = { title: string, line: string, shots: { Shot } }
 
 local function shot(seconds: number, fov: number, eye: Vector3, look: Vector3, toEye: Vector3, toLook: Vector3): Shot

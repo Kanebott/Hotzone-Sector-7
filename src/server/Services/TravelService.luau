@@ -11,6 +11,7 @@ local Shared = ReplicatedStorage.Shared
 local Game = require(Shared.Config.Game)
 local Gates = require(Shared.Config.Gates)
 local Places = require(Shared.Config.Places)
+local Travel = require(Shared.Config.Travel)
 local Types = require(Shared.Types)
 local DataService = require(script.Parent.DataService)
 local NetService = require(script.Parent.NetService)
@@ -18,7 +19,16 @@ local SquadService = require(script.Parent.SquadService)
 
 -- Where a group came from: a public lobby server (job), or the reserved lobby of an earlier meeting (server).
 export type Home = { group: string, size: number, job: string?, server: string? }
-export type Ticket = { gate: number, request: any, squad: string?, color: number?, from: number, home: Home? }
+export type Ticket = {
+	gate: number,
+	request: any,
+	squad: string?,
+	color: number?,
+	from: number,
+	home: Home?,
+	ride: boolean?, -- the lobby has shown the ride to the map already
+	members: { Types.TravelMember }?, -- who left together, for the ride
+}
 type Entry = { inside: number, endsAt: number, block: string? }
 type Passenger = { player: Player, request: any }
 
@@ -143,9 +153,9 @@ local function meetingPlace(home: Home, lost: string?): Home
 	return if wrote and winner then winner else choice
 end
 
-local function optionsHome(found: Home?, gate: number?, died: boolean?): TeleportOptions
+local function optionsHome(found: Home?, gate: number?, died: boolean?, block: string?): TeleportOptions
 	local options = Instance.new("TeleportOptions")
-	options:SetTeleportData({ gate = gate, died = died == true })
+	options:SetTeleportData({ gate = gate, died = died == true, block = block })
 	if found and found.server then
 		options.ReservedServerId = found.server
 	elseif found and found.job then
@@ -155,7 +165,7 @@ local function optionsHome(found: Home?, gate: number?, died: boolean?): Telepor
 end
 
 -- Who is on the way to a meeting place, to pick another one if it is full or gone.
-local meeting: { [Player]: { home: Home, gate: number?, died: boolean? } } = {}
+local meeting: { [Player]: { home: Home, gate: number?, died: boolean?, block: string? } } = {}
 
 TeleportService.TeleportInitFailed:Connect(function(player, result, message, place, options)
 	local used = attempts[player]
@@ -175,7 +185,7 @@ TeleportService.TeleportInitFailed:Connect(function(player, result, message, pla
 		if lost == "" then
 			lost = options.ServerInstanceId
 		end
-		options = optionsHome(meetingPlace(way.home, lost), way.gate, way.died)
+		options = optionsHome(meetingPlace(way.home, lost), way.gate, way.died, way.block)
 	end
 	if player.Parent == Players and attempts[player] then
 		pcall(function()
@@ -213,7 +223,13 @@ function TravelService.view(gate: number): Types.GateInfo
 	}
 end
 
-function TravelService.depart(gate: number, party: { Passenger })
+-- The map of the run a party of this size would join; a new run's map is not known here.
+function TravelService.map(gate: number, count: number): string?
+	local _, entry = best(gate, count)
+	return entry and entry.block
+end
+
+function TravelService.depart(gate: number, party: { Passenger }, seen: { ride: boolean, members: { Types.TravelMember } }?)
 	local id = best(gate, #party) or HttpService:GenerateGUID(false)
 	local players = {}
 	local home: Home? = nil
@@ -235,6 +251,8 @@ function TravelService.depart(gate: number, party: { Passenger })
 			color = passenger.player:GetAttribute("SquadColor") :: number?,
 			from = game.PlaceId, -- the way back leads here, also when the start place is not Places.Lobby
 			home = home,
+			ride = if seen then seen.ride else nil,
+			members = if seen then seen.members else nil,
 		}
 		local ok = try("ticket", function()
 			return tickets():SetAsync(`{id}/{passenger.player.UserId}`, ticket, TICKET_SECONDS)
@@ -286,20 +304,21 @@ function TravelService.startLobby()
 	end)
 end
 
--- Where a player who came back should wake up. From teleport data, so only good for looks.
-function TravelService.cameFrom(player: Player): string | number
+-- Where a player who came back should wake up, and from which map. From teleport data, so only good for looks.
+function TravelService.cameFrom(player: Player): (string | number, string?)
 	local ok, found = pcall(function(): any
 		return player:GetJoinData().TeleportData
 	end)
 	local data: any = found
 	if ok and type(data) == "table" then
 		if data.died == true then
-			return "Beds"
+			return "Beds", nil
 		elseif type(data.gate) == "number" and Gates.List[data.gate] then
-			return data.gate
+			local block = data.block
+			return data.gate, if type(block) == "string" and Travel.Maps[block] then block else nil
 		end
 	end
-	return "Spawns"
+	return "Spawns", nil
 end
 
 -- Run servers -------------------------------------------------------------------------------------------------
@@ -318,7 +337,7 @@ function TravelService.ticket(player: Player): Ticket?
 	return ticket
 end
 
-function TravelService.sendHome(player: Player, place: number?, gate: number?, died: boolean?, home: Home?)
+function TravelService.sendHome(player: Player, place: number?, gate: number?, died: boolean?, home: Home?, block: string?)
 	if DataService.isTravelling(player) or player.Parent ~= Players or leaving[player] then
 		return
 	end
@@ -331,9 +350,9 @@ function TravelService.sendHome(player: Player, place: number?, gate: number?, d
 		if player.Parent ~= Players then
 			return
 		end
-		meeting[player] = { home = home, gate = gate, died = died }
+		meeting[player] = { home = home, gate = gate, died = died, block = block }
 	end
-	send(to, { player }, optionsHome(found, gate, died), "Depot 7")
+	send(to, { player }, optionsHome(found, gate, died, block), "Depot 7")
 end
 
 -- Tells the lobbies about this run. `view` returns nil once nobody may join any more.

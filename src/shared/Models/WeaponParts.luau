@@ -40,11 +40,6 @@ local function gun(barrel: number, body: number, stock: boolean, wood: boolean, 
 	return pieces
 end
 
--- The piece that a longer magazine doubles.
-local function magazine(size: Vector3, at: Vector3, color: Color3): Piece
-	return { size = size, at = at, color = color, group = "Magazine" }
-end
-
 local MODELS: { [string]: { Piece } } = {
 	Knife = {
 		{ size = v(0.14, 0.18, 0.55), at = v(0, 0, 0), color = WOOD, wood = true },
@@ -72,18 +67,33 @@ local MODELS: { [string]: { Piece } } = {
 		{ size = v(0.06, 0.6, 0.06), at = v(0.2, 0, -2.6), color = DARK, tilt = 12 },
 		{ size = v(0.06, 0.6, 0.06), at = v(-0.2, 0, -2.6), color = DARK, tilt = 12 },
 	}),
-	MarksmanRifle = gun(1.6, 1.2, true, true, { magazine(v(0.1, 0.3, 0.32), v(0, -0.06, -0.52), DARK) }),
-	SniperRifle = gun(1.7, 1.55, true, false, {
-		{ size = v(0.17, 0.2, 1.1), at = v(0, 0.18, -1.4), color = Color3.fromRGB(138, 116, 88) },
-		magazine(v(0.11, 0.3, 0.32), v(0, -0.08, -0.53), DARK),
-		{ size = v(0.3, 0.07, 0.07), at = v(0.18, 0.15, -0.27), color = METAL },
+	Submachine = gun(0.45, 0.8, true, false, { { size = v(0.11, 0.6, 0.18), at = v(0, -0.18, -0.5), color = DARK, group = "Magazine" } }),
+	Whisper = gun(1.08, 1.1, true, false, {
+		{ size = v(0.2, 0.2, 0.9), at = v(0, 0.2, -1.5), color = DARK, round = true }, -- the silencer
+		{ size = v(0.12, 0.55, 0.26), at = v(0, -0.14, -0.55), color = DARK, tilt = -12, group = "Magazine" },
 	}),
-	HeavySniper = gun(1.75, 1.8, true, false, {
-		magazine(v(0.13, 0.4, 0.38), v(0, -0.12, -0.56), METAL),
+	MarksmanRifle = gun(1.65, 1.5, true, false, { { size = v(0.13, 0.45, 0.3), at = v(0, -0.12, -0.6), color = DARK, group = "Magazine" } }),
+	DrumShotgun = gun(0.93, 1.3, true, false, {
+		{ size = v(0.5, 0.5, 0.3), at = v(0, -0.14, -0.6), color = DARK, round = true, group = "Magazine" },
+		{ size = v(0.09, 0.08, 1.2), at = v(0, 0.39, -0.6), color = DARK }, -- the rail
+	}),
+	HeavySniper = gun(1.94, 1.6, true, false, {
+		{ size = v(0.16, 0.45, 0.45), at = v(0, -0.12, -0.6), color = DARK, group = "Magazine" },
+		{ size = v(0.28, 0.16, 0.26), at = v(0, 0.24, -3.26), color = METAL }, -- muzzle brake
+		{ size = v(0.35, 0.07, 0.07), at = v(0.2, 0.28, -0.1), color = METAL }, -- bolt handle
+	}),
+	RangerRifle = gun(1.6, 1.2, true, true, ({ { size = v(0.1, 0.3, 0.32), at = v(0, -0.06, -0.52), color = DARK, group = "Magazine" } } :: { Piece })),
+	SniperRifle = gun(1.7, 1.55, true, false, ({
+		{ size = v(0.17, 0.2, 1.1), at = v(0, 0.18, -1.4), color = Color3.fromRGB(138, 116, 88) },
+		{ size = v(0.11, 0.3, 0.32), at = v(0, -0.08, -0.53), color = DARK, group = "Magazine" },
+		{ size = v(0.3, 0.07, 0.07), at = v(0.18, 0.15, -0.27), color = METAL },
+	} :: { Piece })),
+	FiftyCal = gun(1.75, 1.8, true, false, ({
+		{ size = v(0.13, 0.4, 0.38), at = v(0, -0.12, -0.56), color = METAL, group = "Magazine" },
 		{ size = v(0.27, 0.13, 0.32), at = v(0, 0.22, -3.22), color = METAL },
 		{ size = v(0.05, 0.05, 1), at = v(0.08, 0.07, -2.15), color = DARK },
 		{ size = v(0.05, 0.05, 1), at = v(-0.08, 0.07, -2.15), color = DARK },
-	}),
+	} :: { Piece })),
 }
 
 local WeaponParts = {}
@@ -118,7 +128,7 @@ local function standIn(id: string): { Placed }
 	local lift = if Rigs[id].grip == "Fist" then CFrame.Angles(math.pi / 2, 0, 0) else CFrame.new()
 	for _, piece in MODELS[id] do
 		local part = Instance.new("Part")
-		part.Name = "Body"
+		part.Name = piece.group or "Body"
 		part.Size = if piece.round then Vector3.new(piece.size.Z, piece.size.X, piece.size.Y) else piece.size
 		part.Shape = if piece.round then Enum.PartType.Cylinder else Enum.PartType.Block
 		part.Material = if piece.wood then Enum.Material.Wood else Enum.Material.Metal
@@ -233,12 +243,42 @@ local function openSight(): { Placed }
 	return list
 end
 
+-- The holographic sight's stand-in for the player's own eye: a window that can be looked through. The model is open already.
+local function openHolo(): { Placed }
+	local folder = ReplicatedStorage:FindFirstChild("Attachments")
+	if folder and folder:FindFirstChild("HoloSight") then
+		return { WeaponParts.attachment("HoloSight") }
+	end
+	local list: { Placed } = {}
+	local function add(name: string, size: Vector3, at: Vector3): Part
+		local part = Instance.new("Part")
+		part.Name = name
+		part.Size = size
+		part.Color = TUBE
+		part.Material = Enum.Material.SmoothPlastic
+		prepare(part)
+		table.insert(list, { part = part :: BasePart, at = CFrame.new(at), group = "Optic" })
+		return part
+	end
+	local eye = (AttachmentRigs.Points.HoloSight :: any).eye :: Vector3
+	add("Foot", v(0.14, 0.072, 0.29), v(0, 0.036, 0))
+	for _, side in { -1, 1 } do
+		add("Hood", v(0.012, 0.15, 0.16), v(side * 0.074, eye.Y, -0.057))
+	end
+	add("Hood", v(0.16, 0.014, 0.13), v(0, eye.Y + 0.082, -0.07))
+	local glass = add("Glass", v(0.136, 0.14, 0.004), v(0, eye.Y, -0.11))
+	glass.Color = Color3.fromRGB(190, 236, 224)
+	glass.Transparency = 0.92
+	glass.Reflectance = 0.04
+	return list
+end
+
 -- An attachment as it sits on a gun, in the gun's own frame, and the point it is fastened at. Empty if it has no place there.
 -- `own`: for the hands of the player who looks through an optic, not for everybody else's eyes.
 function WeaponParts.fitted(gun: string, name: string, own: boolean?): ({ Placed }, CFrame)
 	local slot = Attachments.Types[name].slot
 	local longer = AttachmentRigs.Longer[gun]
-	if slot == "Magazine" and longer then
+	if slot == "Magazine" and longer and name == "LongMagazine" then
 		-- The gun's own magazine, and the same one again further out.
 		local list: { Placed } = {}
 		for _, placed in base(gun) do
@@ -255,7 +295,10 @@ function WeaponParts.fitted(gun: string, name: string, own: boolean?): ({ Placed
 	if not at then
 		return {}, CFrame.identity
 	end
-	local list: { Placed } = if own and name == "RedDot" then openSight() else { WeaponParts.attachment(name) }
+	local list: { Placed } = if own and name == "RedDot"
+		then openSight()
+		elseif own and name == "HoloSight" then openHolo()
+		else { WeaponParts.attachment(name) }
 	for _, placed in list do
 		placed.part.Size *= scale
 		placed.at = at * CFrame.new(placed.at.Position * scale) * placed.at.Rotation

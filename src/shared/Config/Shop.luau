@@ -28,10 +28,10 @@ local Cosmetics: { [string]: Cosmetic } = {
 	CharmFirstOut = { name = "First-Out Tag", kind = "charm", rarity = "Rare", only = "starter", text = "Only in the Starter Pack." },
 	-- squad outfits
 	OutfitMedic = { name = "Field Medic", kind = "outfit", rarity = "Common", text = "White armbands and a red cross patch." },
-	OutfitNight = { name = "Night Shift", kind = "outfit", rarity = "Rare", text = "Dark hood gear with blue reflective bands." },
-	OutfitHazmat = { name = "Yellow Hazmat", kind = "outfit", rarity = "Rare", text = "Bright hazmat hood and tape." },
+	OutfitNight = { name = "Night Shift", kind = "outfit", rarity = "Rare", text = "Dark helmet cover and pack with blue reflective bands." },
+	OutfitHazmat = { name = "Yellow Hazmat", kind = "outfit", rarity = "Rare", text = "Bright hazmat helmet cover, collar and tape." },
 	OutfitLiquidator = { name = "Liquidator", kind = "outfit", rarity = "Legendary", text = "Lead apron and helmet of the clean-up crews." },
-	OutfitWinter = { name = "Winter Stalker", kind = "outfit", rarity = "Legendary", only = "season", text = "Season 1: fur collar, white wraps and goggles." },
+	OutfitWinter = { name = "Winter Stalker", kind = "outfit", rarity = "Legendary", only = "season", text = "Season 1: fur collar, white wraps and helmet cover." },
 	-- emotes
 	EmoteWave = { name = "Wave", kind = "emote", rarity = "Common", text = "A plain wave." },
 	EmoteSalute = { name = "Salute", kind = "emote", rarity = "Common", text = "A sharp salute." },
@@ -95,6 +95,6 @@ return table.freeze({
 	PouchMaxKg = 1,
 	InsurancePerDay = 3,
 	InsuranceHeld = 20, -- a pack cannot be bought above this
-	StarterItems = { { id = "ServicePistol", n = 1 }, { id = "AmmoServicePistol", n = 60 }, { id = "RadAway", n = 3 }, { id = "BackpackT1", n = 1 } },
+	StarterItems = { { id = "ServicePistol", n = 1 }, { id = "AmmoLight", n = 60 }, { id = "RadAway", n = 3 }, { id = "BackpackT1", n = 1 } },
 	PrivateServerRobux = 100, -- per month, set in Creator Hub
 })

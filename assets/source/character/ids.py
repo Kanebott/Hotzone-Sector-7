@@ -1,4 +1,4 @@
-"""python ids.py HZ_Outfit.rbxm outfit.csv : reads the asset numbers of the imported meshes and pictures into ids.json. Run with Blender's python (numpy)."""
+"""python ids.py HZ_Operator.rbxm operator.csv : reads the asset numbers of the imported meshes and pictures into ids.json. Run with Blender's python (numpy)."""
 import csv
 import json
 import os

@@ -5,10 +5,12 @@
     "ReplicatedStorage": {
       "Shared": { "$path": "src/shared" },
       "Mutants": { "$path": { "optional": "assets/mutants" } },
+      "Travel": { "$path": { "optional": "assets/travel/Travel.rbxm" } },
       "Weapons": { "$path": "assets/weapons/Weapons.rbxm" },
       "Attachments": { "$path": { "optional": "assets/weapons/Attachments.rbxm" } },
       "Skins": { "$path": { "optional": "assets/weapons/Skins.rbxm" } },
-      "Gear": { "$path": { "optional": "assets/gear" } }
+      "Gear": { "$path": { "optional": "assets/gear" } },
+      "Crates": { "$path": { "optional": "assets/crates/Crates.rbxm" } }
     },
     "ServerScriptService": { "Server": { "$path": "src/server" } },
     "ServerStorage": { "Blocks": { "$path": "assets/blocks" }, "Lobby": { "$path": "assets/lobby" } },

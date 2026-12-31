@@ -104,7 +104,7 @@ give(player, {
 	{ uid = 0, id = "Medkit", n = 2 },
 	{ uid = 0, id = "SilverWatch", n = 1 },
 	{ uid = 0, id = "VestHeavy", n = 1, dur = 100 },
-	{ uid = 0, id = "AmmoServicePistol", n = 48 },
+	{ uid = 0, id = "AmmoLight", n = 48 },
 })
 give(other, { { uid = 0, id = "GoldIcon", n = 1 }, { uid = 0, id = "MaskT2", n = 1, dur = 1200 } })
 wait(0.5)

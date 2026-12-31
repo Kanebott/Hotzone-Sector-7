@@ -81,6 +81,10 @@ class Kit:
     def box(s, x0, x1, z0, z1, w, mat, y=0., r=0., **k):
         return s.side([(x0, z0, r), (x1, z0, r), (x1, z1, r), (x0, z1, r)], w, mat, y=y, **k)
 
+    def nub(s, x0, x1, z0, z1, w, mat, y=0., r=0., bevel=.5, **k):
+        """a small box for details that repeat: as box, with a third of the triangles"""
+        return s._prism(fillet([(x0, z0, r), (x1, z0, r), (x1, z1, r), (x0, z1, r)], 2), y - w / 2, y + w / 2, lambda p, t: (p[0], t, p[1]), mat, bevel=bevel, seg=1, **k)
+
     def turn(s, prof, mat, y=0., z=0., n=28, axis='x', at=0., **k):
         """[(position, radius)] spun round an axis; closed at both ends. axis x: centre (y, z); axis y: centre (at, z); axis z: centre (at, y)"""
         v, f = [], []
@@ -242,7 +246,7 @@ KINDS = dict(
     ash=((.330, .190, .090), (.480, .310, .160), 0, .55, (.20, .12, .07), 0, .6, .5, 'wood'),
     red=((.340, .022, .014), (.250, .016, .011), 0, .42, (.42, .40, .37), 1, .38, 1.5, 'paint'),
     olive=((.085, .090, .045), (.065, .070, .036), 0, .55, (.38, .37, .35), 1, .40, 1.2, 'paint'),
-    tan=((.205, .150, .088), (.165, .120, .070), 0, .58, (.36, .34, .31), 1, .40, 1.0, 'paint'),
+    sand=((.300, .205, .115), (.235, .158, .088), 0, .56, (.13, .10, .07), 0, .48, .8, 'grain'),
     leather=((.120, .058, .026), (.070, .034, .016), 0, .55, (.25, .14, .07), 0, .5, .8, 'grain'),
     white=((.75, .74, .68), (.7, .69, .62), 0, .5, (.7, .7, .65), 0, .5, 0, 'none'),
     brass=((.55, .36, .13), (.42, .26, .09), 1, .32, (.75, .55, .25), 1, .25, .5, 'steel'),
@@ -390,7 +394,7 @@ def material(kind):
 
 
 # ---------- unwrap and bake ----------
-def unwrap(objs, margin=.004):
+def unwrap(objs, margin=.004, shape='CONCAVE'):
     bpy.ops.object.select_all(action='DESELECT')
     for o in objs:
         o.select_set(True)
@@ -403,7 +407,7 @@ def unwrap(objs, margin=.004):
     bpy.ops.uv.smart_project(angle_limit=R(60), island_margin=0., area_weight=.3)
     bpy.ops.uv.select_all(action='SELECT')
     bpy.ops.uv.average_islands_scale()
-    bpy.ops.uv.pack_islands(rotate=True, margin_method='FRACTION', margin=margin, shape_method='CONCAVE')
+    bpy.ops.uv.pack_islands(rotate=True, margin_method='FRACTION', margin=margin, shape_method=shape)
     bpy.ops.object.mode_set(mode='OBJECT')
 
 
@@ -450,6 +454,29 @@ def bake(name, objs, folder, size=2048, samples=32):
         m.node_tree.links.new(m.node_tree.nodes['look'].outputs[0], m.node_tree.nodes['out'].inputs[0])
     b = baked(name, folder)
     for o in objs:
+        o.data.materials.clear()
+        o.data.materials.append(b)
+        o.data.polygons.foreach_set('material_index', [0] * len(o.data.polygons))
+    return b
+
+
+def bake_joined(name, objs, folder, size=2048, samples=32):
+    """the same for a sheet that many objects share. Baked one after another, the margin of each paints over its neighbours'
+    islands; one joined copy has a single margin that stays outside of all of them."""
+    C = []
+    for o in objs:
+        c = o.copy()
+        c.data = o.data.copy()
+        bpy.context.scene.collection.objects.link(c)
+        o.hide_render = True                                 # or it darkens its own copy
+        C.append(c)
+    bpy.context.view_layer.update()
+    with bpy.context.temp_override(active_object=C[0], object=C[0], selected_objects=C, selected_editable_objects=C):
+        bpy.ops.object.join()
+    b = bake(name, [C[0]], folder, size, samples)
+    bpy.data.objects.remove(C[0])
+    for o in objs:
+        o.hide_render = False
         o.data.materials.clear()
         o.data.materials.append(b)
         o.data.polygons.foreach_set('material_index', [0] * len(o.data.polygons))

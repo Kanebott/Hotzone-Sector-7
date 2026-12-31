@@ -2,7 +2,7 @@ import sys,json,os,numpy as np
 S=sys.argv[-1];sys.path.insert(0,S)
 import paint
 D={}
-col=np.random.RandomState(3).rand(20,3)*.7+.25
+col=np.random.RandomState(3).rand(16,3)*.7+.25
 for f in sorted(os.listdir(S+'/geo')):
     if not f.endswith('npz'):continue
     n=f[4:-4];d=np.load(S+'/geo/'+f);m=d['mask'];P=d['P'][m];mat=d['mat'][m];part=d['part'][m];Sn=d['S'][m]

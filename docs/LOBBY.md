@@ -16,6 +16,7 @@ Players walk through an old factory hall between runs. It has four gates, one pe
 | Squads of 2 to 3 | `server/Services/SquadService` (attribute `Squad` on the player) |
 | Lobby servers and run servers | `server/Services/Role`, `server/Services/TravelService`, `Config/Places` |
 | Signs, pads, counters, lid, sounds | `client/Controllers/Depot` |
+| The ride to each map and home again, one cutscene per map | `Config/Travel`, `client/Controllers/TravelStage`, `Cinematic`, `server/Systems/CutsceneService` |
 | Light of lobby and maps | `client/Controllers/Look` (folders `LookLobby` and `LookBlock` in ReplicatedStorage) |
 | Buttons, countdown, invites, curtain | `client/UI/LobbyHud` |
 | What the last extraction brought out: slides in from the right, leaves after 5 s untouched. Waits for windows and for the `Cutscene` attribute | `client/UI/Haul`, saved as `haul` until the depot has shown it |
@@ -35,6 +36,8 @@ time. While nobody is in a run every gate is open; the first player who waits at
 2. It teleports the group to a reserved server, or to a run of that danger level that still has room and at least 6.5 minutes left.
 3. The run server loads the save, reads the ticket, and only now takes the gear out of the stash. A failed journey costs nothing.
 4. After the run the save is written first, then the player travels back.
+The ride to the map (`Config/Travel`) plays at departure when the lobby knows the map (joining a running run); otherwise the
+lobby shows the short gate shot and the run server the ride, before the flyover. The way home names the map next to the gate.
 5. Players who left a gate together come back together: to the lobby server they left if it still runs and has room, otherwise to a reserved lobby of their own. The first one back decides (MemoryStore `Homes`).
 
 ### Publishing
@@ -52,6 +55,7 @@ Optional: `Invite` (the board's prompt), `InviteSign`, `Event` (the machine's pr
 The crate's lid is the model `Geometry/CrateLid`. The lid of the stash chest is `Geometry/StashLid`; modelled closed, it swings 55 degrees round `StashHinge` while the stash is open. Both are optional.
 
 ## Tests
+`tests/travelscenes.test.luau`: the rides of all eight maps, both ways.
 `tests/bench.test.luau`: every part of every gun goes from the arsenal table onto the gun and back.
 `tests/lobby.test.luau`: gates, crate, squads, and a walk through the real hall. `tests/travel.test.luau`: lobby, run and way back as three
 separate servers. Real teleports, MemoryStore and Roblox Studio have not been tried yet.

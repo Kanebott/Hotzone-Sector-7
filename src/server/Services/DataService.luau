@@ -22,7 +22,7 @@ local NetService = require(script.Parent.NetService)
 type Data = Types.ProfileData
 type Stack = Types.Stack
 
-local VERSION = 2
+local VERSION = 3
 local MAX_PACKED = 40 -- as many stacks as a departure may list
 
 local TEMPLATE: Data = {
@@ -82,6 +82,18 @@ local MIGRATIONS: { [number]: (any) -> () } = {
 		end
 		if data.haul then
 			AmmoConvert.apply(data.haul, {}) -- only the list the depot shows; the items are in the stash
+		end
+	end,
+	-- Light, medium and heavy instead of a kind for every gun.
+	[2] = function(data)
+		for _, bucket in data.inventory do
+			data.currencies.rubles += AmmoConvert.merge(bucket)
+		end
+		if data.run then
+			data.currencies.rubles += AmmoConvert.merge(data.run.items)
+		end
+		if data.haul then
+			AmmoConvert.merge(data.haul)
 		end
 	end,
 }
@@ -189,7 +201,12 @@ end
 
 function DataService.stashSlots(data: Data): number
 	local tabs = data.progression.stashTabs + (if data.shop.passes.Stash then Shop.StashPassTabs else 0)
-	return tabs * Game.StashSlotsPerTab
+	return tabs * Game.StashSlotsPerTab + Game.StashBonusSlots
+end
+
+-- How many slots are taken. What is packed in the backpack takes none. `stacks` is the stash after a change.
+function DataService.stored(data: Data, stacks: { Stack }?): number
+	return Inventory.stored(stacks or DataService.stash(data), data.loadout)
 end
 
 -- The free slot comes with the level, the second one with the pass.

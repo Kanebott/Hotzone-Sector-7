@@ -36,16 +36,16 @@ local Daily: { { Quest } } = {
 local Contracts: { Quest } = {
 	{ id = "c_first", title = "First Way Out", difficulty = "Easy", goal = "extract", target = 1, rubles = 200 },
 	{ id = "c_search", title = "Scavenger", difficulty = "Easy", goal = "search", target = 10, items = { { id = "Flashlight", n = 1 } } },
-	{ id = "c_kill", title = "Clear the Halls", difficulty = "Easy", goal = "kill", target = 10, items = { { id = "ServicePistol", n = 1 }, { id = "AmmoServicePistol", n = 24 } } },
+	{ id = "c_kill", title = "Clear the Halls", difficulty = "Easy", goal = "kill", target = 10, items = { { id = "ServicePistol", n = 1 }, { id = "AmmoLight", n = 24 } } },
 	{ id = "c_blind", title = "Quiet Work", difficulty = "Medium", goal = "kill", mutant = "BlindOne", target = 20, items = { { id = "Brake", n = 1 } } },
 	{ id = "c_search2", title = "Deep Pockets", difficulty = "Medium", goal = "search", target = 100, items = { { id = "VerticalGrip", n = 1 } } },
-	{ id = "c_out", title = "Regular", difficulty = "Medium", goal = "extract", target = 5, items = { { id = "Revolver", n = 1 }, { id = "AmmoRevolver", n = 9 } } },
+	{ id = "c_out", title = "Regular", difficulty = "Medium", goal = "extract", target = 5, items = { { id = "Revolver", n = 1 }, { id = "AmmoLight", n = 9 } } },
 	{ id = "c_burrow", title = "Dig Them Out", difficulty = "Hard", goal = "kill", mutant = "Burrower", target = 10, items = { { id = "LongMagazine", n = 1 } } },
 	{ id = "c_haul", title = "Big Haul", difficulty = "Hard", goal = "haul", target = 5000, items = { { id = "RedDot", n = 1 } } },
-	{ id = "c_pack", title = "Pack Breaker", difficulty = "Hard", goal = "kill", mutant = "PackHunter", target = 40, items = { { id = "Carbine", n = 1 }, { id = "AmmoCarbine", n = 15 } } },
-	{ id = "c_ripper", title = "Exterminator", difficulty = "Elite", goal = "kill", mutant = "Ripper", target = 30, items = { { id = "AssaultRifle", n = 1 }, { id = "AmmoAssaultRifle", n = 30 } } },
-	{ id = "c_out2", title = "Veteran", difficulty = "Elite", goal = "extract", target = 30, items = { { id = "Shotgun", n = 1 }, { id = "AmmoShotgun", n = 18 } } },
-	{ id = "c_haul2", title = "Sector Legend", difficulty = "Elite", goal = "haul", target = 30000, items = { { id = "LightMachineGun", n = 1 }, { id = "AmmoLightMachineGun", n = 60 } } },
+	{ id = "c_pack", title = "Pack Breaker", difficulty = "Hard", goal = "kill", mutant = "PackHunter", target = 40, items = { { id = "Carbine", n = 1 }, { id = "AmmoMedium", n = 15 } } },
+	{ id = "c_ripper", title = "Exterminator", difficulty = "Elite", goal = "kill", mutant = "Ripper", target = 30, items = { { id = "AssaultRifle", n = 1 }, { id = "AmmoMedium", n = 30 } } },
+	{ id = "c_out2", title = "Veteran", difficulty = "Elite", goal = "extract", target = 30, items = { { id = "Shotgun", n = 1 }, { id = "AmmoHeavy", n = 18 } } },
+	{ id = "c_haul2", title = "Sector Legend", difficulty = "Elite", goal = "haul", target = 30000, items = { { id = "LightMachineGun", n = 1 }, { id = "AmmoMedium", n = 60 } } },
 }
 
 return table.freeze({

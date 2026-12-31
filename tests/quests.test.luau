@@ -89,14 +89,14 @@ Check.equal(data.currencies.rubles, money + 200, "and paid")
 Check.equal(World.request(player, "ClaimQuest", "c_first"), false, "not twice")
 World.advance(2)
 local tabs = data.progression.stashTabs
-data.progression.stashTabs = 0
+data.progression.stashTabs = -10
 local ok, code = World.request(player, "ClaimQuest", "c_kill")
 Check.equal(code, "StashFull", "a full stash keeps the reward waiting")
 Check.that(not data.quests.claimed.c_kill and owned("ServicePistol") == 0, "with nothing lost")
 data.progression.stashTabs = tabs
 World.advance(2)
 Check.that(World.request(player, "ClaimQuest", "c_kill"), "with room it is claimed")
-Check.that(owned("ServicePistol") == 1 and owned("AmmoServicePistol") == 24, "gun and ammunition are in the stash")
+Check.that(owned("ServicePistol") == 1 and owned("AmmoLight") == 24, "gun and ammunition are in the stash")
 
 -- A played run: searching, taking loot out of the block, a kill and the way out
 local roblox = require("@lune/roblox")

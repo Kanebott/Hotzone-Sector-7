@@ -37,6 +37,7 @@ return table.freeze({
 
 	InteractDistance = 8,
 	StashSlotsPerTab = 20,
+	StashBonusSlots = 25, -- on top of the tabs: 65 slots for everybody (2 tabs + this)
 	Bolts = 5,
 	BoltRange = 60,
 

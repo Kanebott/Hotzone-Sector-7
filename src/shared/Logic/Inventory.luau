@@ -39,6 +39,17 @@ function Inventory.value(stacks: { Stack }): number
 	return total
 end
 
+-- The stacks on the stash shelves: everything that is not packed in the backpack.
+function Inventory.stored(stacks: { Stack }, loadout: { number }): number
+	local count = 0
+	for _, stack in stacks do
+		if not table.find(loadout, stack.uid) then
+			count += 1
+		end
+	end
+	return count
+end
+
 function Inventory.find(stacks: { Stack }, uid: number): (Stack?, number?)
 	for index, stack in stacks do
 		if stack.uid == uid then

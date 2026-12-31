@@ -2,6 +2,7 @@
 -- Draws the mutants the server reports: pooled models, smoothed positions, animation from code.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Game = require(ReplicatedStorage.Shared.Config.Game)
 local Mutants = require(ReplicatedStorage.Shared.Config.Mutants)
 local Net = require(ReplicatedStorage.Shared.Net)
 local MutantCodec = require(ReplicatedStorage.Shared.Net.MutantCodec)
@@ -53,13 +54,19 @@ local FADE = 0.14 -- seconds from one state's pose to the next
 local FLINCH = 0.35
 local FLINCH_BONES: { [string]: number } = { chest = 0.6, head = 1 }
 -- The server moves on as soon as the blow has landed; the swing is drawn to its end.
-local SWING: { [string]: number } = { BlindOne = 1.1, PackHunter = 0.8, Ripper = 0.9, Burrower = 0.85 }
-local AFTER_SWING = { Idle = true, Walk = true, Run = true }
+local SWING: { [string]: number } = {
+	BlindOne = 1.1, PackHunter = 0.8, Ripper = 0.9, Burrower = 0.85,
+	StillOne = 0.7, Moth = 0.8, Snatcher = 0.7, Crier = 0.5, Brute = 1.4,
+}
+local AFTER_SWING = { Idle = true, Walk = true, Run = true, Flee = true } -- a Snatcher runs as soon as it has hit
 local FORGET = 0.6 -- seconds without news until a mutant is hidden
 local FAR = 110 -- studs from the camera: beyond it only every third frame is animated
 local WAVE_STEP = 4.5 -- studs between two rings of a wave
 local HOWL_TOAST = "A pack is howling nearby"
 local LISTEN_TOAST = "It is listening. Don't move!"
+local CRIER_TOAST = "A Crier has seen you! Silence it."
+local CRIER_SIGHT = Mutants.Crier.sight * Game.StudsPerMeter
+local CRIER_CALL = Mutants.Crier.range * Game.StudsPerMeter
 local SMASH = Vector3.new(0, 0, -2.6) -- where the claws of a Burrower come down
 
 local Controller = {}
@@ -183,6 +190,37 @@ local BEATS: { [string]: { [string]: { { at: number, play: (Actor) -> () } } } }
 			},
 		},
 	},
+	Crier = {
+		Shriek = {
+			{
+				at = 0,
+				play = function(actor)
+					wave(actor.position, 90, CRIER_CALL, "Echo", 2)
+					shake(actor.position, CRIER_CALL, 0.4)
+				end,
+			},
+		},
+	},
+	Brute = {
+		Shriek = {
+			{
+				at = 0.2,
+				play = function(actor)
+					Particles.play("Dust", actor.position, Vector3.yAxis, 30)
+					shake(actor.position, 70, 0.6)
+				end,
+			},
+		},
+		Attack = {
+			{
+				at = Mutants.Types.Brute.windup,
+				play = function(actor)
+					Particles.play("Dust", actor.position + forward(actor) * 4, Vector3.yAxis, 30)
+					shake(actor.position, 40, 0.5)
+				end,
+			},
+		},
+	},
 	Burrower = {
 		Pounce = {
 			{
@@ -210,6 +248,11 @@ local function enter(actor: Actor, state: string)
 	State.set("mutantState", { mutant = actor, before = before })
 	if state == "Howl" then
 		Components.toast(HOWL_TOAST, Theme.Red)
+	elseif state == "Shriek" and actor.type == "Crier" then
+		local root = State.root()
+		if root and (root.Position - actor.position).Magnitude < CRIER_SIGHT then
+			Components.toast(CRIER_TOAST, Theme.Red)
+		end
 	elseif state == "Attack" and actor.type == "Burrower" then
 		Particles.play("Dirt", actor.goal, Vector3.yAxis, 45)
 	elseif state == "Dead" then
@@ -413,6 +456,10 @@ function Controller.update(dt: number)
 			actor.nextDust = now + 0.09
 			Particles.play("Dust", actor.position, (Vector3.yAxis - forward(actor)).Unit, 4)
 			shake(actor.position, 45, 0.12)
+		elseif actor.type == "Brute" and actor.state == "Run" and now >= actor.nextDust then
+			actor.nextDust = now + 0.35 -- every step of its charge can be felt
+			Particles.play("Dust", actor.position, Vector3.yAxis, 8)
+			shake(actor.position, 45, 0.15)
 		elseif actor.state == "Emerge" and now >= actor.nextDust then
 			-- The warning before a Burrower strikes: dirt bubbles up and the ground shakes.
 			actor.nextDust = now + 0.12

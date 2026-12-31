@@ -6,7 +6,8 @@ local Rigs = require("./MutantRigs")
 export type Frames = { [string]: CFrame }
 
 local THICK = 0.22 -- studs around a joint that lies on the ground
-local ROLL = { BlindOne = 82, PackHunter = 84, Ripper = 78, Burrower = 0 } -- degrees a body falls to the side
+-- degrees a body falls to the side
+local ROLL = { BlindOne = 82, PackHunter = 84, Ripper = 78, Burrower = 0, StillOne = 0, Moth = 70, Snatcher = 84, Crier = 84, Brute = 74 }
 
 local Body = {}
 

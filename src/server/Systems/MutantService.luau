@@ -18,6 +18,7 @@ local BlockLoader = require(script.Parent.BlockLoader)
 local DoorService = require(script.Parent.DoorService)
 local NoiseService = require(script.Parent.NoiseService)
 local MutantAbilities = require(script.Parent.MutantAbilities)
+local MutantMinds = require(script.Parent.MutantMinds)
 local StealthService = require(script.Parent.StealthService)
 local RadiationService = require(script.Parent.RadiationService)
 local Runs = require(script.Parent.Runs)
@@ -259,6 +260,7 @@ local function bite(mutant: Mutant, victim: Runs.Run)
 	calmUntil = os.clock() + Mutants.Director.calm
 	Runs.hurt(victim, mutant.config.damage, mutant.type, mutant.position)
 	struck(mutant, victim, mutant.state)
+	MutantMinds.bitten(mutant, victim)
 end
 
 -- Starts an attack when the target is close. The hit lands after the windup, so stepping back avoids it.
@@ -511,6 +513,9 @@ end
 
 local THINK: { [string]: (Mutant, number) -> () } =
 	{ BlindOne = thinkBlindOne, Burrower = thinkBurrower, PackHunter = thinkPackHunter }
+for kind, think in MutantMinds.Think do
+	THINK[kind] = think
+end
 
 local function keepApart(mutant: Mutant)
 	for _, other in mutant.group do
@@ -543,9 +548,9 @@ function MutantService.spawn(type: string, at: Vector3, size: number): { Mutant 
 			home = at,
 			position = ground(position),
 			yaw = math.random() * 2 * math.pi,
-			state = "Idle",
+			state = if type == "Brute" then "Sleep" else "Idle",
 			health = config.health,
-			mode = if type == "Burrower" then "buried" else "patrol",
+			mode = if type == "Burrower" then "buried" elseif type == "Brute" then "sleep" else "patrol",
 			modeUntil = os.clock() + math.random() * 3,
 			nextAttack = 0,
 			pathing = false,
@@ -601,16 +606,24 @@ local function sum(): number
 	return used
 end
 
+-- Sends a mutant after a player it may not see: a rush, or the call of a Crier.
+local function summon(mutant: Mutant, run: Runs.Run, seconds: number): boolean
+	-- A Brute only minds its own ground, and a Moth only follows light.
+	if mutant.type == "Brute" or (mutant.type == "Moth" and not MutantMinds.lit(run)) then
+		return false
+	end
+	mutant.prey = run
+	mutant.huntUntil = os.clock() + seconds
+	return true
+end
+
 -- Too loud: everything nearby runs to the player, and a new group comes out of the nearest hiding place.
 local function rush(run: Runs.Run): boolean
 	local rules = Mutants.Rush
 	local place = feet(run)
-	local now = os.clock()
 	local coming = false
 	local function send(mutant: Mutant)
-		mutant.prey = run
-		mutant.huntUntil = now + rules.seconds
-		coming = true
+		coming = summon(mutant, run, rules.seconds) or coming
 	end
 	for _, mutant in mutants do
 		if mutant.health > 0 and (mutant.position - place).Magnitude <= rules.range * METRE then
@@ -637,6 +650,20 @@ local function rush(run: Runs.Run): boolean
 	return coming
 end
 
+local function roomForBrute(at: Vector3): boolean
+	local config = Mutants.Director
+	local count = 0
+	for _, mutant in mutants do
+		if mutant.type == "Brute" and mutant.health > 0 then
+			count += 1
+			if (mutant.home - at).Magnitude < config.bruteApart then
+				return false
+			end
+		end
+	end
+	return count < config.brutes
+end
+
 local function direct(seconds: number)
 	local config = Mutants.Director
 	local now = os.clock()
@@ -648,7 +675,8 @@ local function direct(seconds: number)
 	local used = 0
 	for id, mutant in mutants do
 		if mutant.health > 0 then
-			if nearestRun(mutant.position, config.despawn * METRE) then
+			-- A Snatcher with loot is not taken away before its time is up.
+			if MutantMinds.carrying(mutant) or nearestRun(mutant.position, config.despawn * METRE) then
 				used += mutant.config.cost
 			else
 				mutants[id] = nil
@@ -679,7 +707,7 @@ local function direct(seconds: number)
 		if distance > config.near * METRE and distance < config.far * METRE and hidden(spot.position) then
 			for _, type in Director.allowed(RadiationService.levelAt(spot.position + Vector3.new(0, 2, 0)), seconds, spot.only) do
 				local size = Director.groupSize(type, room, math.random)
-				if size > 0 then
+				if size > 0 and (type ~= "Brute" or roomForBrute(spot.position)) then
 					table.insert(options, { type = type, size = size, position = spot.position })
 				end
 			end
@@ -747,18 +775,21 @@ function MutantService.hurt(id: number, amount: number, by: Runs.Run)
 	if not mutant or mutant.health <= 0 then
 		return
 	end
-	mutant.health -= amount
+	mutant.health -= amount * MutantMinds.armour(mutant, by)
 	if mutant.health > 0 then
 		if mutant.type == "PackHunter" and mutant.mode == "patrol" then
 			alertPack(mutant, by)
 		elseif mutant.type == "BlindOne" then
 			mutant.heard = { position = feet(by), strength = math.huge, at = os.clock() }
+		else
+			MutantMinds.hurt(mutant, by)
 		end
 		return
 	end
 	mutant.state = "Dead"
 	mutant.mode = "dead"
 	mutant.modeUntil = os.clock() + Mutants.CorpseSeconds
+	MutantMinds.died(mutant)
 	by.kills += 1
 	local data = DataService.get(by.player)
 	if data then
@@ -767,6 +798,11 @@ function MutantService.hurt(id: number, amount: number, by: Runs.Run)
 	local _, added = ProgressionService.addXp(by.player, mutant.config.xp)
 	by.xp += added
 	DataService.sync(by.player)
+end
+
+-- A shot without a silencer can be seen.
+function MutantService.flash(run: Runs.Run)
+	MutantMinds.flash(mutants, run)
 end
 
 local function send()
@@ -801,7 +837,11 @@ function MutantService.step(dt: number, seconds: number)
 			if os.clock() >= mutant.modeUntil then
 				mutants[id] = nil
 			end
-		elseif not MutantAbilities.step(mutant, mutant.target or hunted(mutant), dt) and not finishAttack(mutant) then
+		elseif
+			not MutantAbilities.step(mutant, mutant.target or hunted(mutant), dt)
+			and not MutantMinds.holds(mutant)
+			and not finishAttack(mutant)
+		then
 			(THINK[mutant.type] or thinkHunter)(mutant, dt)
 			if mutant.mode ~= "buried" then
 				keepApart(mutant)
@@ -817,6 +857,27 @@ function MutantService.start()
 	if abilities.setup then
 		abilities.setup({ travel = travel, clear = clear, feet = feet, bite = bite, struck = struck, nearestRun = nearestRun })
 	end
+	MutantMinds.setup({
+		travel = travel,
+		patrol = patrol,
+		setMode = setMode,
+		lost = lost,
+		tryAttack = tryAttack,
+		clear = clear,
+		safe = safe,
+		floor = findGround,
+		feet = feet,
+		hunted = hunted,
+		nearestRun = nearestRun,
+		nearestSeen = nearestSeen,
+		summon = summon,
+		all = function()
+			return mutants
+		end,
+		remove = function(mutant)
+			mutants[mutant.id] = nil
+		end,
+	})
 	NoiseService.listen(function(position, studs)
 		local now = os.clock()
 		for _, mutant in mutants do

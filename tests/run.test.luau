@@ -402,12 +402,12 @@ do
 	request(d, "ClientReady")
 	World.advance(1)
 	local data = DataService.get(d)
-	DataService.store(data, { { uid = 0, id = "AmmoCarbine", n = 40 } })
+	DataService.store(data, { { uid = 0, id = "AmmoMedium", n = 40 } })
 	DataService.sync(d)
 	local function rounds()
 		local list = {}
 		for _, stack in DataService.stash(data) do
-			if stack.id == "AmmoCarbine" then
+			if stack.id == "AmmoMedium" then
 				table.insert(list, stack)
 			end
 		end
@@ -423,8 +423,9 @@ do
 	Check.that(request(d, "SetLoadout", if two[1].n == 15 then two[1].uid else two[2].uid, false), "one half stays home")
 	World.advance(1)
 	local tabs = data.progression.stashTabs
-	data.progression.stashTabs = 0
-	Check.equal(select(2, request(d, "SplitStash", uid, 5)), "StashFull", "a split needs a free slot")
+	data.progression.stashTabs = -10
+	local shelf = if two[1].n == 15 then two[1].uid else two[2].uid
+	Check.equal(select(2, request(d, "SplitStash", shelf, 5)), "StashFull", "a split on the shelf needs a free slot")
 	data.progression.stashTabs = tabs
 	Check.equal(#rounds(), 2, "and nothing changed")
 
@@ -449,10 +450,10 @@ do
 	World.enter(back)
 	World.advance(1)
 	local now = DataService.get(back)
-	Check.equal(now.version, 2, "the save is new")
+	Check.equal(now.version, 3, "the save is new")
 	local ammo = now.inventory.consumables[1]
-	Check.that(ammo.id == "AmmoBoltRifle" and ammo.n == 16 and ammo.uid == 2, "its rounds fit its rifle")
-	Check.equal(now.currencies.rubles, 102, "and the two rubles left over are paid")
+	Check.that(ammo.id == "AmmoMedium" and ammo.n == 25 and ammo.uid == 2, "its rounds fit its rifle")
+	Check.equal(now.currencies.rubles, 100, "and nothing is left over")
 	Check.that(table.find(now.loadout, 2), "and they are still packed")
 end
 

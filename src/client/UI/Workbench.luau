@@ -46,6 +46,7 @@ local mode: "Guns" | "Slot" | "Craft" | "Looks" = "Guns"
 local looksTab = "CHARMS"
 local filter = "ALL"
 local craftFilter = "ALL"
+local scrolled = Vector2.zero -- of a list of tiles that does not fit
 local gunUid: number?
 local slot: string = "Optic"
 local part: string? -- selected attachment, in the slot list or in the crafting list
@@ -349,6 +350,7 @@ end
 local function toCraft(id: string?)
 	mode = "Craft"
 	craftFilter = "ALL"
+	scrolled = Vector2.zero
 	part = id or Parts.Order[1]
 	render()
 end
@@ -403,31 +405,29 @@ end
 
 type Tile = { id: string, mods: Mods?, name: string, note: string?, noteColor: Color3?, on: boolean, locked: boolean?, onClick: () -> () }
 
-local scrolled = Vector2.zero
-
 local function tiles(parent: Frame, list: { Tile })
-	-- Four rows fit the panel; a longer list scrolls.
-	local holder: Instance, top = parent, 170
+	local into: Instance, first = parent, 170
 	if #list > 12 then
+		-- More than four rows: they scroll.
 		local scroll = Instance.new("ScrollingFrame")
 		scroll.Name = "Tiles"
 		scroll.BackgroundTransparency = 1
 		scroll.BorderSizePixel = 0
-		scroll.Position, scroll.Size = UDim2.fromOffset(0, 166), UDim2.fromOffset(444, 608)
-		scroll.CanvasSize = UDim2.fromOffset(0, math.ceil(#list / 3) * 151 + 4)
+		scroll.Position = UDim2.fromOffset(0, 166)
+		scroll.Size = UDim2.fromOffset(444, 608)
+		scroll.CanvasSize = UDim2.fromOffset(0, math.ceil(#list / 3) * 151)
 		scroll.ScrollBarThickness = 6
 		scroll.ScrollingDirection = Enum.ScrollingDirection.Y
 		scroll.Selectable = false
-		scroll.Parent = parent
-		-- Picking a part draws the page again: stay where the list was.
 		scroll.CanvasPosition = scrolled
+		scroll.Parent = parent
 		scroll:GetPropertyChangedSignal("CanvasPosition"):Connect(function()
 			scrolled = scroll.CanvasPosition
 		end)
-		holder, top = scroll, 4
+		into, first = scroll, 4
 	end
 	for index, tile in list do
-		local x, y = 16 + (index - 1) % 3 * 139, top + (index - 1) // 3 * 151
+		local x, y = 16 + (index - 1) % 3 * 139, first + (index - 1) // 3 * 151
 		local face = Instance.new("TextButton")
 		face.Name = `Tile{tile.id}`
 		face.Text = ""
@@ -436,7 +436,7 @@ local function tiles(parent: Frame, list: { Tile })
 		face.BackgroundColor3 = if tile.locked then Look.RedBg else Look.Slot
 		Components.stroke(face, if tile.on then 3 else 2, if tile.on then Look.Text elseif tile.locked then Look.Red:Lerp(Look.Bg, 0.5) else rarity(tile.id))
 		face.Activated:Connect(tile.onClick)
-		face.Parent = holder
+		face.Parent = into
 		if Items[tile.id].category == "weapon" then
 			picture(face, 6, 22, 120, 66, tile.id, tile.mods, tile.locked)
 		else
@@ -709,7 +709,7 @@ local function pageCraft(profile: Types.ProfileView)
 		table.insert(tabs, SHORT[name])
 	end
 	local body = panel("WEAPON WORKBENCH", "CRAFT PARTS", tabs, craftFilter, function(name)
-		craftFilter = name
+		craftFilter, scrolled = name, Vector2.zero
 		render()
 	end)
 	text(body, 0, 134, 444, 32, "WEAPON PARTS", 15)

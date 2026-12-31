@@ -1,5 +1,5 @@
 """python make.py [size]: cuts the survivor into the 15 body parts of an R15 character plus one face per mask, bakes the
-detailed model onto light meshes and saves baked/Outfit.blend. Pictures HZ_Outfit_* and HZ_Faces_* go to HZ_OUT (default out/)."""
+detailed model onto light meshes and saves baked/Outfit.blend. Pictures HZ_Operator_* and HZ_OperatorFaces_* go to HZ_OUT (default out/)."""
 import math
 import os
 import sys
@@ -14,7 +14,7 @@ sys.path.append(os.path.join(H, '..', 'weapons'))
 import kit as wk
 
 OUT = os.environ.get('HZ_OUT', os.path.join(H, 'out'))
-WAIST, KNEE, ELBOW, WRIST, ANKLE = -4.3, -8.15, -4.28, -5.93, -9.25
+WAIST, KNEE, ELBOW, WRIST, ANKLE = -4.75, -8.15, -4.28 + sv.UP, -5.93 + sv.UP, -9.25
 FACES = dict(FaceRag=None, FaceT1='mask1', FaceT2='mask2', FaceT3='mask3')
 SIZE = 2048
 seen, group = set(), {}
@@ -165,7 +165,7 @@ def lows():
                     up += cut([q], lambda c: c[:, 2] > WAIST - .1)
                     low += cut([q], lambda c: c[:, 2] < WAIST + .1)
                 else:
-                    (low if mid(o) < -4.1 else up).append(q)
+                    (low if mid(o) < WAIST + .15 else up).append(q)
             out['UpperTorso'], out['LowerTorso'] = (piece('UpperTorso', up), g), (piece('LowerTorso', low), g)
         elif g.endswith('Arm'):
             B = dict(UpperArm=[], LowerArm=[], Hand=[])
@@ -225,7 +225,16 @@ def channels():
 def bake(name, L):
     """L: [(light mesh, its detailed objects)] onto one set of pictures"""
     s = bpy.context.scene
-    s.render.engine, s.cycles.device, s.cycles.samples, s.cycles.use_denoising = 'CYCLES', 'CPU', 4, False
+    s.render.engine, s.cycles.samples, s.cycles.use_denoising = 'CYCLES', 4, False
+    try:                                                     # the graphics card, where there is one
+        p = bpy.context.preferences.addons['cycles'].preferences
+        p.compute_device_type = 'OPTIX'
+        p.get_devices()
+        for d in p.devices:
+            d.use = d.type == 'OPTIX'
+        s.cycles.device = 'GPU'
+    except TypeError:
+        s.cycles.device = 'CPU'
     B = s.render.bake
     B.use_selected_to_active, B.cage_extrusion, B.max_ray_distance, B.margin, B.use_clear = True, .10, .34, 10, False
     m = bpy.data.materials.new('target')
@@ -286,7 +295,7 @@ def main():
     solid()
     print('joined', round(time.time() - T0), flush=True)
     channels()
-    for name, L in (('Outfit', [q for q in P.items() if not q[0].startswith('Face')]), ('Faces', [q for q in P.items() if q[0].startswith('Face')])):
+    for name, L in (('Operator', [q for q in P.items() if not q[0].startswith('Face')]), ('OperatorFaces', [q for q in P.items() if q[0].startswith('Face')])):
         wk.unwrap([o for _, (o, _) in L], .003)
         bake(name, [(o, group[g]) for _, (o, g) in L])
     for objs in group.values():

@@ -24,10 +24,11 @@ spec.loader.exec_module(wx)
 sys.argv = argv
 mx = wx.mx
 sys.path.insert(0, H)
-SETS = ('Attachments', 'Bench', 'Kit', 'SniperParts')
-PARTS = ('Attachments', 'SniperParts')                       # the sets that go on guns
-COLOUR = dict(OilCan=(128, 40, 32), Wrap=(150, 122, 82), Laser=(78, 82, 54), LongMagazine=(92, 44, 28), StockPad=(28, 29, 30), VerticalGrip=(30, 31, 32), AngledGrip=(30, 31, 32), ScopeLong=(138, 116, 88), CheekRest=(92, 62, 40), LongSuppressor=(50, 51, 48), HeavyBrake=(120, 118, 114))
-ROUND = ('RedDot', 'Scope', 'Suppressor', 'OilCan', 'Brake', 'Flashlight', 'ScopeShort', 'ScopeVariable', 'ScopeLong', 'LongSuppressor')
+SETS = ('Attachments', 'Bench', 'Kit', 'Attachments2')
+SECOND = 'Attachments2'                                      # uploaded later, in a file of its own
+WORN = ('Attachments', SECOND)
+COLOUR = dict(OilCan=(128, 40, 32), Wrap=(150, 122, 82), Laser=(78, 82, 54), LongMagazine=(92, 44, 28), StockPad=(28, 29, 30), VerticalGrip=(30, 31, 32), AngledGrip=(30, 31, 32), CheekRest=(96, 60, 38))
+ROUND = ('RedDot', 'Scope', 'Suppressor', 'OilCan', 'Brake', 'Flashlight', 'Choke')
 
 
 def load(name):
@@ -62,7 +63,7 @@ def rigs(M):
     P = ['\t\t%s = { %s },' % (n, ', '.join('%s = %s' % (k, v3(p)) for k, p in q.items())) for n, q in parts.POINTS.items()]
     S = []
     for n, m, s in M:
-        if s in PARTS:
+        if s in WORN:
             i = n.split('_')[2]
             S.append('\t\t%s = { size = Vector3.new(%s), at = Vector3.new(%s), color = Color3.fromRGB(%d, %d, %d)%s },' % (i, ', '.join('%g' % round(v, 4) for v in m['s']), ', '.join('%g' % round(v + 0., 4) for v in m['c']), *COLOUR.get(i, (46, 48, 49)), ', round = true' if i in ROUND else ''))
     with open(os.path.join(mx.ROOT, 'src', 'shared', 'Config', 'AttachmentRigs.luau'), 'w', newline='\n') as f:
@@ -113,17 +114,19 @@ def main(*do):
     json.dump(reg, open(os.path.join(H, 'meshes.json'), 'w'), indent=0, sort_keys=True)
     rigs(M)
     if 'files' in do:
-        mx.write_glb(os.path.join(mx.UP, 'Models', 'HZ_Arsenal.glb'), [(n, m) for n, m, _ in M])
+        mx.write_glb(os.path.join(mx.UP, 'Models', 'HZ_Arsenal.glb'), [(n, m) for n, m, s in M if s != SECOND])
+        mx.write_glb(os.path.join(mx.UP, 'Models', 'HZ_Arsenal2.glb'), [(n, m) for n, m, s in M if s == SECOND])
         d = os.path.join(mx.UP, 'Arsenal pictures')
         os.makedirs(d, exist_ok=True)
         for s in SETS:
             for c in 'CNRM':
-                if os.path.exists(os.path.join(os.environ['HZ_OUT'], 'HZ_%s_%s.jpg' % (s, c))):   # not there: nothing new to copy
-                    shutil.copy2(os.path.join(os.environ['HZ_OUT'], 'HZ_%s_%s.jpg' % (s, c)), d)
+                f = os.path.join(os.environ['HZ_OUT'], 'HZ_%s_%s.jpg' % (s, c))
+                if os.path.exists(f):                        # nothing new to copy otherwise
+                    shutil.copy2(f, d)
     turn, X = np.diag(mx.load('ids.json').get('_turn', [1, 1, 1])).astype(float), mx.Xml()
     X.open('Folder', 'Attachments')
     for n, m, s in M:
-        if s in PARTS and there(ids, s, n):
+        if s in WORN and there(ids, s, n):
             part_xml(X, n.split('_')[2], ids, s, n, m, mx.CF(m['c'], turn))
     if there(ids, 'Attachments', 'HZ_Sights_RedDotOpen'):      # made by sights.py, wears the pictures of the attachments
         bpy.ops.wm.open_mainfile(filepath=os.path.join(H, 'baked', 'Sights.blend'))
@@ -139,4 +142,4 @@ def main(*do):
 
 
 if __name__ == '__main__':
-    main(*(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]))
+    main(*sys.argv[sys.argv.index('--') + 1 if '--' in sys.argv else 1:])

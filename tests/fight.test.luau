@@ -108,7 +108,7 @@ Check.equal(select(2, request(a, "Reload")), "Full", "no reload when full")
 local bound, own = 0, 0
 Runs.unload(runA)
 for _, stack in runA.items do
-	if stack.id == "AmmoBoltRifle" then
+	if stack.id == "AmmoMedium" then
 		if stack.bound then
 			bound += stack.n
 		else
@@ -403,11 +403,11 @@ runA.squad, runB.squad = nil, nil
 local Guns = run(Shared.Config.Weapons).Types
 local hardest = 0
 for id, gun in Guns do
-	if not (id:match("Sniper") or id == "MarksmanRifle") then
+	if not (id:match("Sniper") or id:match("MarksmanRifle") or id == "RangerRifle" or id == "FiftyCal") then
 		hardest = math.max(hardest, gun.damage * (gun.pellets or 1))
 	end
 end
-Check.that(Guns.SniperRifle.damage > hardest and Guns.HeavySniper.damage > Guns.SniperRifle.damage, "snipers hit hardest")
+Check.that(Guns.SniperRifle.damage > hardest and Guns.HeavySniper.damage > hardest and Guns.FiftyCal.damage > Guns.HeavySniper.damage, "snipers hit hardest")
 local Scope = run(Shared.Logic.Scope)
 Check.equal(Scope.magnification("ScopeLong", 1), 5, "the long scope starts at 5x")
 Check.equal(Scope.magnification("ScopeLong", Scope.step("ScopeLong", 4, 1)), 25, "and stops at 25x")
@@ -553,8 +553,8 @@ do
 	runC.magazines = {}
 	Inventory.add(runC.items, runC.nextUid, "AssaultRifle", 1)
 	Inventory.add(runC.items, runC.nextUid, "ServicePistol", 1)
-	Inventory.add(runC.items, runC.nextUid, "AmmoAssaultRifle", 12)
-	Inventory.add(runC.items, runC.nextUid, "AmmoServicePistol", 8)
+	Inventory.add(runC.items, runC.nextUid, "AmmoMedium", 12)
+	Inventory.add(runC.items, runC.nextUid, "AmmoLight", 8)
 	local rifle, pistol = runC.items[1], runC.items[2]
 	Runs.loadAll(runC)
 	Check.equal(runC.magazines[rifle.uid].own, 12, "the rifle takes its own rounds")

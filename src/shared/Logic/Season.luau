@@ -30,33 +30,35 @@ local function pick(list: { Season.Quest }, count: number, turn: number): { Seas
 	return picked
 end
 
+-- The quests that give points change every Season.ResetHours, counted from the start of the season.
+local PERIOD = Season.ResetHours * 3600
+
+local function period(now: number): number
+	return (now - Season.Starts) // PERIOD
+end
+
+function Logic.resetsAt(now: number): number
+	return Season.Starts + (period(now) + 1) * PERIOD
+end
+
 function Logic.daily(now: number): { Season.Quest }
-	return pick(Season.Daily, Season.DailyCount, (now - Season.Starts) // 86400)
+	return pick(Season.Daily, Season.DailyCount, period(now))
 end
 
 function Logic.weekly(now: number): { Season.Quest }
-	return pick(Season.Weekly, Season.WeeklyCount, (now - Season.Starts) // (7 * 86400))
+	return pick(Season.Weekly, Season.WeeklyCount, period(now))
 end
 
--- Starts a new season, day or week where one has begun.
+-- Starts a new season, or a new set of quests, where one has begun. `day` and `week` hold the number of the period.
 function Logic.roll(state: State, now: number)
 	if state.id ~= Season.Id then
 		state.id, state.points, state.premium, state.claimed = Season.Id, 0, false, {}
 		state.day, state.week, state.progress = -1, -1, {}
 	end
-	local day = (now - Season.Starts) // 86400
-	local week = day // 7
-	if state.day ~= day then
-		state.day = day
-		for _, quest in Season.Daily do
-			state.progress[quest.key] = nil
-		end
-	end
-	if state.week ~= week then
-		state.week = week
-		for _, quest in Season.Weekly do
-			state.progress[quest.key] = nil
-		end
+	local current = period(now)
+	if state.day ~= current or state.week ~= current then
+		state.day, state.week = current, current
+		state.progress = {}
 	end
 end
 

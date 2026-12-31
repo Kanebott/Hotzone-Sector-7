@@ -50,7 +50,7 @@ def heavy():
     round_(m, m.redtip, .32, -.86, .225, 1.25, .225, 14)
 
 
-JOBS = dict(AmmoMarksmanRifle=marksman, AmmoSniperRifle=sniper, AmmoHeavySniper=heavy)
+JOBS = dict(AmmoLight=marksman, AmmoMedium=sniper, AmmoHeavy=heavy)
 M0 = r.M
 
 

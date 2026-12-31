@@ -7,6 +7,7 @@ type Behind = { rear: number, eye: number } -- studs from an optic's middle to i
 
 local OPTICS: { [string]: Behind } = {
 	RedDot = { rear = 0.05, eye = 0.293 },
+	HoloSight = { rear = 0, eye = 0.3 },
 	Scope = { rear = 0.571, eye = 0.27 },
 	ScopeShort = { rear = 0.438, eye = 0.27 },
 	ScopeVariable = { rear = 0.635, eye = 0.27 },

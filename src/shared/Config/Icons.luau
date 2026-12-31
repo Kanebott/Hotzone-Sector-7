@@ -8,6 +8,7 @@ local ASSETS: { [string]: number } = {
 	weapons = 120711585295651, -- HZ_Menu_Weapons.png
 	art = 139988437675432, -- HZ_Menu_Art.png
 	snipers = 130761634041674, -- HZ_Menu_Snipers.png: the sniper rifles, their ammunition and attachments, the night vision goggles
+	more = 126143075708533, -- HZ_Menu_More.png: the second set of guns and attachments
 }
 
 export type Icon = { image: string, offset: Vector2, size: Vector2 }
