@@ -450,7 +450,8 @@ for _ = 1, 60 do
 	highest = math.max(highest, cost)
 end
 Check.that(highest > 0, "the director sends mutants")
-Check.that(highest <= 8 + 5 + 0.8 * 1.5 * 100 / 60, `but not too many, got {highest}`)
+-- The budget, plus what a kind that has not come for a while may add on top of it.
+Check.that(highest <= 8 + 5 + 0.8 * 1.5 * 100 / 60 + run(Shared.Config.Mutants).Director.debutExtra, `but not too many, got {highest}`)
 Check.equal(hunters, 0, "and no Pack Hunters in the first three minutes")
 directing = false
 

@@ -123,6 +123,13 @@ return table.freeze({
 		perPlayer = 5,
 		perMinute = 0.8,
 		cap = 40,
+		-- Without this the common kinds fill every free place first and the others are hardly ever met: from `debutFrom`
+		-- seconds into a raid, a kind that has not come for `debutAgain` seconds comes every `debutEvery` seconds, even if all
+		-- places are taken.
+		debutFrom = 60,
+		debutEvery = 30,
+		debutAgain = 240,
+		debutExtra = 6, -- how far over the budget such a visit may go (in `cost`)
 		calm = 8, -- no new spawns for this long after a mutant hurt someone
 		near = 20, -- never spawns closer to a player than this
 		far = 75, -- nor farther away than this
