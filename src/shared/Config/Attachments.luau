@@ -41,7 +41,7 @@ local Types: { [string]: Attachment } = {
 	Scope = {
 		slot = "Optic",
 		text = "Four times closer. Slow in a corridor, deadly across a street.",
-		fits = "Fits rifles and the machine gun.",
+		fits = "Fits rifles, the machine gun and the heavy sniper.",
 		effects = { aimSpread = 0.45, range = 1.25 },
 		zoom = 18,
 		seconds = 15 * MINUTE,
@@ -68,7 +68,7 @@ local Types: { [string]: Attachment } = {
 	Brake = {
 		slot = "Muzzle",
 		text = "Vents the gas to the sides. Less climb, more noise.",
-		fits = "Fits every long gun.",
+		fits = "Fits most long guns.",
 		effects = { kick = 0.65, spread = 0.9, noise = 1.12 },
 		seconds = 5 * MINUTE,
 		needs = { { id = "ScrapMetal", n = 5 }, { id = "Toolset", n = 1, kept = true } },
@@ -76,7 +76,7 @@ local Types: { [string]: Attachment } = {
 	VerticalGrip = {
 		slot = "Foregrip",
 		text = "Something to hold on to. Keeps long bursts together.",
-		fits = "Fits automatic rifles and the machine gun.",
+		fits = "Fits automatic guns and the drum shotgun.",
 		effects = { spread = 0.85, kick = 0.8 },
 		seconds = 5 * MINUTE,
 		needs = { { id = "ScrapMetal", n = 5 }, { id = "Toolset", n = 1, kept = true } },
@@ -132,20 +132,68 @@ local Types: { [string]: Attachment } = {
 		seconds = 1.5 * MINUTE,
 		needs = { { id = "ScrapMetal", n = 2 }, { id = "Toolset", n = 1, kept = true } },
 	},
+	HoloSight = {
+		slot = "Optic",
+		text = "A ring of light in a wide window. Steadier and closer than a red dot.",
+		fits = "Fits every long gun but the double-barrel and the heavy sniper.",
+		effects = { aimSpread = 0.6 },
+		zoom = 46,
+		seconds = 16 * MINUTE,
+		needs = { { id = "ScrapMetal", n = 6 }, { id = "RepairKit", n = 1 }, { id = "Toolset", n = 1, kept = true } },
+		blueprint = true,
+	},
+	Choke = {
+		slot = "Muzzle",
+		text = "Squeezes the pellets together. A shotgun that reaches farther.",
+		fits = "Fits the pump and drum shotguns.",
+		effects = { spread = 0.7, range = 1.2 },
+		seconds = 5 * MINUTE,
+		needs = { { id = "ScrapMetal", n = 5 }, { id = "Toolset", n = 1, kept = true } },
+	},
+	Bipod = {
+		slot = "Foregrip",
+		text = "Two legs under the barrel. The rifle stays where it is put.",
+		fits = "Fits rifles.",
+		effects = { kick = 0.6, aimSpread = 0.8 },
+		seconds = 6 * MINUTE,
+		needs = { { id = "ScrapMetal", n = 5 }, { id = "Toolset", n = 1, kept = true } },
+	},
+	DrumMagazine = {
+		slot = "Magazine",
+		text = "Twice the rounds in one drum. Heavy, and slow to change.",
+		fits = "Fits automatic guns.",
+		effects = { magazine = 2, reload = 1.35 },
+		seconds = 14 * MINUTE,
+		needs = { { id = "ScrapMetal", n = 7 }, { id = "RepairKit", n = 1 }, { id = "Toolset", n = 1, kept = true } },
+		blueprint = true,
+	},
+	CheekRest = {
+		slot = "Stock",
+		text = "Somewhere to lay your face. The eye finds the sights the same way every time.",
+		fits = "Fits rifles, shotguns and the machine gun.",
+		effects = { aimSpread = 0.8, kick = 0.85 },
+		seconds = 2.5 * MINUTE,
+		needs = { { id = "ScrapMetal", n = 3 }, { id = "Toolset", n = 1, kept = true } },
+	},
 }
 
 -- What each gun takes. A gun that is not listed takes nothing.
 
 local Guns: { [string]: { string } } = {
-	AssaultRifle = { "RedDot", "Scope", "Suppressor", "OilCan", "Brake", "VerticalGrip", "AngledGrip", "Flashlight", "Laser", "LongMagazine", "StockPad", "Wrap" },
-	LightMachineGun = { "RedDot", "Scope", "Suppressor", "OilCan", "Brake", "VerticalGrip", "AngledGrip", "Flashlight", "Laser", "StockPad", "Wrap" },
-	Carbine = { "RedDot", "Scope", "Suppressor", "OilCan", "Brake", "Flashlight", "Laser", "LongMagazine", "StockPad", "Wrap" },
-	BoltRifle = { "RedDot", "Scope", "Suppressor", "OilCan", "Brake", "Flashlight", "Laser", "StockPad", "Wrap" },
-	Shotgun = { "RedDot", "Flashlight", "Laser", "Brake", "StockPad" },
-	DoubleBarrel = { "StockPad" },
+	AssaultRifle = { "RedDot", "Scope", "Suppressor", "OilCan", "Brake", "VerticalGrip", "AngledGrip", "Flashlight", "Laser", "LongMagazine", "StockPad", "Wrap", "HoloSight", "Bipod", "DrumMagazine", "CheekRest" },
+	LightMachineGun = { "RedDot", "Scope", "Suppressor", "OilCan", "Brake", "VerticalGrip", "AngledGrip", "Flashlight", "Laser", "StockPad", "Wrap", "HoloSight", "CheekRest" },
+	Carbine = { "RedDot", "Scope", "Suppressor", "OilCan", "Brake", "Flashlight", "Laser", "LongMagazine", "StockPad", "Wrap", "HoloSight", "Bipod", "CheekRest" },
+	BoltRifle = { "RedDot", "Scope", "Suppressor", "OilCan", "Brake", "Flashlight", "Laser", "StockPad", "Wrap", "HoloSight", "Bipod", "CheekRest" },
+	Shotgun = { "RedDot", "Flashlight", "Laser", "Brake", "StockPad", "HoloSight", "Choke", "CheekRest" },
+	DoubleBarrel = { "StockPad", "CheekRest" },
 	ServicePistol = { "Suppressor", "OilCan", "Flashlight", "Laser", "LongMagazine" },
 	MachinePistol = { "RedDot", "Suppressor", "OilCan", "Flashlight", "Laser", "LongMagazine" },
 	Revolver = { "RedDot" },
+	Submachine = { "RedDot", "HoloSight", "Suppressor", "OilCan", "VerticalGrip", "Flashlight", "Laser", "LongMagazine", "DrumMagazine", "StockPad" },
+	Whisper = { "RedDot", "HoloSight", "Scope", "VerticalGrip", "AngledGrip", "Flashlight", "Laser", "LongMagazine", "DrumMagazine", "StockPad" },
+	MarksmanRifle = { "RedDot", "HoloSight", "Scope", "Suppressor", "OilCan", "Brake", "Bipod", "Flashlight", "Laser", "LongMagazine", "StockPad", "Wrap" },
+	DrumShotgun = { "RedDot", "HoloSight", "Choke", "Brake", "VerticalGrip", "Flashlight", "Laser", "StockPad" },
+	HeavySniper = { "RedDot", "Scope", "Flashlight", "Laser", "LongMagazine", "StockPad" },
 }
 
 return table.freeze({
@@ -153,7 +201,7 @@ return table.freeze({
 	Guns = Guns,
 	Slots = { "Optic", "Muzzle", "Foregrip", "Tactical", "Magazine", "Stock" } :: { Slot },
 	-- In the order of the crafting list: the easy ones first.
-	Order = { "OilCan", "StockPad", "Wrap", "Flashlight", "Brake", "VerticalGrip", "AngledGrip", "Laser", "LongMagazine", "RedDot", "Suppressor", "Scope" },
+	Order = { "OilCan", "StockPad", "Wrap", "CheekRest", "Flashlight", "Brake", "Choke", "Bipod", "VerticalGrip", "AngledGrip", "Laser", "LongMagazine", "DrumMagazine", "RedDot", "Suppressor", "Scope", "HoloSight" },
 	QueueSize = 6, -- places that are shown
 	-- Places that can be used at each level of the hideout; the last one counts for every level above.
 	QueueOpen = { 4, 5, 6 },

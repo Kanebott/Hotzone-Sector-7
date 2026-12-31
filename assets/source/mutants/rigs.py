@@ -18,7 +18,13 @@ MORE = dict(
     BlindOne=dict(stride=dict(Walk=4.2, Run=9.), touch=[('footR', (.52, .4, 0)), ('footL', (-.52, .4, 0)), ('footR', (.48, -.3, 0)), ('footL', (-.48, -.3, 0)), ('handR', (1.37, 1.1, .1)), ('handL', (-1.37, 1.1, .1))]),
     Burrower=dict(stride=dict(Walk=5., Run=5.), touch=[('clawR', (2.3, 2.4, .1)), ('clawL', (-2.3, 2.4, .1)), ('footR', (1.24, -1.1, 0)), ('footL', (-1.24, -1.1, 0))]),
     PackHunter=dict(stride=dict(Walk=4.6, Run=9.5), touch=[('frontPawR', (.46, 1., 0)), ('frontPawL', (-.46, 1., 0)), ('hindPawR', (.46, -1.05, 0)), ('hindPawL', (-.46, -1.05, 0))]),
-    Ripper=dict(stride=dict(Walk=4.6, Run=9., Sprint=13.), touch=[('toeR', (.56, -.4, 0)), ('toeL', (-.56, -.4, 0)), ('bladeR', (1.1, 1.72, .02)), ('bladeL', (-1.1, 1.72, .02))]))
+    Ripper=dict(stride=dict(Walk=4.6, Run=9., Sprint=13.), touch=[('toeR', (.56, -.4, 0)), ('toeL', (-.56, -.4, 0)), ('bladeR', (1.1, 1.72, .02)), ('bladeL', (-1.1, 1.72, .02))]),
+    StillOne=dict(stride=dict(Walk=3., Run=7.), touch=[('footR', (.35, .36, 0)), ('footL', (-.35, .36, 0)), ('footR', (.33, -.14, 0)), ('footL', (-.33, -.14, 0))]),
+    # it flies: only its body lies down in the end, so the ground is a point below it
+    Moth=dict(stride=dict(Walk=4., Run=6.), touch=[('hips', (0, -.1, 0))]),
+    Snatcher=dict(stride=dict(Walk=2.8, Run=6., Flee=6.), touch=[('footR', (.42, .58, 0)), ('footL', (-.42, .58, 0)), ('footR', (.40, -.2, 0)), ('footL', (-.40, -.2, 0))]),
+    Crier=dict(stride=dict(Walk=3., Run=6.2, Flee=6.2), touch=[('footR', (.27, .38, 0)), ('footL', (-.27, .38, 0)), ('footR', (.25, -.13, 0)), ('footL', (-.25, -.13, 0)), ('shinR', (.25, .20, 1.40)), ('shinL', (-.25, .20, 1.40))]),
+    Brute=dict(stride=dict(Walk=5.4, Run=8.5), touch=[('footR', (.84, .85, 0)), ('footL', (-.84, .85, 0)), ('footR', (.80, -.33, 0)), ('footL', (-.80, -.33, 0)), ('handR', (2.1, .9, .68)), ('handL', (-2.05, .9, .95)), ('hips', (0, -.4, 2.6))]))
 
 
 def num(v):
@@ -136,7 +142,7 @@ local function pieces(text: string): { Piece }
 end
 '''
 try:
-    kinds = ['BlindOne', 'Burrower', 'PackHunter', 'Ripper']
+    kinds = list(MORE)
     out = HEAD.split('\n')
     for k in kinds:
         out += rig(k)

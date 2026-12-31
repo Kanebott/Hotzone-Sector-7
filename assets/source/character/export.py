@@ -1,5 +1,5 @@
 """python export.py [files] [test]: baked/Outfit.blend to the game.
-files: UPLOAD TO ROBLOX/Models/HZ_Outfit.glb and Outfit pictures/. Always: assets/character/StarterCharacter.rbxm, an R15 character whose limbs
+files: UPLOAD TO ROBLOX/Models/HZ_Operator.glb and Operator pictures/. Always: assets/character/StarterCharacter.rbxm, an R15 character whose limbs
 are the outfit, as soon as ids.json has every number (ids.py). test: the same with made-up numbers into out/, to check the rig."""
 import hashlib
 import json
@@ -18,7 +18,7 @@ spec = importlib.util.spec_from_file_location('mapexport', os.path.join(H, '..',
 mx = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mx)
 
-K = 5.0 / 11.45                                              # studs per unit: the figure is as tall as a standard R15 character
+K = 5.0 / 11.45                                              # studs per unit: legs like a standard R15 character, 5.2 tall
 SOLE = -10.75
 TO = np.array([[-1., 0, 0], [0, 0, 1.], [0, 1., 0]])         # figure (looks to -y) to character (looks to -Z)
 ROOT = 3.0                                                   # height of the HumanoidRootPart's middle, as on every R15 character
@@ -62,7 +62,7 @@ def rig(M, ids, path):
 
     def limb(n, set_, solid, clear=0.):
         m = M[n]
-        k = 'HZ_Outfit_' + n
+        k = 'HZ_Operator_' + n
         at_ = {'Palm': [float(v) for v in PALM - m['c']]} if n == 'RightHand' else {}
         return X.open('MeshPart', n, mx.CF(m['c'], np.eye(3)) + mx.V3('size', m['s']) + mx.V3('InitialSize', m['s']) + '<Content name="MeshId"><url>rbxassetid://%d</url></Content>' % ids[k]
                       + mx.Bo('Anchored', False) + mx.Bo('CanCollide', solid) + mx.Bo('CanTouch', False) + mx.Bo('CanQuery', not n.startswith('Face')) + mx.Bo('Massless', n.startswith('Face')) + mx.Bo('DoubleSided', True)
@@ -70,10 +70,10 @@ def rig(M, ids, path):
 
     def look(set_):
         X.item('SurfaceAppearance', 'Look', mx.T('AlphaMode', 0) + ''.join('<Content name="%s"><url>rbxassetid://%d</url></Content>' % (k, ids['HZ_%s_%s' % (set_, c)]) for k, c in (('ColorMap', 'C'), ('NormalMap', 'N'), ('RoughnessMap', 'R'), ('MetalnessMap', 'M'))))
-    PALM = at((-2.50, -.62, -6.72))
+    PALM = at((-2.50, -.62, -6.72 + joints.UP))
     for n, (up, j, p) in J.items():
-        refs[n], mid[n] = limb(n, 'Outfit', n in ('Head', 'UpperTorso', 'LowerTorso')), M[n]['c']
-        look('Outfit')
+        refs[n], mid[n] = limb(n, 'Operator', n in ('Head', 'UpperTorso', 'LowerTorso')), M[n]['c']
+        look('Operator')
         # Roblox builds the joints again from these pairs, so they stand exactly where the joints are
         spot(j, p - mid[n])
         for _, q, r in (v for v in J.values() if v[0] == n):
@@ -84,8 +84,8 @@ def rig(M, ids, path):
         X.close()
     for n in M:
         if n.startswith('Face'):
-            r = limb(n, 'Faces', False, 0. if n == 'FaceRag' else 1.)
-            look('Faces')
+            r = limb(n, 'OperatorFaces', False, 0. if n == 'FaceRag' else 1.)
+            look('OperatorFaces')
             X.item('Weld', 'OnHead', Ref('Part0', refs['Head']) + Ref('Part1', r) + frame('C0', M[n]['c'] - mid['Head']) + frame('C1', (0, 0, 0)))
             X.close()
     X.item('Humanoid', 'Humanoid', mx.T('RigType', 1) + mx.Fl('HipHeight', ROOT - 1) + mx.Bo('AutomaticScalingEnabled', False) + mx.T('DisplayDistanceType', 0) + mx.Fl('MaxHealth_XML', 100) + mx.Fl('Health_XML', 100))
@@ -105,20 +105,20 @@ def main(*do):
     assert set(joints.TREE) < set(M) and all(len(m['idx']) < 20000 for m in M.values())
     f = os.path.join(H, 'ids.json')
     ids = json.load(open(f)) if os.path.exists(f) else {}
-    reg = {'HZ_Outfit_' + n: dict(s=np.round(m['s'], 4).tolist(), set='Faces' if n.startswith('Face') else 'Outfit', tris=len(m['idx']), h=hashlib.md5(np.round(m['pos'], 3).tobytes() + m['idx'].tobytes()).hexdigest()[:10]) for n, m in M.items()}
+    reg = {'HZ_Operator_' + n: dict(s=np.round(m['s'], 4).tolist(), set='OperatorFaces' if n.startswith('Face') else 'Operator', tris=len(m['idx']), h=hashlib.md5(np.round(m['pos'], 3).tobytes() + m['idx'].tobytes()).hexdigest()[:10]) for n, m in M.items()}
     f = os.path.join(H, 'meshes.json')
     old = json.load(open(f)) if os.path.exists(f) else {}
     changed = [n for n in reg if n in ids and old.get(n, {}).get('h') != reg[n]['h']]
     assert not changed, 'uploaded mesh changed: %s' % changed
     json.dump(reg, open(f, 'w'), indent=0, sort_keys=True)
-    want = set(reg) | {'HZ_%s_%s' % (s, c) for s in ('Outfit', 'Faces') for c in 'CNRM'}
+    want = set(reg) | {'HZ_%s_%s' % (s, c) for s in ('Operator', 'OperatorFaces') for c in 'CNRM'}
     if 'files' in do:
         # the importer turns everything half round about the upright axis (see _turn in ../map/ids.json); a limb must not stand turned, so it goes in turned
         t = np.array(mx.load('ids.json').get('_turn', [1, 1, 1]), float)
-        mx.write_glb(os.path.join(mx.UP, 'Models', 'HZ_Outfit.glb'), [('HZ_Outfit_' + n, dict(m, pos=m['pos'] * t, nrm=m['nrm'] * t)) for n, m in M.items()])
-        d = os.path.join(mx.UP, 'Outfit pictures')
+        mx.write_glb(os.path.join(mx.UP, 'Models', 'HZ_Operator.glb'), [('HZ_Operator_' + n, dict(m, pos=m['pos'] * t, nrm=m['nrm'] * t)) for n, m in M.items()])
+        d = os.path.join(mx.UP, 'Operator pictures')
         os.makedirs(d, exist_ok=True)
-        for s in ('Outfit', 'Faces'):
+        for s in ('Operator', 'OperatorFaces'):
             for c in 'CNRM':
                 shutil.copy2(os.path.join(os.environ.get('HZ_OUT', os.path.join(H, 'out')), 'HZ_%s_%s.jpg' % (s, c)), d)
     print('triangles', sum(r['tris'] for r in reg.values()), 'height', round(max(m['c'][1] + m['s'][1] / 2 for m in M.values()), 2), 'without a number', len(want - set(ids)))

@@ -8,6 +8,7 @@ local AttachmentConfig = require(Shared.Config.Attachments)
 local Inventory = require(Shared.Logic.Inventory)
 local Levels = require(Shared.Logic.Levels)
 local Quests = require(Shared.Logic.Quests)
+local Repair = require(Shared.Logic.Repair)
 local Limits = require(Shared.Config.Game).PackLimits
 local Types = require(Shared.Types)
 local DataService = require(script.Parent.DataService)
@@ -22,7 +23,6 @@ local MAX_PACKED = 40
 -- Returns everything owned, what is packed, and how much went to each place. Changes nothing in the save but the uids.
 local function deliver(data: any, order: { { id: string, n: number } }): ({ Types.Stack }, { number }, number, number)
 	local nextUid = DataService.uids(data)
-	local slots = DataService.stashSlots(data)
 	local baseKg = Levels.carryKg(data.progression.level)
 	local bag: { Types.Stack }, stored: { Types.Stack } = {}, {}
 	for _, stack in DataService.stash(data) do
@@ -52,7 +52,7 @@ local function deliver(data: any, order: { { id: string, n: number } }): ({ Type
 				return nil, nil
 			end
 		end
-		if #uids > MAX_PACKED or #more + #stored > slots or Inventory.weight(more) > Inventory.capacity(more, baseKg) then
+		if #uids > MAX_PACKED or Inventory.weight(more) > Inventory.capacity(more, baseKg) then
 			return nil, nil
 		end
 		return more, uids
@@ -150,8 +150,10 @@ function HideoutService.start(isInRun: (Player) -> boolean)
 			return false, "NoMoney"
 		end
 		local stash, packed, toBag, toStash = deliver(data, order)
-		if #stash > DataService.stashSlots(data) then
-			return false, "StashFull"
+		-- Only what has to go on the shelves needs room there; a full stash does not stop the rest.
+		local stored = Inventory.stored(stash, packed)
+		if stored > DataService.stored(data) and stored > DataService.stashSlots(data) then
+			return false, "NoRoom"
 		end
 		for _, entry in order do
 			EconomyService.change(player, -(Items[entry.id].price :: number) * entry.n, "Shop", entry.id)
@@ -170,7 +172,7 @@ function HideoutService.start(isInRun: (Player) -> boolean)
 			for _, item in quest.items do
 				Inventory.add(stash, nextUid, item.id, item.n)
 			end
-			if #stash > DataService.stashSlots(data) then
+			if DataService.stored(data, stash) > DataService.stashSlots(data) then
 				return false, "StashFull"
 			end
 		end
@@ -190,6 +192,10 @@ function HideoutService.start(isInRun: (Player) -> boolean)
 		local at = table.find(data.loadout, uid)
 		if not packed then
 			if at then
+				-- Back on the shelf: it needs a slot there.
+				if DataService.stored(data) >= DataService.stashSlots(data) then
+					return false, "StashFull"
+				end
 				table.remove(data.loadout, at)
 			end
 			return true
@@ -230,7 +236,7 @@ function HideoutService.start(isInRun: (Player) -> boolean)
 		if not part then
 			return false, "NotAllowed"
 		end
-		if #stash > DataService.stashSlots(data) then
+		if not packed and DataService.stored(data, stash) > DataService.stashSlots(data) then
 			return false, "StashFull"
 		elseif packed and #data.loadout >= MAX_PACKED then
 			return false, "TooMany"
@@ -264,12 +270,13 @@ function HideoutService.start(isInRun: (Player) -> boolean)
 			return false, "NotPacked"
 		end
 		local stash = Inventory.copy(DataService.stash(data))
-		local before = #stash
+		local before = DataService.stored(data, stash)
 		local ok, code = change(stash)
 		if not ok then
 			return false, code
 		end
-		if #stash > before and #stash > DataService.stashSlots(data) then
+		local after = DataService.stored(data, stash)
+		if after > before and after > DataService.stashSlots(data) then
 			return false, "StashFull"
 		end
 		DataService.setStash(data, stash)
@@ -314,7 +321,7 @@ function HideoutService.start(isInRun: (Player) -> boolean)
 		while data.crafting[1] and data.crafting[1].doneAt <= os.time() do
 			local try = Inventory.copy(stash)
 			Inventory.add(try, DataService.uids(data), data.crafting[1].id, 1)
-			if #try > #stash and #try > slots then
+			if #try > #stash and DataService.stored(data, try) > slots then
 				full = true
 				break
 			end
@@ -325,6 +332,24 @@ function HideoutService.start(isInRun: (Player) -> boolean)
 		if claimed == 0 then
 			return false, if full then "StashFull" else "NotReady"
 		end
+		DataService.setStash(data, stash)
+		return true
+	end)
+
+	-- A repair kit on a worn gun, out of the raid. `gun` 0: the most worn one.
+	on("RepairGun", function(_, data, kit: number, gun: number)
+		local stash = Inventory.copy(DataService.stash(data))
+		local used = Inventory.find(stash, kit)
+		local use = used and Items[used.id].use
+		if not use or not use.repair then
+			return false, "NotOwned"
+		end
+		local worn = if gun == 0 then Repair.mostWorn(stash, data.loadout) else (Inventory.find(stash, gun))
+		if not worn or not Repair.needed(worn) then
+			return false, "NotNeeded"
+		end
+		worn.dur = math.min(Repair.FULL, (worn.dur or 0) + use.repair)
+		Inventory.take(stash, kit, 1)
 		DataService.setStash(data, stash)
 		return true
 	end)

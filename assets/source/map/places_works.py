@@ -151,7 +151,7 @@ def TurbineHall():
         x = 18.6 + i * 2.2
         p.box('Stone', x, 1.4, 0, x + 2, 2.6, 8.6, 'zY', True) if i < 4 else None
         p.box(('Rust:wine', 'Rust:exit', 'Rust:yellow')[i % 3], x + .6, 1.2, 5, x + 1.4, 1.4, 5.6, 'Y') if i < 4 else None
-    b.put('WorkBench', 31.6, 22), b.put('Lockers', 34.4, 12, 0, -90), b.put('Drums', 32, -20), b.loot('Toolbox', 20, 20, 0, 0), b.loot('Crate', 32, -10, 0, 0), b.loot('Corpse', 22, -14, 0, 50), b.loot('Corpse', -8, 0, 0, 90), b.loot('Toolbox', -33, -20, 0, 90), b.put('Pallets', -31, 19)
+    b.put('WorkBench', 31.6, 22), b.put('Lockers', 34.4, 12, 0, -90), b.put('Drums', 27, -21), b.loot('Toolbox', 20, 20, 0, 0), b.loot('Crate', 32, -6, 0, 0), b.loot('Corpse', 22, -14, 0, 50), b.loot('Corpse', -8, 0, 0, 90), b.loot('Toolbox', -33, -20, 0, 90), b.put('Pallets', -31, 19)
     b.flight(12.4, 20, 180, 3.8, 0, 12, 13, 'Rust:steel')
     b.part('B')
     b.slab(14.2, -23.4, 35.4, 23.4, 12, 'Parquet', holes=[]), b.p.box('Rust:steel', 10, 2, 11.2, 14.2, 7, 12, '', True), b.p.box('Rust:steel', -35.4, -2.2, 11.2, 14.2, 2.2, 12, '', True)          # catwalk between the turbines
@@ -329,7 +329,7 @@ def TruckWorkshop():
     b.p.box('Rust:yellow', -26.4, -13.4, .02, -26, 9, .3), p.box('Rust:yellow', -20, -13.4, .02, -19.6, 9, .3), p.box('Rust:yellow', -4.4, -13.4, .02, -4, 9, .3), p.box('Rust:yellow', 2, -13.4, .02, 2.4, 9, .3)
     b.loot('Crate', -23, -10, -4.2, 0), b.loot('Toolbox', -1, -10.6, -4.2, 0), b.loot('Corpse', -1, -5, -4.2, 90)
     b.wall('y', 10, -19, 19, 0, 17, [('gap', -9, 7), ('door', 13)]), b.wall('x', 3, 10.4, 37, 0, 17, [('hatch', 20, 8), ('door', 31)])
-    b.put('TireRow', -12, -17, 0, 0), b.put('TirePile', -34, -15), b.put('TirePile', -33, 17), b.put('WorkBench', -26, 18), b.put('WorkBench', -34, 5, 0, 90), b.put('Drums', 6.6, -17), b.put('CarC', -12, -4, 0, 4), b.put('Pallets', 17, -14), b.loot('Toolbox', 6, 8, 0, 90), b.loot('Corpse', -30, -4, 0, 20)
+    b.put('TireRow', -12, -17, 0, 0), b.put('TirePile', -34, -15), b.put('WorkBench', -26, 18), b.put('WorkBench', -34, 5, 0, 90), b.put('Drums', 6.6, -17), b.put('CarC', -12, -4, 0, 4), b.put('Pallets', 17, -14), b.loot('Toolbox', 6, 8, 0, 90), b.loot('Corpse', -30, -4, 0, 20)
     for x in (16, 22, 28):
         b.put('StoreRack', x + 2, 11, 0, 90)
     b.put('Desk', 27, -8, 0, 0), b.put('Files', 36, -4, 0, -90), b.put('Sofa', 33, -17, 0, 180), b.loot('Safe', 35, 17, 0, 0), b.loot('Wardrobe', 12.4, 0, 0, 90), b.loot('Crate', 12.6, 17, 0, 0), b.loot('MedCabinet', 26, 2.4, 0, 0)

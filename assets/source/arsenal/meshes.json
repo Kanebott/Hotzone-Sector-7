@@ -31,6 +31,22 @@
 "set": "Bench",
 "tris": 8380
 },
+"HZ_Arsenal_Bipod": {
+"c": [
+0.0,
+-0.32355,
+-0.00163
+],
+"h": "ceaa2a7a04",
+"i": 19,
+"s": [
+0.6328,
+0.64,
+0.1746
+],
+"set": "Attachments2",
+"tris": 1616
+},
 "HZ_Arsenal_Brake": {
 "c": [
 0.0,
@@ -63,6 +79,38 @@
 "set": "Kit",
 "tris": 9208
 },
+"HZ_Arsenal_CheekRest": {
+"c": [
+-0.00643,
+-0.01785,
+0.00714
+],
+"h": "e2d98fefb8",
+"i": 20,
+"s": [
+0.2121,
+0.2071,
+0.4284
+],
+"set": "Attachments2",
+"tris": 3084
+},
+"HZ_Arsenal_Choke": {
+"c": [
+0.0,
+0.0,
+-0.09639
+],
+"h": "886460eb7a",
+"i": 21,
+"s": [
+0.1471,
+0.1471,
+0.4355
+],
+"set": "Attachments2",
+"tris": 3064
+},
 "HZ_Arsenal_Clutter": {
 "c": [
 -1.3275,
@@ -79,6 +127,22 @@
 "set": "Kit",
 "tris": 15752
 },
+"HZ_Arsenal_DrumMagazine": {
+"c": [
+0.0,
+-0.28917,
+-0.02142
+],
+"h": "77c32c3385",
+"i": 22,
+"s": [
+0.3213,
+0.5783,
+0.457
+],
+"set": "Attachments2",
+"tris": 5292
+},
 "HZ_Arsenal_Flashlight": {
 "c": [
 -0.07318,
@@ -94,6 +158,22 @@
 ],
 "set": "Attachments",
 "tris": 1540
+},
+"HZ_Arsenal_HoloSight": {
+"c": [
+-0.00964,
+0.11674,
+0.0
+],
+"h": "7b8b57f590",
+"i": 23,
+"s": [
+0.1906,
+0.2335,
+0.2856
+],
+"set": "Attachments2",
+"tris": 4090
 },
 "HZ_Arsenal_Hooks": {
 "c": [

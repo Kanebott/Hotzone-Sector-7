@@ -9,11 +9,13 @@ local UserInputService = game:GetService("UserInputService")
 
 local Cutscenes = require(ReplicatedStorage.Shared.Config.Cutscenes)
 local Gates = require(ReplicatedStorage.Shared.Config.Gates)
+local Travel = require(ReplicatedStorage.Shared.Config.Travel)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Components = require("../UI/Components")
 local Theme = require("../UI/Theme")
 local State = require("./State")
+local TravelStage = require("./TravelStage")
 
 local FADE = 0.45 -- seconds in and out of black
 local BAR = 0.11 -- share of the screen each black bar covers
@@ -30,6 +32,7 @@ type Playing = {
 	seconds: number,
 	eyelids: boolean,
 	skippable: boolean,
+	stage: TravelStage.Stage?, -- the ride of a map, built for this scene alone
 }
 
 local playing: Playing?
@@ -56,6 +59,9 @@ local function finish()
 		return
 	end
 	playing = nil
+	if done.stage then
+		done.stage.destroy()
+	end
 	RunService:UnbindFromRenderStep("HotzoneCinematic")
 	gui.Enabled = false
 	ProximityPromptService.Enabled = true
@@ -110,8 +116,23 @@ local function frame()
 		left -= part.seconds
 	end
 	local a = ease(math.clamp(left / shot.seconds, 0, 1))
-	local eye = now.origin:PointToWorldSpace(shot.eye:Lerp(shot.toEye, a))
-	local look = now.origin:PointToWorldSpace(shot.look:Lerp(shot.toLook, a))
+	local eyeFrom, lookFrom = now.origin, now.origin
+	local stage = now.stage
+	if stage then
+		local ok, ride = pcall(stage.update, t)
+		if not ok then
+			warn(`[Cinematic] the ride failed: {ride}`)
+			finish()
+			return
+		end
+		if shot.on == "Ride" then
+			eyeFrom, lookFrom = ride, ride
+		elseif shot.on == "Track" then
+			lookFrom = ride
+		end
+	end
+	local eye = eyeFrom:PointToWorldSpace(shot.eye:Lerp(shot.toEye, a))
+	local look = lookFrom:PointToWorldSpace(shot.look:Lerp(shot.toLook, a))
 	camera.CameraType = Enum.CameraType.Scriptable
 	camera.CFrame = CFrame.lookAt(eye, look)
 	camera.FieldOfView = shot.fov
@@ -141,7 +162,9 @@ local function frame()
 	line.TextStrokeTransparency = 1 - words * 0.6
 end
 
-local function start(scene: Cutscenes.Scene, origin: CFrame, options: { eyelids: boolean?, skippable: boolean?, scenery: string? })
+type Options = { eyelids: boolean?, skippable: boolean?, scenery: string?, stage: TravelStage.Stage? }
+
+local function start(scene: Cutscenes.Scene, origin: CFrame, options: Options)
 	finish()
 	playing = {
 		scene = scene,
@@ -150,6 +173,7 @@ local function start(scene: Cutscenes.Scene, origin: CFrame, options: { eyelids:
 		seconds = Cutscenes.seconds(scene),
 		eyelids = options.eyelids == true,
 		skippable = options.skippable == true,
+		stage = options.stage,
 	}
 	title.Text = scene.title
 	line.Text = scene.line
@@ -168,8 +192,28 @@ local function lobbyOrigin(): CFrame?
 	return lobby and (lobby :: Model):GetPivot()
 end
 
+-- The ride of a map on its own stage. False when there is none or it cannot be built: the caller shows the old shot.
+local function ride(block: string?, mode: "Leave" | "Arrive", party: { Types.TravelMember }?): boolean
+	local scene = block and Travel.scene(block, mode)
+	if not block or not scene then
+		return false
+	end
+	finish() -- the last ride's stage goes before the next one is built
+	local ok, stage = pcall(TravelStage.build, block, mode, party)
+	if not ok then
+		warn(`[Cinematic] no ride for {block}: {stage}`)
+		return false
+	end
+	start(scene, stage.origin, {
+		skippable = mode == "Arrive", -- the server times the way out
+		scenery = if ReplicatedStorage:FindFirstChild("LookBlock") then "LookBlock" else nil,
+		stage = stage,
+	})
+	return true
+end
+
 -- Home again: not before the result screen is gone and the character stands in the hall.
-local function home(gate: number?, died: boolean)
+local function home(gate: number?, died: boolean, block: string?)
 	queued += 1
 	local mine = queued
 	local since = os.clock()
@@ -190,6 +234,9 @@ local function home(gate: number?, died: boolean)
 	if died then
 		start(Cutscenes.Died, root.CFrame, { eyelids = true, skippable = true })
 	elseif gate and Gates.List[gate] then
+		if ride(block, "Arrive", nil) then
+			return
+		end
 		local lobby = lobbyOrigin() :: CFrame
 		-- The gate the character came out of, in the lobby's own coordinates.
 		local at = lobby:PointToObjectSpace(root.Position)
@@ -200,11 +247,14 @@ end
 
 local function receive(order: Types.CutsceneOrder)
 	if order.kind == "Return" then
-		home(order.gate, order.died == true)
+		home(order.gate, order.died == true, order.block)
 		return
 	end
 	queued += 1
 	if order.kind == "Leave" then
+		if ride(order.block, "Leave", order.party) then
+			return
+		end
 		local scene = order.gate and Cutscenes.Leave[order.gate]
 		local origin = lobbyOrigin()
 		if scene and origin then

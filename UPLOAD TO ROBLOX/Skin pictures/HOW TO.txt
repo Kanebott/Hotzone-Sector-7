@@ -1,6 +1,6 @@
 WEAPON SKINS - UPLOAD (waiting)
 
-262 pictures: 60 skins, 4 pictures each (C colour, N surface, R shine, M metal), and an E picture for the 22 that glow.
+372 pictures: 85 skins, 4 pictures each (C colour, N surface, R shine, M metal), and an E picture for the 32 that glow.
 No models: the skins go on the weapons that are already in the game.
 
 1. Roblox Studio, Asset Manager, bulk import: select every .jpg in this folder. Do not rename them.

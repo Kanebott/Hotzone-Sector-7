@@ -56,6 +56,16 @@ local BLOWS: { [string]: Blow } = {
 	["PackHunter:Attack0"] = { first = jolt(-3, -1.5, 2, -0.08, -0.15, -0.14), after = jolt(1.5, 2.5, -3.5, 0.12, 0, 0.1), delay = 0.14 },
 	["PackHunter:Attack1"] = { first = jolt(-3, -5, -4, 0.16, -0.1, 0.05), swung = true },
 	["PackHunter:Pounce"] = { first = jolt(7, 1.5, 4, 0.1, -0.35, 0.45), after = jolt(-3, 0, -2, 0, -0.1, 0), delay = 0.22 },
+	-- One hard strike out of nowhere.
+	["StillOne:Attack"] = { first = jolt(-7, -3, -6, 0.2, -0.25, 0.4), after = jolt(3, 1, 2, 0, -0.05, 0), delay = 0.15 },
+	-- A flutter of wings in the face.
+	["Moth:Attack0"] = { first = jolt(1.5, -2.5, 2, 0.08, 0, 0.1), after = jolt(-1.5, 2.5, -2, -0.08, 0, 0), delay = 0.1 },
+	["Moth:Attack1"] = { first = jolt(-2, 2.5, -2, -0.08, -0.05, 0.1), after = jolt(1, -2, 2, 0.08, 0, 0), delay = 0.1 },
+	-- A quick tug at the bag.
+	["Snatcher:Attack"] = { first = jolt(-2, 4, 4.5, -0.18, -0.1, -0.2), after = jolt(1, -2, -2, 0.06, 0, 0), delay = 0.12 },
+	-- A fist like a door: from the side, or down from above.
+	["Brute:Attack0"] = { first = jolt(-4, -10, -9, 0.45, -0.2, 0.5), after = jolt(3, 3, 3, -0.1, 0, 0), delay = 0.2, swung = true },
+	["Brute:Attack1"] = { first = jolt(-11, 1, 2, 0, -0.6, 0.35), after = jolt(5, -1, -2, 0, 0.1, 0), delay = 0.2 },
 	-- Both blades closing like scissors, or one after the other.
 	["Ripper:Attack0"] = { first = jolt(-4.5, 0, 2, 0, -0.14, 0.18), after = jolt(2, 0, -2, 0, 0, 0), delay = 0.13 },
 	["Ripper:Attack1"] = { first = jolt(-4, -5, -5, 0.17, -0.14, 0.1), after = jolt(2, 5, 4.5, -0.15, 0, 0.05), delay = 0.2, swung = true },

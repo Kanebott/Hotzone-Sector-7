@@ -125,7 +125,46 @@ def rope(P, A, N, c):
     return .012 * f, np.tile(rgb('6a5a42'), (len(P), 1)) * (1 + .35 * f)[:, None], .9 + 0 * f
 
 
-KINDS = dict(rope=rope, tongue=tongue, eye=eye, skin=skin, flesh=flesh, dark=dark, tooth=tooth, claw=tooth, bone=bone, cloth=cloth, plate=plate, hide=hide, fur=fur)
+def glaze(P, A, N, c):
+    """porcelain: smooth and shiny, with a net of black cracks here and there"""
+    w = P + .05 * np.stack([noise(P * 6 + 9), noise(P * 6 + 31), noise(P * 6 + 77)], 1)
+    d1, d2 = cells(w * 3.4)
+    here = step(-.15, .25, noise(P * 1.5 + 21))
+    crack = (1 - step(.0, .045, d2 - d1)) * here
+    fine = (1 - step(.0, .05, np.abs(noise(w * 9 + 3)))) * here * .35
+    b = fbm(P * 1.6 + 5, 4)
+    C = mix(np.tile(rgb(c['glaze']), (len(P), 1)), rgb(c['glaze2']), .35 + .8 * b)
+    C = mix(C, rgb(c['deep']), np.maximum(crack, fine))
+    return -.016 * crack + .002 * b, C, .22 + .5 * crack + .12 * np.clip(b, 0, 1)
+
+
+def iron(P, A, N, c):
+    """scrap metal: bare on the edges, rust that runs down, dents"""
+    r = step(-.12, .35, fbm(P * [2.2, 2.2, 1.1] + 15, 4))
+    g, dent = fbm(P * 14, 3), noise(P * 3.1 + 8)
+    s = streaks(P + 2, np.tile([0, 0, 1.], (len(P), 1)), 16, 1.2)
+    C = mix(np.tile(rgb(c['iron']), (len(P), 1)), rgb(c['iron2']), np.clip(r + .25 * s, 0, 1)) * (1 + .35 * g)[:, None]
+    return .012 * r * g + .018 * dent, C, .42 + .4 * r
+
+
+def stone(P, A, N, c):
+    g, b = fbm(P * 11, 4), fbm(P * 1.8 + 6, 3)
+    chip = step(.1, .3, noise(P * 5 + 40))
+    C = mix(np.tile(rgb(c['stone']), (len(P), 1)), rgb(c['stone2']), .4 + b + .5 * g)
+    return .022 * g - .035 * chip, C, .9 + 0 * g
+
+
+def wing(P, A, N, c):
+    """dusty scales in rows that run out from the shoulder"""
+    q = np.stack([np.hypot(P[:, 0], P[:, 2] - 4.9), np.arctan2(P[:, 2] - 4.9, np.abs(P[:, 0])) * 3, P[:, 0] * 0], 1)
+    rows, dust = np.sin(q[:, 0] * 26 + 2 * noise(P * 3)), fbm(P * 13, 3)
+    vein = 1 - step(0, .10, np.abs(np.sin(q[:, 1] * 3.3 + .5 * noise(P * 2))))
+    C = mix(np.tile(rgb(c['wing']), (len(P), 1)), rgb(c['wing2']), .35 + .6 * fbm(P * 1.5 + 3, 3) + .22 * rows)
+    C = mix(C, rgb(c['wing2']), .8 * vein) * (1 + .25 * dust)[:, None]
+    return .006 * rows + .016 * vein, C, .93 + 0 * dust
+
+
+KINDS = dict(glaze=glaze, iron=iron, stone=stone, wing=wing, rope=rope, tongue=tongue, eye=eye, skin=skin, flesh=flesh, dark=dark, tooth=tooth, claw=tooth, bone=bone, cloth=cloth, plate=plate, hide=hide, fur=fur)
 
 
 def detail(P, N, paint, A, colours, tint=None):

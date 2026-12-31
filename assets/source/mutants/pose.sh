@@ -1,5 +1,5 @@
 #!/bin/bash
-# pose.sh <out folder> Kind:State:time:speed:phase ... : runs the game's own pose code and writes poses_<Kind>.json for preview.py. Needs luau on the PATH.
+# pose.sh <out folder> Kind:State:time:speed:phase:variant ... : runs the game's own pose code and writes poses_<Kind>.json for preview.py. Needs luau on the PATH, or LUAU='lune run'.
 set -e
 cd "$(dirname "$0")/../../../src/client/Models"; out="$1"; shift
 {
@@ -35,11 +35,11 @@ end
 LUA
 for f in MutantRigs MutantPoses; do echo "local ${f} = (function()"; sed 's/^export type/type/; /^--!strict/d' $f.luau; echo "end)()"; done
 echo "local Body = (function() local Poses, Rigs = MutantPoses, MutantRigs"; sed 's/^export type/type/; /^--!strict/d; /= require(/d; s/Poses\.Pose/any/g' MutantBody.luau; echo "end)()"
-echo "local shots = {"; for s in "$@"; do IFS=: read k st t sp ph <<<"$s"; echo "{\"$k\",\"$st\",$t,${sp:-0},${ph:-0}},"; done; echo "}"
+echo "local shots = {"; for s in "$@"; do IFS=: read k st t sp ph va <<<"$s"; echo "{\"$k\",\"$st\",$t,${sp:-0},${ph:-0},${va:-0}},"; done; echo "}"
 cat <<'LUA'
 local by = {}
 for i, s in shots do
-	local pose, body, grounded = MutantPoses[s[1]]({ state = s[2], time = s[3], speed = s[4], phase = s[5], clock = s[3] + 0.37 })
+	local pose, body, grounded = MutantPoses[s[1]]({ state = s[2], time = s[3], speed = s[4], phase = s[5], variant = s[6], clock = s[3] + 0.37 })
 	local dead = if s[2] == "Dead" then math.clamp(s[3] / 0.6, 0, 1) else 0
 	local frames = Body.solve(s[1], pose, body, grounded, dead, {}, {})
 	local bones = {}
@@ -50,4 +50,4 @@ end
 for k, list in by do print(k .. "\t{" .. table.concat(list, ",") .. "}") end
 LUA
 } > "$out/pose_tmp.luau"
-luau "$out/pose_tmp.luau" | while IFS=$'\t' read -r k j; do echo "$j" > "$out/poses_$k.json"; done
+${LUAU:-luau} "$out/pose_tmp.luau" | while IFS=$'\t' read -r k j; do echo "$j" > "$out/poses_$k.json"; done

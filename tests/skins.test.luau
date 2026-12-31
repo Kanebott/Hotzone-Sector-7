@@ -19,9 +19,18 @@ if not player:FindFirstChild("PlayerGui") then
 	World.new("Folder", { Name = "PlayerGui", Parent = player })
 end
 local run = World.side(false)
+-- Weapons whose meshes are not uploaded yet show stand-in shapes, which cannot wear a skin.
+local uploaded = World.game:GetService("ReplicatedStorage").Weapons
+local waiting = {}
+-- Older versions of lune do not know every KeyCode.
+local known, NO_KEY = pcall(function()
+	return roblox.Enum.KeyCode.Unknown
+end)
+NO_KEY = if known then NO_KEY else roblox.Enum.KeyCode.A
 local Skins = run(shared.Config.Skins)
 local Rigs = run(shared.Config.WeaponRigs)
-for key in Skins do
+for key, skin in Skins do
+	waiting[key] = if uploaded:FindFirstChild(skin.weapon) then nil else true
 	-- As in the game: scripts may read the Content, never ColorMap itself (PluginSecurity).
 	World.new("SurfaceAppearance", { Name = key, ColorMapContent = { Uri = `map:{key}` }, Parent = folder })
 end
@@ -55,7 +64,11 @@ local function check(root, key, where)
 			bare += 1
 		end
 	end
-	Check.that(meshes > 0 and painted == meshes and bare == 0, `{key}: the real model in its skin {where}`)
+	if waiting[key] then
+		Check.that(meshes + bare > 0, `{key}: a stand-in {where}`)
+	else
+		Check.that(meshes > 0 and painted == meshes and bare == 0, `{key}: the real model in its skin {where}`)
+	end
 	if Rigs[Skins[key].weapon].grip == "Fist" then
 		Check.that(math.abs(view.CurrentCamera.CFrame.RightVector.Y) > 0.9, `{key}: lies on its side {where}`)
 	else
@@ -73,7 +86,10 @@ for key, skin in Skins do
 	check(player.PlayerGui, key, "as the prize")
 	CrateOpening.close()
 end
-Check.equal(count, 60, "all skins")
+Check.equal(count, 85, "all skins")
+if next(waiting) then
+	print("skins: NOT CHECKED: skins of weapons whose models are not uploaded yet")
+end
 for weapon, n in weapons do
 	Check.equal(n, 5, `{weapon}: five skins`)
 end
@@ -145,8 +161,13 @@ do
 		eyes += if find(page, `View{key}`) then 1 else 0
 		buys += if find(page, `Get{key}`) then 1 else 0
 	end
-	Check.equal(eyes, 60, "an eye on every skin")
-	Check.equal(buys, 59, "buy on every skin that is not owned")
+	Check.equal(eyes, 85, "an eye on every skin")
+	Check.equal(buys, 84, "buy on every skin that is not owned")
+	Check.equal(find(page, "WearAR_Ronin").Text, "EQUIP", "an owned skin offers equip where buy was")
+	State.profile.shop.skins.AssaultRifle = "AR_Ronin"
+	host.redraw()
+	Check.equal(find(page, "WearAR_Ronin").Text, "UNEQUIP", "and unequip once it is on")
+	preview("skins-equipped")
 	for key in Skins do
 		find(page, `View{key}`).Activated.fire()
 		Check.that(SkinViewer.isOpen(), `{key}: the eye opens the viewer`)
@@ -156,7 +177,7 @@ do
 		for _, child in view:GetDescendants() do
 			painted += if child.ClassName == "MeshPart" and child.TextureID == `map:{key}` then 1 else 0
 		end
-		Check.that(painted > 0, `{key}: the viewer shows the gun in its skin`)
+		Check.that(painted > 0 or waiting[key], `{key}: the viewer shows the gun in its skin`)
 		Check.that(math.abs(view.CurrentCamera.CFrame.RightVector.Z) > 0.9, `{key}: starts side on`)
 		if key == "AR_Ronin" then
 			preview("viewer")
@@ -164,9 +185,9 @@ do
 			World.frame()
 			Check.that(view.CurrentCamera.CFrame ~= before, "turns by itself until touched")
 			local input = World.game:GetService("UserInputService")
-			local press = { UserInputType = roblox.Enum.UserInputType.MouseButton1, KeyCode = roblox.Enum.KeyCode.Unknown, Position = V3.new(500, 400, 0) }
+			local press = { UserInputType = roblox.Enum.UserInputType.MouseButton1, KeyCode = NO_KEY, Position = V3.new(500, 400, 0) }
 			find(screen, "Spin").InputBegan.fire(press)
-			input.InputChanged.fire({ UserInputType = roblox.Enum.UserInputType.MouseMovement, KeyCode = roblox.Enum.KeyCode.Unknown, Position = V3.new(725, 400, 0) })
+			input.InputChanged.fire({ UserInputType = roblox.Enum.UserInputType.MouseMovement, KeyCode = NO_KEY, Position = V3.new(725, 400, 0) })
 			Check.that(math.abs(view.CurrentCamera.CFrame.RightVector.X) > 0.8, "dragging spins the gun a quarter turn")
 			input.InputEnded.fire(press)
 			local held = view.CurrentCamera.CFrame

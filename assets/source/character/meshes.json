@@ -1,192 +1,192 @@
 {
-"HZ_Outfit_FaceRag": {
-"h": "8185e49008",
+"HZ_Operator_FaceRag": {
+"h": "69e528b933",
 "s": [
-0.812,
-1.1223,
-0.7702
+0.7858,
+1.0725,
+0.8266
 ],
-"set": "Faces",
-"tris": 1755
+"set": "OperatorFaces",
+"tris": 1538
 },
-"HZ_Outfit_FaceT1": {
-"h": "7935a7ca16",
+"HZ_Operator_FaceT1": {
+"h": "eaee02f162",
 "s": [
 0.7603,
-0.9413,
-0.7611
+0.9431,
+0.7729
 ],
-"set": "Faces",
-"tris": 1163
+"set": "OperatorFaces",
+"tris": 1268
 },
-"HZ_Outfit_FaceT2": {
-"h": "70a2d83acc",
+"HZ_Operator_FaceT2": {
+"h": "737096445d",
 "s": [
 0.7504,
 0.954,
-0.9564
+0.9906
 ],
-"set": "Faces",
-"tris": 2340
+"set": "OperatorFaces",
+"tris": 2459
 },
-"HZ_Outfit_FaceT3": {
-"h": "c5d8520b86",
+"HZ_Operator_FaceT3": {
+"h": "d1eaab3f76",
 "s": [
 0.7941,
-1.0196,
-0.8176
+1.0168,
+0.8948
 ],
-"set": "Faces",
-"tris": 2024
+"set": "OperatorFaces",
+"tris": 2222
 },
-"HZ_Outfit_Head": {
-"h": "fb506059c5",
+"HZ_Operator_Head": {
+"h": "884871b088",
 "s": [
-0.9146,
-1.276,
-0.9919
+1.1102,
+1.1536,
+1.236
 ],
-"set": "Outfit",
-"tris": 1548
+"set": "Operator",
+"tris": 3001
 },
-"HZ_Outfit_LeftFoot": {
-"h": "913c702880",
+"HZ_Operator_LeftFoot": {
+"h": "3ce1815f65",
 "s": [
-0.5738,
-0.633,
-1.0307
+0.5416,
+0.6199,
+1.0134
 ],
-"set": "Outfit",
-"tris": 1802
+"set": "Operator",
+"tris": 1698
 },
-"HZ_Outfit_LeftHand": {
-"h": "cafd865fbc",
+"HZ_Operator_LeftHand": {
+"h": "72ad5da187",
 "s": [
-0.3496,
-0.6518,
-0.4779
+0.3449,
+0.669,
+0.4824
 ],
-"set": "Outfit",
-"tris": 644
+"set": "Operator",
+"tris": 884
 },
-"HZ_Outfit_LeftLowerArm": {
-"h": "439fc56bad",
+"HZ_Operator_LeftLowerArm": {
+"h": "cce199d4a2",
 "s": [
-0.5694,
-0.7651,
-0.6298
+0.511,
+0.7866,
+0.5481
 ],
-"set": "Outfit",
-"tris": 1168
+"set": "Operator",
+"tris": 842
 },
-"HZ_Outfit_LeftLowerLeg": {
-"h": "56188e1b1c",
+"HZ_Operator_LeftLowerLeg": {
+"h": "aa494cdd33",
 "s": [
-0.6242,
-0.8806,
-0.7886
+0.5857,
+0.8277,
+0.6987
 ],
-"set": "Outfit",
-"tris": 1311
+"set": "Operator",
+"tris": 1255
 },
-"HZ_Outfit_LeftUpperArm": {
-"h": "6600dfd346",
+"HZ_Operator_LeftUpperArm": {
+"h": "352fa7bd30",
 "s": [
-0.867,
-1.2382,
-0.7987
+0.8567,
+1.2314,
+0.5982
 ],
-"set": "Outfit",
-"tris": 1890
+"set": "Operator",
+"tris": 1281
 },
-"HZ_Outfit_LeftUpperLeg": {
-"h": "821d75166f",
+"HZ_Operator_LeftUpperLeg": {
+"h": "2da9292e02",
 "s": [
-0.9226,
-1.3588,
-0.8742
+0.8319,
+1.3505,
+0.8422
 ],
-"set": "Outfit",
-"tris": 1848
+"set": "Operator",
+"tris": 1610
 },
-"HZ_Outfit_LowerTorso": {
-"h": "bf9887ca48",
+"HZ_Operator_LowerTorso": {
+"h": "487d61be10",
 "s": [
-1.8273,
-0.989,
-1.1593
+1.6107,
+0.8415,
+1.2331
 ],
-"set": "Outfit",
-"tris": 3830
+"set": "Operator",
+"tris": 2875
 },
-"HZ_Outfit_RightFoot": {
-"h": "17afed96e6",
+"HZ_Operator_RightFoot": {
+"h": "372f46cf23",
 "s": [
-0.5742,
-0.6331,
-1.0307
+0.5416,
+0.6198,
+1.0134
 ],
-"set": "Outfit",
-"tris": 2248
+"set": "Operator",
+"tris": 1696
 },
-"HZ_Outfit_RightHand": {
-"h": "44b844997a",
+"HZ_Operator_RightHand": {
+"h": "f85ae6572e",
 "s": [
-0.3495,
-0.6518,
-0.478
+0.3449,
+0.669,
+0.4824
 ],
-"set": "Outfit",
-"tris": 644
+"set": "Operator",
+"tris": 884
 },
-"HZ_Outfit_RightLowerArm": {
-"h": "b3f3671162",
+"HZ_Operator_RightLowerArm": {
+"h": "ca9b08ff64",
 "s": [
-0.5014,
-0.7652,
-0.5672
+0.4593,
+0.7862,
+0.5516
 ],
-"set": "Outfit",
-"tris": 1299
+"set": "Operator",
+"tris": 842
 },
-"HZ_Outfit_RightLowerLeg": {
-"h": "f2a2760bf6",
+"HZ_Operator_RightLowerLeg": {
+"h": "8ab2c3d56a",
 "s": [
-0.7205,
-0.8362,
-0.8012
+0.5775,
+0.8297,
+0.6921
 ],
-"set": "Outfit",
-"tris": 1346
+"set": "Operator",
+"tris": 1208
 },
-"HZ_Outfit_RightUpperArm": {
-"h": "45633e9dff",
+"HZ_Operator_RightUpperArm": {
+"h": "916772d164",
 "s": [
-0.9111,
-1.2099,
-0.623
+0.8509,
+1.2317,
+0.5882
 ],
-"set": "Outfit",
-"tris": 1444
+"set": "Operator",
+"tris": 1279
 },
-"HZ_Outfit_RightUpperLeg": {
-"h": "8cd3f3faa5",
+"HZ_Operator_RightUpperLeg": {
+"h": "12a123569b",
 "s": [
-0.9358,
-1.3141,
-0.8803
+0.9375,
+1.5601,
+0.8567
 ],
-"set": "Outfit",
-"tris": 1871
+"set": "Operator",
+"tris": 1728
 },
-"HZ_Outfit_UpperTorso": {
-"h": "1e512fb02e",
+"HZ_Operator_UpperTorso": {
+"h": "5fb7aa4c4e",
 "s": [
-1.6845,
-1.6259,
-1.3973
+1.5348,
+2.1541,
+1.7411
 ],
-"set": "Outfit",
-"tris": 5580
+"set": "Operator",
+"tris": 8503
 }
 }

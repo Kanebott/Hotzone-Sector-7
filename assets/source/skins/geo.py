@@ -5,7 +5,7 @@ sys.path.insert(0,W)
 import kit,guns
 from make import MAKE
 R=2048
-ORDER=['blue','park','steel','dark','poly','bake','wood','walnut','ash','red','olive','leather','white','brass','strap']
+ORDER=['blue','park','steel','dark','poly','bake','wood','walnut','ash','red','olive','leather','white','brass','strap','sand']
 def nodes(m,idx,part):
     m.use_nodes=True;t=m.node_tree;t.nodes.clear();N=lambda k,**kw:_n(t,k,kw);L=t.links.new
     g=N('Geometry') if False else t.nodes.new('ShaderNodeNewGeometry')
@@ -30,8 +30,10 @@ def nodes(m,idx,part):
     c=t.nodes.new('ShaderNodeCombineColor');L(dot.outputs['Value'],c.inputs[0]);L(ao.outputs['AO'],c.inputs[1]);L(a2.outputs['AO'],c.inputs[2])
     em('E',c.outputs[0])
     em('I',None,((idx+1)/32.,(part+1)/8.,1,1))
+ONLY=[n for n in os.environ.get("HZ_ONLY","").split(",") if n]   # e.g. HZ_ONLY=Whisper,Submachine
 def main():
     for name,fn in MAKE.items():
+        if ONLY and name not in ONLY:continue
         t0=time.time()
         bpy.ops.wm.open_mainfile(filepath=W+'/baked/'+name+'.blend')
         base={o.name:o for o in bpy.data.objects if o.type=='MESH'}

@@ -89,11 +89,11 @@ local function draw()
 		local close = Kit.button(bar, "CloseTrade", 1544, 4, 50, 42, "X", "red", Trade.close)
 		close.face.Modal = true -- frees the mouse in first person
 
-		local total = #profile.stash
+		local total = Stacks.stored(profile.stash, profile.loadout)
 		local mine = Kit.panel(canvas, 35, 91, 630, 824, `YOUR ITEMS  {total} / {profile.stashSlots}`)
 		Parts.value(mine, 630, profile.stash)
 		local columns, cell = 6, 101
-		local rows = math.max(6, math.ceil(total / columns))
+		local rows = math.max(6, math.ceil(#profile.stash / columns))
 		local scroll = Instance.new("ScrollingFrame")
 		scroll.Name = "Items"
 		scroll.BackgroundTransparency = 1

@@ -21,6 +21,10 @@ local CAUSES: { [string]: string } = {
 	BlindOne = "Mauled by a Blind One",
 	Burrower = "Ambushed by a Burrower",
 	PackHunter = "Hunted down by a pack",
+	StillOne = "You looked away from a Still One",
+	Moth = "Swarmed by Moths",
+	Snatcher = "Robbed to death by a Snatcher",
+	Brute = "Crushed by a Brute",
 }
 
 local Debrief = {}

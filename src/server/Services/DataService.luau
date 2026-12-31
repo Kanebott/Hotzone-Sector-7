@@ -188,7 +188,12 @@ end
 
 function DataService.stashSlots(data: Data): number
 	local tabs = data.progression.stashTabs + (if data.shop.passes.Stash then Shop.StashPassTabs else 0)
-	return tabs * Game.StashSlotsPerTab
+	return tabs * Game.StashSlotsPerTab + Game.StashBonusSlots
+end
+
+-- How many slots are taken. What is packed in the backpack takes none. `stacks` is the stash after a change.
+function DataService.stored(data: Data, stacks: { Stack }?): number
+	return Inventory.stored(stacks or DataService.stash(data), data.loadout)
 end
 
 -- The free slot comes with the level, the second one with the pass.

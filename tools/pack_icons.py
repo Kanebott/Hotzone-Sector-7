@@ -31,10 +31,13 @@ def main():
             atlas.paste(im, (x, y))
             rects[key] = (name, x, y, im.width, im.height)
         atlas.save(os.path.join(OUT, f'HZ_Menu_{name.title()}.png'), optimize=True)
+    f = os.path.join(ROOT, 'src', 'shared', 'Config', 'IconRects.luau')
+    more = [q for q in open(f) if '"more"' in q]             # these come from assets/source/icons/more.py
     with open(os.path.join(ROOT, 'src', 'shared', 'Config', 'IconRects.luau'), 'w', newline='\n') as f:
         f.write('--!strict\n-- Written by tools/pack_icons.py: the atlas of each menu picture and its x, y, width and height there.\nlocal rects: { [string]: { any } } = {\n')
         for key, (atlas, x, y, w, h) in sorted(rects.items()):
             f.write(f'\t{key} = {{ "{atlas}", {x}, {y}, {w}, {h} }},\n')
+        f.writelines(more)
         f.write('}\nreturn rects\n')
     print({k: len(v) for k, v in groups.items()})
 

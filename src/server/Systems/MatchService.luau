@@ -26,6 +26,7 @@ local AnomalyService = require(script.Parent.AnomalyService)
 local CombatService = require(script.Parent.CombatService)
 local MutantService = require(script.Parent.MutantService)
 local BlockLoader = require(script.Parent.BlockLoader)
+local MapCrates = require(script.Parent.MapCrates)
 local DoorService = require(script.Parent.DoorService)
 local ExtractionService = require(script.Parent.ExtractionService)
 local LobbyService = require(script.Parent.LobbyService)
@@ -117,6 +118,9 @@ local function loadBlock(gate: number?)
 	table.clear(starts)
 	spawns = (markers.PlayerSpawns or {}) :: any
 	RadiationService.setup(markers) -- first, because loot depends on the zones
+	if gate ~= Tutorial.Gate then
+		MapCrates.setup(name, markers)
+	end
 	LootService.setup(markers)
 	AnomalyService.setup(markers)
 	extractions = ExtractionService.setup(markers)
@@ -315,7 +319,7 @@ function MatchService.deploy(player: Player, request: any, party: string?): (boo
 	if Runs.all()[player] then
 		return false, "InRun"
 	end
-	if #DataService.stash(data) > DataService.stashSlots(data) then
+	if DataService.stored(data) > DataService.stashSlots(data) then
 		return false, "StashFull"
 	end
 

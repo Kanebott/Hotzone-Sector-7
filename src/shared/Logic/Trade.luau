@@ -51,13 +51,14 @@ function Trade.swap(a: Side, b: Side): ({ Stack }?, { Stack }?, string?)
 	end
 	-- What arrives goes into the stash, never straight into the backpack.
 	local function receive(side: Side, packed: { Stack }, loose: { Stack }, got: { Stack }): { Stack }?
+		local before = Inventory.stored(side.stash, side.packed)
 		for _, stack in got do
 			Inventory.add(loose, side.nextUid, stack.id, stack.n, stack.dur, nil, stack.mods and table.clone(stack.mods))
 		end
-		table.move(loose, 1, #loose, #packed + 1, packed)
-		if #packed > #side.stash and #packed > side.slots then
+		if #loose > before and #loose > side.slots then
 			return nil
 		end
+		table.move(loose, 1, #loose, #packed + 1, packed)
 		return packed
 	end
 	local aAfter = receive(a, aPacked, aLoose, bGiven)

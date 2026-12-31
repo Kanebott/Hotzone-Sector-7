@@ -42,6 +42,14 @@ season goals do not count it. The attribute `SkipTutorial` on the workspace turn
 - Abilities: Blind One screams and hears whoever moves (state Shriek), Pack Hunter leaps (Pounce), Burrower rears up
   (Shriek) and sends a wave through the ground (Pounce), Ripper warns (Shriek), sprints (Sprint) and is out of breath
   (Tired). Times, ranges and damage: `Abilities` in `Config/Mutants`. Effects: `BEATS` in `Controllers/Mutants`.
+- Kinds with one rule to learn (`Systems/MutantMinds`, numbers in `Config/Mutants` under the kind's name):
+- Still One: moves only while no player looks at it (state Still otherwise, and it takes 0.4 of the damage).
+- Moth: sees only torches and shots without a silencer (`MutantService.flash`); torch off and it loses you.
+- Snatcher: its hit takes one stack from the bag (never bound, pouch, insured gun, gun in hand or gear worn) and it
+  flees. Killing it drops the stack as a bag; after 30 s with nobody within 25 m it is gone with it.
+- Crier: never attacks. It wails for 1.4 s and then everything near hunts that player; kill it before that.
+- Brute: sleeps until someone enters its ground; armoured in front (0.3), weak behind (1.6), goes home when they leave.
+  The director keeps at most two, apart from each other.
 - Attacks take turns between two swings (`variant` in `MutantPoses`), drawn to their end by `Controllers/Mutants`.
   Whoever is hit gets `Struck`, and `Controllers/FirstPerson` (`BLOWS`) knocks the head about to match.
 - Other players hold their gun and duck by `Models/SurvivorPose`, which works from the rig's own joints.

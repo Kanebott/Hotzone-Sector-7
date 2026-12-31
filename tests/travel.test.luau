@@ -71,6 +71,7 @@ if part == "lobby" then
 	Check.equal(#DataService.stash(DataService.get(a)), 1, "the mask is still in the stash")
 	Check.equal(select(2, World.request(a, "SellItems", { { uid = mask.uid, n = 1 } })), "Busy", "but cannot be sold any more")
 	Check.equal(a.received.Travel, "Sewer Hatch", "the client shows the journey")
+	Check.equal(a.received.Cutscene.block, nil, "a new run's map is not known here: the gate shot plays")
 
 	-- A journey that fails
 	World.teleportError = "no servers"
@@ -98,8 +99,10 @@ if part == "lobby" then
 	Check.equal(d.received.GateSync[4].info.block, "Hospital", "and its map")
 	Check.equal(d.received.GateSync[1].info.inside, 0, "a run that is nearly over is not offered")
 	World.request(d, "JoinGate", 4, ROOKIE)
-	World.advance(21)
+	World.advance(26) -- countdown, then 8.7 s of the ride to the Hospital
 	Check.equal(World.teleports[#World.teleports].options.ReservedServerId, "other-run", "latecomers join it")
+	Check.equal(d.received.Cutscene.block, "Hospital", "after the ride to its map")
+	Check.equal(World.memory.Tickets[`other-run/{d.UserId}`].value.ride, true, "which the run server does not repeat")
 	World.memory.Runs4, World.memory.Runs1 = nil, nil
 
 	World.leave(a)
@@ -141,6 +144,7 @@ elseif part == "run" then
 	Check.equal(trip.players[1], a, "a travels back")
 	Check.equal(trip.place, START, "to the place a came from")
 	Check.equal(trip.options.TeleportData.gate, 3, "to gate 3")
+	Check.equal(trip.options.TeleportData.block, "Placeholder", "saying which map a comes from")
 	Check.equal(trip.options.ServerInstanceId, "test", "into the very server the group left")
 	World.leave(a)
 	Runs.get(b).humanoid.Health = 0
@@ -176,6 +180,11 @@ else
 	Check.that((a.Character.HumanoidRootPart.Position - markers.Gates["3"].Position).Magnitude < 12, "a stands at gate 3")
 	local c = join(3, { gate = "x", died = 5 })
 	Check.equal(c:GetAttribute("Place"), "Lobby", "nonsense in teleport data does no harm")
+	Check.equal(a.received.Cutscene.block, nil, "without a map the common way home is shown")
+	local d = join(5, { gate = 2, died = false, block = "School" })
+	Check.equal(d.received.Cutscene.block, "School", "from a known map, that map's ride home")
+	local e = join(6, { gate = 2, died = false, block = 7 })
+	Check.equal(e.received.Cutscene.block, nil, "a nonsense map is left out")
 end
 
 for _, err in World.errors do

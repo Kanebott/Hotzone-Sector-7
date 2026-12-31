@@ -423,8 +423,9 @@ do
 	Check.that(request(d, "SetLoadout", if two[1].n == 15 then two[1].uid else two[2].uid, false), "one half stays home")
 	World.advance(1)
 	local tabs = data.progression.stashTabs
-	data.progression.stashTabs = 0
-	Check.equal(select(2, request(d, "SplitStash", uid, 5)), "StashFull", "a split needs a free slot")
+	data.progression.stashTabs = -10
+	local shelf = if two[1].n == 15 then two[1].uid else two[2].uid
+	Check.equal(select(2, request(d, "SplitStash", shelf, 5)), "StashFull", "a split on the shelf needs a free slot")
 	data.progression.stashTabs = tabs
 	Check.equal(#rounds(), 2, "and nothing changed")
 

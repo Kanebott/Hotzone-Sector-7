@@ -244,7 +244,7 @@ end
 -- One row for each weapon, its skins from common to legendary.
 local function skins(canvas: Instance, profile: Types.ProfileView, host: Host)
 	local panel = Kit.panel(canvas, 316, 91, 1322, 824, "WEAPON SKINS")
-	Kit.text(panel, 18, 52, "Press the eye to look at a skin. Skins you own are put on at the arsenal table.", 20, Theme.Muted, "Left", 1280)
+	Kit.text(panel, 18, 52, "Press the eye to look at a skin. Equip the ones you own here or at the arsenal table.", 20, Theme.Muted, "Left", 1280)
 	local state = profile.shop
 	local byWeapon: { [string]: { string } } = {}
 	local weapons = {}
@@ -288,7 +288,14 @@ local function skins(canvas: Instance, profile: Types.ProfileView, host: Host)
 			Kit.text(card, 12, 46, string.upper(skin.rarity), 17, Colors.Rarity[skin.rarity])
 			Kit.text(card, 12, 72, skin.text, 17, Theme.Muted, "Left", 228)
 			if state.owned[key] == true then
-				Kit.text(card, 92, 170, "OWNED ✓", 21, Theme.Green, "Center", 160)
+				local on = state.skins[weapon] == key
+				local wear = Kit.button(card, `Wear{key}`, 12, 158, 165, 44, if on then "UNEQUIP" else "EQUIP", if on then "on" else "green", function()
+					Components.request("EquipCosmetic", `skin:{weapon}`, if on then "" else key)
+				end)
+				wear.face.TextSize = 18
+				if on then
+					Kit.text(card, 239, 46, "ON ✓", 17, Theme.Green, "Right", 70)
+				end
 			else
 				local cost = Shop.CosmeticPrice[skin.rarity]
 				local get = Kit.button(card, `Get{key}`, 12, 158, 165, 44, `BUY · {Kit.money(cost)} ₽`, if profile.rubles >= cost then "green" else "plain", function()

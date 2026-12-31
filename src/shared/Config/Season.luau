@@ -43,6 +43,7 @@ return table.freeze({
 	Weeks = 7,
 	Tiers = 15,
 	PointsPerTier = 300,
+	ResetHours = 12, -- every quest that gives points starts over this often
 	DailyCount = 3,
 	DailyPoints = 40,
 	WeeklyCount = 2,
