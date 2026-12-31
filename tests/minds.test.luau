@@ -39,8 +39,11 @@ guard.step = function() end
 
 local origin = V3.new(0, 3, 200)
 local ground = V3.new(0, 0, 200)
+-- Built from axes: some Lune versions turn CFrame.lookAt the wrong way round.
 local function stand(at, looking)
-	me.root.CFrame = CF.lookAt(at, at + (looking or V3.new(0, 0, -1)))
+	local back = -(looking or V3.new(0, 0, -1)).Unit
+	local right = V3.new(0, 1, 0):Cross(back).Unit
+	me.root.CFrame = CF.fromMatrix(at, right, back:Cross(right), back)
 end
 local function calm()
 	MutantService.clear()
