@@ -564,3 +564,376 @@ def axe():
         k.loft([(-1, -44 + i * 11, 90, 16.4, 13.8, 2.3), (-1, -42 + i * 11, 90, 17.4, 14.8, 2.3), (-1, -35 + i * 11, 90, 17.4, 14.8, 2.3), (-1, -33.5 + i * 11, 90, 16.4, 13.8, 2.3)], 'strap', smooth=60)
     k.at = dict(muzzle=(60, 0, 500), grip='fist', tilt=0, left=None)
     return k
+
+
+# ---------- second set ----------
+def rail(k, x0, x1, z, w=21, mat='park', y=0.):
+    """picatinny rail on top of a gun; z = its foot"""
+    k.box(x0, x1, z, z + 4.5, w - 6, mat, y=y, bevel=.5)
+    n = int((x1 - x0) // 10)
+    s = (x1 - x0) / n
+    for i in range(n):
+        k.front([(y - w / 2, z + 5.6), (y - w / 2 + 2.6, z + 3.2), (y + w / 2 - 2.6, z + 3.2), (y + w / 2, z + 5.6), (y + w / 2 - 2.4, z + 9), (y - w / 2 + 2.4, z + 9)], x0 + i * s + 1.2, x0 + i * s + s - 3.2, mat, bevel=.7 if n < 30 else 0, seg=1)
+
+
+def flip_sight(k, x, z, rear):
+    """folding iron sight standing up on a rail; the line of sight is z + 28"""
+    k.side([(x - 9, z), (x + 9, z), (x + 7, z + 9, 2), (x - 7, z + 9, 2)], 22, 'blue', bevel=1)
+    k.pin(x, z + 6, 2.6, -13, 13, 'steel', n=12)
+    if rear:
+        for s in (-1, 1):
+            k.nub(x - 3, x + 3, z + 6, z + 27, 3.4, 'blue', y=s * 8, r=1, bevel=.7)
+        o = k.turn([(x - 2.6, 9), (x - 2, 10), (x + 2, 10), (x + 2.6, 9), (x + 2.6, 2.1), (x - 2.6, 2.1), (x - 2.6, 9)], 'blue', z=z + 28, n=28)
+    else:
+        for s in (-1, 1):
+            k.side([(x - 5, z + 8), (x + 5, z + 8), (x + 4, z + 37, 3), (x - 4, z + 37, 3)], 2.8, 'blue', y=s * 9.5, bevel=.8)
+        k.turn([(z + 8, 3), (z + 18, 2.6), (z + 18.5, 1.1), (z + 28.4, .95)], 'blue', at=x, axis='z', n=12)
+
+
+def pistol_grip(k, mat, x=0.):
+    k.loft([(x + 10, 13, 96, 23, 13.5, 3), (x + 6, -2, 101, 21, 14, 2.8), (x, -24, 105, 20.5, 14.8, 2.7), (x - 8, -48, 106, 22, 15.3, 2.7), (x - 16, -72, 104, 24.5, 15.6, 2.8), (x - 20, -85, 100, 25, 15, 3), (x - 20.8, -88.5, 98, 23, 13, 3)], mat, smooth=60)
+
+
+def submachine():
+    """compact, angular, the barrel low in line with the hand"""
+    k = Kit('Submachine')
+    B = 34.
+    up = k.side([(-44, 22, 3), (-30, 14, 3), (118, 14), (128, 6, 4), (214, 4, 6), (236, 14, 6), (236, 46, 6), (222, 62, 5), (-26, 62, 6), (-44, 50, 6)], 34, 'poly', bevel=2.6, seg=3)
+    k.cut(up, k.box(96, 158, 38, 52, 14, 'dark', y=-16, r=3, bevel=0))
+    k.box(92, 162, 36, 54, 22, 'steel', bevel=1.5)
+    # the sloped block in front of the trigger: the recoil weight runs down in it
+    k.side([(112, 16), (206, 8), (198, -14, 8), (170, -46, 6), (124, -46, 4), (116, -20, 4)], 30, 'sand', bevel=2.6, seg=3)
+    for s in (-1, 1):
+        k.side([(166, 2, 3), (192, 0, 4), (186, -12, 4), (168, -30, 4)], 1.6, 'park', y=s * 15.4, bevel=.6)
+        for i in range(5):                                    # cooling slots
+            k.tilt(k.nub(168 + i * 12, 173 + i * 12, 22, 48, 1.4, 'dark', y=s * 16.9, r=2.2, bevel=.2), -18, 170 + i * 12, 35)
+        k.side([(-32, 24, 4), (74, 24, 4), (84, 34, 4), (74, 42, 4), (-32, 42, 4)], 1.8, 'sand', y=s * 17, bevel=.7)
+        for x, z in ((-22, 33), (66, 33), (122, -36), (206, 14)):
+            k.pin(x, z, 3.4, s * 16, s * 18.9, 'steel', n=6)
+        k.side([(20, 17, 2), (40, 17, 3), (44, 22, 2), (20, 22, 2)], 3, 'blue', y=s * 18, bevel=.7)
+    rail(k, -36, 226, 60)
+    # barrel and thread guard
+    k.turn([(232, 16), (234, 17), (243, 17), (246, 14)], 'park', z=B, n=32)
+    k.barrel(228, 306, 8, 4.8, 'blue', z=B, deep=46)
+    k.turn([(280, 9), (282, 11.4), (304, 11.4), (307, 10), (307, 6), (296, 5)], 'park', z=B, n=32)
+    for a in range(6):
+        k.spin(k.nub(285, 301, B + 10.4, B + 12, 4, 'dark', r=1.5, bevel=.2), a * 60, 'X', (0, 0, B))
+    # hand stop under the nose
+    k.side([(176, 8), (232, 10), (230, 2, 3), (222, -10, 4), (214, -4, 6), (184, -2, 4)], 24, 'sand', bevel=2)
+    flip_sight(k, -14, 69, True)
+    flip_sight(k, 212, 69, False)
+    pistol_grip(k, 'sand')
+    for i in range(7):
+        k.wire([(-2 - i * 2.4, -15, -14 - i * 8), (16 - i * 2.4, -15.2, -10 - i * 8)], .8, 'dark', n=6)
+        k.wire([(-2 - i * 2.4, 15, -14 - i * 8), (16 - i * 2.4, 15.2, -10 - i * 8)], .8, 'dark', n=6)
+    guard(k, 26, 114, 15, 34, w=6.5, r=2, mat='poly')
+    trigger(k, 62, 12)
+    # folding stock: two arms and a butt
+    k.box(-56, -40, 18, 56, 28, 'park', r=4, bevel=1.6)
+    k.pin(-49, 37, 6, -17, 17, 'steel', n=18)
+    k.side([(-54, 40, 3), (-54, 54, 3), (-222, 50, 4), (-222, 38, 4)], 13, 'sand', bevel=2.4)
+    k.side([(-54, 22, 3), (-54, 32, 2), (-120, 28, 10), (-222, -44, 4), (-222, -58, 3), (-122, 14, 12)], 11, 'sand', bevel=2.2)
+    k.side([(-236, -70, 8), (-218, -70, 4), (-216, 54, 4), (-236, 58, 6)], 30, 'sand', bevel=3)
+    for z in range(-60, 50, 12):
+        k.nub(-238, -233, z, z + 5, 31, 'dark', r=1.5, bevel=.8)
+    k.wire(arc(-222, 4, 7, -90, 90, 8), 1.7, 'steel', n=8, y=0)
+    k.part('Magazine')
+    k.tilt(k.side([(128, 0), (160, 0), (160, -168, 2), (128, -168, 2)], 22, 'blue', bevel=2), 5, 144, 0)
+    for f in (134, 154):
+        for s in (-1, 1):
+            k.tilt(k.nub(f - 1.4, f + 1.4, -158, -52, 1.6, 'blue', y=s * 11.2, r=1, bevel=.5), 5, 144, 0)
+    k.tilt(k.box(123, 165, -176, -166, 27, 'poly', r=3, bevel=1.6), 5, 144, 0)
+    k.part('Bolt')
+    k.nub(104, 152, 40, 51, 5, 'steel', y=-12.6, r=2, bevel=1)
+    k.turn([(12, 3.6), (22, 3.8), (23, 6), (32, 6.2), (34, 4.6)], 'steel', z=52, at=176, axis='y', n=16, smooth=60)
+    k.part('Body')
+    k.at = dict(muzzle=(307, 0, B), sight=(-14, 0, 97), front=(212, 0, 97), grip='pistol', tilt=0, left=(204, 0, 0, 'Support'), eject=(127, -18, 46))
+    return k
+
+
+def whisper():
+    """carbine built round a fat silencer"""
+    k = Kit('Whisper')
+    B = 50.
+    rec = k.side([(-32, 14, 3), (104, 11), (212, 11, 2), (212, 48), (196, 54), (-30, 55, 4)], 33, 'park', bevel=1.4)
+    k.cut(rec, k.box(80, 146, 42, 90, 12, 'dark', y=-15, bevel=0))
+    k.box(78, 148, 44, 64, 22, 'steel', bevel=2)
+    k.side([(16, 26, 5), (32, 24, 5), (110, 37, 3), (110, 44, 3), (34, 40, 5), (18, 40, 6)], 1.6, 'blue', y=-18.2, bevel=.5)
+    k.pin(25, 32, 6.5, -20.5, -16, 'blue')
+    for s in (-1, 1):
+        k.nub(124, 170, 18, 28, 1.6, 'park', y=s * 16.8, r=4, bevel=.5)
+        for x, z in ((202, 20), (204, 40), (-18, 24), (-14, 42), (6, 20), (92, 20), (62, 26)):
+            k.pin(x, z, 3, s * 15, s * 17.7, 'blue', n=12)
+    prof = [(-15.6, 50), (-15.6, 61, 8), (-11.5, 71, 10), (0, 75.5, 24), (11.5, 71, 10), (15.6, 61, 8), (15.6, 50)]
+    cov = k.front(prof, -26, 200, 'blue', bevel=1.)
+    k.cut(cov, k.box(76, 148, 40, 66, 14, 'dark', y=-15, bevel=0))
+    k.box(-34, -26, 50, 68, 13, 'blue', r=3)
+    rail(k, -4, 186, 73, mat='park')
+    # handguard with slots
+    hg = k.stock([(206, 68, 21, 20), (214, 71, 18, 23), (270, 71, 17, 24), (322, 70, 19, 23.5), (330, 67, 22, 21)], 'poly', e=3.4)
+    for s in (-1, 1):
+        for i in range(4):
+            k.nub(222 + i * 26, 240 + i * 26, 40, 50, 2, 'dark', y=s * 23.4, r=4, bevel=.3)
+        for i in range(8):
+            k.nub(222 + i * 13, 228 + i * 13, 24, 34, 2.4, 'poly', y=s * 22.6, r=1.5, bevel=.7)
+    # the silencer
+    k.turn([(318, 17), (322, 21), (336, 21), (338, 22.6), (560, 22.6), (566, 21), (568, 18), (568, 6.5), (540, 5.5)], 'park', z=B, n=44, smooth=30)
+    for x in (344, 352, 540, 548):
+        k.turn([(x, 22.4), (x + 1, 23.6), (x + 4, 23.6), (x + 5, 22.4)], 'blue', z=B, n=44)
+    for r_, z_ in ((0, 0),):
+        for i in range(10):                                   # flutes along the tube
+            k.spin(k.nub(370, 526, B + 21.8, B + 23.6, 4.4, 'blue', r=.8, bevel=.6), i * 36 + 18, 'X', (0, 0, B))
+    for a in range(8):
+        k.spin(k.nub(562, 569, B + 12, B + 17, 3.5, 'dark', r=1, bevel=.3), a * 45, 'X', (0, 0, B))
+    k.side([(500, 70), (530, 70), (526, 76), (504, 76)], 15, 'park', bevel=1)
+    for s in (-1, 1):
+        k.side([(503, 74), (527, 74), (522, 104, 5), (510, 104, 5)], 2.6, 'park', y=s * 8, bevel=.8)
+    k.turn([(74, 3), (90, 3), (90.4, 1.1), (101.5, .95)], 'blue', at=516, axis='z', n=12)
+    # rear sight stands on the rail
+    leaf = k.nub(-2, 8, 80, 104, 18, 'blue', r=1.5, bevel=.8)
+    k.cut(leaf, k.box(-20, 30, 99.4, 120, 2.8, 'dark', bevel=0))
+    pistol_grip(k, 'poly')
+    for i in range(8):
+        for s in (-1, 1):
+            k.wire([(-4 - i * 2.2, s * 15.1, -16 - i * 7), (14 - i * 2.2, s * 15.2, -12 - i * 7)], .8, 'dark', n=6)
+    guard(k, 26, 108, 13, 32)
+    trigger(k, 62, 10)
+    k.wire([(108, 14), (112, 2), (108, -12), (113, -18)], 1.8, 'blue', w=6, n=8)
+    # tube stock folded out, cheek pad of cord
+    k.front([(-14, 18, 3), (14, 18, 3), (14, 54, 5), (-14, 54, 5)], -46, -30, 'park', bevel=1.4)
+    k.pin(-40, 36, 5, -17, 17, 'steel', n=16)
+    k.wire([(-42, 47), (-120, 45), (-226, 40), (-254, 36)], 6, 'blue', n=16)
+    k.wire([(-42, 25), (-90, 20), (-190, -44), (-254, -62)], 6, 'blue', n=16)
+    k.wire([(-150, 42.5), (-164, 10), (-172, -31)], 4.6, 'blue', n=14)
+    for i in range(16):
+        k.wire([(-104 - i * 6.6, 8.4 * math.cos(q), 45.2 - i * .33 + 9 * math.sin(q)) for q in [j * math.pi / 6 for j in range(12)]], 3.4, 'strap', n=5, close=True)
+    k.side([(-264, -76, 6), (-250, -76, 4), (-248, 44, 4), (-264, 48, 6)], 34, 'poly', bevel=3)
+    for z in range(-66, 40, 12):
+        k.nub(-266, -261, z, z + 5, 35, 'dark', r=1.5, bevel=.8)
+    k.part('Bolt')
+    k.nub(84, 144, 51, 63, 6, 'steel', y=-12.5, r=2, bevel=1)
+    k.turn([(-38, 2.5), (-36, 5), (-24, 5.2), (-19, 4), (-13, 4)], 'steel', z=56, at=136, axis='y', n=16, smooth=60)
+    k.part('Magazine')
+    cx, cz, r0, r1 = 620, 40, 454, 508
+    out = arc(cx, cz, r1, 180, 194.5, 10) + arc(cx, cz, r0, 194.5, 180, 10)
+    k.side([(x, min(z, 22)) for x, z in out], 26, 'bake', bevel=2.2, smooth=34)
+    for f in (.22, .5, .78):
+        for s in (-1, 1):
+            k.wire([(x, s * 12.9, z) for x, z in arc(cx, cz, r0 + (r1 - r0) * f, 184, 193, 8)], 1.7, 'bake', w=3.2, n=8, smooth=60)
+    k.side(arc(cx, cz, r1 + 2, 194.5, 195.6, 1) + arc(cx, cz, r0 - 2, 195.6, 194.5, 1), 29, 'bake', bevel=1.2)
+    k.part('Body')
+    k.at = dict(muzzle=(568, 0, B), sight=(3, 0, 101.2), front=(516, 0, 101.2), grip='pistol', tilt=0, left=(275, 0, 17, 'Support'), eject=(112, -18, 55))
+    return k
+
+
+def marksman():
+    """long rifle with a skeleton stock"""
+    k = Kit('MarksmanRifle')
+    B = 52.
+    rec = k.side([(-34, 14, 4), (90, 10), (246, 10, 2), (246, 50), (210, 55), (-32, 56, 4)], 33, 'blue', bevel=1.6)
+    k.cut(rec, k.box(92, 176, 43, 90, 12, 'dark', y=-15, bevel=0))
+    k.box(90, 178, 45, 65, 22, 'steel', bevel=2)
+    k.side([(24, 26, 5), (40, 24, 5), (128, 37, 3), (128, 44, 3), (42, 40, 5), (26, 40, 6)], 1.6, 'steel', y=-18.2, bevel=.5)
+    for s in (-1, 1):
+        k.side([(140, 18, 4), (196, 18, 4), (196, 30, 4), (140, 30, 4)], 1.6, 'blue', y=s * 16.8, bevel=.5)
+        for x, z in ((232, 20), (236, 40), (-20, 24), (-16, 44), (8, 20), (104, 18), (66, 24)):
+            k.pin(x, z, 3, s * 15, s * 17.7, 'steel', n=12)
+    prof = [(-15.6, 50), (-15.6, 62, 8), (-11, 72, 10), (0, 77, 24), (11, 72, 10), (15.6, 62, 8), (15.6, 50)]
+    cov = k.front(prof, -28, 222, 'blue', bevel=1.)
+    k.cut(cov, k.box(88, 178, 40, 66, 14, 'dark', y=-15, bevel=0))
+    for x in (6, 24, 42, 60, 190):
+        k.front([(-16.4, 52), (-16.4, 62.3, 8), (-11.6, 73, 10), (0, 78.2, 24), (11.6, 73, 10), (16.4, 62.3, 8), (16.4, 52)], x, x + 6, 'blue', bevel=1.4)
+    # rear sight
+    k.side([(218, 40), (296, 40), (296, 66, 3), (282, 82, 4), (218, 86, 2)], 26, 'park', bevel=1.4)
+    k.side([(222, 82), (280, 80), (282, 87, 2), (224, 95, 2)], 15, 'blue', bevel=.7)
+    leaf = k.nub(218, 226, 86, 101, 18, 'blue', r=1, bevel=.6)
+    k.cut(leaf, k.box(210, 236, 96.5, 112, 2.6, 'dark', bevel=0))
+    # long handguard with air slots
+    lo = k.stock([(294, 58, 24, 19), (306, 59, 19, 22), (360, 59, 17, 23), (440, 59, 21, 21.5), (492, 58, 26, 19)], 'wood', e=3)
+    k.stock([(296, 86, 60, 16), (350, 87, 60, 17), (440, 84, 60, 16), (490, 80, 60, 14.5)], 'wood', e=2.7, bevel=1.2)
+    for s in (-1, 1):
+        for i in range(6):
+            k.nub(318 + i * 28, 336 + i * 28, 64, 73, 2.4, 'dark', y=s * 16.4, r=4, bevel=.3)
+        for i in range(5):
+            k.nub(326 + i * 30, 348 + i * 30, 34, 44, 2.4, 'dark', y=s * (22.2 - i * .35), r=4.5, bevel=.3)
+    k.front([(-20, 23, 5), (20, 23, 5), (19, 60), (14, 84, 6), (-14, 84, 6), (-19, 60)], 490, 502, 'park', bevel=1.4)
+    k.rod(500, 548, 8.6, 'blue', z=72)
+    k.side([(540, 40, 3), (578, 40, 3), (580, 60, 4), (566, 82, 6), (546, 84, 4), (540, 60)], 20, 'park', bevel=2)
+    k.barrel(240, 800, 8, 4, 'blue', z=B)
+    # front sight and the long slotted muzzle
+    x = 716
+    k.side([(x - 4, 38, 3), (x + 34, 38, 3), (x + 34, 62, 4), (x + 24, 73, 3), (x + 4, 73, 4), (x - 4, 62, 4)], 19, 'park', bevel=2)
+    for s in (-1, 1):
+        k.side([(x + 4, 70), (x + 26, 70), (x + 21, 101, 5), (x + 9, 101, 5)], 2.6, 'park', y=s * 8, bevel=.8)
+    k.turn([(73, 3), (87, 3), (87.4, 1.1), (97.6, .95)], 'blue', at=x + 15, axis='z', n=12)
+    fh = k.turn([(764, 9), (767, 12), (830, 12.6), (838, 14), (840, 13), (840, 8), (790, 7)], 'park', z=B, n=30)
+    k.cut(fh, *[k.spin(k.box(782, 828, B + 6, B + 30, 4.4, 'dark', r=2, bevel=0), a * 72, 'X', (0, 0, B)) for a in range(5)])
+    # one wooden piece: grip, thumb hole, cheek rest
+    st = k.side([(-22, 46, 2), (-22, 14, 2), (16, 12, 3), (6, -20, 14), (-8, -52, 14), (-20, -90, 9), (-54, -92, 9), (-50, -64, 14), (-62, -34, 22), (-130, -52, 40), (-292, -96, 6), (-292, 40, 6), (-120, 47, 30)], 29, 'wood', bevel=7, seg=4, smooth=55)
+    k.cut(st, k.side([(-42, 12, 16), (-40, -16, 14), (-70, -18, 16), (-150, -38, 14), (-226, -58, 12), (-226, 8, 12), (-130, 20, 24)], 80, 'wood', bevel=0))
+    k.loft([(-218, 42, 0, 11, 14, 2.4), (-210, 45, 0, 13, 16.5, 2.4), (-170, 49, 0, 13, 17, 2.4), (-130, 50, 0, 12, 16.5, 2.4), (-122, 48, 0, 9, 14, 2.4)], 'leather', smooth=60)
+    for x_ in (-200, -146):
+        k.front([(-17.6, 34, 6), (17.6, 34, 6), (17.6, 58, 12), (-17.6, 58, 12)], x_, x_ + 9, 'strap', bevel=1.2)
+    k.side([(-304, -98, 6), (-290, -98), (-290, 42), (-304, 43, 6)], 34, 'strap', bevel=2.6)
+    k.front([(-15.5, 14, 2), (15.5, 14, 2), (15.5, 54, 5), (-15.5, 54, 5)], -44, -30, 'park', bevel=1)
+    guard(k, 26, 122, 13, 32)
+    trigger(k, 62, 10)
+    k.wire(arc(-262, -86, 9, 170, 370, 8), 1.8, 'steel', n=8)
+    k.part('Bolt')
+    k.nub(98, 174, 53, 64, 6, 'steel', y=-12.5, r=2, bevel=1)
+    k.turn([(-38, 2.5), (-36, 5), (-24, 5.2), (-19, 4), (-13, 4)], 'steel', z=57, at=166, axis='y', n=16, smooth=60)
+    k.part('Magazine')
+    cx, cz, r0, r1 = 700, 40, 502, 574
+    out = arc(cx, cz, r1, 181.8, 189.5, 8) + arc(cx, cz, r0, 189.5, 181.8, 8)
+    k.side([(x, min(z, 22)) for x, z in out], 25, 'park', bevel=2.2, smooth=34)
+    for a in (184, 186.4):
+        for s in (-1, 1):
+            p, q = arc(cx, cz, r1 - 8, a, a, 1)[0], arc(cx, cz, r0 + 8, a, a, 1)[0]
+            k.wire([(p[0], s * 12.4, p[1]), (q[0], s * 12.4, q[1])], 1.7, 'park', w=4, n=8, smooth=60)
+    k.side(arc(cx, cz, r1 + 2, 189.5, 190.4, 1) + arc(cx, cz, r0 - 2, 190.4, 189.5, 1), 28, 'blue', bevel=1.2)
+    k.part('Body')
+    k.at = dict(muzzle=(840, 0, B), sight=(220, 0, 97.6), front=(731, 0, 97.4), grip='pistol', tilt=0, left=(360, 0, 17, 'Support'), eject=(134, -18, 58))
+    return k
+
+
+def drum_shotgun():
+    """automatic shotgun: a long box with a drum under it"""
+    k = Kit('DrumShotgun')
+    B = 46.
+    rec = k.side([(-40, 12, 4), (30, 10), (214, 4, 3), (404, 8, 6), (420, 18, 6), (420, 66, 7), (404, 76, 4), (-26, 76, 10), (-40, 62, 8)], 44, 'park', bevel=3.2, seg=3)
+    k.cut(rec, k.box(104, 190, 38, 62, 18, 'dark', y=-21, r=5, bevel=0))
+    k.box(100, 194, 34, 64, 28, 'steel', r=3, bevel=1.5)
+    for s in (-1, 1):
+        k.side([(-24, 22, 5), (86, 22, 5), (94, 34, 5), (86, 60, 5), (-24, 60, 5)], 2.2, 'olive', y=s * 22, bevel=.9)
+        k.side([(212, 20, 5), (396, 20, 5), (402, 32, 5), (396, 62, 5), (212, 62, 5), (204, 40, 5)], 2.2, 'olive', y=s * 22, bevel=.9)
+        for i in range(7):
+            k.tilt(k.nub(226 + i * 24, 236 + i * 24, 28, 56, 1.6, 'dark', y=s * 23.2, r=4, bevel=.2), -16, 231 + i * 24, 42)
+        for x, z in ((-14, 28), (-14, 54), (78, 28), (78, 54), (206, 12), (408, 26), (408, 58)):
+            k.pin(x, z, 3.4, s * 21, s * 24.4, 'steel', n=6)
+    # carrying handle with the sights in it
+    k.side([(-10, 74), (16, 74), (30, 104, 8), (54, 106, 6), (54, 118, 4), (6, 118, 8), (-6, 104, 8)], 16.2, 'poly', bevel=3)
+    k.side([(328, 74), (362, 74), (356, 104, 6), (350, 118, 6), (300, 118, 4), (300, 106, 6), (318, 104, 8)], 16.2, 'poly', bevel=3)
+    k.box(20, 336, 104, 118, 17, 'poly', r=4, bevel=3)
+    for i in range(12):
+        k.nub(66 + i * 19, 74 + i * 19, 103, 106, 17.6, 'dark', r=1, bevel=.4)
+    leaf = k.nub(6, 14, 116, 130, 17, 'blue', r=1.5, bevel=.8)
+    k.cut(leaf, k.box(-20, 40, 125.4, 150, 3.6, 'dark', bevel=0))
+    k.side([(332, 116), (352, 116), (348, 122, 1), (338, 122, 1)], 9, 'blue', bevel=1)
+    k.turn([(121, 1.8), (124, 1.8), (124.5, 2.2), (126, 2.6), (127.6, 2.4), (128.8, 1.2)], 'brass', at=343, axis='z', n=14, smooth=70)
+    # barrel with a heat shield and toothed muzzle
+    k.barrel(410, 566, 12.4, 9.4, 'blue', z=B, n=36)
+    sh = k.turn([(414, 20), (416, 21.5), (520, 21.5), (522, 20), (522, 17.5), (414, 17.5), (414, 20)], 'park', z=B, n=40)
+    k.cut(sh, *[k.spin(k.box(428 + j * 30, 448 + j * 30, B + 10, B + 40, 8, 'dark', r=4, bevel=0), a * 60 + j * 30, 'X', (0, 0, B)) for a in range(6) for j in range(3)])
+    mz = k.turn([(540, 13), (543, 17), (580, 17), (582, 16), (582, 10.4), (556, 9.8)], 'steel', z=B, n=36)
+    k.cut(mz, *[k.spin(k.box(572, 600, B + 4, B + 40, 6, 'dark', bevel=0), a * 45, 'X', (0, 0, B)) for a in range(8)])
+    # fore grip area
+    k.stock([(270, 12, -6, 18), (280, 12, -10, 21), (340, 12, -11, 22), (394, 12, -8, 21), (404, 12, -4, 18)], 'poly', e=3)
+    for i in range(9):
+        k.nub(286 + i * 12, 292 + i * 12, -13, -8, 34, 'poly', r=1.5, bevel=1)
+    pistol_grip(k, 'poly')
+    for i in range(8):
+        for s in (-1, 1):
+            k.wire([(-4 - i * 2.2, s * 15.1, -16 - i * 7), (14 - i * 2.2, s * 15.2, -12 - i * 7)], .8, 'dark', n=6)
+    guard(k, 26, 112, 12, 34, w=7, r=2, mat='poly')
+    trigger(k, 62, 9)
+    # stock
+    k.stock([(-38, 66, 14, 17), (-60, 65, 10, 19), (-130, 62, -10, 19.5), (-220, 58, -60, 20), (-276, 56, -76, 20.5)], 'poly', e=3.4)
+    for s in (-1, 1):
+        k.side([(-90, 14, 8), (-84, 46, 6), (-226, 42, 6), (-226, -36, 8), (-130, 0, 14)], 2.6, 'olive', y=s * 19.6, bevel=1)
+    k.side([(-294, -80, 9), (-274, -80, 3), (-274, 58, 3), (-294, 60, 8)], 41, 'strap', bevel=3.4)
+    for z in range(-68, 52, 13):
+        k.nub(-296, -291, z, z + 6, 42, 'dark', r=2, bevel=.9)
+    k.part('Magazine')
+    c, z = 172, -60
+    k.turn([(-37, 52), (-36, 60), (-32, 64), (-14, 64), (-13, 65.6), (-9, 65.6), (-8, 64), (8, 64), (9, 65.6), (13, 65.6), (14, 64), (32, 64), (36, 60), (37, 52)], 'park', z=z, at=c, axis='y', n=52)
+    for s in (-1, 1):
+        k.turn(sorted([(s * 36, 22), (s * 40, 21), (s * 42, 17)]), 'steel', z=z, at=c, axis='y', n=32)
+        for i in range(8):
+            k.spin(k.nub(c + 27, c + 55, z - 4, z + 4, 3, 'park', y=s * 37, r=3, bevel=.9), i * 45 + 22, 'Y', (c, 0, z))
+        for i in range(8):                                    # windows that show the shells
+            q = R(i * 45)
+            k.pin(c + 46 * math.cos(q), z + 46 * math.sin(q), 5.6, *sorted((s * 35, s * 38.6)), 'red', n=16)
+            k.pin(c + 46 * math.cos(q), z + 46 * math.sin(q), 2, *sorted((s * 35, s * 39.4)), 'brass', n=10)
+    k.side([(136, 12), (208, 12), (206, -8, 4), (138, -10, 4)], 30, 'park', bevel=1.6)
+    k.part('Bolt')
+    k.box(108, 186, 42, 60, 7, 'steel', y=-15, r=3, bevel=1.2)
+    k.turn([(-44, 4), (-42, 6), (-30, 6.2), (-26, 4.8), (-15, 4.8)], 'steel', z=54, at=176, axis='y', n=16, smooth=60)
+    k.part('Body')
+    k.at = dict(muzzle=(582, 0, B), sight=(10, 0, 128), front=(343, 0, 128), grip='pistol', tilt=0, left=(338, 0, -11, 'Support'), eject=(147, -22, 50))
+    return k
+
+
+def heavy_sniper():
+    """anti-materiel rifle: huge brake, fluted barrel, box magazine, bipod"""
+    k = Kit('HeavySniper')
+    B = 58.
+    lo = k.side([(-60, 10, 5), (20, 10), (120, 6, 3), (250, 6, 4), (290, 20, 8), (290, 40), (-60, 40)], 42, 'olive', bevel=2.4, seg=3)
+    up = k.side([(-226, 34, 5), (344, 34, 4), (344, 76, 8), (326, 84, 5), (-214, 84, 7), (-226, 74, 6)], 46, 'park', bevel=3, seg=3)
+    k.cut(up, k.box(112, 214, 46, 72, 18, 'dark', y=-22, r=5, bevel=0))
+    k.box(108, 218, 42, 74, 30, 'steel', bevel=2)
+    for s in (-1, 1):
+        for i in range(6):
+            k.nub(236 + i * 17, 246 + i * 17, 48, 70, 2, 'dark', y=s * 22.8, r=5, bevel=.2)
+        k.side([(-210, 46, 5), (92, 46, 5), (92, 54, 3), (-210, 54, 3)], 1.8, 'blue', y=s * 23.4, bevel=.6)
+        for x, z in ((-48, 22), (6, 22), (108, 20), (236, 22), (-200, 66), (-120, 66), (-40, 66), (40, 66), (330, 44)):
+            k.pin(x, z, 3.8, s * 20, s * 24.8, 'steel', n=6)
+    k.side([(18, 20, 4), (44, 20, 4), (48, 27, 3), (18, 27, 3)], 4, 'blue', y=-22.5, bevel=1)
+    rail(k, -190, 330, 82, w=23)
+    # barrel with cooling grooves, two recoil springs beside it
+    k.barrel(338, 860, 13.5, 6.4, 'blue', z=B, n=36, deep=30)
+    k.turn([(340, 22), (344, 24), (366, 24), (372, 19), (420, 17)], 'park', z=B, n=36)
+    for i in range(9):
+        k.turn([(440 + i * 34, 13.2), (442 + i * 34, 15.6), (458 + i * 34, 15.6), (460 + i * 34, 13.2)], 'blue', z=B, n=24)
+    for s in (-1, 1):
+        k.rod(330, 420, 5, 'steel', y=s * 15, z=B - 16, n=16)
+        for i in range(10):
+            k.turn([(346 + i * 7, 5), (347.8 + i * 7, 7.2), (349.4 + i * 7, 7.2), (351 + i * 7, 5)], 'steel', y=s * 15, z=B - 16, n=9)
+    # the arrowhead brake
+    br = k.top([(846, -17), (866, -17), (884, -44), (902, -44), (902, -20), (916, -44), (934, -44), (934, -15), (950, -12), (950, 12), (934, 15), (934, 44), (916, 44), (902, 20), (902, 44), (884, 44), (866, 17), (846, 17)], B - 19, B + 19, 'park', bevel=2)
+    k.cut(br, k.turn([(880, 9), (980, 9)], 'dark', z=B, bevel=0, n=24))
+    k.cut(br, *[k.box(x, x + 9, B - 11, B + 11, 200, 'dark', bevel=0) for x in (889, 921)])
+    # fore-end
+    k.stock([(232, 38, 8, 19), (244, 38, 3, 23), (330, 38, 2, 24), (396, 37, 8, 22), (408, 36, 14, 18)], 'poly', e=3.2)
+    for s in (-1, 1):
+        for i in range(8):
+            k.nub(256 + i * 17, 263 + i * 17, 10, 30, 2.6, 'poly', y=s * 23.4, bevel=.8)
+    # sights
+    flip_sight(k, -96, 91, True)
+    flip_sight(k, 318, 91, False)
+    # carrying handle folded to the left
+    k.wire([(150, 24, 76), (150, 46, 70), (152, 50, 62), (232, 50, 62), (234, 46, 70), (234, 24, 76)], 5, 'poly', n=12)
+    # bipod
+    X = 424
+    k.box(X - 14, X + 14, 22, 44, 34, 'park', r=4, bevel=2)
+    k.pin(X, 32, 6, -24, 24, 'steel', n=16)
+    for s in (-1, 1):
+        k.wire([(X, s * 20, 30), (X + 10, s * 46, -40), (X + 26, s * 92, -178)], 6.2, 'blue', n=14)
+        k.wire([(X, s * 20, 30), (X + 12, s * 52, -58)], 8, 'park', n=14)
+        k.wire([(X + 24, s * 87, -164), (X + 27, s * 95, -188)], 9, 'strap', n=12)
+        k.side([(X + 14, -190, 3), (X + 40, -190, 3), (X + 36, -182, 3), (X + 18, -182, 3)], 24, 'park', y=s * 95, bevel=1.5)
+    pistol_grip(k, 'poly')
+    for i in range(8):
+        for s in (-1, 1):
+            k.wire([(-4 - i * 2.2, s * 15.1, -16 - i * 7), (14 - i * 2.2, s * 15.2, -12 - i * 7)], .8, 'dark', n=6)
+    guard(k, 26, 116, 11, 32, w=7, r=2, mat='olive')
+    trigger(k, 62, 8)
+    # butt: the receiver runs through, cheek pad, monopod
+    k.side([(-228, 30, 3), (-60, 30, 3), (-60, 12, 5), (-90, 6, 12), (-228, -58, 6)], 30, 'olive', bevel=3)
+    bt = k.side([(-226, 78, 4), (-262, 80, 6), (-262, -72, 6), (-226, -62, 4)], 38, 'olive', bevel=3)
+    k.side([(-292, -78, 10), (-260, -76, 3), (-260, 82, 3), (-292, 84, 10)], 46, 'strap', bevel=4.5, seg=3)
+    for z in range(-64, 76, 14):
+        k.nub(-294, -289, z, z + 6, 47, 'dark', bevel=1)
+    k.stock([(-218, 96, 80, 12), (-210, 100, 80, 16), (-150, 101, 80, 16.5), (-136, 97, 80, 13)], 'leather', e=2.8)
+    k.turn([(-104, 13), (-100, 14), (-96, 9), (-60, 9), (-58, 11), (-44, 11)], 'steel', at=-196, axis='z', n=20)
+    k.part('Magazine')
+    k.side([(130, 12), (226, 12), (222, -88, 4), (126, -88, 4)], 32, 'park', bevel=2.4)
+    for x in (146, 176, 206):
+        for s in (-1, 1):
+            k.nub(x - 4, x + 4, -76, -4, 2.4, 'park', y=s * 16, r=2, bevel=.8)
+    k.box(121, 227, -98, -86, 37, 'blue', r=4, bevel=2)
+    k.part('Bolt')
+    k.box(116, 212, 50, 70, 8, 'steel', y=-16, r=3, bevel=1.4)
+    k.turn([(-52, 5), (-50, 8), (-38, 8.4), (-33, 6), (-15, 6)], 'steel', z=62, at=202, axis='y', n=18, smooth=60)
+    k.part('Body')
+    k.at = dict(muzzle=(950, 0, B), sight=(-96, 0, 119), front=(318, 0, 119), grip='pistol', tilt=0, left=(320, 0, 2, 'Support'), eject=(163, -24, 60))
+    return k

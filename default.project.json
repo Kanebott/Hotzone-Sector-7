@@ -7,7 +7,8 @@
       "Mutants": { "$path": { "optional": "assets/mutants" } },
       "Weapons": { "$path": "assets/weapons/Weapons.rbxm" },
       "Attachments": { "$path": { "optional": "assets/weapons/Attachments.rbxm" } },
-      "Skins": { "$path": { "optional": "assets/weapons/Skins.rbxm" } }
+      "Skins": { "$path": { "optional": "assets/weapons/Skins.rbxm" } },
+      "Crates": { "$path": { "optional": "assets/crates/Crates.rbxm" } }
     },
     "ServerScriptService": { "Server": { "$path": "src/server" } },
     "ServerStorage": { "Blocks": { "$path": "assets/blocks" }, "Lobby": { "$path": "assets/lobby" } },

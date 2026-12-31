@@ -26,7 +26,7 @@ def main(model, *tables):
     for f in tables:
         for row in csv.reader(open(f, encoding='utf-8-sig')):
             t = ' '.join(row)
-            n, i = re.search(r'HZ_[A-Za-z]+_[CNRM](?![A-Za-z0-9])', t), re.search(r'(?<!\d)\d{9,}(?!\d)', t)
+            n, i = re.search(r'HZ_[A-Za-z0-9]+_[CNRM](?![A-Za-z0-9])', t), re.search(r'(?<!\d)\d{9,}(?!\d)', t)
             if n and i:
                 ids[n.group()] = int(i.group())
     json.dump(ids, open(F, 'w'), indent=0, sort_keys=True)
