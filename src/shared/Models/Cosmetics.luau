@@ -189,32 +189,32 @@ end
 
 -- The sizes of the limbs these pieces were fitted to; on another body they grow and shrink with the limb.
 local FITTED: { [string]: Vector3 } = {
-	Head = v(0.915, 1.276, 0.992),
-	UpperTorso = v(1.685, 1.626, 1.397),
-	LowerTorso = v(1.827, 0.989, 1.159),
-	LeftUpperArm = v(0.867, 1.238, 0.799),
-	RightUpperArm = v(0.911, 1.21, 0.623),
-	LeftLowerArm = v(0.569, 0.765, 0.63),
-	RightLowerArm = v(0.501, 0.765, 0.567),
-	LeftUpperLeg = v(0.923, 1.359, 0.874),
-	RightUpperLeg = v(0.936, 1.314, 0.88),
-	LeftLowerLeg = v(0.624, 0.881, 0.789),
-	RightLowerLeg = v(0.721, 0.836, 0.801),
+	Head = v(1.11, 1.154, 1.236),
+	UpperTorso = v(1.535, 2.154, 1.741),
+	LowerTorso = v(1.611, 0.842, 1.233),
+	LeftUpperArm = v(0.857, 1.231, 0.598),
+	RightUpperArm = v(0.851, 1.232, 0.588),
+	LeftLowerArm = v(0.511, 0.787, 0.548),
+	RightLowerArm = v(0.46, 0.786, 0.552),
+	LeftUpperLeg = v(0.832, 1.351, 0.842),
+	RightUpperLeg = v(0.938, 1.56, 0.857),
+	LeftLowerLeg = v(0.586, 0.828, 0.699),
+	RightLowerLeg = v(0.578, 0.83, 0.692),
 }
 -- Where a band goes round a limb: the middle, and half the width and depth there.
 type Ring = { limb: string, at: CFrame, x: number, z: number }
 local RINGS: { [string]: Ring } = {
-	LeftArm = { limb = "LeftUpperArm", at = CFrame.new(-0.13, -0.17, -0.02) * turn(0, 0, -15), x = 0.29, z = 0.31 },
-	RightArm = { limb = "RightUpperArm", at = CFrame.new(0.14, -0.17, -0.02) * turn(0, 0, 15), x = 0.32, z = 0.31 },
-	LeftWrist = { limb = "LeftLowerArm", at = CFrame.new(-0.05, -0.27, -0.07) * turn(-12, 0, -8), x = 0.24, z = 0.255 },
-	RightWrist = { limb = "RightLowerArm", at = CFrame.new(0.05, -0.27, -0.07) * turn(-12, 0, 8), x = 0.215, z = 0.235 },
-	LeftThigh = { limb = "LeftUpperLeg", at = CFrame.new(-0.05, -0.2, -0.05), x = 0.4, z = 0.38 },
-	RightThigh = { limb = "RightUpperLeg", at = CFrame.new(0.05, -0.2, -0.05), x = 0.4, z = 0.38 },
-	LeftShin = { limb = "LeftLowerLeg", at = CFrame.new(-0.03, -0.17, 0.09), x = 0.3, z = 0.315 },
-	RightShin = { limb = "RightLowerLeg", at = CFrame.new(0.03, -0.17, 0.05), x = 0.3, z = 0.315 },
-	Neck = { limb = "UpperTorso", at = CFrame.new(-0.01, 0.76, -0.1) * turn(-8, 0, 0), x = 0.56, z = 0.56 },
-	Waist = { limb = "LowerTorso", at = CFrame.new(0, 0.12, -0.03), x = 0.93, z = 0.57 },
-	Hood = { limb = "Head", at = CFrame.new(0, -0.02, -0.01), x = 0.52, z = 0.55 },
+	LeftArm = { limb = "LeftUpperArm", at = CFrame.new(-0.12, -0.17, -0.02) * turn(0, 0, -15), x = 0.25, z = 0.265 },
+	RightArm = { limb = "RightUpperArm", at = CFrame.new(0.13, -0.17, -0.02) * turn(0, 0, 15), x = 0.25, z = 0.265 },
+	LeftWrist = { limb = "LeftLowerArm", at = CFrame.new(-0.03, -0.2, -0.08) * turn(-12, 0, -8), x = 0.2, z = 0.21 },
+	RightWrist = { limb = "RightLowerArm", at = CFrame.new(0.03, -0.2, -0.06) * turn(-12, 0, 8), x = 0.2, z = 0.225 },
+	LeftThigh = { limb = "LeftUpperLeg", at = CFrame.new(-0.02, -0.32, -0.07), x = 0.31, z = 0.33 },
+	RightThigh = { limb = "RightUpperLeg", at = CFrame.new(-0.02, -0.42, -0.05), x = 0.31, z = 0.33 },
+	LeftShin = { limb = "LeftLowerLeg", at = CFrame.new(-0.015, -0.17, 0.07), x = 0.275, z = 0.305 },
+	RightShin = { limb = "RightLowerLeg", at = CFrame.new(0.025, -0.17, 0.06), x = 0.275, z = 0.305 },
+	Neck = { limb = "UpperTorso", at = CFrame.new(0.03, 0.99, -0.11) * turn(-8, 0, 0), x = 0.52, z = 0.52 },
+	Waist = { limb = "UpperTorso", at = CFrame.new(0, -0.77, -0.055), x = 0.62, z = 0.41 },
+	Helmet = { limb = "Head", at = CFrame.new(0, 0.16, 0.04), x = 0.54, z = 0.57 },
 }
 local LEFT_RIGHT = { "Left", "Right" }
 
@@ -230,21 +230,14 @@ local function cross(dress: Dress, limb: string, at: CFrame, size: number)
 	dress.add(limb, BLOCK, v(size / 3, size, 0.03), at, RED, M.Fabric)
 end
 
--- A hood that leaves the face free, with an edge round the opening.
-local function hood(dress: Dress, color: Color3, edge: Color3, material: Enum.Material)
-	for row = 0, 3 do -- narrower towards the neck
-		dress.band("Hood", 0.24, color, material, -0.42 + row * 0.21, -0.03 * math.max(0, 2 - row), 46)
-	end
+-- A cover over the helmet, with an edge round it. What sits in front (night vision) and below (headset) stays free.
+local function cover(dress: Dress, color: Color3, edge: Color3, material: Enum.Material, wide: number?)
+	local radius = wide or 0.55
 	for index = 0, 8 do
-		local wide = 1.09 * math.sqrt(1 - (index / 8.25) ^ 2)
-		dress.add("Head", TUBE, v(0.055, wide, wide), CFrame.new(0, 0.33 + index * 0.044, -0.03) * turn(0, 0, 90), color, material)
+		local across = 2 * radius * math.sqrt(1 - (index / 9.2) ^ 2)
+		dress.add("Head", TUBE, v(0.045, across, across), CFrame.new(0, 0.12 + index * 0.0405, 0.05) * turn(0, 0, 90), color, material)
 	end
-	for _, side in { -1, 1 } do
-		dress.add("Head", BLOCK, v(0.06, 0.74, 0.07), CFrame.new(0.37 * side, -0.06, -0.41) * turn(0, 42 * side, 0), edge, material)
-		dress.add("Head", BLOCK, v(0.27, 0.07, 0.07), CFrame.new(0.27 * side, 0.32, -0.49) * turn(0, -28 * side, 0), edge, material)
-	end
-	dress.add("Head", BLOCK, v(0.32, 0.07, 0.07), CFrame.new(0, 0.32, -0.55), edge, material)
-	dress.band("Neck", 0.24, color, material, 0.02, 0.02)
+	dress.add("Head", TUBE, v(0.05, 2 * radius + 0.03, 2 * radius + 0.03), CFrame.new(0, 0.11, 0.05) * turn(0, 0, 90), edge, material)
 end
 
 local OUTFITS: { [string]: (Dress) -> () } = {
@@ -255,21 +248,23 @@ local OUTFITS: { [string]: (Dress) -> () } = {
 			dress.band(side .. "Arm", 0.3, WHITE, M.Fabric)
 			cross(dress, ring.limb, ring.at * CFrame.new((ring.x + 0.025) * out, 0, 0) * turn(0, 90, 0), 0.2)
 		end
-		dress.band("Hood", 0.13, WHITE, M.Fabric, 0.3, -0.045)
-		cross(dress, "Head", CFrame.new(0, 0.28, -0.53), 0.11)
+		dress.band("Helmet", 0.15, WHITE, M.Fabric)
+		for _, side in { -1, 1 } do
+			cross(dress, "Head", CFrame.new(0.565 * side, 0.16, 0.04) * turn(0, 90, 0), 0.13)
+		end
 		-- Patches on the chest and on the back, and a bag on the hip.
-		dress.add("UpperTorso", BLOCK, v(0.36, 0.36, 0.05), CFrame.new(0.38, 0.22, -0.63), WHITE, M.Fabric)
-		cross(dress, "UpperTorso", CFrame.new(0.38, 0.22, -0.655), 0.26)
-		dress.add("UpperTorso", BLOCK, v(0.72, 0.62, 0.05), CFrame.new(0, 0.22, 0.375), WHITE, M.Fabric)
-		cross(dress, "UpperTorso", CFrame.new(0, 0.22, 0.4), 0.46)
-		dress.add("LowerTorso", BLOCK, v(0.2, 0.42, 0.48), CFrame.new(0.98, -0.12, 0.02), WHITE, M.Fabric)
-		dress.add("LowerTorso", BLOCK, v(0.215, 0.13, 0.5), CFrame.new(0.98, 0.05, 0.02), rgb(196, 194, 184), M.Fabric)
-		cross(dress, "LowerTorso", CFrame.new(1.085, -0.15, 0.02) * turn(0, 90, 0), 0.18)
+		dress.add("UpperTorso", BLOCK, v(0.36, 0.36, 0.05), CFrame.new(0.3, 0.57, -0.72), WHITE, M.Fabric)
+		cross(dress, "UpperTorso", CFrame.new(0.3, 0.57, -0.745), 0.26)
+		dress.add("UpperTorso", BLOCK, v(0.5, 0.5, 0.05), CFrame.new(0, 0.29, 0.88), WHITE, M.Fabric)
+		cross(dress, "UpperTorso", CFrame.new(0, 0.29, 0.905), 0.38)
+		dress.add("LowerTorso", BLOCK, v(0.2, 0.42, 0.48), CFrame.new(0.98, 0.023, 0.103), WHITE, M.Fabric)
+		dress.add("LowerTorso", BLOCK, v(0.215, 0.13, 0.5), CFrame.new(0.98, 0.193, 0.103), rgb(196, 194, 184), M.Fabric)
+		cross(dress, "LowerTorso", CFrame.new(1.085, -0.007, 0.103) * turn(0, 90, 0), 0.18)
 	end,
 	OutfitNight = function(dress)
 		local cloth, blue = rgb(24, 27, 34), rgb(64, 132, 214)
-		hood(dress, cloth, rgb(38, 42, 52), M.Fabric)
-		dress.add("Head", BLOCK, v(0.32, 0.025, 0.02), CFrame.new(0, 0.32, -0.585), blue, M.Neon)
+		cover(dress, cloth, rgb(38, 42, 52), M.Fabric)
+		dress.band("Helmet", 0.03, blue, M.Neon, 0.01, 0.02)
 		for _, name in { "Arm", "Wrist", "Thigh", "Shin" } do
 			for _, side in LEFT_RIGHT do
 				dress.band(side .. name, 0.2, cloth, M.Fabric)
@@ -277,16 +272,15 @@ local OUTFITS: { [string]: (Dress) -> () } = {
 			end
 		end
 		dress.band("Waist", 0.14, cloth, M.Fabric)
-		-- A dark harness with a stripe on each strap.
-		for _, x in { -0.4, 0.4 } do
-			for _, z in { -0.68, 0.375 } do
-				dress.add("UpperTorso", BLOCK, v(0.17, 1.15, 0.05), CFrame.new(x, 0.05, z), cloth, M.Fabric)
-				dress.add("UpperTorso", BLOCK, v(0.05, 1.05, 0.06), CFrame.new(x, 0.05, z + 0.005 * math.sign(z)), blue, M.Neon)
-			end
+		-- A dark sheet over the pack with a stripe on each side.
+		dress.add("UpperTorso", BLOCK, v(0.62, 0.7, 0.04), CFrame.new(0, 0.27, 0.88), cloth, M.Fabric)
+		for _, x in { -0.24, 0.24 } do
+			dress.add("UpperTorso", BLOCK, v(0.05, 0.7, 0.05), CFrame.new(x, 0.27, 0.885), blue, M.Neon)
 		end
 	end,
 	OutfitHazmat = function(dress)
-		hood(dress, YELLOW, BLACK, M.SmoothPlastic)
+		cover(dress, YELLOW, BLACK, M.SmoothPlastic)
+		dress.band("Neck", 0.2, YELLOW, M.SmoothPlastic)
 		for _, name in { "Arm", "Wrist", "Thigh", "Shin" } do
 			for _, side in LEFT_RIGHT do
 				dress.band(side .. name, 0.17, YELLOW, M.SmoothPlastic)
@@ -295,8 +289,8 @@ local OUTFITS: { [string]: (Dress) -> () } = {
 		end
 		dress.band("Waist", 0.15, YELLOW, M.SmoothPlastic)
 		-- The radiation sign on the back.
-		local back = CFrame.new(0, 0.2, 0.38)
-		dress.add("UpperTorso", BLOCK, v(0.78, 0.74, 0.05), back, YELLOW, M.SmoothPlastic)
+		local back = CFrame.new(0, 0.29, 0.88)
+		dress.add("UpperTorso", BLOCK, v(0.62, 0.7, 0.05), back, YELLOW, M.SmoothPlastic)
 		for blade = 0, 2 do
 			for part = 0, 1 do
 				dress.add("UpperTorso", BLOCK, v(0.11 + 0.1 * part, 0.12, 0.02), back * CFrame.new(0, 0, 0.026) * turn(0, 0, blade * 120) * CFrame.new(0, 0.14 + 0.1 * part, 0), BLACK, M.SmoothPlastic)
@@ -307,8 +301,8 @@ local OUTFITS: { [string]: (Dress) -> () } = {
 	OutfitLiquidator = function(dress)
 		local lead, seam, strap = rgb(92, 97, 100), rgb(66, 70, 73), rgb(64, 48, 34)
 		-- Overlapping lead sheets over the chest, the belly and each thigh, so that the legs can still move.
-		for row, y in { 0.34, -0.02, -0.38 } do
-			local z = -0.7 - 0.008 * row
+		for row, y in { 0.61, 0.25, -0.11 } do
+			local z = -0.9 - 0.008 * row
 			dress.add("UpperTorso", BLOCK, v(0.86, 0.4, 0.06), CFrame.new(0, y, z) * turn(-3, 0, 0), lead, M.Metal)
 			dress.add("UpperTorso", BLOCK, v(0.88, 0.035, 0.07), CFrame.new(0, y - 0.18, z), seam, M.Metal)
 			for _, side in { -1, 1 } do
@@ -316,35 +310,32 @@ local OUTFITS: { [string]: (Dress) -> () } = {
 				dress.add("UpperTorso", TUBE, v(0.02, 0.06, 0.06), CFrame.new(0.37 * side, y + 0.12, z - 0.03) * turn(0, 90, 0), seam, M.Metal)
 			end
 		end
-		dress.add("UpperTorso", BLOCK, v(0.62, 0.2, 0.06), CFrame.new(0, 0.6, -0.69), lead, M.Metal)
-		dress.add("LowerTorso", BLOCK, v(1.02, 0.8, 0.06), CFrame.new(0, 0.02, -0.63), lead, M.Metal)
-		dress.add("LowerTorso", BLOCK, v(1.06, 0.12, 0.05), CFrame.new(0, 0.12, -0.67), strap, M.Fabric)
-		dress.add("LowerTorso", BLOCK, v(0.17, 0.17, 0.04), CFrame.new(0, 0.12, -0.7), STEEL, M.Metal)
+		dress.add("UpperTorso", BLOCK, v(0.62, 0.2, 0.06), CFrame.new(0, 0.87, -0.8) * turn(-18, 0, 0), lead, M.Metal)
+		dress.add("LowerTorso", BLOCK, v(1.02, 1, 0.06), CFrame.new(0, 0.263, -0.657), lead, M.Metal)
+		dress.add("LowerTorso", BLOCK, v(1.06, 0.12, 0.05), CFrame.new(0, 0.263, -0.697), strap, M.Fabric)
+		dress.add("LowerTorso", BLOCK, v(0.17, 0.17, 0.04), CFrame.new(0, 0.263, -0.727), STEEL, M.Metal)
 		for _, side in { -1, 1 } do
-			dress.add("LowerTorso", BLOCK, v(0.36, 0.8, 0.06), CFrame.new(0.66 * side, 0.02, -0.53) * turn(0, -36 * side, 0), lead, M.Metal)
-			dress.add("UpperTorso", BLOCK, v(0.17, 0.05, 0.98), CFrame.new(0.6 * side, 0.53, -0.15) * turn(0, 0, -28 * side), strap, M.Fabric)
-			dress.add("UpperTorso", BLOCK, v(0.13, 1.25, 0.05), CFrame.new(0, 0.02, 0.4) * turn(0, 0, 38 * side), strap, M.Fabric)
+			dress.add("LowerTorso", BLOCK, v(0.36, 1, 0.06), CFrame.new(0.66 * side, 0.263, -0.557) * turn(0, -36 * side, 0), lead, M.Metal)
+			dress.add("UpperTorso", BLOCK, v(0.17, 0.05, 0.98), CFrame.new(0.42 * side, 0.89, -0.15) * turn(0, 0, -28 * side), strap, M.Fabric)
+			dress.add("UpperTorso", BLOCK, v(0.13, 0.9, 0.05), CFrame.new(0, 0.29, 0.89) * turn(0, 0, 38 * side), strap, M.Fabric)
 		end
 		for _, side in LEFT_RIGHT do
 			local out = if side == "Left" then -1 else 1
-			dress.add(side .. "UpperLeg", BLOCK, v(0.62, 0.72, 0.06), CFrame.new(0.03 * out, 0.02, -0.47) * turn(4, 0, 0), lead, M.Metal)
-			dress.add(side .. "UpperLeg", BLOCK, v(0.63, 0.05, 0.07), CFrame.new(0.03 * out, -0.3, -0.45) * turn(4, 0, 0), seam, M.Metal)
+			dress.add(side .. "UpperLeg", BLOCK, v(0.62, 0.72, 0.06), CFrame.new(0.03 * out, -0.1, -0.44) * turn(4, 0, 0), lead, M.Metal)
+			dress.add(side .. "UpperLeg", BLOCK, v(0.63, 0.05, 0.07), CFrame.new(0.03 * out, -0.42, -0.42) * turn(4, 0, 0), seam, M.Metal)
 			dress.band(side .. "Wrist", 0.26, strap, M.Fabric)
 		end
 		dress.band("Waist", 0.12, strap, M.Fabric)
-		-- A steel helmet with a brim and a lamp.
-		for index = 0, 9 do
-			local wide = 1.13 * math.sqrt(1 - (index / 9.25) ^ 2)
-			dress.add("Head", TUBE, v(0.055, wide, wide), CFrame.new(0, 0.29 + index * 0.044, -0.01) * turn(0, 0, 90), rgb(196, 194, 184), M.Metal)
-		end
-		dress.add("Head", TUBE, v(0.04, 1.3, 1.3), CFrame.new(0, 0.27, -0.03) * turn(0, 0, 90), rgb(172, 170, 160), M.Metal)
-		dress.add("Head", TUBE, v(0.05, 1.145, 1.145), CFrame.new(0, 0.33, -0.01) * turn(0, 0, 90), RED, M.SmoothPlastic)
-		dress.add("Head", TUBE, v(0.12, 0.2, 0.2), CFrame.new(0, 0.44, -0.58) * turn(0, 90, 0), BLACK, M.SmoothPlastic)
-		dress.add("Head", TUBE, v(0.13, 0.15, 0.15), CFrame.new(0, 0.44, -0.585) * turn(0, 90, 0), rgb(255, 240, 200), M.Neon)
+		-- A steel helmet with a brim, a red line and a lamp on the side.
+		cover(dress, rgb(196, 194, 184), rgb(172, 170, 160), M.Metal, 0.565)
+		dress.add("Head", TUBE, v(0.035, 1.3, 1.3), CFrame.new(0, 0.1, 0.04) * turn(0, 0, 90), rgb(172, 170, 160), M.Metal)
+		dress.add("Head", TUBE, v(0.05, 1.145, 1.145), CFrame.new(0, 0.165, 0.05) * turn(0, 0, 90), RED, M.SmoothPlastic)
+		dress.add("Head", TUBE, v(0.16, 0.17, 0.17), CFrame.new(0.44, 0.27, -0.36) * turn(0, 90, 0), BLACK, M.SmoothPlastic)
+		dress.add("Head", TUBE, v(0.17, 0.13, 0.13), CFrame.new(0.44, 0.27, -0.365) * turn(0, 90, 0), rgb(255, 240, 200), M.Neon)
 	end,
 	OutfitWinter = function(dress)
 		local cloth, fur = rgb(206, 212, 216), { rgb(168, 154, 134), rgb(196, 184, 164), rgb(146, 130, 110) }
-		hood(dress, cloth, rgb(176, 184, 190), M.Fabric)
+		cover(dress, cloth, rgb(176, 184, 190), M.Fabric)
 		local function tuft(limb: string, at: CFrame, index: number)
 			local size = 0.14 + 0.035 * (index * 7 % 3)
 			dress.add(limb, BLOCK, v(size, size, size), at * turn(index * 47, index * 83, index * 29), fur[index % 3 + 1], M.Fabric)
@@ -363,13 +354,8 @@ local OUTFITS: { [string]: (Dress) -> () } = {
 		end
 		dress.band("LeftArm", 0.16, WHITE, M.Fabric)
 		dress.band("RightArm", 0.16, WHITE, M.Fabric)
-		-- Goggles, pushed up.
-		dress.band("Hood", 0.09, BLACK, M.Fabric, 0.36, 0.045)
-		for _, side in { -1, 1 } do
-			local at = CFrame.new(0.15 * side, 0.36, -0.6) * turn(0, 90 - 12 * side, 0)
-			dress.add("Head", TUBE, v(0.12, 0.27, 0.27), at, BLACK, M.SmoothPlastic)
-			dress.add("Head", TUBE, v(0.135, 0.21, 0.21), at, rgb(232, 136, 44), M.Glass)
-		end
+		dress.band("Helmet", 0.09, BLACK, M.Fabric, 0.02, 0.02) -- the strap of the goggles
+		dress.add("UpperTorso", BLOCK, v(0.62, 0.72, 0.05), CFrame.new(0, 0.27, 0.88), cloth, M.Fabric)
 	end,
 }
 

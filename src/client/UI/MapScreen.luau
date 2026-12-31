@@ -32,9 +32,9 @@ local STREET = 3 -- the height of a marker set on open ground
 local LIFT = 30 -- pixels the diamond of a marked place stands above its sign
 
 local HOSTILES: { [string]: string } = {
-	Green = "Blind Ones",
-	Yellow = "Blind Ones, Burrowers, Rippers",
-	Red = "Burrowers, Rippers, Pack Hunters",
+	Green = "Blind Ones, Moths, Criers",
+	Yellow = "Blind Ones, Burrowers, Rippers, Still Ones, Moths, Snatchers, Criers",
+	Red = "Burrowers, Rippers, Pack Hunters, Still Ones, Moths, Snatchers, Brutes",
 }
 type Kind = "loot" | "danger" | "rad" | "exit"
 -- "point" is a free spot of the map that the player clicked.
@@ -223,7 +223,10 @@ showDetails = function()
 		line(details, 240, "Containers", tostring(picked.count), Tactical.Text)
 	end
 	MapUi.text(details, "Hostiles", 18, 266, 130, 20)
-	MapUi.text(details, HOSTILES[level], 18, 290, 308, 18, Tactical.Red)
+	local hostiles = MapUi.text(details, HOSTILES[level], 18, 288, 308, 13, Tactical.Red)
+	hostiles.TextWrapped = true -- two lines
+	hostiles.Size = UDim2.fromOffset(308, 28)
+	hostiles.TextYAlignment = Enum.TextYAlignment.Top
 
 	if picked.kind ~= "exit" and picked.kind ~= "point" then
 		MapUi.frame(details, 18, 316, 308, 2, Tactical.Line)

@@ -591,6 +591,11 @@ local models = client(scripts.Models.MutantModels)
 local rigs = client(scripts.Models.MutantRigs)
 for _, kind in kinds.Order do
 	local figure = models.build(kind)
+	if #figure.joints == 0 and not World.game:GetService("ReplicatedStorage").Mutants:FindFirstChild(kind) then
+		-- Not uploaded yet (assets/source/mutants/ids.py): the game draws the rough body until then.
+		print(`  waiting for the import of {kind}`)
+		continue
+	end
 	Check.equal(#figure.joints, #rigs[kind].bones, `{kind}: bones of the import`)
 	for _, state in kinds.States do
 		local turns, body, grounded = poses[kind]({ state = state, time = 0.4, speed = 1, phase = 1.3, clock = 2 })

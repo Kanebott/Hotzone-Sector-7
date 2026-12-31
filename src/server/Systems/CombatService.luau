@@ -7,6 +7,7 @@ local Attachments = require(Shared.Logic.Attachments)
 local Weapons = require(Shared.Config.Weapons)
 local Zones = require(Shared.Config.Zones)
 local Items = require(Shared.Config.Items)
+local Mutants = require(Shared.Config.Mutants)
 local Hit = require(Shared.Logic.Hit)
 local Inventory = require(Shared.Logic.Inventory)
 local Types = require(Shared.Types)
@@ -104,6 +105,10 @@ local function attack(run: Runs.Run, aim: Vector3)
 	end
 	held.dur = math.max(0, (held.dur or 0) - weapon.wear)
 	NoiseService.emit(from, weapon.noise)
+	local muzzle = held.mods and held.mods.Muzzle
+	if weapon.magazine and not (muzzle and Mutants.Moth.hides[muzzle]) then
+		MutantService.flash(run)
+	end
 
 	local list = victims(run)
 	local damage = weapon.damage * (if broken then Weapons.BrokenDamage else 1)

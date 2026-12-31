@@ -21,7 +21,16 @@ local State = require("./State")
 type Gait = "Crouch" | "Walk" | "Sprint"
 type Walker = { last: Vector3, travelled: number }
 type Mutant = { id: number, type: string, state: string, position: Vector3, health: number, seen: number }
-type Voices = { idle: string?, alert: string?, attack: string, abilities: { [string]: string }? } -- abilities by state name
+type Voices = {
+	idle: string?,
+	alert: string?,
+	attack: string,
+	abilities: { [string]: string }?, -- by state name
+	pitch: number?,
+	volume: number?,
+	mute: boolean?, -- no sound when hurt or dying either
+	far: boolean?, -- its abilities carry as far as a howl
+}
 type Search = { playing: Sfx.Playing?, loud: boolean, metal: boolean, at: BasePart? } -- at = nil: the player's own
 type Voice = { mutant: Mutant, health: number, nextIdle: number, nextHurt: number }
 
@@ -78,6 +87,12 @@ local VOICES: { [string]: Voices } = {
 	Burrower = { idle = nil, alert = nil, attack = "BurrowAttack", abilities = { Shriek = "BurrowRumble", Pounce = "BurrowAttack" } },
 	Ripper = { idle = "RipperIdle", alert = "RipperAttack", attack = "RipperAttack", abilities = { Shriek = "RipperSprint", Sprint = "RipperAttack", Tired = "RipperTired" } },
 	PackHunter = { idle = "PackIdle", alert = "PackAttack", attack = "PackAttack", abilities = { Pounce = "PackPounce" } },
+	-- The newer kinds borrow these sounds at another pitch.
+	StillOne = { attack = "RipperAttack", mute = true }, -- nothing but its hit
+	Moth = { idle = "BlindIdle", alert = "PackAttack", attack = "PackAttack", pitch = 1.6, volume = 0.5 },
+	Snatcher = { idle = "PackIdle", alert = "PackAttack", attack = "PackAttack", pitch = 1.45 },
+	Crier = { idle = "BlindIdle", attack = "BlindAttack", abilities = { Shriek = "BlindShriek" }, pitch = 1.3, far = true },
+	Brute = { idle = "RipperIdle", alert = "RipperAttack", attack = "BurrowAttack", abilities = { Shriek = "RipperSprint" }, pitch = 0.6 },
 }
 
 local Sounds = { block = nil :: Instance? }
@@ -371,19 +386,24 @@ local function mutantState(mutant: Mutant, before: string)
 	if before == "" and not table.find({ "Howl", "Emerge" }, state) then
 		return -- just came into view
 	end
+	local function cry(name: string, metres: number)
+		Sfx.play(name, { at = at, metres = metres, pitch = voice.pitch, volume = voice.volume })
+	end
 	local ability = voice.abilities and voice.abilities[state]
 	if ability then
-		Sfx.play(ability, { at = at, metres = if state == "Tired" then IDLE_METRES else FIGHT_METRES })
+		cry(ability, if state == "Tired" then IDLE_METRES elseif voice.far then HOWL_METRES else FIGHT_METRES)
 	elseif state == "Attack" then
-		Sfx.play(voice.attack, { at = at, metres = FIGHT_METRES })
+		cry(voice.attack, FIGHT_METRES)
 	elseif state == "Howl" then
 		Sfx.play("PackHowl", { at = at, metres = HOWL_METRES })
 	elseif state == "Emerge" then
 		Sfx.play("BurrowRumble", { at = at, metres = FIGHT_METRES })
 	elseif state == "Dead" then
-		Sfx.play("MonsterDeath", { at = at, metres = FIGHT_METRES })
+		if not voice.mute then
+			cry("MonsterDeath", FIGHT_METRES)
+		end
 	elseif state == "Run" and before ~= "Attack" and voice.alert then
-		Sfx.play(voice.alert, { at = at, metres = FIGHT_METRES })
+		cry(voice.alert, FIGHT_METRES)
 	end
 end
 
@@ -395,16 +415,16 @@ local function speak(now: number)
 			continue
 		end
 		local at = mutant.position + Vector3.new(0, 2, 0)
-		if mutant.health < entry.health and now >= entry.nextHurt then
+		local voice = VOICES[mutant.type] or VOICES.PackHunter
+		if mutant.health < entry.health and now >= entry.nextHurt and not voice.mute then
 			entry.nextHurt = now + 0.5
-			Sfx.play("MonsterHurt", { at = at, metres = FIGHT_METRES })
+			Sfx.play("MonsterHurt", { at = at, metres = FIGHT_METRES, pitch = voice.pitch, volume = voice.volume })
 		end
 		entry.health = mutant.health
 		if now >= entry.nextIdle then
 			entry.nextIdle = now + random:NextNumber(3, 9)
-			local voice = VOICES[mutant.type] or VOICES.PackHunter
 			if voice.idle and (mutant.state == "Idle" or mutant.state == "Walk") then
-				Sfx.play(voice.idle, { at = at, metres = IDLE_METRES })
+				Sfx.play(voice.idle, { at = at, metres = IDLE_METRES, pitch = voice.pitch, volume = voice.volume })
 			end
 		end
 	end

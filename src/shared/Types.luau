@@ -208,6 +208,14 @@ export type TradeView = {
 }
 
 -- Which cutscene to play (Config/Cutscenes).
-export type CutsceneOrder = { kind: "Leave" | "Map" | "Return", gate: number?, block: string?, died: boolean? }
+-- Somebody on a ride (Config/Travel): who they are and what they carry.
+export type TravelMember = { id: number, name: string, gun: string? }
+export type CutsceneOrder = {
+	kind: "Leave" | "Map" | "Return",
+	gate: number?,
+	block: string?, -- the map; for "Leave" and "Return" it picks the ride
+	died: boolean?,
+	party: { TravelMember }?, -- "Leave": everybody who departs together
+}
 
 return nil

@@ -90,8 +90,8 @@ function LobbyService.distanceToGate(player: Player, gate: number): number
 	return math.max(math.abs(offset.X) - pad.Size.X / 2, math.abs(offset.Z) - pad.Size.Z / 2, 0)
 end
 
--- Yields. `where` is a marker kind ("Spawns", "Beds") or a gate number.
-function LobbyService.spawn(player: Player, where: (string | number)?)
+-- Yields. `where` is a marker kind ("Spawns", "Beds") or a gate number, `block` the map they come from.
+function LobbyService.spawn(player: Player, where: (string | number)?, block: string?)
 	if not built or spawning[player] then
 		return
 	end
@@ -118,7 +118,7 @@ function LobbyService.spawn(player: Player, where: (string | number)?)
 			player:SetAttribute("Place", "Lobby")
 			-- Back from a run: through a gate, or in the ward.
 			if type(where) == "number" then
-				NetService.send(player, "Cutscene", { kind = "Return", gate = where })
+				NetService.send(player, "Cutscene", { kind = "Return", gate = where, block = block })
 			elseif where == "Beds" then
 				NetService.send(player, "Cutscene", { kind = "Return", died = true })
 			end

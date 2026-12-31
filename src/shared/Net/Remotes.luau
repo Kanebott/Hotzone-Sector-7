@@ -91,7 +91,7 @@ local Remotes: { [string]: Remote } = {
 	ExtractionAlarm = { class = "RemoteEvent" }, -- number: id of the exit somebody else is leaving through
 	RunEnded = { class = "RemoteEvent" }, -- Debrief
 	HaulSync = { class = "RemoteEvent" }, -- { Stack }, once in the depot after an extraction
-	Cutscene = { class = "RemoteEvent" }, -- CutsceneOrder
+	Cutscene = { class = "RemoteEvent" }, -- CutsceneOrder (server to client only)
 }
 
 return table.freeze(Remotes)

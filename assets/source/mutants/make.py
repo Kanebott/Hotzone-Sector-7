@@ -50,7 +50,7 @@ def dense(S, M, h):
     # outward?
     if ((P - P.mean(0)) * N).sum() < 0:
         T, N = T[:, ::-1], -N
-    paint, A = S.paints(P)
+    paint, A = S.paints(P, getattr(M, 'SOFT', .05))
     d, C, R = skin.detail(P, N, paint, A, M.COLOURS, getattr(M, 'tint', None))
     P = P + N * d[:, None]
     parts = [(P, T, C, R)]

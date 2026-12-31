@@ -11,7 +11,7 @@ subprocess.run(['lune', 'run', os.path.join(ROOT, 'tools/dead_poses.luau'), os.p
 poses = json.load(open(tmp))
 bpy.ops.wm.open_mainfile(filepath=os.path.join(H, 'baked', 'Outfit.blend'))
 for i in bpy.data.images:
-    f = os.path.join(ROOT, 'UPLOAD TO ROBLOX', 'Outfit pictures', i.name)
+    f = os.path.join(ROOT, 'UPLOAD TO ROBLOX', 'Operator pictures', i.name)
     if os.path.exists(f):
         i.filepath = f
         i.reload()

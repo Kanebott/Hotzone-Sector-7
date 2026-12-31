@@ -39,7 +39,7 @@ local hasLobby, hasRun = Role ~= "Run", Role ~= "Lobby"
 workspace:SetAttribute("Role", Role)
 
 local ready: { [Player]: boolean } = {}
-local came: { [Player]: { gate: number, from: number, died: boolean, home: TravelService.Home? } } = {} -- run servers: how a player's run went
+local came: { [Player]: { gate: number, from: number, died: boolean, home: TravelService.Home?, block: string? } } = {} -- run servers: how a player's run went
 
 -- What the last extraction brought out, shown once in the depot.
 local function showHaul(player: Player)
@@ -127,8 +127,8 @@ if Role == "Combined" then
 		end,
 	})
 	RunEnd.closed = function(player, died)
-		local gate = MatchService.gate()
-		LobbyService.spawn(player, if died then "Beds" elseif gate == Tutorial.Gate then nil else gate)
+		local gate, info = MatchService.gate()
+		LobbyService.spawn(player, if died then "Beds" elseif gate == Tutorial.Gate then nil else gate, info.block)
 		showHaul(player)
 		welcome(player)
 	end
@@ -146,7 +146,7 @@ if Role == "Combined" then
 	end)
 elseif Role == "Lobby" then
 	TravelService.startLobby()
-	GateService.start({ view = TravelService.view, depart = TravelService.depart })
+	GateService.start({ view = TravelService.view, map = TravelService.map, depart = TravelService.depart })
 	TutorialService.start(function(player)
 		if not isAway(player) then
 			TravelService.depart(Tutorial.Gate, { { player = player, request = Tutorial.Request } })
@@ -157,12 +157,14 @@ else
 	local function home(player: Player)
 		local how = came[player]
 		if how and not MatchService.isInRun(player) then
-			TravelService.sendHome(player, how.from, how.gate, how.died, how.home)
+			TravelService.sendHome(player, how.from, how.gate, how.died, how.home, how.block)
 		end
 	end
 	RunEnd.closed = function(player, died)
 		if came[player] then
 			came[player].died = died
+			local _, info = MatchService.gate()
+			came[player].block = info.block
 		end
 		-- Without a result screen, after a training run that has to start over, there is nothing to wait for.
 		task.delay(if DataService.needsTraining(player) then 0 else HOME_AFTER, home, player)
@@ -193,6 +195,10 @@ local function arrive(player: Player)
 		waited += task.wait(0.2)
 	end
 	local _, info = MatchService.gate()
+	-- The lobby did not know the map of a new run, so the ride to it is shown here, once.
+	if not ticket.ride and ticket.gate ~= Tutorial.Gate then
+		CutsceneService.leave({ player }, ticket.gate, info.block, ticket.members, false)
+	end
 	CutsceneService.map({ player }, info.block)
 	local ok, code = MatchService.deploy(player, ticket.request, if ticket.home then ticket.home.group else nil)
 	if not ok and player.Parent == Players then
@@ -212,7 +218,11 @@ local function join(player: Player)
 	if Role == "Run" then
 		arrive(player)
 	else
-		LobbyService.spawn(player, if Role == "Lobby" then TravelService.cameFrom(player) else nil)
+		local where: (string | number)?, block: string? = nil, nil
+		if Role == "Lobby" then
+			where, block = TravelService.cameFrom(player)
+		end
+		LobbyService.spawn(player, where, block)
 		showHaul(player)
 		welcome(player)
 	end
