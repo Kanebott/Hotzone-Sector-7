@@ -67,6 +67,18 @@ local MODELS: { [string]: { Piece } } = {
 		{ size = v(0.06, 0.6, 0.06), at = v(0.2, 0, -2.6), color = DARK, tilt = 12 },
 		{ size = v(0.06, 0.6, 0.06), at = v(-0.2, 0, -2.6), color = DARK, tilt = 12 },
 	}),
+	MarksmanRifle = gun(1.6, 1.2, true, true, { { size = v(0.1, 0.3, 0.32), at = v(0, -0.06, -0.52), color = DARK } }),
+	SniperRifle = gun(1.7, 1.55, true, false, {
+		{ size = v(0.17, 0.2, 1.1), at = v(0, 0.18, -1.4), color = Color3.fromRGB(138, 116, 88) },
+		{ size = v(0.11, 0.3, 0.32), at = v(0, -0.08, -0.53), color = DARK },
+		{ size = v(0.3, 0.07, 0.07), at = v(0.18, 0.15, -0.27), color = METAL },
+	}),
+	HeavySniper = gun(1.75, 1.8, true, false, {
+		{ size = v(0.13, 0.4, 0.38), at = v(0, -0.12, -0.56), color = METAL },
+		{ size = v(0.27, 0.13, 0.32), at = v(0, 0.22, -3.22), color = METAL },
+		{ size = v(0.05, 0.05, 1), at = v(0.08, 0.07, -2.15), color = DARK },
+		{ size = v(0.05, 0.05, 1), at = v(-0.08, 0.07, -2.15), color = DARK },
+	}),
 }
 
 local WeaponParts = {}

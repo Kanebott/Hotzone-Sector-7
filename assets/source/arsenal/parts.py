@@ -150,3 +150,6 @@ MOUNT = dict(
 
 # points of the parts themselves in mm: `eye` = the line of sight through an optic, `tip` = where shots come out, `beam` = where light comes out
 POINTS = dict(RedDot=dict(eye=(0, 0, 36)), Scope=dict(eye=(0, 0, 44)), Suppressor=dict(tip=(168, 0, 0)), OilCan=dict(tip=(118, 0, 0)), Brake=dict(tip=(62, 0, 0)), Flashlight=dict(beam=(55, 24, 0)), Laser=dict(beam=(48, 19, 0)))
+
+import sniperparts  # noqa: E402  (the second sheet)
+ALL.update(sniperparts.SNIPER), MOUNT.update(sniperparts.MOUNT), POINTS.update(sniperparts.POINTS)

@@ -1,4 +1,4 @@
-"""The twelve weapons. Each function returns its Kit; kit.at holds the points the game needs (mm):
+"""The weapons; the sniper rifles are in snipers.py. Each function returns its Kit; kit.at holds the points the game needs (mm):
 muzzle, sight (rear notch) and front (front post), grip tilt and kind, left hand place, case ejection."""
 import math
 from kit import Kit, arc, R
@@ -564,3 +564,6 @@ def axe():
         k.loft([(-1, -44 + i * 11, 90, 16.4, 13.8, 2.3), (-1, -42 + i * 11, 90, 17.4, 14.8, 2.3), (-1, -35 + i * 11, 90, 17.4, 14.8, 2.3), (-1, -33.5 + i * 11, 90, 16.4, 13.8, 2.3)], 'strap', smooth=60)
     k.at = dict(muzzle=(60, 0, 500), grip='fist', tilt=0, left=None)
     return k
+
+
+from snipers import heavy_sniper, marksman, sniper  # noqa: E402  (they use the helpers above)

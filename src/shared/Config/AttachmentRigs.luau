@@ -17,9 +17,12 @@ return table.freeze({
 		ServicePistol = { Muzzle = { at = Vector3.new(0, 0.1214, -0.4927), scale = 0.62 }, Tactical = { at = Vector3.new(0, 0.0321, -0.3856), scale = 0.6, roll = 90 } },
 		MachinePistol = { Optic = { at = Vector3.new(0, 0.2285, -0.1785), scale = 0.85 }, Muzzle = { at = Vector3.new(0, 0.1785, -0.8282), scale = 0.7 }, Tactical = { at = Vector3.new(-0.0464, 0.1606, -0.2499), scale = 0.7 } },
 		Revolver = { Optic = { at = Vector3.new(0, 0.2213, -0.1428), scale = 0.8 } },
+		MarksmanRifle = { Optic = { at = Vector3.new(0, 0.3106, -0.3891) }, Muzzle = { at = Vector3.new(0, 0.1892, -2.7418) }, HeavyBrake = { at = Vector3.new(0, 0.1892, -2.7775) }, Foregrip = { at = Vector3.new(0, 0.075, -1.428) }, Bipod = { at = Vector3.new(0, 0.1, -1.8028) }, Tactical = { at = Vector3.new(-0.0714, 0.1714, -1.6779) }, Stock = { at = Vector3.new(0, -0.0964, 1.0639) }, Wrap = { at = Vector3.new(0, 0.1821, -1.6244), scale = 0.96 }, CheekRest = { at = Vector3.new(0, 0.2071, 0.664) } },
+		SniperRifle = { Optic = { at = Vector3.new(0, 0.307, -0.4284) }, Muzzle = { at = Vector3.new(0, 0.2035, -2.9488) }, HeavyBrake = { at = Vector3.new(0, 0.2035, -2.9917) }, Foregrip = { at = Vector3.new(0, 0.0892, -1.428) }, Bipod = { at = Vector3.new(0, 0.0892, -1.8421) }, Tactical = { at = Vector3.new(-0.0785, 0.2071, -1.7136) }, Stock = { at = Vector3.new(0, -0.0357, 1.0924), scale = 1.02 }, Wrap = { at = Vector3.new(0, 0.1856, -1.5708) }, CheekRest = { at = Vector3.new(0, 0.2785, 0.6283) } },
+		HeavySniper = { Optic = { at = Vector3.new(0, 0.3641, -0.4284) }, Muzzle = { at = Vector3.new(0, 0.2213, -3.263), scale = 1.7 }, Suppressor = { at = Vector3.new(0, 0.2213, -3.2844), scale = 1.9 }, OilCan = { at = Vector3.new(0, 0.2213, -3.263), scale = 1.3 }, Foregrip = { at = Vector3.new(0, 0.1178, -1.428) }, Tactical = { at = Vector3.new(-0.0821, 0.2213, -1.6779) }, Stock = { at = Vector3.new(0, 0.0536, 1.1138), scale = 1.12 }, Wrap = { at = Vector3.new(0, 0.232, -1.4137), scale = 1.06 }, CheekRest = { at = Vector3.new(0, 0.3606, 0.5712) } },
 	} :: { [string]: { [string]: Mount } },
 	-- Guns that show a longer magazine by pushing a second one of their own this far out.
-	Longer = { ServicePistol = Vector3.new(0, -0.0785, 0.0214), MachinePistol = Vector3.new(0, -0.1428, -0.0286) } :: { [string]: Vector3 },
+	Longer = { ServicePistol = Vector3.new(0, -0.0785, 0.0214), MachinePistol = Vector3.new(0, -0.1428, -0.0286), MarksmanRifle = Vector3.new(0, -0.0928, -0.0071), SniperRifle = Vector3.new(0, -0.0928, -0.0071), HeavySniper = Vector3.new(0, -0.1142, -0.0071) } :: { [string]: Vector3 },
 	Points = {
 		RedDot = { eye = Vector3.new(0, 0.1285, 0) },
 		Scope = { eye = Vector3.new(0, 0.1571, 0) },
@@ -28,6 +31,11 @@ return table.freeze({
 		Brake = { tip = Vector3.new(0, 0, -0.2213) },
 		Flashlight = { beam = Vector3.new(-0.0857, 0, -0.1964) },
 		Laser = { beam = Vector3.new(-0.0678, 0, -0.1714) },
+		ScopeShort = { eye = Vector3.new(0, 0.1571, 0) },
+		ScopeVariable = { eye = Vector3.new(0, 0.1642, 0) },
+		ScopeLong = { eye = Vector3.new(0, 0.1892, 0) },
+		LongSuppressor = { tip = Vector3.new(0, 0, -0.7497) },
+		HeavyBrake = { tip = Vector3.new(0, 0, -0.2785) },
 	} :: { [string]: Points },
 	-- Shown until the models are uploaded.
 	StandIns = {
@@ -43,5 +51,12 @@ return table.freeze({
 		Suppressor = { size = Vector3.new(0.1621, 0.1621, 0.7069), at = Vector3.new(0, 0, -0.2463), color = Color3.fromRGB(46, 48, 49), round = true },
 		VerticalGrip = { size = Vector3.new(0.1571, 0.3927, 0.2238), at = Vector3.new(-0.0071, -0.2035, 0), color = Color3.fromRGB(30, 31, 32) },
 		Wrap = { size = Vector3.new(0.2138, 0.307, 0.3793), at = Vector3.new(0.0005, 0.0178, -0.0067), color = Color3.fromRGB(150, 122, 82) },
+		Bipod = { size = Vector3.new(0.3809, 0.1409, 0.8673), at = Vector3.new(0, -0.0673, -0.3432), color = Color3.fromRGB(46, 48, 49) },
+		CheekRest = { size = Vector3.new(0.2177, 0.2463, 0.5212), at = Vector3.new(0.0175, -0.0054, 0.0107), color = Color3.fromRGB(92, 62, 40) },
+		HeavyBrake = { size = Vector3.new(0.1781, 0.1285, 0.4355), at = Vector3.new(0, 0, -0.0607), color = Color3.fromRGB(120, 118, 114) },
+		LongSuppressor = { size = Vector3.new(0.1956, 0.2049, 0.8711), at = Vector3.new(0, 0.0046, -0.3142), color = Color3.fromRGB(50, 51, 48), round = true },
+		ScopeLong = { size = Vector3.new(0.2713, 0.3748, 1.4951), at = Vector3.new(0.0178, 0.1696, -0.0878), color = Color3.fromRGB(138, 116, 88), round = true },
+		ScopeShort = { size = Vector3.new(0.2142, 0.3106, 0.8475), at = Vector3.new(0.0071, 0.1374, 0.0146), color = Color3.fromRGB(46, 48, 49), round = true },
+		ScopeVariable = { size = Vector3.new(0.1996, 0.2892, 1.2167), at = Vector3.new(0.0073, 0.1267, 0.0264), color = Color3.fromRGB(46, 48, 49), round = true },
 	} :: { [string]: StandIn },
 })
