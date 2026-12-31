@@ -79,7 +79,7 @@ local Types: { [string]: Attachment } = {
 	VerticalGrip = {
 		slot = "Foregrip",
 		text = "Something to hold on to. Keeps long bursts together.",
-		fits = "Fits automatic rifles and the machine gun.",
+		fits = "Fits automatic rifles, the machine gun and sniper rifles.",
 		effects = { spread = 0.85, kick = 0.8 },
 		seconds = 5 * MINUTE,
 		needs = { { id = "ScrapMetal", n = 5 }, { id = "Toolset", n = 1, kept = true } },
@@ -87,7 +87,7 @@ local Types: { [string]: Attachment } = {
 	AngledGrip = {
 		slot = "Foregrip",
 		text = "Pulls the gun into the shoulder. Best when you take aim.",
-		fits = "Fits automatic rifles and the machine gun.",
+		fits = "Fits automatic rifles, the machine gun and sniper rifles.",
 		effects = { aimSpread = 0.75, kick = 0.85, reload = 0.95 },
 		seconds = 6 * MINUTE,
 		needs = { { id = "ScrapMetal", n = 6 }, { id = "Toolset", n = 1, kept = true } },
@@ -215,9 +215,10 @@ local Guns: { [string]: { string } } = {
 	ServicePistol = { "Suppressor", "OilCan", "Flashlight", "Laser", "LongMagazine" },
 	MachinePistol = { "RedDot", "Suppressor", "OilCan", "Flashlight", "Laser", "LongMagazine" },
 	Revolver = { "RedDot" },
-	MarksmanRifle = { "RedDot", "Scope", "ScopeShort", "ScopeVariable", "ScopeLong", "Suppressor", "LongSuppressor", "Brake", "HeavyBrake", "Bipod", "Flashlight", "Laser", "LongMagazine", "StockPad", "Wrap", "CheekRest" },
-	SniperRifle = { "RedDot", "Scope", "ScopeShort", "ScopeVariable", "ScopeLong", "Suppressor", "LongSuppressor", "Brake", "HeavyBrake", "Bipod", "Flashlight", "Laser", "LongMagazine", "StockPad", "Wrap", "CheekRest" },
-	HeavySniper = { "RedDot", "Scope", "ScopeShort", "ScopeVariable", "ScopeLong", "Suppressor", "LongSuppressor", "Brake", "HeavyBrake", "Bipod", "Flashlight", "Laser", "LongMagazine", "StockPad", "Wrap", "CheekRest" },
+	MarksmanRifle = { "RedDot", "Scope", "ScopeShort", "ScopeVariable", "ScopeLong", "Suppressor", "LongSuppressor", "Brake", "HeavyBrake", "Bipod", "VerticalGrip", "AngledGrip", "Flashlight", "Laser", "LongMagazine", "StockPad", "Wrap", "CheekRest" },
+	SniperRifle = { "RedDot", "Scope", "ScopeShort", "ScopeVariable", "ScopeLong", "Suppressor", "LongSuppressor", "Brake", "HeavyBrake", "Bipod", "VerticalGrip", "AngledGrip", "Flashlight", "Laser", "LongMagazine", "StockPad", "Wrap", "CheekRest" },
+	-- Its brake and bipod are part of the gun.
+	HeavySniper = { "RedDot", "Scope", "ScopeShort", "ScopeVariable", "ScopeLong", "Suppressor", "LongSuppressor", "VerticalGrip", "AngledGrip", "Flashlight", "Laser", "LongMagazine", "StockPad", "Wrap", "CheekRest" },
 }
 
 return table.freeze({

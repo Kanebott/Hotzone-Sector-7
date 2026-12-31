@@ -8,9 +8,9 @@ type Behind = { rear: number, eye: number } -- studs from an optic's middle to i
 local OPTICS: { [string]: Behind } = {
 	RedDot = { rear = 0.05, eye = 0.293 },
 	Scope = { rear = 0.571, eye = 0.27 },
-	ScopeShort = { rear = 0.571, eye = 0.27 },
-	ScopeVariable = { rear = 0.571, eye = 0.27 },
-	ScopeLong = { rear = 0.571, eye = 0.27 },
+	ScopeShort = { rear = 0.438, eye = 0.27 },
+	ScopeVariable = { rear = 0.635, eye = 0.27 },
+	ScopeLong = { rear = 0.660, eye = 0.27 },
 }
 local SECONDS, SCOPE_SECONDS = 0.33, 0.43
 local DOWN = 1.4 -- how much faster the gun goes down again
