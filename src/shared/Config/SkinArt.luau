@@ -61,6 +61,21 @@ local SkinArt: { [string]: boolean } = {
 	AX_Lumberjack = true,
 	AX_Geode = true,
 	AX_Slime = true,
+	MR_Firebird = true,
+	MR_StarChart = true,
+	MR_NightOwl = true,
+	MR_Foxfire = true,
+	MR_Bamboo = true,
+	SR_Oni = true,
+	SR_Prism = true,
+	SR_NeonDistrict = true,
+	SR_Thermal = true,
+	SR_Blueprint = true,
+	HS_Pharaoh = true,
+	HS_EventHorizon = true,
+	HS_FirstHunt = true,
+	HS_Thunderhead = true,
+	HS_OldHull = true,
 }
 
 return table.freeze(SkinArt)

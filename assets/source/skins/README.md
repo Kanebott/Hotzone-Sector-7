@@ -5,7 +5,7 @@ A skin is a set of pictures for the weapon meshes that are already uploaded (sam
 
 ## State
 - Done: all 60 painted, rendered and checked by eye. Entries (name, rarity, text) in `src/shared/Config/Skins.luau`.
-- Waiting: the 15 sniper skins (`UPLOAD TO ROBLOX/Snipers`).
+- The 15 sniper skins are uploaded and in since 2026-12-31.
 - Earlier note: the upload of `UPLOAD TO ROBLOX/Skin pictures` (262 pictures). Until a skin's pictures have ids it is left
   out of the shop, the crates and the arsenal table (`Config/SkinArt.luau`), so nobody can win an empty skin.
 - Not checked yet: how they look in Roblox itself, above all the 22 glowing ones (`EmissiveMaskContent`).

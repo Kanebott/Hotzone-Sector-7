@@ -5,10 +5,10 @@
 local Players = game:GetService("Players")
 
 local IDS = {
-	Splash = 0, -- HZ_BloodSplash.png, 4 x 4 frames
-	Mist = 0, -- HZ_BloodMist.png, 4 x 4 frames
-	Drop = 0, -- HZ_BloodDrop.png
-	Spot = 0, -- HZ_BloodSpot.png
+	Splash = 70442755244477, -- HZ_BloodSplash.png, 4 x 4 frames
+	Mist = 98749079783040, -- HZ_BloodMist.png, 4 x 4 frames
+	Drop = 103670403503319, -- HZ_BloodDrop.png
+	Spot = 87645246626271, -- HZ_BloodSpot.png
 }
 local SMOKE = "rbxasset://textures/particles/smoke_main.dds"
 
