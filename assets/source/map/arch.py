@@ -320,6 +320,67 @@ class Arch:
                 if ends:
                     s.p.poly(ends, [(a, y - g * .4, c), (d, y - g * .4, e), (m, y - g * .4, z)], (0, g, 0)), s.p.poly(ends, [(a, y - g * .6, c), (d, y - g * .6, e), (m, y - g * .6, z)], (0, -g, 0))
 
+    def drum(s, x, y, r, z, h, skin, inn, n=24, gaps=(), wins=(), top=9., sill=3.):
+        """round wall of n flat pieces, piece 0 starts at east and they go round against the clock; gaps: pieces that are open up to top, wins: pieces with a pane from sill to top"""
+        for i in range(n):
+            t0, t1 = TAU * i / n, TAU * (i + 1) / n
+            c, d = math.cos((t0 + t1) / 2), math.sin((t0 + t1) / 2)
+            for a, b in ((top, h),) if i in gaps else ((0, sill), (top, h)) if i in wins else ((0, h),):
+                for m, k, g in ((skin, 0, 1), (inn, -1, -1)):
+                    P = [(x + (r + k) * math.cos(t), y + (r + k) * math.sin(t)) for t in (t0, t1)]
+                    s.p.poly(m, [(*P[0], z + a), (*P[1], z + a), (*P[1], z + b), (*P[0], z + b)], (g * c, g * d, 0))
+                for q, g in ((z + a, -1), (z + b, 1)):
+                    s.p.poly('Concrete', [(x + k * math.cos(t), y + k * math.sin(t), q) for k, t in ((r - 1, t0), (r, t0), (r, t1), (r - 1, t1))], (0, 0, g))
+                for j in range(4):
+                    t = t0 + (t1 - t0) * (j + .5) / 4
+                    u, v = x + (r - .5) * math.cos(t), y + (r - .5) * math.sin(t)
+                    s.p.solid(u - .8, v - .8, z + a, u + .8, v + .8, z + b)
+            if i in wins:
+                P = [(x + (r - .5) * math.cos(t), y + (r - .5) * math.sin(t)) for t in (t0, t1)]
+                s.p.poly('Glass', [(*P[0], z + sill), (*P[1], z + sill), (*P[1], z + top), (*P[0], z + top)], (c, d, 0))
+            for t in (t0, t1) if i in gaps else ():
+                for k in (-1.02, .02):
+                    s.p.box('Rust:white', x + (r + k) * math.cos(t) - .2, y + (r + k) * math.sin(t) - .2, z, x + (r + k) * math.cos(t) + .2, y + (r + k) * math.sin(t) + .2, z + top, '')
+
+    def disc(s, x, y, r, z, mat, under='Concrete', hole=0., th=1.1, n=24, foot=False):
+        """round floor, with a round hole if wanted"""
+        for i in range(n):
+            t0, t1 = TAU * i / n, TAU * (i + 1) / n
+            for m, q, g in ((mat, z + .02, 1), (under, z - th, -1)):
+                s.p.poly(m, [(x + k * math.cos(t), y + k * math.sin(t), q) for k, t in (((hole, t0), (r, t0), (r, t1), (hole, t1)) if hole else ((0, t0), (r, t0), (r, t1)))], (0, 0, g))
+            for k, g in ((r, 1), (hole, -1)) if hole else ((r, 1),):
+                s.p.poly('Concrete', [(x + k * math.cos(t), y + k * math.sin(t), q) for t, q in ((t0, z - th), (t1, z - th), (t1, z), (t0, z))], (g * math.cos(t0), g * math.sin(t0), 0))
+        d = 2. if not foot else 3.
+        for i in range(math.ceil(2 * r / d)):
+            v = -r + (i + .5) * d
+            w, k = math.sqrt(max(0, r * r - v * v)), math.sqrt(max(0, hole * hole - v * v))
+            if w < .5:
+                continue
+            for a, b in ((-w, -k), (k, w)) if k else ((-w, w),):
+                s.p.solid(x + a, y + v - d / 2, z - th, x + b, y + v + d / 2, z)
+            if foot:
+                s.foot.append((x - w + .5, y + v - d / 2, x + w - .5, y + v + d / 2))
+
+    def dome(s, x, y, r, z, k, skin, inn, n=24, m=8, gone=lambda i, j: False, solid=True):
+        """half ball, k = height / radius"""
+        prof = [(r * math.cos(a), r * k * math.sin(a)) for a in np.linspace(0, math.pi / 2 - .03, m + 1)]
+        for j, ((r0, z0), (r1, z1)) in enumerate(zip(prof, prof[1:])):
+            for i in range(n):
+                if gone(i, j):
+                    continue
+                t0, t1 = TAU * i / n, TAU * (i + 1) / n
+                c, d, h = math.cos((t0 + t1) / 2), math.sin((t0 + t1) / 2), z1 - z0
+                for q, mt, g in ((0, skin, 1), (-.7, inn, -1)):
+                    s.p.poly(mt, [(x + (a + q) * math.cos(t), y + (a + q) * math.sin(t), z + b) for a, b, t in ((r0, z0, t0), (r0, z0, t1), (r1, z1, t1), (r1, z1, t0))], (g * c * h, g * d * h, g * (r0 - r1)))
+        for j, ((r0, z0), (r1, z1)) in enumerate(zip(prof, prof[1:])) if solid else ():
+            for i in range(n):
+                if gone(i, j):
+                    continue
+                t = TAU * (i + .5) / n
+                q = max(TAU / n * r0 * .55, (r0 - r1) / 2)
+                a, b = x + ((r0 + r1) / 2 - q * .7) * math.cos(t), y + ((r0 + r1) / 2 - q * .7) * math.sin(t)
+                s.p.solid(a - q, b - q, z + z0, a + q, b + q, z + z1)
+
     def steps(s, ax, pos, out, u, w, g, mat='Stone', side=True):
         """outside steps from the street (-g) to the door"""
         n, p = max(1, round(g / .6)), s.p

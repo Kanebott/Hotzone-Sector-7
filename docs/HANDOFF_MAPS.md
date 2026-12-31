@@ -50,3 +50,20 @@ Resumed the same day: the new main is merged into this branch and Factory is fin
 3. School: training copies it. Keep the flat corner round the truck and update the crate names in `TrainingBlock.luau`.
 4. `foot` of a building cuts the lawn out below it, `keep` only keeps trees away. Porches and passages need `keep`.
 5. Floor plates thinner than 1.1 can be missed by the walk check.
+
+## School: half done (stopped at the usage limit, 2026-12-31)
+Factory passed the big map test (375,080 checks). `places_school.py` holds ten new buildings; `arch.py` got `drum`, `disc` and `dome` for round houses. The map itself still uses the old `block_school.py`; nothing in the game changed yet.
+Helper commands (`places`, `looks`, `fin`, `bigmap`, `w`) are in `tools/maps/env.sh`; its paths point at a scratch folder and must be adapted.
+
+Walk check: SportsHall, MusicSchool, BoardingHouse, Library, Planetarium, ScienceHouse, Grandstand are fine. Open:
+1. MainSchool: the two boxes on the balcony of the assembly hall (z 13) cannot be reached. On the first floor the room x -22..22, y 3.4..17 is cut off too, so look at the way into it from the corridor (`floor(z)`, gap at x 0) and at the door at y 17.
+2. Nursery: the loft at z 11 in the blue house cannot be reached (stairs at x -32, probably too little head room under the gable).
+3. GhostTrain: the door in the east wall at y -1 is blocked by the crate at (20.8, -3).
+4. None of the ten has been rendered yet: run `looks` and look at them.
+
+Layout planned (Blender x, y, rot), in a new `block_learn.py` with Id School, Site('Schl', 23, ...), taking streets, canal, exits and spawns from `block_school.py`:
+MainSchool (0,-116,0), ScienceHouse (0,10,180), MusicSchool (100,-60,90), SportsHall about (-150,-30), Library (270,-130,0), BoardingHouse (270,100,180), Nursery (-400,-150,90), Planetarium about (-430,180), Grandstand (-350,-352,0) facing the pitch, GhostTrain (-118,262,0) with the swing boats moved to (-110,215) and the carousels to (-120,120) and (-120,160). Keep `town.pool` and the Ferris wheel. Ideas for yards: hedge maze, skate park.
+Keep (70,-200) to (20,-195) free: the arrival camera flies there.
+Tutorial: leave x 380..560, y 380..560 as it is, then put the new names of the crate and ammo box at the truck into `TrainingBlock.luau` and `tests/tutorial.test.luau` (now `Crate72`, `AmmoBox71`).
+Then `fin <module> School 73`, bigmap, pictures, table above, commit. After that Station, Military, Sewers, and one import list for Joseph.
+Nothing goes to main or the local HotZone folder before Joseph has imported and said so.
