@@ -17,7 +17,7 @@ local WOOD = Color3.fromRGB(104, 66, 38)
 local PAINT = Color3.fromRGB(140, 44, 34)
 
 type Mods = { [string]: string }
-type Piece = { size: Vector3, at: Vector3, color: Color3, wood: boolean?, round: boolean?, tilt: number? }
+type Piece = { size: Vector3, at: Vector3, color: Color3, wood: boolean?, round: boolean?, tilt: number?, group: string? }
 local v = Vector3.new
 local SEGMENTS = 40
 
@@ -38,6 +38,11 @@ local function gun(barrel: number, body: number, stock: boolean, wood: boolean, 
 		table.insert(pieces, piece)
 	end
 	return pieces
+end
+
+-- The piece that a longer magazine doubles.
+local function magazine(size: Vector3, at: Vector3, color: Color3): Piece
+	return { size = size, at = at, color = color, group = "Magazine" }
 end
 
 local MODELS: { [string]: { Piece } } = {
@@ -67,14 +72,14 @@ local MODELS: { [string]: { Piece } } = {
 		{ size = v(0.06, 0.6, 0.06), at = v(0.2, 0, -2.6), color = DARK, tilt = 12 },
 		{ size = v(0.06, 0.6, 0.06), at = v(-0.2, 0, -2.6), color = DARK, tilt = 12 },
 	}),
-	MarksmanRifle = gun(1.6, 1.2, true, true, { { size = v(0.1, 0.3, 0.32), at = v(0, -0.06, -0.52), color = DARK } }),
+	MarksmanRifle = gun(1.6, 1.2, true, true, { magazine(v(0.1, 0.3, 0.32), v(0, -0.06, -0.52), DARK) }),
 	SniperRifle = gun(1.7, 1.55, true, false, {
 		{ size = v(0.17, 0.2, 1.1), at = v(0, 0.18, -1.4), color = Color3.fromRGB(138, 116, 88) },
-		{ size = v(0.11, 0.3, 0.32), at = v(0, -0.08, -0.53), color = DARK },
+		magazine(v(0.11, 0.3, 0.32), v(0, -0.08, -0.53), DARK),
 		{ size = v(0.3, 0.07, 0.07), at = v(0.18, 0.15, -0.27), color = METAL },
 	}),
 	HeavySniper = gun(1.75, 1.8, true, false, {
-		{ size = v(0.13, 0.4, 0.38), at = v(0, -0.12, -0.56), color = METAL },
+		magazine(v(0.13, 0.4, 0.38), v(0, -0.12, -0.56), METAL),
 		{ size = v(0.27, 0.13, 0.32), at = v(0, 0.22, -3.22), color = METAL },
 		{ size = v(0.05, 0.05, 1), at = v(0.08, 0.07, -2.15), color = DARK },
 		{ size = v(0.05, 0.05, 1), at = v(-0.08, 0.07, -2.15), color = DARK },
@@ -120,7 +125,7 @@ local function standIn(id: string): { Placed }
 		part.Color = piece.color
 		prepare(part)
 		local turn = if piece.round then CFrame.Angles(0, math.pi / 2, 0) else CFrame.Angles(math.rad(piece.tilt or 0), 0, 0)
-		table.insert(list, { part = part :: BasePart, at = lift * CFrame.new(piece.at) * turn, group = "Body" })
+		table.insert(list, { part = part :: BasePart, at = lift * CFrame.new(piece.at) * turn, group = piece.group or "Body" })
 	end
 	return list
 end
