@@ -257,7 +257,7 @@ end
 
 local function bite(mutant: Mutant, victim: Runs.Run)
 	calmUntil = os.clock() + Mutants.Director.calm
-	Runs.hurt(victim, mutant.config.damage, mutant.type)
+	Runs.hurt(victim, mutant.config.damage, mutant.type, mutant.position)
 	struck(mutant, victim, mutant.state)
 end
 

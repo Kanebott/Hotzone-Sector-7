@@ -163,7 +163,7 @@ for id in Weapons.Types do
 	weapons += 1
 	Check.that(Items[id] and Items[id].category == "weapon", `{id} is an item`)
 end
-Check.equal(weapons, 12, "twelve weapons")
+Check.equal(weapons, 15, "fifteen weapons")
 for id, item in Items do
 	Check.that(item.category ~= "weapon" or Weapons.Types[id], `{id} can fight`)
 end
@@ -171,7 +171,7 @@ end
 -- attachments
 local Parts = require("../src/shared/Config/Attachments")
 local Attachments = require("../src/shared/Logic/Attachments")
-Check.equal(#Parts.Order, 12, "twelve attachments")
+Check.equal(#Parts.Order, 19, "nineteen attachments")
 for id, part in Parts.Types do
 	local item = Items[id]
 	Check.that(item and item.category == "attachment" and item.price, `{id} is an item that can be bought`)

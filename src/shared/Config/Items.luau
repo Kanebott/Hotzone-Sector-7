@@ -45,6 +45,10 @@ local Items: { [string]: Item } = {
 	Shotgun = { name = "Pump Shotgun", category = "weapon", rarity = "Rare", weight = 4.5, value = 430, stack = 1, durability = 100 },
 	LightMachineGun = { name = "Light Machine Gun", category = "weapon", rarity = "Legendary", weight = 10, value = 1300, stack = 1, durability = 100 },
 
+	MarksmanRifle = { name = "Marksman Rifle", category = "weapon", rarity = "Rare", weight = 5, value = 650, price = 1600, stack = 1, durability = 100 },
+	SniperRifle = { name = "Sniper Rifle", category = "weapon", rarity = "Rare", weight = 6.5, value = 900, price = 2400, stack = 1, durability = 100 },
+	HeavySniper = { name = ".50 Heavy Sniper", category = "weapon", rarity = "Legendary", weight = 12, value = 2000, stack = 1, durability = 100 },
+
 	-- ammunition: every gun has its own (`ammo` in Weapons). Priced by gun: change `value` and `price` here.
 	AmmoServicePistol = { name = "Pistol Ammo", category = "ammo", rarity = "Common", weight = 0.02, value = 1, price = 3, stack = 60 },
 	AmmoRevolver = { name = "Revolver Ammo", category = "ammo", rarity = "Common", weight = 0.02, value = 2, price = 6, stack = 60 },
@@ -55,6 +59,10 @@ local Items: { [string]: Item } = {
 	AmmoDoubleBarrel = { name = "Double-Barrel Shells", category = "ammo", rarity = "Common", weight = 0.02, value = 2, price = 6, stack = 60 },
 	AmmoShotgun = { name = "Pump Shells", category = "ammo", rarity = "Common", weight = 0.02, value = 2, price = 6, stack = 60 },
 	AmmoLightMachineGun = { name = "Machine Gun Ammo", category = "ammo", rarity = "Common", weight = 0.02, value = 2, price = 6, stack = 60 },
+
+	AmmoMarksmanRifle = { name = "Marksman Ammo", category = "ammo", rarity = "Uncommon", weight = 0.03, value = 4, price = 12, stack = 60 },
+	AmmoSniperRifle = { name = "Sniper Ammo", category = "ammo", rarity = "Uncommon", weight = 0.04, value = 6, price = 18, stack = 60 },
+	AmmoHeavySniper = { name = ".50 Ammo", category = "ammo", rarity = "Rare", weight = 0.08, value = 10, price = 30, stack = 60 },
 
 	VestLight = { name = "Padded Vest", category = "armor", rarity = "Uncommon", weight = 4, value = 160, price = 400, stack = 1, durability = 100, protection = 0.15 },
 	VestHeavy = { name = "Plate Vest", category = "armor", rarity = "Rare", weight = 9, value = 480, stack = 1, durability = 100, protection = 0.3 },
@@ -105,6 +113,13 @@ local Items: { [string]: Item } = {
 	RedDot = { name = "Red Dot Sight", category = "attachment", rarity = "Rare", weight = 0.3, value = 145, price = 360, stack = 5 },
 	Suppressor = { name = "Suppressor", category = "attachment", rarity = "Rare", weight = 0.5, value = 155, price = 380, stack = 5 },
 	Scope = { name = "Marksman Scope 4x", category = "attachment", rarity = "Rare", weight = 0.6, value = 190, price = 470, stack = 5 },
+	CheekRest = { name = "Cheek Rest", category = "attachment", rarity = "Common", weight = 0.2, value = 35, price = 90, stack = 5 },
+	Bipod = { name = "Bipod", category = "attachment", rarity = "Uncommon", weight = 0.6, value = 100, price = 260, stack = 5 },
+	HeavyBrake = { name = "Heavy Muzzle Brake", category = "attachment", rarity = "Uncommon", weight = 0.4, value = 120, price = 300, stack = 5 },
+	LongSuppressor = { name = "Long Suppressor", category = "attachment", rarity = "Rare", weight = 0.8, value = 220, price = 560, stack = 5 },
+	ScopeShort = { name = "Sniper Scope 1-4x", category = "attachment", rarity = "Rare", weight = 0.6, value = 210, price = 520, stack = 5 },
+	ScopeVariable = { name = "Sniper Scope 3-9x", category = "attachment", rarity = "Rare", weight = 0.8, value = 300, price = 760, stack = 5 },
+	ScopeLong = { name = "Sniper Scope 5-25x", category = "attachment", rarity = "Legendary", weight = 1.1, value = 480, price = 1200, stack = 5 },
 
 	-- artifacts (bonuses switch on with the artifact slots)
 	EmberCore = { name = "Ember Core", category = "artifact", rarity = "Legendary", weight = 2, value = 1400, stack = 1 },

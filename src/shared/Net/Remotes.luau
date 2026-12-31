@@ -83,6 +83,7 @@ local Remotes: { [string]: Remote } = {
 	MagazineSync = { class = "RemoteEvent" }, -- MagazineView, after every attack instead of a full RunSync
 	ShotFx = { class = "UnreliableRemoteEvent" }, -- Shot
 	Struck = { class = "RemoteEvent" }, -- { id, type, move }: a mutant has just hit this player
+	HitFx = { class = "RemoteEvent" }, -- HitView: somebody in the raid was hit, for the blood
 	MutantSync = { class = "UnreliableRemoteEvent" }, -- buffer, see MutantCodec, 10x per second
 	MateSync = { class = "UnreliableRemoteEvent" }, -- { MateView }, squad mates in the raid, 4x per second
 	DoorMove = { class = "RemoteEvent" }, -- DoorView

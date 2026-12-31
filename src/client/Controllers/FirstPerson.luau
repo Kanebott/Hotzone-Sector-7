@@ -9,6 +9,7 @@ local Game = require(ReplicatedStorage.Shared.Config.Game)
 local Attachments = require(ReplicatedStorage.Shared.Config.Attachments)
 local Weapons = require(ReplicatedStorage.Shared.Config.Weapons)
 local Aim = require(ReplicatedStorage.Shared.Logic.Aim)
+local Scope = require(ReplicatedStorage.Shared.Logic.Scope)
 local Spring = require(ReplicatedStorage.Shared.Logic.Spring)
 local Components = require("../UI/Components")
 local Settings = require("./Settings")
@@ -93,6 +94,7 @@ local knocks: { [string]: Spring.Spring } = {}
 for name in jolt(0, 0, 0, 0, 0, 0) :: any do
 	knocks[name] = Spring.new(3.2, KNOCK_DAMPING)
 end
+local zoomAt: { [string]: number } = {} -- the step each variable scope was left at
 local lean = 0
 local raise = 0 -- grows evenly while the gun comes up, see Logic/Aim
 local clock = 0
@@ -180,6 +182,31 @@ local function feet(humanoid: Humanoid, root: BasePart, dt: number): number
 	return velocity:Dot(workspace.CurrentCamera.CFrame.RightVector)
 end
 
+local function opticHeld(): string?
+	local stack = State.held()
+	return if stack and stack.mods then stack.mods.Optic else nil
+end
+
+-- The magnification of the variable scope in hand, or nil.
+function FirstPerson.magnification(): number?
+	local optic = opticHeld()
+	return Scope.magnification(optic, if optic then zoomAt[optic] or 1 else 1)
+end
+
+-- Steps a variable scope closer (1) or back (-1). `round`: past the closest it starts over.
+function FirstPerson.zoom(by: number, round: boolean?)
+	local optic = opticHeld()
+	if not optic then
+		return
+	end
+	local now = zoomAt[optic] or 1
+	local new = Scope.step(optic, now, by)
+	if round and new == now then
+		new = 1
+	end
+	zoomAt[optic] = new
+end
+
 local function look(dt: number)
 	local camera = workspace.CurrentCamera
 	local character = player.Character
@@ -219,7 +246,9 @@ local function look(dt: number)
 
 	local pant = BREATH + PANT * motion.effort
 	pitch += math.sin(clock * (1.5 + 2.6 * motion.effort)) * pant
-	local shake = HAND_SWAY * motion.aim * (if State.crouch then 0.5 else 1) * (1 + 0.7 * motion.effort)
+	-- Behind a strong scope the same hand shake would throw the picture about, so it shrinks with the magnification.
+	local power = FirstPerson.magnification()
+	local shake = HAND_SWAY * motion.aim * (if State.crouch then 0.5 else 1) * (1 + 0.7 * motion.effort) / math.max(1, (power or 4) / 4)
 	pitch += (math.sin(clock * 1.13) + 0.5 * math.sin(clock * 2.71 + 1)) * shake
 	yaw += (math.sin(clock * 0.83 + 2) + 0.5 * math.sin(clock * 2.17)) * shake
 
@@ -268,12 +297,13 @@ local function look(dt: number)
 		end
 		camera.CFrame = turn * CFrame.new(side, 0, back) * CFrame.Angles(0, 0, math.rad(roll)) + frame.Position + Vector3.new(0, up, 0)
 	end
-	local zoom = if optic then Attachments.Types[optic].zoom else nil
+	local zoom = if power then Scope.fov(power) elseif optic then Attachments.Types[optic].zoom else nil
 	local aimed = if zoom then zoom elseif weapon and weapon.class == "Pistol" then PISTOL_FOV else AIM_FOV
 	local open = Settings.fov + (SPRINT_FOV - FOV) * motion.sprint
-	if optic == "Scope" then
+	if Scope.is(optic) then
 		-- The whole picture is what the scope shows, so it jumps closer the moment the eyepiece covers the rest.
-		aimed = if motion.through > 0 then SCOPE_IN_FOV + (aimed - SCOPE_IN_FOV) * motion.through else SCOPE_UP_FOV
+		local entry = math.max(SCOPE_IN_FOV, aimed) -- a 1x setting must not zoom in on the way
+		aimed = if motion.through > 0 then entry + (aimed - entry) * motion.through else SCOPE_UP_FOV
 	end
 	local field = if motion.through > 0 then aimed else open + (aimed - open) * motion.aim
 	camera.FieldOfView = field

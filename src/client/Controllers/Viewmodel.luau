@@ -30,6 +30,9 @@ local ACTIONS: { [string]: Action } = {
 	BoltRifle = { back = 0.32, seconds = 0.6, delay = 0.4 },
 	Shotgun = { back = 0.34, seconds = 0.45, delay = 0.25, hand = true },
 	Revolver = { back = 0, seconds = 0.12, turn = 60 },
+	MarksmanRifle = { back = 0.28, seconds = 0.11 },
+	SniperRifle = { back = 0.32, seconds = 0.7, delay = 0.5 },
+	HeavySniper = { back = 0.38, seconds = 0.9, delay = 0.6 },
 }
 
 local function pose(x: number, y: number, z: number, pitch: number, yaw: number, roll: number): CFrame

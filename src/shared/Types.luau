@@ -148,6 +148,7 @@ export type Vitals = {
 	safe: boolean, -- other players cannot hurt you right now (just spawned, or at an extraction point)
 }
 export type PingZone = { cframe: CFrame, size: Vector3, level: "Green" | "Yellow" | "Red" }
+export type HitView = { userId: number, point: Vector3, direction: Vector3, damage: number }
 export type ContainerView = { id: number, type: string, items: { Stack } }
 export type ChannelView = { kind: "open" | "use" | "reload", label: string, seconds: number, quiet: boolean? }
 export type Stealth = {

@@ -124,7 +124,7 @@ local function attack(run: Runs.Run, aim: Vector3)
 	else
 		local range = weapon.range * METRE
 		local steady = if run.aim then Weapons.AimSpread * (weapon.aimSpread or 1) else 1
-		local spread = (weapon.spread or 0) * steady + (if run.rad >= Zones.SickAt then Weapons.SickSpread else 0)
+		local spread = (weapon.spread or 0) * steady + (if run.aim then 0 else weapon.hip or 0) + (if run.rad >= Zones.SickAt then Weapons.SickSpread else 0)
 		for _ = 1, weapon.pellets or 1 do
 			local path = Hit.spread(direction, spread, math.random)
 			local stop = wall(from, path, range)
@@ -139,7 +139,7 @@ local function attack(run: Runs.Run, aim: Vector3)
 	for index, amount in dealt do
 		local target = list[index]
 		if target.run then
-			Runs.hurt(target.run, amount, "Stalker")
+			Runs.hurt(target.run, amount, "Stalker", from)
 		elseif target.mutant then
 			MutantService.hurt(target.mutant, amount, run)
 		end

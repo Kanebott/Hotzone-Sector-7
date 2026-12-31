@@ -403,9 +403,31 @@ end
 
 type Tile = { id: string, mods: Mods?, name: string, note: string?, noteColor: Color3?, on: boolean, locked: boolean?, onClick: () -> () }
 
+local scrolled = Vector2.zero
+
 local function tiles(parent: Frame, list: { Tile })
+	-- Four rows fit the panel; a longer list scrolls.
+	local holder: Instance, top = parent, 170
+	if #list > 12 then
+		local scroll = Instance.new("ScrollingFrame")
+		scroll.Name = "Tiles"
+		scroll.BackgroundTransparency = 1
+		scroll.BorderSizePixel = 0
+		scroll.Position, scroll.Size = UDim2.fromOffset(0, 166), UDim2.fromOffset(444, 608)
+		scroll.CanvasSize = UDim2.fromOffset(0, math.ceil(#list / 3) * 151 + 4)
+		scroll.ScrollBarThickness = 6
+		scroll.ScrollingDirection = Enum.ScrollingDirection.Y
+		scroll.Selectable = false
+		scroll.Parent = parent
+		-- Picking a part draws the page again: stay where the list was.
+		scroll.CanvasPosition = scrolled
+		scroll:GetPropertyChangedSignal("CanvasPosition"):Connect(function()
+			scrolled = scroll.CanvasPosition
+		end)
+		holder, top = scroll, 4
+	end
 	for index, tile in list do
-		local x, y = 16 + (index - 1) % 3 * 139, 170 + (index - 1) // 3 * 151
+		local x, y = 16 + (index - 1) % 3 * 139, top + (index - 1) // 3 * 151
 		local face = Instance.new("TextButton")
 		face.Name = `Tile{tile.id}`
 		face.Text = ""
@@ -414,7 +436,7 @@ local function tiles(parent: Frame, list: { Tile })
 		face.BackgroundColor3 = if tile.locked then Look.RedBg else Look.Slot
 		Components.stroke(face, if tile.on then 3 else 2, if tile.on then Look.Text elseif tile.locked then Look.Red:Lerp(Look.Bg, 0.5) else rarity(tile.id))
 		face.Activated:Connect(tile.onClick)
-		face.Parent = parent
+		face.Parent = holder
 		if Items[tile.id].category == "weapon" then
 			picture(face, 6, 22, 120, 66, tile.id, tile.mods, tile.locked)
 		else

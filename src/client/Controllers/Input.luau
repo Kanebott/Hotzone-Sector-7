@@ -81,6 +81,8 @@ function Input.start(windows: Windows)
 			end
 		elseif key == Enum.KeyCode.ButtonL3 then
 			Movement.toggleSprint()
+		elseif State.aim and not taken and (key == Enum.KeyCode.Z or key == Enum.KeyCode.ButtonR3) then
+			FirstPerson.zoom(1, true)
 		elseif key == Enum.KeyCode.Tab or key == Enum.KeyCode.I or not taken and key == Enum.KeyCode.DPadLeft then
 			windows.toggleInventory()
 		elseif not taken and (key == Enum.KeyCode.M or key == Enum.KeyCode.DPadRight) then
@@ -103,6 +105,11 @@ function Input.start(windows: Windows)
 			Movement.lean(if key == Enum.KeyCode.Q then -1 else 1, true)
 		elseif not taken and (key == Enum.KeyCode.Q or key == Enum.KeyCode.ButtonY) then
 			Combat.nextWeapon()
+		end
+	end)
+	UserInputService.InputChanged:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseWheel and State.aim and not Components.menuOpen() then
+			FirstPerson.zoom(if input.Position.Z > 0 then 1 else -1)
 		end
 	end)
 	UserInputService.InputEnded:Connect(function(input)

@@ -1,11 +1,16 @@
 --!strict
 -- Bringing a gun up to the face: how long it takes, the way it goes, and when the eye is behind the glass. No instances in here.
 -- Drawn by assets/source/weapons/sight_design; the numbers are those of the approved video.
+local Scope = require("./Scope")
+
 type Behind = { rear: number, eye: number } -- studs from an optic's middle to its rear glass, and from there to the eye
 
 local OPTICS: { [string]: Behind } = {
 	RedDot = { rear = 0.05, eye = 0.293 },
 	Scope = { rear = 0.571, eye = 0.27 },
+	ScopeShort = { rear = 0.571, eye = 0.27 },
+	ScopeVariable = { rear = 0.571, eye = 0.27 },
+	ScopeLong = { rear = 0.571, eye = 0.27 },
 }
 local SECONDS, SCOPE_SECONDS = 0.33, 0.43
 local DOWN = 1.4 -- how much faster the gun goes down again
@@ -25,14 +30,14 @@ end
 
 -- `raise` grows evenly from 0 at the hip to 1 at the eye.
 function Aim.step(raise: number, up: boolean, optic: string?, dt: number): number
-	local change = dt / (if optic == "Scope" then SCOPE_SECONDS else SECONDS)
+	local change = dt / (if Scope.is(optic) then SCOPE_SECONDS else SECONDS)
 	return math.clamp(raise + (if up then change else -change * DOWN), 0, 1)
 end
 
 -- How far the gun is up, and how far the eye has come into a scope. Both 0..1.
 function Aim.at(raise: number, optic: string?): (number, number)
 	local t, through = raise, 0
-	if optic == "Scope" then
+	if Scope.is(optic) then
 		t = math.min(1, raise / RAISED)
 		through = math.max(0, (raise - RAISED) / (1 - RAISED))
 	end

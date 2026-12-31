@@ -20,6 +20,8 @@ export type Attachment = {
 	fits: string, -- in words, for the menu
 	effects: Effects,
 	zoom: number?, -- field of view while looking through it
+	scope: boolean?, -- has an eyepiece that covers the screen
+	zooms: { number }?, -- magnifications to step through; see Logic/Scope
 	seconds: number, -- to craft one
 	needs: { Need },
 	blueprint: boolean?, -- has to be learned before it can be crafted
@@ -44,6 +46,7 @@ local Types: { [string]: Attachment } = {
 		fits = "Fits rifles and the machine gun.",
 		effects = { aimSpread = 0.45, range = 1.25 },
 		zoom = 18,
+		scope = true,
 		seconds = 15 * MINUTE,
 		needs = { { id = "ScrapMetal", n = 5 }, { id = "RepairKit", n = 1 }, { id = "Toolset", n = 1, kept = true } },
 		blueprint = true,
@@ -132,6 +135,72 @@ local Types: { [string]: Attachment } = {
 		seconds = 1.5 * MINUTE,
 		needs = { { id = "ScrapMetal", n = 2 }, { id = "Toolset", n = 1, kept = true } },
 	},
+	-- For the sniper rifles.
+	ScopeShort = {
+		slot = "Optic",
+		text = "One to four times, at the turn of a wheel.",
+		fits = "Fits sniper rifles.",
+		effects = { aimSpread = 0.5, range = 1.15 },
+		zoom = 30,
+		scope = true,
+		zooms = { 1, 2, 4 },
+		seconds = 12 * MINUTE,
+		needs = { { id = "ScrapMetal", n = 6 }, { id = "RepairKit", n = 1 }, { id = "Toolset", n = 1, kept = true } },
+	},
+	ScopeVariable = {
+		slot = "Optic",
+		text = "Three to nine times. The all-rounder for long sight lines.",
+		fits = "Fits sniper rifles.",
+		effects = { aimSpread = 0.4, range = 1.25 },
+		zoom = 30,
+		scope = true,
+		zooms = { 3, 6, 9 },
+		seconds = 18 * MINUTE,
+		needs = { { id = "ScrapMetal", n = 8 }, { id = "RepairKit", n = 2 }, { id = "Toolset", n = 1, kept = true } },
+	},
+	ScopeLong = {
+		slot = "Optic",
+		text = "Five to twenty-five times. Reads a face across the whole block.",
+		fits = "Fits sniper rifles.",
+		effects = { aimSpread = 0.3, range = 1.35 },
+		zoom = 30,
+		scope = true,
+		zooms = { 5, 10, 15, 25 },
+		seconds = 25 * MINUTE,
+		needs = { { id = "ScrapMetal", n = 10 }, { id = "RepairKit", n = 2 }, { id = "Toolset", n = 1, kept = true } },
+	},
+	Bipod = {
+		slot = "Foregrip",
+		text = "Two legs that take the weight. The gun barely moves.",
+		fits = "Fits sniper rifles.",
+		effects = { kick = 0.55, aimSpread = 0.7 },
+		seconds = 6 * MINUTE,
+		needs = { { id = "ScrapMetal", n = 6 }, { id = "Toolset", n = 1, kept = true } },
+	},
+	LongSuppressor = {
+		slot = "Muzzle",
+		text = "A long can. The quietest a sniper rifle gets.",
+		fits = "Fits sniper rifles.",
+		effects = { noise = 0.15, damage = 0.95, spread = 0.9 },
+		seconds = 18 * MINUTE,
+		needs = { { id = "ScrapMetal", n = 8 }, { id = "RepairKit", n = 1 }, { id = "Toolset", n = 1, kept = true } },
+	},
+	HeavyBrake = {
+		slot = "Muzzle",
+		text = "Tames the worst of the kick. Very loud.",
+		fits = "Fits sniper rifles.",
+		effects = { kick = 0.45, noise = 1.2 },
+		seconds = 8 * MINUTE,
+		needs = { { id = "ScrapMetal", n = 7 }, { id = "Toolset", n = 1, kept = true } },
+	},
+	CheekRest = {
+		slot = "Stock",
+		text = "A raised rest for the cheek. The eye settles behind the glass.",
+		fits = "Fits sniper rifles.",
+		effects = { aimSpread = 0.8, kick = 0.9 },
+		seconds = 2 * MINUTE,
+		needs = { { id = "ScrapMetal", n = 2 }, { id = "Toolset", n = 1, kept = true } },
+	},
 }
 
 -- What each gun takes. A gun that is not listed takes nothing.
@@ -146,6 +215,9 @@ local Guns: { [string]: { string } } = {
 	ServicePistol = { "Suppressor", "OilCan", "Flashlight", "Laser", "LongMagazine" },
 	MachinePistol = { "RedDot", "Suppressor", "OilCan", "Flashlight", "Laser", "LongMagazine" },
 	Revolver = { "RedDot" },
+	MarksmanRifle = { "RedDot", "Scope", "ScopeShort", "ScopeVariable", "ScopeLong", "Suppressor", "LongSuppressor", "Brake", "HeavyBrake", "Bipod", "Flashlight", "Laser", "LongMagazine", "StockPad", "Wrap", "CheekRest" },
+	SniperRifle = { "RedDot", "Scope", "ScopeShort", "ScopeVariable", "ScopeLong", "Suppressor", "LongSuppressor", "Brake", "HeavyBrake", "Bipod", "Flashlight", "Laser", "LongMagazine", "StockPad", "Wrap", "CheekRest" },
+	HeavySniper = { "RedDot", "Scope", "ScopeShort", "ScopeVariable", "ScopeLong", "Suppressor", "LongSuppressor", "Brake", "HeavyBrake", "Bipod", "Flashlight", "Laser", "LongMagazine", "StockPad", "Wrap", "CheekRest" },
 }
 
 return table.freeze({
@@ -153,7 +225,7 @@ return table.freeze({
 	Guns = Guns,
 	Slots = { "Optic", "Muzzle", "Foregrip", "Tactical", "Magazine", "Stock" } :: { Slot },
 	-- In the order of the crafting list: the easy ones first.
-	Order = { "OilCan", "StockPad", "Wrap", "Flashlight", "Brake", "VerticalGrip", "AngledGrip", "Laser", "LongMagazine", "RedDot", "Suppressor", "Scope" },
+	Order = { "OilCan", "StockPad", "Wrap", "CheekRest", "Flashlight", "Brake", "VerticalGrip", "AngledGrip", "Bipod", "HeavyBrake", "Laser", "LongMagazine", "RedDot", "Suppressor", "LongSuppressor", "Scope", "ScopeShort", "ScopeVariable", "ScopeLong" },
 	QueueSize = 6, -- places that are shown
 	-- Places that can be used at each level of the hideout; the last one counts for every level above.
 	QueueOpen = { 4, 5, 6 },

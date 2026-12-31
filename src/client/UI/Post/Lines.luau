@@ -39,6 +39,8 @@ return table.freeze({
 			return "A sealed one? Do not tell me where you found it."
 		elseif id == "BoltRifle" and counter == "Buy" then
 			return "Bolt rifle. Slow, honest, never let me down."
+		elseif id == "SniperRifle" and counter == "Buy" then
+			return "One round, one problem less. Do not miss."
 		end
 		return (if counter == "Sell" then SELL else BUY)[Items[id].category] or "Hm. Interesting."
 	end,

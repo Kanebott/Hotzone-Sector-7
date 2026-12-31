@@ -23,7 +23,7 @@
     },
     "StarterGui": { "$properties": { "ScreenOrientation": "LandscapeSensor" } },
     "Workspace": {
-      "$properties": { "StreamingEnabled": true, "StreamingMinRadius": 192, "StreamingTargetRadius": 512 }
+      "$properties": { "StreamingEnabled": true, "StreamingMinRadius": 192, "StreamingTargetRadius": 1024 }
     },
     "Lighting": { "$properties": { "Technology": "Future" } },
     "Players": { "$properties": { "CharacterAutoLoads": false } }

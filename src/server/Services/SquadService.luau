@@ -1,5 +1,5 @@
 --!strict
--- Squads of up to three. The attribute "Squad" on a player is the squad's id; the server alone sets it.
+-- Squads of up to four. The attribute "Squad" on a player is the squad's id; the server alone sets it.
 -- Mates start next to each other, cannot hurt each other and see each other's names.
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
