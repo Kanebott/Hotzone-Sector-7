@@ -26,10 +26,10 @@ for _, ids in byRarity do
 	table.sort(ids)
 end
 
--- The odds of each rarity in percent.
-function Loot.odds(level: string, danger: number): { [string]: number }
+-- The odds of each rarity in percent. `more`: the luck of a special crate.
+function Loot.odds(level: string, danger: number, more: number?): { [string]: number }
 	local base = (Zones.Levels :: any)[level].loot
-	local luck = Danger.Levels[danger].luck
+	local luck = Danger.Levels[danger].luck * (more or 1)
 	local odds: { [string]: number } = {}
 	local total = 0
 	for step, rarity in RARITIES do
@@ -42,8 +42,8 @@ function Loot.odds(level: string, danger: number): { [string]: number }
 	return odds
 end
 
-function Loot.rarity(level: string, danger: number, random: Random01): string
-	local odds = Loot.odds(level, danger)
+function Loot.rarity(level: string, danger: number, random: Random01, more: number?): string
+	local odds = Loot.odds(level, danger, more)
 	local roll = random() * 100
 	for _, rarity in RARITIES do
 		roll -= odds[rarity]
@@ -54,15 +54,20 @@ function Loot.rarity(level: string, danger: number, random: Random01): string
 	return "Common"
 end
 
+-- What an item is drawn as: itself if the container names it, otherwise its category.
+local function group(id: string, weights: { [string]: number }): string
+	return if weights[id] then id else Items[id].category
+end
+
 local function pick(rarity: string, weights: { [string]: number }, bias: number, random: Random01): string?
-	local perCategory: { [string]: number } = {}
+	local perGroup: { [string]: number } = {}
 	for _, id in byRarity[rarity] do
-		local category = Items[id].category
-		perCategory[category] = (perCategory[category] or 0) + Items[id].value ^ bias
+		local key = group(id, weights)
+		perGroup[key] = (perGroup[key] or 0) + Items[id].value ^ bias
 	end
 	local total = 0
-	for category in perCategory do
-		total += weights[category] or 0
+	for key in perGroup do
+		total += weights[key] or 0
 	end
 	if total == 0 then
 		return nil
@@ -70,8 +75,8 @@ local function pick(rarity: string, weights: { [string]: number }, bias: number,
 	local roll = random() * total
 	local last: string?
 	for _, id in byRarity[rarity] do
-		local category = Items[id].category
-		local weight = (weights[category] or 0) * Items[id].value ^ bias / perCategory[category]
+		local key = group(id, weights)
+		local weight = (weights[key] or 0) * Items[id].value ^ bias / perGroup[key]
 		if weight > 0 then
 			last = id
 			roll -= weight
@@ -81,6 +86,17 @@ local function pick(rarity: string, weights: { [string]: number }, bias: number,
 		end
 	end
 	return last
+end
+
+-- The weights that leave only what the container always holds.
+local function only(container: Containers.Container, sure: string): { [string]: number }
+	local weights = { [sure] = 1 }
+	for key, weight in container.weights do
+		if weight == 0 then
+			weights[key] = 0
+		end
+	end
+	return weights
 end
 
 function Loot.container(containerType: string, level: string, danger: number, random: Random01): { Roll }
@@ -93,18 +109,28 @@ function Loot.container(containerType: string, level: string, danger: number, ra
 	if random() < config.extraItem * (if container.furniture then Containers.FurnitureExtra else 1) then
 		count += 1
 	end
-	for _ = 1, count do
-		-- A container without items of the rolled rarity falls back to the next lower one.
-		local rarity = table.find(RARITIES, Loot.rarity(level, danger, random)) :: number
+	for number = 1, count do
+		local rolled = table.find(RARITIES, Loot.rarity(level, danger, random, container.luck)) :: number
+		local sure = if number == 1 then container.sure else nil
+		local weights = if sure then only(container, sure) else container.weights
+		-- A container without items of the rolled rarity falls back to the next lower one, and then to the higher ones.
 		local id: string?
-		while rarity >= 1 and not id do
-			id = pick(RARITIES[rarity], container.weights, config.valueBias, random)
-			rarity -= 1
+		for step = rolled, 1, -1 do
+			id = id or pick(RARITIES[step], weights, config.valueBias, random)
+		end
+		for step = rolled + 1, #RARITIES do
+			id = id or pick(RARITIES[step], weights, config.valueBias, random)
 		end
 		if id then
 			local item = Items[id]
-			-- Dearer rounds come in smaller piles, so a find is worth about the same whatever gun it is for.
-			local n = if item.category == "ammo" then math.ceil((10 + math.floor(random() * 21)) / item.value) else 1
+			local amounts = container.amounts or {}
+			local n = 1
+			if item.category == "ammo" then
+				-- Dearer rounds come in smaller piles, so a find is worth about the same whatever gun it is for.
+				n = math.ceil((10 + math.floor(random() * 21)) * (amounts.ammo or 1) / item.value)
+			elseif amounts[id] then
+				n = math.min(item.stack, 1 + math.floor(random() * amounts[id]))
+			end
 			table.insert(rolls, { id = id, n = n })
 		end
 	end

@@ -9,21 +9,21 @@ local Zones: { [Level]: Zone } = {
 		filterDrain = 1, -- filter seconds used per second
 		heat = 0, -- how strongly the needle of the Geiger counter reacts
 		clicks = { rate = 0.3, volume = 0.05 }, -- per second
-		loot = { Common = 70, Uncommon = 25, Rare = 5, Legendary = 0 },
+		loot = { Common = 55, Uncommon = 33, Rare = 11, Legendary = 1 },
 	},
 	Yellow = {
 		rate = 0.5,
 		filterDrain = 1,
 		heat = 0.5,
 		clicks = { rate = 4, volume = 0.12 },
-		loot = { Common = 40, Uncommon = 40, Rare = 18, Legendary = 2 },
+		loot = { Common = 31, Uncommon = 41, Rare = 24, Legendary = 4 },
 	},
 	Red = {
 		rate = 1.5,
 		filterDrain = 3,
 		heat = 1,
 		clicks = { rate = 14, volume = 0.22 },
-		loot = { Common = 15, Uncommon = 35, Rare = 40, Legendary = 10 },
+		loot = { Common = 11, Uncommon = 33, Rare = 44, Legendary = 12 },
 	},
 }
 

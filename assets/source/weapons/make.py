@@ -12,6 +12,8 @@ import guns
 OUT = os.environ['HZ_OUT']
 MAKE = dict(AssaultRifle='assault_rifle', LightMachineGun='machine_gun', BoltRifle='bolt_rifle', Carbine='carbine', Shotgun='shotgun', DoubleBarrel='double_barrel',
             ServicePistol='pistol', Revolver='revolver', MachinePistol='machine_pistol', Knife='knife', Crowbar='crowbar', Axe='axe')
+NEW = dict(Submachine='submachine', Whisper='whisper', MarksmanRifle='marksman', DrumShotgun='drum_shotgun', HeavySniper='heavy_sniper')   # second set, own upload file
+MAKE.update(NEW)
 
 
 def main(names, *do):

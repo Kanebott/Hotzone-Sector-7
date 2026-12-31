@@ -1,5 +1,17 @@
 HOTZONE: SECTOR 7 - UPLOADS
 
-Everything has been uploaded; nothing is waiting.
+WAITING: 5 new guns, 5 attachments, 10 crates and their 25 skins
+
+1. Studio, Asset Manager, bulk import these pictures. Do not rename them.
+   Weapon pictures     HZ_Submachine_*, HZ_Whisper_*, HZ_MarksmanRifle_*, HZ_DrumShotgun_*, HZ_HeavySniper_*   (20)
+   Arsenal pictures    HZ_Attachments2_*                                                                       (4)
+   Crate pictures      all                                                                                     (8)
+   Menu pictures       HZ_Menu_More.png                                                                        (1)
+   Skin pictures       HZS_SM_*, HZS_WH_*, HZS_MR_*, HZS_DS_*, HZS_HS_*                                       (110)
+2. Studio, File, Import 3D: Models/HZ_Weapons2.glb, Models/HZ_Arsenal2.glb, Models/HZ_Crates.glb.
+   Then right click each imported model, Save to File, as .rbxm. Leave the names as they are.
+3. Send back the three .rbxm files and the list of picture names with their asset ids (.csv).
+
+Everything older has been uploaded.
 The saved models are in "Saved back", and the picture numbers are in the .csv files next to them.
 Other HOW TO files in the sub folders are kept as notes and may list things that are already done.

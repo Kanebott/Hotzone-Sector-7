@@ -25,6 +25,11 @@ local Rigs: { [string]: Rig } = {
 	Knife = { grip = "Fist", muzzle = Vector3.new(0, 0.814, 0) },
 	Crowbar = { grip = "Fist", muzzle = Vector3.new(0, 1.6422, -0.2142) },
 	Axe = { grip = "Fist", muzzle = Vector3.new(0, 1.785, -0.2142) },
+	Submachine = { grip = "Pistol", muzzle = Vector3.new(0, 0.1214, -1.096), sight = Vector3.new(0, 0.3463, 0.05), front = Vector3.new(0, 0.3463, -0.7568), eject = Vector3.new(0.0643, 0.1642, -0.4534), left = "Support", leftAt = Vector3.new(0, 0, -0.7283) },
+	Whisper = { grip = "Pistol", muzzle = Vector3.new(0, 0.1785, -2.0278), sight = Vector3.new(0, 0.3613, -0.0107), front = Vector3.new(0, 0.3613, -1.8421), eject = Vector3.new(0.0643, 0.1964, -0.3998), left = "Support", leftAt = Vector3.new(0, 0.0607, -0.9817) },
+	MarksmanRifle = { grip = "Pistol", muzzle = Vector3.new(0, 0.1856, -2.9988), sight = Vector3.new(0, 0.3484, -0.7854), front = Vector3.new(0, 0.3477, -2.6097), eject = Vector3.new(0.0643, 0.2071, -0.4784), left = "Support", leftAt = Vector3.new(0, 0.0607, -1.2852) },
+	DrumShotgun = { grip = "Pistol", muzzle = Vector3.new(0, 0.1642, -2.0777), sight = Vector3.new(0, 0.457, -0.0357), front = Vector3.new(0, 0.457, -1.2245), eject = Vector3.new(0.0785, 0.1785, -0.5248), left = "Support", leftAt = Vector3.new(0, -0.0393, -1.2067) },
+	HeavySniper = { grip = "Pistol", muzzle = Vector3.new(0, 0.2071, -3.3915), sight = Vector3.new(0, 0.4248, 0.3427), front = Vector3.new(0, 0.4248, -1.1353), eject = Vector3.new(0.0857, 0.2142, -0.5819), left = "Support", leftAt = Vector3.new(0, 0.0071, -1.1424) },
 }
 
 return table.freeze(Rigs)

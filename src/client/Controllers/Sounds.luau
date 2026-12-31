@@ -25,7 +25,7 @@ type Voices = { idle: string?, alert: string?, attack: string, abilities: { [str
 type Search = { playing: Sfx.Playing?, loud: boolean, metal: boolean, at: BasePart? } -- at = nil: the player's own
 type Voice = { mutant: Mutant, health: number, nextIdle: number, nextHurt: number }
 
-local METAL = { Safe = true, Toolbox = true, MedCabinet = true, AmmoBox = true, Locker = true, Files = true, Car = true, Ambulance = true, ArmyTruck = true, Cargo = true }
+local METAL = { Safe = true, Toolbox = true, MedCabinet = true, AmmoBox = true, Locker = true, Files = true, Car = true, Ambulance = true, ArmyTruck = true, Cargo = true, WeaponCase = true, GunSafe = true, ServerRack = true, DepositBoxes = true, CashCart = true, AirDrop = true, CryoCase = true, ToolChest = true }
 -- What a container sounds like when it opens. The rest sounds like a wooden crate.
 local OPENS: { [string]: string } = {
 	AmmoBox = "OpenAmmo",
@@ -55,6 +55,15 @@ local OPENS: { [string]: string } = {
 	Ambulance = "OpenCar",
 	ArmyTruck = "OpenCar",
 	Cargo = "OpenCar",
+	WeaponCase = "OpenAmmo",
+	GunSafe = "OpenSafe",
+	TraumaCase = "OpenTin",
+	ServerRack = "OpenTin",
+	DepositBoxes = "OpenSafe",
+	CashCart = "OpenTin",
+	AirDrop = "OpenAmmo",
+	CryoCase = "OpenSafe",
+	ToolChest = "OpenDrawer",
 }
 local INDOORS_EVERY = 0.5
 local CEILING = 70 -- studs
@@ -278,7 +287,7 @@ end
 
 local function reload(current: number, seconds: number)
 	local weapon = heldWeapon()
-	if weapon and weapon.magazine and weapon.magazine <= 6 then
+	if weapon and weapon.magazine and weapon.magazine <= 6 and not weapon.swaps then
 		-- Round by round
 		local rounds = weapon.magazine
 		for index = 1, rounds do

@@ -1,5 +1,5 @@
 --!strict
--- What the player sees through an optic. Red dot: the gun stays in view, the dot sits on its glass. Scope: the eyepiece in front
+-- What the player sees through an optic. Red dot and holographic: the gun stays in view, the reticle sits on its glass. Scope: the eyepiece in front
 -- of the eye, the crosshair, and a dark edge that swims with the hand. The gun is hidden then (see Viewmodel).
 local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -25,6 +25,9 @@ local gui: ScreenGui
 local root: Frame
 local dot: Frame
 local dotParts: { [Frame]: number } = {} -- and how clear each one is
+local holo: Frame
+local holoParts: { [Frame]: number } = {}
+local holoRings: { [UIStroke]: number } = {}
 local scope: Frame
 local glass: Frame
 local shades: { { frame: Frame, stroke: UIStroke } } = {}
@@ -74,6 +77,28 @@ local function buildDot()
 	local heart = solid(dot, UDim2.fromOffset(2, 2), UDim2.fromScale(0.5, 0.5), Color3.fromRGB(255, 170, 140))
 	round(heart)
 	dotParts[heart] = 0
+end
+
+-- A thin ring with a dot in the middle and a tick on each of its four sides.
+local function buildHolo()
+	holo = middle(root, UDim2.fromOffset(60, 60))
+	holo.Name = "HoloSightView"
+	holo.Visible = false
+	for _, layer in { { 5, 0.75 }, { 2, 0 } } do
+		local circle, stroke = ring(holo, DOT)
+		circle.Size = UDim2.fromOffset(40, 40)
+		stroke.Thickness = layer[1]
+		holoRings[stroke] = layer[2]
+	end
+	for _, layer in { { 8, 0.85 }, { 4, 0 } } do
+		local part = solid(holo, UDim2.fromOffset(layer[1], layer[1]), UDim2.fromScale(0.5, 0.5), DOT)
+		round(part)
+		holoParts[part] = layer[2]
+	end
+	for _, side in { Vector2.new(1, 0), Vector2.new(-1, 0), Vector2.new(0, 1), Vector2.new(0, -1) } do
+		local size = if side.X ~= 0 then UDim2.fromOffset(9, 2) else UDim2.fromOffset(2, 9)
+		holoParts[solid(holo, size, UDim2.new(0.5, side.X * 21, 0.5, side.Y * 21), DOT)] = 0
+	end
 end
 
 local function buildCross()
@@ -237,6 +262,7 @@ function Sights.start()
 	root, gui = Components.screen("HotzoneSights", 1, Enum.ScreenInsets.None)
 	buildCorners()
 	buildDot()
+	buildHolo()
 	buildScope()
 end
 
@@ -252,6 +278,17 @@ function Sights.update()
 	if lit > 0 then
 		for part, clear in dotParts do
 			part.BackgroundTransparency = 1 - (1 - clear) * lit
+		end
+	end
+
+	local ringed = if inRun and optic == "HoloSight" then math.clamp((up - 0.75) / 0.2, 0, 1) else 0
+	holo.Visible = ringed > 0
+	if ringed > 0 then
+		for part, clear in holoParts do
+			part.BackgroundTransparency = 1 - (1 - clear) * ringed
+		end
+		for stroke, clear in holoRings do
+			stroke.Transparency = 1 - (1 - clear) * ringed
 		end
 	end
 

@@ -33,10 +33,42 @@ for type in Containers.Types do
 			local rolls = Loot.container(type, level, try % #Danger.Levels + 1, math.random)
 			Check.that(#rolls >= Containers.Types[type].rolls.min, `{type} in {level} is never empty`)
 			for _, roll in rolls do
-				local allowed = Containers.Types[type].weights[Items[roll.id].category]
-				if not allowed then
+				local weights = Containers.Types[type].weights
+				local allowed = weights[roll.id] or weights[Items[roll.id].category]
+				if not allowed or allowed == 0 then
 					Check.that(false, `{type} gave {roll.id}`)
 				end
+			end
+		end
+	end
+end
+-- loot fits the name: every weight means something, and the first thing in a crate is what it is named for
+local categories = {}
+for _, item in Items do
+	categories[item.category] = true
+end
+for type, container in Containers.Types do
+	for key in container.weights do
+		Check.that(categories[key] or Items[key], `{type}: {key} is a category or an item`)
+	end
+	for key in container.amounts or {} do
+		Check.that(key == "ammo" or Items[key] and Items[key].stack > 1, `{type}: there can be several {key}`)
+	end
+	local sure = container.sure
+	if sure then
+		for try = 1, 300 do
+			local first = Loot.container(type, "Green", try % #Danger.Levels + 1, math.random)[1]
+			if first.id ~= sure and Items[first.id].category ~= sure then
+				Check.that(false, `{type} started with {first.id}, not {sure}`)
+			end
+		end
+	end
+end
+for _, type in { "WeaponCase", "GunSafe", "AirDrop", "SmugglerTrunk", "ArmyTruck" } do
+	for _ = 1, 500 do
+		for _, roll in Loot.container(type, "Yellow", 2, math.random) do
+			if roll.id == "Knife" or roll.id == "Crowbar" or roll.id == "Axe" then
+				Check.that(false, `{type} holds guns, not a {roll.id}`)
 			end
 		end
 	end
@@ -163,7 +195,7 @@ for id in Weapons.Types do
 	weapons += 1
 	Check.that(Items[id] and Items[id].category == "weapon", `{id} is an item`)
 end
-Check.equal(weapons, 12, "twelve weapons")
+Check.equal(weapons, 17, "seventeen weapons")
 for id, item in Items do
 	Check.that(item.category ~= "weapon" or Weapons.Types[id], `{id} can fight`)
 end
@@ -171,7 +203,7 @@ end
 -- attachments
 local Parts = require("../src/shared/Config/Attachments")
 local Attachments = require("../src/shared/Logic/Attachments")
-Check.equal(#Parts.Order, 12, "twelve attachments")
+Check.equal(#Parts.Order, 17, "seventeen attachments")
 for id, part in Parts.Types do
 	local item = Items[id]
 	Check.that(item and item.category == "attachment" and item.price, `{id} is an item that can be bought`)
