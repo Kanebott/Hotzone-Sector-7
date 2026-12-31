@@ -5,8 +5,8 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 import bpy
 
-MATS = ['blue', 'park', 'steel', 'dark', 'poly', 'bake', 'wood', 'walnut', 'ash', 'red', 'olive', 'leather', 'white', 'brass', 'strap']
-BODY, FURN = ('blue', 'park', 'red', 'olive'), ('wood', 'walnut', 'ash', 'poly', 'bake', 'leather')
+MATS = ['blue', 'park', 'steel', 'dark', 'poly', 'bake', 'wood', 'walnut', 'ash', 'red', 'olive', 'leather', 'white', 'brass', 'strap', 'tan']
+BODY, FURN = ('blue', 'park', 'red', 'olive', 'tan'), ('wood', 'walnut', 'ash', 'poly', 'bake', 'leather')
 SIZE = 2048
 
 

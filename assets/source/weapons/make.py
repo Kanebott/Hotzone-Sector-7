@@ -11,7 +11,8 @@ import guns
 
 OUT = os.environ['HZ_OUT']
 MAKE = dict(AssaultRifle='assault_rifle', LightMachineGun='machine_gun', BoltRifle='bolt_rifle', Carbine='carbine', Shotgun='shotgun', DoubleBarrel='double_barrel',
-            ServicePistol='pistol', Revolver='revolver', MachinePistol='machine_pistol', Knife='knife', Crowbar='crowbar', Axe='axe')
+            ServicePistol='pistol', Revolver='revolver', MachinePistol='machine_pistol', Knife='knife', Crowbar='crowbar', Axe='axe',
+            MarksmanRifle='marksman', SniperRifle='sniper', HeavySniper='heavy_sniper')
 
 
 def main(names, *do):

@@ -25,6 +25,9 @@ local Rigs: { [string]: Rig } = {
 	Knife = { grip = "Fist", muzzle = Vector3.new(0, 0.814, 0) },
 	Crowbar = { grip = "Fist", muzzle = Vector3.new(0, 1.6422, -0.2142) },
 	Axe = { grip = "Fist", muzzle = Vector3.new(0, 1.785, -0.2142) },
+	MarksmanRifle = { grip = "Pistol", muzzle = Vector3.new(0, 0.1892, -2.8846), sight = Vector3.new(0, 0.3777, -0.7604), front = Vector3.new(0, 0.3806, -2.4597), eject = Vector3.new(0.0643, 0.2071, -0.4641), left = "Support", leftAt = Vector3.new(0, 0.0714, -1.328) },
+	SniperRifle = { grip = "Pistol", muzzle = Vector3.new(0, 0.2035, -3.1095), sight = Vector3.new(0, 0.3827, -0.1499), front = Vector3.new(0, 0.382, -1.8921), eject = Vector3.new(0.0678, 0.2142, -0.5212), left = "Support", leftAt = Vector3.new(0, 0.0892, -1.328) },
+	HeavySniper = { grip = "Pistol", muzzle = Vector3.new(0, 0.2213, -3.3844), sight = Vector3.new(0, 0.4398, 0.0428), front = Vector3.new(0, 0.4391, -1.6636), eject = Vector3.new(0.0928, 0.2356, -0.5783), left = "Support", leftAt = Vector3.new(0, 0.1178, -1.328) },
 }
 
 return table.freeze(Rigs)

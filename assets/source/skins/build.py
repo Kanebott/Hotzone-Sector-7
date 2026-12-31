@@ -8,6 +8,8 @@ import traceback
 HERE = os.path.dirname(os.path.abspath(__file__)).replace('\\', '/')
 WEAPONS = os.environ.get('HZ_WEAPONS', HERE + '/../weapons')
 BASE = os.environ.get('HZ_BASE', HERE + '/../../../UPLOAD TO ROBLOX/Weapon pictures')
+if not os.environ.get('HZ_BASE') and sys.argv[sys.argv.index('--') + 1] in ('MarksmanRifle', 'SniperRifle', 'HeavySniper'):
+    BASE = HERE + '/../../../UPLOAD TO ROBLOX/Snipers/Pictures'
 sys.path[:0] = [HERE, HERE + '/defs', WEAPONS]
 import bpy
 import numpy as np

@@ -37,6 +37,7 @@ def gun(name, M=Matrix(), skip=()):
             d.objects = [o for o in s.objects if o.startswith(name + '_')]
         for i in bpy.data.images:
             f = os.path.join(PIC, os.path.basename(i.filepath))
+            f = f if os.path.isfile(f) else os.path.join(PIC, '..', 'Snipers', 'Pictures', os.path.basename(f))
             if i.filepath and os.path.isfile(f):
                 i.filepath = f
         L = STOCK[name] = [o for o in d.objects if o and o.type == 'MESH']
