@@ -384,6 +384,36 @@ Check.near(shootB(), 58, 1, "after that players can fight")
 Inventory.add(runB.items, runB.nextUid, "VestHeavy", 1)
 runB.humanoid.Health = 100
 Check.near(shootB(), 58 * 0.7, 1, "armor helps")
+
+-- A hit limps and bleeds; squad mates cannot hit each other; snipers hit hardest.
+local HitGame = run(Shared.Config.Game)
+runB.humanoid.Health = 100
+a.received.HitFx = nil
+shootB()
+Check.equal(a.received.HitFx and a.received.HitFx.userId, b.UserId, "everybody hears who bleeds")
+World.advance(0.3)
+Check.near(runB.humanoid.WalkSpeed, HitGame.WalkSpeed * HitGame.Hurt.Speed, 0.01, "a hit player limps")
+World.advance(3)
+Check.near(runB.humanoid.WalkSpeed, HitGame.WalkSpeed, 0.01, "and then walks again")
+runA.squad, runB.squad = "s", "s"
+a.received.HitFx = nil
+Check.equal(shootB(), 0, "squad mates cannot hurt each other")
+Check.equal(a.received.HitFx, nil, "and do not bleed")
+runA.squad, runB.squad = nil, nil
+local Guns = run(Shared.Config.Weapons).Types
+local hardest = 0
+for id, gun in Guns do
+	if not (id:match("Sniper") or id == "MarksmanRifle") then
+		hardest = math.max(hardest, gun.damage * (gun.pellets or 1))
+	end
+end
+Check.that(Guns.SniperRifle.damage > hardest and Guns.HeavySniper.damage > Guns.SniperRifle.damage, "snipers hit hardest")
+local Scope = run(Shared.Logic.Scope)
+Check.equal(Scope.magnification("ScopeLong", 1), 5, "the long scope starts at 5x")
+Check.equal(Scope.magnification("ScopeLong", Scope.step("ScopeLong", 4, 1)), 25, "and stops at 25x")
+Check.equal(Scope.magnification("Scope", 1), nil, "the old scope is fixed")
+Check.that(Scope.fov(25) < Scope.fov(4), "more magnification, narrower view")
+runB.humanoid.Health = 100
 local exit = a.received.MatchSync and a.received.MatchSync.extractions[1]
 	or (request(a, "ClientReady") and nil)
 	or a.received.MatchSync.extractions[1]
