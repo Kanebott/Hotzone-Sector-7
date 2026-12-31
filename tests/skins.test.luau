@@ -10,9 +10,8 @@ local V3 = roblox.Vector3
 
 World.mount(process.args[1])
 local shared = World.game:GetService("ReplicatedStorage").Shared
--- As if every skin's pictures were uploaded. The sniper skins (MR_, SR_, HS_) stay out until the sniper meshes are in
--- Weapons.rbxm: this test wants the real model.
-shared.Config.SkinArt._source = "return setmetatable({}, { __index = function(_, key) return not (key:match('^MR_') or key:match('^SR_') or key:match('^HS_')) end })"
+-- As if every skin's pictures were uploaded.
+shared.Config.SkinArt._source = "return setmetatable({}, { __index = function() return true end })"
 local folder = World.new("Folder", { Name = "Skins" })
 local player = World.join()
 World.game:GetService("Players").LocalPlayer = player
@@ -146,8 +145,8 @@ do
 		eyes += if find(page, `View{key}`) then 1 else 0
 		buys += if find(page, `Get{key}`) then 1 else 0
 	end
-	Check.equal(eyes, 60, "an eye on every skin")
-	Check.equal(buys, 59, "buy on every skin that is not owned")
+	Check.equal(eyes, 75, "an eye on every skin")
+	Check.equal(buys, 74, "buy on every skin that is not owned")
 	for key in Skins do
 		find(page, `View{key}`).Activated.fire()
 		Check.that(SkinViewer.isOpen(), `{key}: the eye opens the viewer`)
