@@ -53,18 +53,19 @@ local function build()
 	gui.ResetOnSpawn = false
 	gui.DisplayOrder = 0
 	-- Dark towards the edges, as through two tubes, and faint scan lines.
-	for _, edge in {
-		{ UDim2.fromScale(0.3, 1), UDim2.new(), 0 },
-		{ UDim2.fromScale(0.3, 1), UDim2.fromScale(0.7, 0), 180 },
-		{ UDim2.fromScale(1, 0.3), UDim2.new(), 90 },
-		{ UDim2.fromScale(1, 0.3), UDim2.fromScale(0, 0.7), -90 },
-	} do
+	local edges: { { size: UDim2, at: UDim2, turn: number } } = {
+		{ size = UDim2.fromScale(0.3, 1), at = UDim2.new(), turn = 0 },
+		{ size = UDim2.fromScale(0.3, 1), at = UDim2.fromScale(0.7, 0), turn = 180 },
+		{ size = UDim2.fromScale(1, 0.3), at = UDim2.new(), turn = 90 },
+		{ size = UDim2.fromScale(1, 0.3), at = UDim2.fromScale(0, 0.7), turn = -90 },
+	}
+	for _, edge in edges do
 		local frame = Instance.new("Frame")
-		frame.Size, frame.Position = edge[1] :: UDim2, edge[2] :: UDim2
+		frame.Size, frame.Position = edge.size, edge.at
 		frame.BackgroundColor3 = Color3.new(0, 0, 0)
 		frame.BorderSizePixel = 0
 		local gradient = Instance.new("UIGradient")
-		gradient.Rotation = edge[3] :: number
+		gradient.Rotation = edge.turn :: number
 		gradient.Transparency = NumberSequence.new(0.1, 1)
 		gradient.Parent = frame
 		frame.Parent = gui

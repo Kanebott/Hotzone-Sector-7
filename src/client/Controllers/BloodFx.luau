@@ -176,8 +176,11 @@ end
 
 -- A few drips from the body for a moment after the hit; another hit makes it last longer instead of adding more.
 local function drip(character: Model, body: BasePart, seconds: number): Wound
-	local wound = wounds[character]
-	if not wound or not wound.emitter:IsDescendantOf(body) then
+	local known: Wound? = wounds[character]
+	local wound: Wound
+	if known and known.emitter:IsDescendantOf(body) then
+		wound = known
+	else
 		local attachment = Instance.new("Attachment")
 		attachment.Name = "Wound"
 		attachment.Position = Vector3.new(0, -body.Size.Y * 0.25, 0)

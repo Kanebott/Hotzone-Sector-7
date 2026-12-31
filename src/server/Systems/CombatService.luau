@@ -144,7 +144,9 @@ local function attack(run: Runs.Run, aim: Vector3)
 	else
 		local range = weapon.range * METRE
 		local steady = if run.aim then Weapons.AimSpread * (weapon.aimSpread or 1) else 1
-		local spread = (weapon.spread or 0) * steady + (if run.aim then 0 else weapon.hip or 0) + (if run.rad >= Zones.SickAt then Weapons.SickSpread else 0)
+		-- A laser that is switched on shows where a shot from the hip goes, so it goes there.
+		local lased = held.mods ~= nil and held.mods.Tactical == "Laser" and not run.lightOff
+		local spread = (weapon.spread or 0) * steady + (if run.aim or lased then 0 else weapon.hip or 0) + (if run.rad >= Zones.SickAt then Weapons.SickSpread else 0)
 		for _ = 1, weapon.pellets or 1 do
 			local path = Hit.spread(direction, spread, math.random)
 			local stop = wall(from, path, range)

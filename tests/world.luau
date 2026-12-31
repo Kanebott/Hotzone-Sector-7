@@ -104,6 +104,14 @@ local function signal()
 				end,
 			}
 		end,
+		Once = function(self, fn)
+			local connection
+			connection = self:Connect(function(...)
+				connection:Disconnect()
+				fn(...)
+			end)
+			return connection
+		end,
 		fire = function(...)
 			for _, entry in table.clone(handlers) do
 				spawn(entry.fn, ...)
@@ -445,6 +453,7 @@ local function cast(from, reach)
 	if hit then
 		hit.Distance = (hit.Position - from).Magnitude
 		-- The engine always says what was hit: a flat slab there when the test did not.
+		hit.Normal = hit.Normal or V3.new(0, 1, 0)
 		hit.Instance = hit.Instance or { Position = hit.Position, Size = V3.new(4096, 0, 4096), CFrame = roblox.CFrame.new(hit.Position) }
 	end
 	return hit
