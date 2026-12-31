@@ -1,0 +1,17 @@
+SNIPER RIFLES, SKINS, ADDONS, GOGGLES, BLOOD - UPLOAD (waiting)
+
+1. The model, HZ_Snipers.glb (17 meshes)
+   In Studio: File > Import 3D, choose the file, keep the settings and press Import.
+   Then right click the imported model in the Explorer > Save to File, as HZ_Snipers.rbxm, and send that file.
+
+2. The pictures, folder "Pictures" (93 files)
+   In Studio: Asset Manager > Bulk Import, select every file in the folder. Do not rename them.
+   Then send the list with names and asset ids as .csv, like the ones in "Saved back". Use the IMAGE id, not the decal id.
+   Part of the list is fine too: a skin goes live as soon as all of its own pictures have an id.
+
+Until then the game shows simple stand-ins, names instead of icons, and leaves the 15 new skins out of shop and crates.
+
+Where the numbers go
+   weapons/ids.py, arsenal/ids.py and gear/ids.py (all in assets/source) read the same .rbxm and .csv; then weapons/export.py,
+   arsenal/export.py, "gear/goggles.py -- export" and skins/export.py <csv>.
+   HZ_Menu_Snipers goes into src/shared/Config/Icons.luau (snipers), HZ_Blood... into src/client/Controllers/BloodFx.luau (IDS).

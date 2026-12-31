@@ -30,7 +30,7 @@ def table(name):
 
 
 HIP, SPRINT = table('HIP'), table('SPRINT')
-EYE = {k: float(v) for k, v in re.findall(r'(\w+) = ([\d.]+)', re.search(r'EYE_TO_GRIP.*?= \{(.*?)\}', SRC).group(1))}
+EYE = {k: float(v) for k, v in re.findall(r'(\w+) = ([\d.]+)', re.search(r'EYE_TO_GRIP.*?\} = \{(.*?)\}', open(os.path.join(HERE, '..', '..', '..', 'src', 'shared', 'Logic', 'Aim.luau'), encoding='utf8').read()).group(1))}
 
 
 def look_at(a, b):
