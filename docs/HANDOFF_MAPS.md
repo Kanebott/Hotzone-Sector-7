@@ -27,7 +27,8 @@ New meshes without an id show as plain shapes, and `sound.test` says too few flo
 |---|---|
 | Market | done: bank, town hall, police, hotel, department store, pharmacy, bakery, bookshop, cafe, fuel station, parking deck, six yards |
 | Residential (`block_home.py`; `block_north.py` stays as the library for all maps) | done: pub, laundromat, kindergarten, bathhouse, post office, family house, farmhouse, villa, building site, tower, heating plant, cinema, brick tenement; the panel house, grocery and garages stay |
-| Hospital, Factory, School (also Training), Station, Military, Sewers | open |
+| Hospital (`block_med.py`; `block_hospital.py` still gives the boiler house to others) | done: main hospital, clinic, medical depot, maternity house, ambulance station, closed ward, morgue, quarantine lab, chapel, winter garden, boiler house |
+| Factory, School (also Training), Station, Military, Sewers | open |
 
 ## To import for Market
 - Models: `HZ_60.glb` to `HZ_63.glb`
@@ -36,3 +37,7 @@ New meshes without an id show as plain shapes, and `sound.test` says too few flo
 ## To import for Residential
 - Models: `HZ_64.glb` to `HZ_66.glb`
 - Pictures: `Minimap/HZ_Map_ResidentialNorth*.png` (4), `Full map/HZ_Full_ResidentialNorth.jpg`
+
+## To import for Hospital
+- Models: `HZ_67.glb` to `HZ_69.glb`
+- Pictures: `Minimap/HZ_Map_Hospital*.png` (4), `Full map/HZ_Full_Hospital.jpg`
