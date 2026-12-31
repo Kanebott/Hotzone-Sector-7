@@ -95,6 +95,24 @@ local Skins: { [string]: Skin } = {
 	AX_Lumberjack = { name = "Lumberjack", rarity = "Common", text = "It is wearing its own flannel shirt.", weapon = "Axe", surface = true },
 	AX_Geode = { name = "Geode", rarity = "Legendary", text = "Split the stone and there it was.", weapon = "Axe", surface = true },
 	AX_Slime = { name = "Slime", rarity = "Rare", text = "It dripped. Then it looked at you.", weapon = "Axe", surface = true },
+	-- MarksmanRifle
+	MR_Firebird = { name = "Firebird", rarity = "Legendary", text = "Black lacquer, gold leaf and a bird that will not stay dead.", weapon = "MarksmanRifle", surface = true },
+	MR_StarChart = { name = "Star Chart", rarity = "Legendary", text = "Every star it ever aimed past.", weapon = "MarksmanRifle", surface = true },
+	MR_NightOwl = { name = "Night Owl", rarity = "Rare", text = "It heard you first.", weapon = "MarksmanRifle", surface = true },
+	MR_Foxfire = { name = "Foxfire", rarity = "Rare", text = "Follow the blue lights. The foxes insist.", weapon = "MarksmanRifle", surface = true },
+	MR_Bamboo = { name = "Bamboo", rarity = "Common", text = "Quiet grove, busy pandas.", weapon = "MarksmanRifle", surface = true },
+	-- SniperRifle
+	SR_Oni = { name = "Oni", rarity = "Legendary", text = "Red lacquer, gold clouds and a very bad temper.", weapon = "SniperRifle", surface = true },
+	SR_Prism = { name = "Prism", rarity = "Legendary", text = "White light goes in. Everything else comes out.", weapon = "SniperRifle", surface = true },
+	SR_NeonDistrict = { name = "Neon District", rarity = "Rare", text = "The ramen is still warm. The district is not.", weapon = "SniperRifle", surface = true },
+	SR_Thermal = { name = "Thermal", rarity = "Rare", text = "Everyone glows if you know how to look.", weapon = "SniperRifle", surface = true },
+	SR_Blueprint = { name = "Blueprint", rarity = "Common", text = "Revision C. Do not ask about A and B.", weapon = "SniperRifle", surface = true },
+	-- HeavySniper
+	HS_Pharaoh = { name = "Pharaoh", rarity = "Legendary", text = "Lapis, gold and a four thousand year old grudge.", weapon = "HeavySniper", surface = true },
+	HS_EventHorizon = { name = "Event Horizon", rarity = "Legendary", text = "Nothing that crosses the line comes back.", weapon = "HeavySniper", surface = true },
+	HS_FirstHunt = { name = "First Hunt", rarity = "Rare", text = "Same idea, bigger spear.", weapon = "HeavySniper", surface = true },
+	HS_Thunderhead = { name = "Thunderhead", rarity = "Rare", text = "Count the seconds between the flash and the bang.", weapon = "HeavySniper", surface = true },
+	HS_OldHull = { name = "Old Hull", rarity = "Common", text = "Cut from a ship that never left the harbour.", weapon = "HeavySniper", surface = true },
 }
 
 for key, skin in Skins do

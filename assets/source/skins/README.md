@@ -1,11 +1,12 @@
 # Weapon skins
 
-60 skins, 5 for each of the 12 weapons. Pictures of all of them: `docs/skins/all.jpg`, and one sheet per weapon.
+75 skins, 5 for each of the 15 weapons. One sheet per weapon in `docs/skins`; `all.jpg` shows the first 60, the sniper rifles are on MR, SR and HS.
 A skin is a set of pictures for the weapon meshes that are already uploaded (same UVs), so there are no new models.
 
 ## State
 - Done: all 60 painted, rendered and checked by eye. Entries (name, rarity, text) in `src/shared/Config/Skins.luau`.
-- Waiting: the upload of `UPLOAD TO ROBLOX/Skin pictures` (262 pictures). Until a skin's pictures have ids it is left
+- Waiting: the 15 sniper skins (`UPLOAD TO ROBLOX/Snipers`).
+- Earlier note: the upload of `UPLOAD TO ROBLOX/Skin pictures` (262 pictures). Until a skin's pictures have ids it is left
   out of the shop, the crates and the arsenal table (`Config/SkinArt.luau`), so nobody can win an empty skin.
 - Not checked yet: how they look in Roblox itself, above all the 22 glowing ones (`EmissiveMaskContent`).
 
