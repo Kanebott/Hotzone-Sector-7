@@ -28,7 +28,8 @@ New meshes without an id show as plain shapes, and `sound.test` says too few flo
 | Market | done: bank, town hall, police, hotel, department store, pharmacy, bakery, bookshop, cafe, fuel station, parking deck, six yards |
 | Residential (`block_home.py`; `block_north.py` stays as the library for all maps) | done: pub, laundromat, kindergarten, bathhouse, post office, family house, farmhouse, villa, building site, tower, heating plant, cinema, brick tenement; the panel house, grocery and garages stay |
 | Hospital (`block_med.py`; `block_hospital.py` still gives the boiler house to others) | done: main hospital, clinic, medical depot, maternity house, ambulance station, closed ward, morgue, quarantine lab, chapel, winter garden, boiler house |
-| Factory, School (also Training), Station, Military, Sewers | open |
+| Factory (`block_works.py`, buildings in `places_works.py`) | half done: nine new buildings and the layout stand, `check_block.py Factory` finds no problems. Still open: model files (`run.py ... export models=70`), map pictures, floor and name checks, tests, rojo build |
+| School (also Training), Station, Military, Sewers | open |
 
 ## To import for Market
 - Models: `HZ_60.glb` to `HZ_63.glb`
@@ -41,3 +42,11 @@ New meshes without an id show as plain shapes, and `sound.test` says too few flo
 ## To import for Hospital
 - Models: `HZ_67.glb` to `HZ_69.glb`
 - Pictures: `Minimap/HZ_Map_Hospital*.png` (4), `Full map/HZ_Full_Hospital.jpg`
+
+## Paused on 2026-12-31
+Joseph asked to hold this work until the new build of main is done. Go on only when he or the coordinator says so. Then:
+1. Bring the new main into this branch first. Other branches changed Containers, Zones, Items and Cutscenes, and may have taken GLB numbers from HZ_60 on: compare `UPLOAD TO ROBLOX/Models` and `meshes.json` before writing new files.
+2. Finish Factory (row above), then School, Station, Military, Sewers.
+3. School: training copies it. Keep the flat corner round the truck and update the crate names in `TrainingBlock.luau`.
+4. `foot` of a building cuts the lawn out below it, `keep` only keeps trees away. Porches and passages need `keep`.
+5. Floor plates thinner than 1.1 can be missed by the walk check.
