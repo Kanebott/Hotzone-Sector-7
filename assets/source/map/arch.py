@@ -4,7 +4,7 @@ Rule for every building: its rooms are what its name says, two ways in or more, 
 import math
 import numpy as np
 import props
-import interior, market, mil, rail, town, under, works, exits, fittings  # noqa: E401,F401  they add their furniture to props.ALL
+import interior, market, mil, rail, town, under, works, exits, fittings, yards  # noqa: E401,F401  they add their furniture to props.ALL
 from mb import Piece
 from blockkit import Site
 from block_north import text
@@ -21,7 +21,7 @@ MAXTRI = 18000
 class Arch:
     def __init__(s, name, seed=1, wood='Wood:white', trim=None, skin='Brick:white', inn='Stucco:cream'):
         s.name, s.rng, s.wood, s.trim, s.skin, s.inn = name, np.random.default_rng(seed), wood, trim, skin, inn
-        s.parts, s.things, s.foot, s.copies, s.g = [], [], [], [], .55
+        s.parts, s.things, s.foot, s.copies, s.keep, s.g = [], [], [], [], [], .55          # foot: the lawn is cut out there; keep: lawn stays, only no trees
         s.part('A')
 
     def part(s, tag):
@@ -195,7 +195,7 @@ class Arch:
                         block(s.p, cap, -(g0 - e) / 2 - .3, (g0 - e) / 2 + .3, z + par, z + par + .55, 1.3, -.4, .1, U(s.rng), back=True)
                 e = g1
         for _ in range(3):
-            s.p.decal(int(s.rng.choice([3, 4, 9])), (float(s.rng.uniform(x0 + 5, x1 - 5)), float(s.rng.uniform(y0 + 5, y1 - 5)), z + .05), (3.5, 0, 0), (0, 3.5, 0)) if not holes else None
+            s.p.decal(int(s.rng.choice([3, 4, 9])), (float(s.rng.uniform(x0 + 5, x1 - 5)), float(s.rng.uniform(y0 + 5, y1 - 5)), z + .05), (3.5, 0, 0), (0, 3.5, 0)) if not holes and min(x1 - x0, y1 - y0) > 11 else None
 
     def gable(s, x0, y0, x1, y1, z, h, ax='x', mat='Rust:wine', over=2., skin=None, inn='Wood:old', hip=0., seams=True):
         """pitched roof, ridge along ax, walls end at z; hip: how far the ridge ends are pulled in"""
@@ -297,6 +297,28 @@ class Arch:
     def ladder(s, x, y, rot, z0, z1):
         """steep service stairs outside a building, 45 degrees, up along local +y"""
         s.flight(x, y, rot, 3.4, z0, z1, z1 - z0, 'Rust:steel')
+
+    def fire(s, x, y, z1, side=1, z0=0., run=-1):
+        """fire stairs along a wall whose outer face is at x (side: 1 east, -1 west), foot at y, up towards run * y. Ends on a platform at z1; returns the middle of the platform for a door or a gap in the parapet"""
+        L, u = z1 - z0, x + side * 2.9
+        e = y + run * L
+        s.ladder(u, y, 180 if run < 0 else 0, z0, z1)
+        a, b = sorted((e, e + run * 4.4))
+        q = sorted((x - side * .3, x + side * 4.7))
+        s.p.box('Rust:steel', q[0], a, z1 - 1.1, q[1], b, z1, '', True), s.rail((x + side * 4.6, a, z1), (x + side * 4.6, b, z1)), s.rail((x, e + run * 4.3, z1), (x + side * 4.6, e + run * 4.3, z1))
+        return e + run * 2.2
+
+    def barrel(s, x0, y0, x1, y1, z, h, mat='Rust:zinc', inn='Stucco:white', n=10, ends=None):
+        """round vault, ridge along y; ends: picture of the closed gable ends"""
+        m, w = (x0 + x1) / 2, (x1 - x0) / 2
+        P = [(m - w * math.cos(math.pi * i / n), z + h * math.sin(math.pi * i / n)) for i in range(n + 1)]
+        for (a, c), (d, e) in zip(P, P[1:]):
+            s.p.poly(mat, [(a, y0, c + .3), (d, y0, e + .3), (d, y1, e + .3), (a, y1, c + .3)], (c - e, 0, d - a)), s.p.poly(inn, [(a, y0, c), (d, y0, e), (d, y1, e), (a, y1, c)], (e - c, 0, a - d))
+            s.p.solid(a, y0, min(c, e) - .2, d, y1, max(c, e))
+            for y, g in ((y0, -1), (y1, 1)):
+                s.p.poly(mat, [(a, y, c), (d, y, e), (d, y, e + .3), (a, y, c + .3)], (0, g, 0))
+                if ends:
+                    s.p.poly(ends, [(a, y - g * .4, c), (d, y - g * .4, e), (m, y - g * .4, z)], (0, g, 0)), s.p.poly(ends, [(a, y - g * .6, c), (d, y - g * .6, e), (m, y - g * .6, z)], (0, -g, 0))
 
     def steps(s, ax, pos, out, u, w, g, mat='Stone', side=True):
         """outside steps from the street (-g) to the door"""
@@ -421,5 +443,8 @@ def place(site, b, x, y, rot=0, z=None, group=None):
     for q in b.foot:
         c = [T(u, v) for u in q[::2] for v in q[1::2]]
         site.foot.append((min(t[0] for t in c), min(t[1] for t in c), max(t[0] for t in c), max(t[1] for t in c)))
+    for x0, y0, x1, y1 in b.keep:
+        n, m = max(1, round((x1 - x0) / 9)), max(1, round((y1 - y0) / 9))
+        site.solid += [(*T(x0 + (i + .5) * (x1 - x0) / n, y0 + (j + .5) * (y1 - y0) / m), 7) for i in range(n) for j in range(m)]
     site.whole.add(g)
     return T
