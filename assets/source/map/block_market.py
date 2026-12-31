@@ -1,22 +1,26 @@
-"""Market Square: paved square with an iron and glass market hall, stalls and a monument; town hall, department store, cinema, bank, church, brick apartment rows, tram."""
+"""Market Square, the town centre: paved square with an iron and glass market hall, stalls and a monument; round it a bank with a vault, town hall with a clock tower,
+police station, hotel, department store, cafe, pharmacy, bakery, bookshop, cinema, grocery, parking deck, fuel station, church and one row of flats. No building stands here twice.
+Best loot in the middle (vault, armoury, department store), ways out at the edge, a service road behind the north row as a second way round."""
 import math
 import civic
-import interior
 import market
 import rail
+import places_town as town
+import yards
+from arch import place
+from block_north import signs
 from blockkit import Site, HALF
 from block_factory import star
 
 S = None
-interior.ROOMS['shop'] = [[('StoreRack', -3.4, -6, 0), ('StoreRack', -3.4, 1.4, 180), ('StoreShelf', 6.6, -4, -90), ('StoreShelf', 6.6, 3, -90)], [('StoreShelf', -6.6, -6, 90), ('StoreShelf', -6.6, 0, 90), ('StoreRack', 2, -6, 0), ('Table', 3.6, 1, 0)]]
-interior.WANT['shop'] = ('Crate', 'Corpse', 'Safe', 'Toolbox')
 
 
 def build():
     global S
     s = S = Site('Mark', 73, ('Hall', 'Cinema', 'Church'))
     G = civic.GF
-    s.asphalt += [(-HALF, -170, HALF, -120), (-HALF, 150, HALF, 200), (-240, -120, -190, 150), (190, -120, 240, 150), (-25, 200, 25, HALF), (-25, -HALF, 25, -170), (90, -300, 150, -262), (25, -300, 90, -276)]
+    s.asphalt += [(-HALF, -170, HALF, -120), (-HALF, 150, HALF, 200), (-240, -120, -190, 150), (190, -120, 240, 150), (-25, 200, 25, HALF), (-25, -HALF, 25, -170), (90, -300, 150, -262), (25, -300, 90, -276),
+                  (-440, 326, 440, 352), (-440, 200, -414, 326), (414, 200, 440, 326), (-440, -440, -25, -416), (-440, -416, -414, -170), (426, -120, 452, -46)]
     s.walk += [(-190, -120, 190, 150), (-HALF, -120, -240, -106), (240, -120, HALF, -106), (-HALF, 136, -240, 150), (240, 136, HALF, 150), (-254, -106, -240, 136), (240, -106, 254, 136), (-HALF, 200, -25, 214), (25, 200, HALF, 214), (-HALF, -184, -25, -170), (25, -184, HALF, -170),
                (-39, 214, -25, HALF), (25, 214, 39, HALF), (-39, -HALF, -25, -184), (25, -262, 39, -184), (25, -HALF, 39, -300)]
     pick = lambda L, p: str(s.rng.choice(L, p=p))
@@ -59,47 +63,27 @@ def build():
         s.put('YardLamp', x, y, .5, 0, 'Square', 4)
     for x, y, r in ((-150, 68, 0), (-170, 88, 90), (-130, 88, -90), (128, -76, 0), (108, -46, 90), (148, -46, -90), (60, 143, 180), (-60, 143, 180), (-110, 143, 180)):
         s.put('Bench', x, y, .5, r + 180, 'Square', 5)
-    # ---- north side: town hall and department store
-    s.group = 'House1'
-    T, m = s.wing('grand', 'RSERSR', 4, -130, 246, 0, 'House1')
-    s.furnish(T, m, 4, 0, lambda k, f, a, h: pick(['office', 'wait', 'store', 'bath', 'empty'], [.66, .1, .1, .07, .07]), None, .26)
-    s.letters('LettersTownHall', 'TOWN HALL', 7, 60, 'Rust:white', .6, 6), s.put('LettersTownHall', -130, 223, G + 54.6, 0, 'House1')
-    s.group = 'House2'
-    T, m = s.wing('works', 'OSEO', 3, 126, 246, 0, 'House2')
-    for i, (k_, c) in enumerate(m):                          # open sales floors
-        for f in range(3):
-            if k_ == 'O':
-                for u, v, r in ((-9, -14, 0), (3, -14, 0), (-9, 4, 180), (4, 6, 0), (-8, 16, 0)):
-                    s.put(pick(['StoreRack', 'StoreShelf'], [.6, .4]), *T(c + u, v), G + 12 * f, r, 'House2')
-                s.box(pick(['Crate', 'Toolbox', 'Corpse', 'Safe'], [.4, .2, .3, .1]), *T(c + 10, 12), G + 12 * f, 90)
-    s.furnish(T, m, 3, 0, lambda k, f, a, h: 'shop' if k != 'S' else 'store', None, .5)
-    s.letters('LettersStore', 'DEPARTMENT STORE', 5, 84, 'Panel:yellow', .5, 5), s.put('LettersStore', 126, 223, G + 41.4, 0, 'House2')
-    # ---- south side and west side: approved brick rows; panel towers behind
-    s.house(3, 'brick', -64, -210, 180, [4, 5, 4], p=.42), s.house(4, 'brick', 176, -210, 180, [4, 5, 4], p=.42), s.house(5, 'brick', -280, -72, -90, [4], p=0) if 0 else s.house(5, 'brick', -280, -70, 90, [5, 4, 4, 5][:3], p=.42)
-    s.house(6, 'panel', -400, 260, 0, [9, 9], p=.3)
-    s.sign('SignPharmacy', ['PHARMACY'], 12, 1.8, 'Rust:white', 'Rust:teal'), s.sign('SignBakery', ['BAKERY'], 10, 1.8, 'Rust:wine', 'Rust:cream'), s.sign('SignBooks', ['BOOKS'], 9, 1.8, 'Rust:teal', 'Rust:cream')
-    # ---- east side: cinema and grocery
+    # ---- north side: hotel, town hall, bank, police
+    P = lambda b, *a: place(s, b, *a)
+    P(town.Hotel(), -340, 247), P(town.TownHall(), -130, 269), P(town.Bank(), 115, 262), P(town.Police(), 300, 250)
+    # ---- west side: department store and cafe
+    P(town.Store(), -300, 64, 90), P(town.Cafe(), -285, -52, 90)
+    # ---- south side: three old shops, one row of flats, fuel station
+    P(town.Pharmacy(), -62, -206, 180), P(town.Bakery(), -104, -206, 180), P(town.Books(), -150, -206, 180), P(town.Fuel(), -330, -216, 180)
+    s.house(4, 'brick', 176, -210, 180, [4, 5], p=.42)
+    # ---- east side: cinema, grocery, parking deck
     s.add(market.cinema()), s.put('Cinema', 284, -48, G, -90, 'Cinema'), s.foot.append((254, -97, 314, 1))
-    for i in range(7):
-        for q in (-1, 1):
-            s.put('CinemaSeats', 284 + q * 13.5, -36 - i * 6 + 14, G, 0 if 0 else 180, 'Cinema') if 0 else None
     for i in range(8):                                       # rows look to the screen; hall is turned by -90: local -x = world +y
         for q in (-1, 1):
             s.put('CinemaSeats', 284 + q * 12.5, -34 - i * 6, G, 180, 'Cinema')
     s.letters('LettersCinema', 'CINEMA AURORA', 6, 72, 'Rust:yellow', .5, 5), s.put('LettersCinema', 257, -48, G + 38.6, -90, 'Cinema')
-    for t, x, y, r in (('Corpse', 284, -52, 80), ('Safe', 311, -92, 180) if 0 else ('Safe', 306, -93, 180), ('Crate', 262, -90, 0), ('Toolbox', 284, -5, 0), ('Corpse', 263, -30, 0)):
+    for t, x, y, r in (('Corpse', 284, -52, 80), ('Safe', 306, -93, 180), ('Crate', 262, -90, 0), ('Toolbox', 284, -5, 0), ('Corpse', 263, -30, 0)):
         s.box(t, x, y, G + (3 if t == 'Toolbox' else 0), r)
     s.put('Shop', 278, 74, .5, -90, 'Cinema'), s.foot.append((260, 42, 296, 106))
-    from block_north import signs
     s.add(*[p for p in signs() if p.name == 'SignGrocery']), s.put('SignGrocery', 257.7, 74, 16.3, -90, 'Cinema')
     s.box('Safe', 290, 60, .54, 0), s.box('Crate', 291, 88, .54, 20), s.box('Corpse', 272, 84, .54, 50)
-    # ---- bank, church
-    s.group = 'House7'
-    T, m = s.wing('grand', 'RSER', 3, 380, 246, 0, 'House7')
-    s.furnish(T, m, 3, 0, lambda k, f, a, h: pick(['office', 'store', 'wait'], [.7, .2, .1]), None, .3)
-    s.sign('SignBank', ['SAVINGS BANK'], 20, 1.8, 'Rust:dark', 'Rust:yellow'), s.put('SignBank', 403, 207.7, G + 10.8, 0, 'House7')
-    for x, y, r in ((338, 262, 0), (344, 262, 0), (350, 262, 0)):
-        s.box('Safe', x, y, G + .02, r) if 0 else None
+    P(town.ParkDeck(), 440, 10, 90)
+    # ---- church
     s.add(market.church()), s.put('Church', 400, -330, G, 0, 'Church'), s.foot.append((379, -365, 421, -295))
     for t, x, y, r in (('Safe', 392, -301, 180), ('Corpse', 402, -338, 20), ('Crate', 384, -360, 0), ('Wardrobe', 412, -300, 180)):
         s.box(t, x, y, G, r)
@@ -113,15 +97,16 @@ def build():
         s.box(t, x, -155.6, 2.8, r)
     s.put('BusStop', -110, -177, .5, 180, 'Street', 8), s.put('BusStop', 110, -113, .5, 0, 'Street', 8) if 0 else None
     # ---- yards behind the rows
-    for n_, x, y, r in (('Swings', -120, -262, 0), ('Sandbox', -80, -266, 20), ('CarpetRack', 60, -250, 0), ('ClothesLine', 200, -262, 0), ('ClothesLine', 230, -270, 10), ('Dumpster', 160, -290, 90), ('Dumpster', -330, 40, 90), ('Carousel', -340, -40, 0), ('RocketClimber', -400, 20, 30), ('TireRow', -360, 80, 0), ('Substation', 200, 320, 0), ('Mound', -440, -40, 0), ('Rubble', 330, 120, 20),
-                        ('Garage', 200, -320, 0), ('Garage', 212.4, -320, 0), ('Garage', 224.8, -320, 0), ('Pallets', 60, 300, 0), ('Pallets', 68, 306, 40), ('Dumpster', 100, 300, 0), ('Dumpster', -160, 300, 0), ('Drums', 340, -60, 0)):
+    for n_, x, y, r in (('Swings', -120, -262, 0), ('Sandbox', -80, -266, 20), ('CarpetRack', 60, -250, 0), ('ClothesLine', 200, -262, 0), ('ClothesLine', 230, -270, 10), ('Dumpster', 160, -290, 90), ('Dumpster', -346, 30, 90), ('Carousel', -380, -60, 0), ('RocketClimber', -430, 40, 30), ('TireRow', -380, -90, 0), ('Substation', 70, 440, 0), ('Mound', -470, -80, 0), ('Rubble', 340, 120, 20),
+                        ('Garage', 200, -320, 0), ('Garage', 212.4, -320, 0), ('Garage', 224.8, -320, 0), ('Pallets', 60, 310, 0), ('Pallets', 178, 300, 40), ('Dumpster', 170, 270, 90), ('Dumpster', -200, 312, 0), ('CargoBox', -40, 312, 0), ('CargoBox', 230, 306, 90), ('CargoBox', 120, 380, 20), ('CargoBox', -260, 380, 100), ('Drums', -240, 300, 0), ('Pallets', -270, 230, 0), ('Drums', 334, -80, 0), ('CargoBox', 346, 60, 90), ('Tent', -120, 420, 0), ('Garage', -330, 390, 180), ('Garage', -342.4, 390, 180), ('Garage', -354.8, 390, 180), ('Campfire', -96, 408, 0)):
         s.put(n_, x, y, 0, r, 'Yard', 14 if n_ in ('RocketClimber', 'Mound', 'Substation') else 10)
     s.foot.append((194, -330, 231, -310)), s.box('Toolbox', 200, -317, .05, 0), s.box('Crate', 224.8, -316, .05, 0)
+    yards.containers(s, -230, 440, 0), yards.gardens(s, 250, 440, 180, 4), yards.scrapyard(s, -160, -350, 0), yards.cemetery(s, 250, -390, 0), yards.crash(s, -480, 30, 90), yards.orchard(s, 470, 400, 90)
     # ---- streets
     s.lamps(-520, -112, -250, -112, 0), s.lamps(250, -112, 520, -112, 0), s.lamps(-520, 143, -260, 143, 180), s.lamps(260, 143, 520, 143, 180), s.lamps(-520, 207, -50, 207, 0), s.lamps(50, 207, 520, 207, 0), s.lamps(-520, -177, -50, -177, 180), s.lamps(50, -177, 520, -177, 180)
     s.lamps(-32, 300, -32, 540, 90, 85, 0), s.lamps(32, -540, 32, -320, -90, 85, 0)
     s.middle(-540, 175, 540, 175), s.middle(0, 220, 0, 540), s.middle(0, -540, 0, -190), s.middle(-215, -110, -215, 140), s.middle(215, -110, 215, 140), s.zebra(-60, 175, 'y'), s.zebra(-215, 20, 'x'), s.zebra(215, -20, 'x')
-    for n_, x, y, r in (('CarA', -230, -60, 0), ('CarB', -230, 40, 2), ('CarC', -200, 80, 181), ('Carcass', -212, 110, 30), ('CarA', 200, 60, 180), ('CarB', 200, -80, 178), ('Carcass', 222, 20, 150), ('CarC', -120, 190, 270), ('CarA', -40, 190, 268), ('CarB', 90, 190, 270), ('Carcass', 250, 170, 100), ('ArmyTruck', 100, 163, 90), ('Ambulance', -300, 163, 92), ('CarC', -350, -130, 90), ('Carcass', 300, -134, 70), ('CarA', 14, 300, 180), ('CarB', -14, -300, 0), ('CarC', 120, -280, 90)):
+    for n_, x, y, r in (('CarA', -230, -60, 0), ('CarB', -230, 40, 2), ('CarC', -200, 80, 181), ('Carcass', -212, 110, 30), ('CarA', 200, 60, 180), ('CarB', 200, -80, 178), ('Carcass', 222, 20, 150), ('CarC', -120, 190, 270), ('CarA', -40, 190, 268), ('CarB', 90, 190, 270), ('Carcass', 250, 170, 100), ('ArmyTruck', 100, 163, 90), ('Ambulance', -300, 163, 92), ('CarC', -350, -130, 90), ('Carcass', 300, -134, 70), ('CarA', 14, 300, 180), ('CarB', -14, -300, 0), ('CarC', 120, -280, 90), ('ArmyTruck', -150, 339, 80), ('Carcass', 60, 338, 100), ('CarB', 330, 340, 95), ('Carcass', -426, 270, 5), ('CarA', -427, -300, 0), ('Carcass', -200, -428, 80), ('CarB', 427, 260, 170)):
         s.put(n_, x, y, 0, r, 'Cars', 10)
     for x, y in ((-60, -113), (60, -113), (-184, 20), (184, 30), (-90, 208), (90, 208), (300, -112)):
         s.put('TrashCan', x, y, .5, s.U(0, 90), 'Street', 3)
@@ -133,7 +118,7 @@ def build():
     s.sign('SignRadiation', ['DANGER', 'RADIATION', 'NO ENTRY'], 7.5, 5.4, 'Rust:yellow', 'Rust:dark', 3.2), s.sign('SignEvac', ['EVACUATION POINT'], 15, 2.6, 'Rust:white', 'Rust:wine', 6.4), s.sign('SignHelipad', ['HELIPAD', 'KEEP CLEAR'], 9, 3.6, 'Rust:white', 'Rust:wine', 5)
     for x, y, r in ((-94, 40, 90), (94, 84, -90), (-330, 200, 0), (340, -290, 90), (0, -5, 180)):
         s.put('SignRadiation', x, y, .5 if abs(x) < 190 else 0, r, 'Street', 4)
-    for x, y in ((-160, 20), (-156, 26), (330, 40), (-300, 330)):
+    for x, y in ((-160, 20), (-156, 26), (344, 34), (-300, 316)):
         s.put('BarrelRad', x, y, .5 if x > -190 and x < 190 else 0, 0, 'Army', 3)
     # ---- ways out
     s.put('ArmyTruck', 504, 182, 0, 84, 'Army', 16), s.put('SignEvac', 520, 208, .5, 180, 'Army', 8), s.put('Tent', 492, 250, 0, 0, 'Army', 16), s.put('Mast', 466, 262, 0, 0, 'Army', 4)
@@ -143,11 +128,17 @@ def build():
     s.mark('Extractions', 'Truck', 524, 172, 7, 26, 40, 14, 0, Kind='Truck'), s.mark('Extractions', 'Helipad', -490, -400, 9, 56, 56, 18, 0, Kind='Helipad')
     for t, x, y, r in (('AmmoBox', 488, 248, 10), ('Crate', 497, 252, 80), ('AmmoBox', 511, 160, 40), ('Crate', -518, -425, 0), ('AmmoBox', -460, -375, 60), ('Corpse', -300, 180, 100), ('Corpse', 210, 100, 20), ('Corpse', 10, -240, 200)):
         s.box(t, x, y, .62 if x == -518 else 0, r)
+    for x, y, r in ((-60, 34, 0), (52, -96, 90), (96, 118, 15), (-120, 112, 80), (150, -20, 100), (-160, -60, 90), (-20, 175, 90), (120, -146, 5), (-330, 176, 85), (330, -146, 95)):    # cover on the open square and the long streets
+        s.put('Sandbags', x, y, .5 if abs(x) < 190 and -120 < y < 150 else 0, r, 'Army', 7)
+    for x, y, r in ((-90, 122, 0), (60, -100, 90), (12, 250, 90), (-215, -90, 0), (215, 110, 0), (-400, -145, 90), (450, 172, 90)):
+        s.put('Barrier', x, y, .5 if abs(x) < 190 and -120 < y < 150 else 0, r, 'Army', 6), s.put('Barrier', x + 5, y + 6, .5 if abs(x) < 190 and -120 < y < 150 else 0, r + 25, 'Army', 6)
     s.spawns(((-535, -280), (-535, -60), (-535, 60), (-535, 330), (-300, 530), (-140, 530), (120, 530), (330, 530), (535, 400), (535, 60), (535, -60), (535, -260), (300, -530), (140, -530), (-120, -530), (-330, -530)))
-    s.zones((('MarketHall', 0, 62, 18, 152, 66, 38, 'Hot'), ('Stalls', -50, -46, 8, 210, 80, 20, ''), ('Monument', 128, -56, 16, 70, 70, 36, 'Cold'), ('TownHall', -130, 246, 28, 166, 64, 60, ''), ('DepartmentStore', 126, 246, 22, 122, 64, 46, 'Hot'), ('SouthWestRow', -120, -210, 32, 176, 54, 70, 'Cold'), ('SouthEastRow', 120, -210, 32, 176, 54, 70, ''), ('WestRow', -280, -14, 32, 54, 176, 70, 'Cold'),
-             ('PanelTower', -372, 260, 56, 120, 54, 116, ''), ('Cinema', 284, -48, 18, 66, 104, 38, 'Hot'), ('Bank', 380, 246, 22, 120, 64, 46, ''), ('Church', 400, -330, 20, 50, 80, 44, 'Hot')))
-    s.anomalies(((-120, 10, 'Electric'), (150, 100, 'Electric'), (330, -20, 'Thermal'), (-60, 330, 'Gravity'), (260, 330, 'Chemical'), (-420, -40, 'Gravity') if 0 else (-470, 40, 'Gravity'), (-100, -300, 'Chemical'), (280, -300, ''), (-380, -280, 'Thermal'), (470, -40, '')))
-    s.mutants(((-480, 130, ''), (-340, 370, ''), (120, 380, ''), (440, 380, ''), (480, 90, ''), (490, -290, ''), (250, -420, ''), (-120, -420, ''), (-400, -220, ''), (-300, 60, '') if 0 else (-330, -80, ''), (0, 10, 'PackHunter'), (170, 0, 'PackHunter'), (0, 260, 'PackHunter'), (330, 380, 'Burrower'), (-360, 160, 'Burrower') if 0 else (-440, -90, 'Burrower'), (20, 62, 'BlindOne', .56), (284, -54, 'BlindOne', 2)))
+    s.zones((('MarketHall', 0, 62, 18, 152, 66, 38, ''), ('Stalls', -50, -46, 8, 210, 80, 20, ''), ('Monument', 128, -56, 16, 70, 70, 36, 'Cold'), ('TownHall', -130, 263, 36, 116, 70, 80, ''), ('Bank', 115, 266, 16, 84, 64, 34, 'Hot'), ('Police', 314, 246, 14, 108, 60, 32, 'Hot'),
+             ('Hotel', -340, 248, 28, 104, 48, 60, ''), ('DepartmentStore', -300, 64, 22, 76, 104, 48, 'Hot'), ('OldShops', -106, -206, 20, 120, 46, 44, 'Cold'), ('SouthEastRow', 148, -210, 32, 116, 54, 70, 'Cold'), ('Cinema', 284, -48, 18, 66, 104, 38, ''), ('ParkingDeck', 440, 14, 14, 76, 136, 32, ''),
+             ('FuelStation', -330, -212, 10, 70, 66, 24, 'Cold'), ('Church', 400, -330, 20, 50, 80, 44, 'Hot')))
+    s.anomalies(((-120, 10, 'Electric'), (150, 100, 'Electric'), (360, -20, 'Thermal'), (-60, 390, 'Gravity'), (270, 400, 'Chemical'), (-480, 60, 'Gravity'), (-100, -300, 'Chemical'), (280, -300, ''), (-470, -280, 'Thermal'), (520, -60, '')))
+    s.mutants(((-480, 130, ''), (-400, 420, ''), (80, 400, ''), (440, 400, ''), (510, 90, ''), (490, -290, ''), (250, -420, ''), (-120, -470, ''), (-380, -330, ''), (-370, -30, ''), (0, 10, 'PackHunter'), (170, 0, 'PackHunter'), (0, 280, 'PackHunter'), (330, 390, 'Burrower'), (-500, -120, 'Burrower'),
+               (20, 62, 'BlindOne', .56), (284, -54, 'BlindOne', 2), (115, 272, 'BlindOne', 3.6), (290, 255, '', .55), (-300, 44, '', .55), (-340, 236, 'BlindOne', .55), (-130, 266, '', 2.4)))
     s.scatter(20), s.ring(), s.plants(130, (), .8)
     return s.done()
 

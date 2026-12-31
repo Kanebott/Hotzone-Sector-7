@@ -9,7 +9,8 @@ import walk
 
 TYPE = dict(Lockers='Locker', Toilet='Toilet', Desk='Desk', SchoolDesk='Desk', LabTable='LabTable', Files='Files', Bookcase='Bookcase', Fridge='Fridge', Stove='Stove', Sink='Cupboard', MedShelf='MedShelf', StoreShelf='Shelf', StoreRack='Shelf', Sofa='Sofa',
             Television='Cabinet', Pram='Pram', Suitcases='Suitcase', Kiosk='Counter', TicketBooth='Counter', TicketCounter='Counter', MeatCounter='Counter', Stall0='Counter', Stall1='Counter', Stall2='Counter', WorkBench='Workbench', TurnBench='Workbench',
-            TrashCan='Trash', Dumpster='Trash', CarA='Car', CarB='Car', CarC='Car', Carcass='Car', Ambulance='Ambulance', ArmyTruck='ArmyTruck', CargoBox='Cargo')
+            TrashCan='Trash', Dumpster='Trash', CarA='Car', CarB='Car', CarC='Car', Carcass='Car', Ambulance='Ambulance', ArmyTruck='ArmyTruck', CargoBox='Cargo',
+            DepositBoxes='Locker', GlassCase='Counter', Checkout='Counter', FreezerChest='Fridge', BreadOven='Stove', BreadShelf='Shelf', WeaponRack='ArmyTruck', BookTable='Bookcase', WashMachine='Trash')
 _box = {}
 
 

@@ -9,10 +9,22 @@ import sys
 import traceback
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
+import numpy as np
 import look_block
 import scene
 
 SIDE, PIXELS = 1550, 1024                                    # the fence is at 560, the minimap sees 214 studs further
+
+
+def gray(path):
+    """the same picture in grey, <name>_Gray.png"""
+    im = bpy.data.images.load(path)
+    im.colorspace_settings.name = 'Non-Color'
+    a = np.array(im.pixels[:], np.float32).reshape(-1, 4)
+    a[:, :3] = (a[:, :3] @ np.array([.299, .587, .114], np.float32) * .75 + 4 / 255)[:, None]
+    im.pixels[:] = a.ravel()
+    im.filepath_raw = path[:-4] + '_Gray.png'
+    im.save()
 
 
 def main(mod, bid, folder, *cuts):
@@ -40,6 +52,7 @@ def main(mod, bid, folder, *cuts):
         s.view_settings.exposure = .5
         s.render.filepath = os.path.join(folder, 'HZ_Map_%s%s.png' % (bid, '' if cut is None else '_Under'))
         bpy.ops.render.render(write_still=True)
+        gray(s.render.filepath)
 
 
 try:
