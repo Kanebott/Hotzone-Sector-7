@@ -496,7 +496,7 @@ def weapon(name):
 
 JOBS={
  'VestLight':lambda:vest(False),'VestHeavy':lambda:vest(True),
- 'MaskT1':face.mask1,'MaskT2':face.mask2,'MaskT3':face.mask3,
+ # the masks are in masks.py
  'BackpackSmall':lambda:backpack(0),'BackpackT1':lambda:backpack(1),'BackpackT2':lambda:backpack(2),'BackpackT3':lambda:backpack(3),
  'Helmet':helmet,'Headset':headset,'Balaclava':face.balaclava,
  'Medkit':medkit,'DoctorsKit':lambda:medkit(True),'Can':can,'Bandage':bandage,'Magazine':magazine,'Ammo':ammobox,'MRE':mre,
