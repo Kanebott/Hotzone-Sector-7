@@ -31,7 +31,7 @@ return table.freeze({
 	BaseCarryKg = 30,
 	HardCapFactor = 1.5, -- above capacity you are slow; above capacity * this you cannot pick up more
 
-	PackLimits = { weapon = 2, armor = 1, mask = 1, backpack = 1 } :: { [string]: number }, -- per run and category
+	PackLimits = { weapon = 2, armor = 1, mask = 1, headgear = 1, backpack = 1 } :: { [string]: number }, -- per run and category
 
 	InteractDistance = 8,
 	StashSlotsPerTab = 20,

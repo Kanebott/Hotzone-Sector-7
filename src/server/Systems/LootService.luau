@@ -20,6 +20,7 @@ local ProgressionService = require(script.Parent.Parent.Services.ProgressionServ
 local Analytics = require(script.Parent.Parent.Services.Analytics)
 local BlockLoader = require(script.Parent.BlockLoader)
 local Outfit = require(script.Parent.Outfit)
+local Goggles = require(Shared.Models.Goggles)
 local RadiationService = require(script.Parent.RadiationService)
 local NoiseService = require(script.Parent.NoiseService)
 local Runs = require(script.Parent.Runs)
@@ -106,9 +107,11 @@ local function dress(container: Container)
 	local held = body:FindFirstChild("HeldWeapon")
 	local gun = body:GetAttribute("Weapon")
 	local mask: string?
+	local headgear = false
 	local armed = false
 	for _, stack in container.items do
 		armed = armed or stack.id == gun
+		headgear = headgear or Items[stack.id].category == "headgear"
 		if Items[stack.id].category == "mask" then
 			mask = stack.id
 		end
@@ -117,6 +120,7 @@ local function dress(container: Container)
 		held:Destroy()
 	end
 	Outfit.face(body, mask)
+	Goggles.wear(body, headgear)
 end
 
 -- After something was taken out: gone when it was a bag and is empty, otherwise everybody who looks sees the change.

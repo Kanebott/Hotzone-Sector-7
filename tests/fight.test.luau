@@ -548,6 +548,54 @@ do
 	Check.equal(runC.lean, nil, "standing up with the sights down")
 end
 
+-- Laser sight, night vision goggles, day and night --------------------------------------------------------
+do
+	local DayNight = run(Shared.Logic.DayNight)
+	Check.equal(select(2, DayNight.at(0, nil)), 0, "the cycle starts by day")
+	Check.equal(select(2, DayNight.at(run(Shared.Config.DayNight).CycleSeconds * 0.7, nil)), 1, "and has a night")
+	Check.equal(select(2, DayNight.at(0, "Night")), 1, "night can be forced")
+
+	local d, runD = deploy()
+	World.advance(3)
+	local from = V3.new(0, 3, 400)
+	runD.root.CFrame = CF.new(from)
+	calm()
+	local Remotes = Shared.Remotes
+	local function point(aim)
+		World.advance(0.2)
+		Remotes.LaserAim.OnServerEvent.fire(d, aim)
+		return d.Character:GetAttribute("Laser")
+	end
+	local ahead = from + V3.new(0, 1.5, -20)
+	Check.equal(point(ahead), nil, "no laser on the gun, no line")
+	Runs.held(runD).mods = { Tactical = "Laser" }
+	local far = point(ahead)
+	Check.that(far and (far - from).Magnitude > 40, "with nothing in the way the line runs to the gun's range")
+	World.raycast = function(start, reach)
+		return { Position = start + reach.Unit * 10 }
+	end
+	Check.near((point(ahead) - (from + V3.new(0, 1.5, 0))).Magnitude, 10, 0.01, "it stops at a wall")
+	World.raycast = nil
+	MutantService.spawn("BlindOne", V3.new(0, 0, 390), 1)
+	local mutant = only()
+	local hit = point(aimAt(mutant))
+	Check.that(hit and (hit - aimAt(mutant)).Magnitude <= mutant.config.radius + 0.01, "it stops on what would be hit")
+	Check.equal(point(V3.new(0, -9999, 0)), nil, "a point far below switches it off")
+	Check.that(point(ahead), "on again")
+	Remotes.SetTactical.OnServerEvent.fire(d, false)
+	Check.equal(d.Character:GetAttribute("Laser"), nil, "F switches it off")
+	calm()
+
+	Check.equal(d.Character:FindFirstChild("NightVisionGoggles"), nil, "no goggles without any")
+	if not d.Character:FindFirstChild("Head") then
+		local head = World.new("Part")
+		head.Name, head.Parent = "Head", d.Character
+	end
+	Inventory.add(runD.items, runD.nextUid, "NightVision", 1)
+	Runs.sync(runD)
+	Check.that(d.Character:FindFirstChild("NightVisionGoggles"), "goggles in the bag are worn on the head")
+end
+
 guard.step = guardStep
 for _, err in World.errors do
 	Check.that(false, err)

@@ -173,6 +173,9 @@ local DEFAULTS = {
 	ScreenGui = function()
 		return { AbsoluteSize = World.viewport, Enabled = true, DisplayOrder = 0 }
 	end,
+	Atmosphere = function()
+		return { Color = C3.new(), Decay = C3.new(), Density = 0.3, Glare = 0, Haze = 0 }
+	end,
 	Lighting = function()
 		return { FogEnd = 100000, FogColor = C3.new(), ClockTime = 14, Brightness = 2 }
 	end,

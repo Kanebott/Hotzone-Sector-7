@@ -64,19 +64,39 @@ local function wall(from: Vector3, direction: Vector3, range: number): number?
 	return if result then (result.Position - from).Magnitude else nil
 end
 
+-- Where a shot starts. A leaning head shoots from beside the body, but never from behind a wall.
+local function origin(run: Runs.Run): Vector3
+	local from = run.root.Position + HEAD
+	if run.aim and run.lean then
+		local side = run.root.CFrame.RightVector * run.lean
+		local stop = wall(from, side, PEEK_STUDS + 0.3)
+		from += side * math.max(0, math.min(PEEK_STUDS, (stop or math.huge) - 0.3))
+	end
+	return from
+end
+
+-- Where a shot aimed at `aim` would end up, without the spread. For the laser sight.
+function CombatService.trace(run: Runs.Run, aim: Vector3): Vector3?
+	local held = Runs.held(run)
+	local weapon = if held then Attachments.weapon(held) else nil
+	local from = origin(run)
+	if not weapon or (aim - from).Magnitude < 0.1 then
+		return nil
+	end
+	local direction = (aim - from).Unit
+	local range = weapon.range * METRE
+	local stop = wall(from, direction, range)
+	local index, distance = Hit.ray(from, direction, stop or range, victims(run) :: any)
+	return from + direction * (if index then distance else stop or range)
+end
+
 local function attack(run: Runs.Run, aim: Vector3)
 	local held = Runs.held(run)
 	local now = os.clock()
 	if not held or run.channel or Runs.stunned(run) or now < run.nextAttack - EARLY then
 		return
 	end
-	local from = run.root.Position + HEAD
-	if run.aim and run.lean then
-		-- A leaning head shoots from beside the body, but never from behind a wall.
-		local side = run.root.CFrame.RightVector * run.lean
-		local stop = wall(from, side, PEEK_STUDS + 0.3)
-		from += side * math.max(0, math.min(PEEK_STUDS, (stop or math.huge) - 0.3))
-	end
+	local from = origin(run)
 	if (aim - from).Magnitude < 0.1 then
 		return
 	end
@@ -154,6 +174,19 @@ local function attack(run: Runs.Run, aim: Vector3)
 end
 
 function CombatService.start()
+	-- The others see the laser: its end is worked out here, the same way a shot is.
+	NetService.on("LaserAim", function(player, aim: Vector3)
+		local run = Runs.get(player)
+		local character = run and run.root.Parent
+		if not run or not character then
+			return
+		end
+		local held = Runs.held(run)
+		local off = aim.Y < -9000 -- the client has nothing to show
+		local on = held and held.mods and held.mods.Tactical == "Laser" and not run.lightOff and not off
+		character:SetAttribute("Laser", if on then CombatService.trace(run, aim) else nil)
+	end)
+
 	NetService.on("Attack", function(player, aim: Vector3)
 		local run = Runs.get(player)
 		if run then
