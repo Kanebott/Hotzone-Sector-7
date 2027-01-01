@@ -197,7 +197,7 @@ local function arrive(player: Player)
 	local _, info = MatchService.gate()
 	-- The lobby did not know the map of a new run, so the ride to it is shown here, once.
 	if not ticket.ride and ticket.gate ~= Tutorial.Gate then
-		CutsceneService.leave({ player }, ticket.gate, info.block, ticket.members, false)
+		CutsceneService.leave({ player }, ticket.gate, info.block, ticket.members)
 	end
 	CutsceneService.map({ player }, info.block)
 	local ok, code = MatchService.deploy(player, ticket.request, if ticket.home then ticket.home.group else nil)

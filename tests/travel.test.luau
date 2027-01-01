@@ -71,7 +71,7 @@ if part == "lobby" then
 	Check.equal(#DataService.stash(DataService.get(a)), 1, "the mask is still in the stash")
 	Check.equal(select(2, World.request(a, "SellItems", { { uid = mask.uid, n = 1 } })), "Busy", "but cannot be sold any more")
 	Check.equal(a.received.Travel, "Sewer Hatch", "the client shows the journey")
-	Check.equal(a.received.Cutscene.block, nil, "a new run's map is not known here: the gate shot plays")
+	Check.equal(a.received.Cutscene, nil, "a new run's map is not known here: no shot in the hall")
 
 	-- A journey that fails
 	World.teleportError = "no servers"

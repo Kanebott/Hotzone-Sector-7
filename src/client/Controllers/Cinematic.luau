@@ -192,7 +192,7 @@ local function lobbyOrigin(): CFrame?
 	return lobby and (lobby :: Model):GetPivot()
 end
 
--- The ride of a map on its own stage. False when there is none or it cannot be built: the caller shows the old shot.
+-- The ride of a map on its own stage. False when there is none or it cannot be built.
 local function ride(block: string?, mode: "Leave" | "Arrive", party: { Types.TravelMember }?): boolean
 	local scene = block and Travel.scene(block, mode)
 	if not block or not scene then
@@ -252,14 +252,7 @@ local function receive(order: Types.CutsceneOrder)
 	end
 	queued += 1
 	if order.kind == "Leave" then
-		if ride(order.block, "Leave", order.party) then
-			return
-		end
-		local scene = order.gate and Cutscenes.Leave[order.gate]
-		local origin = lobbyOrigin()
-		if scene and origin then
-			start(scene, origin, {})
-		end
+		ride(order.block, "Leave", order.party)
 	elseif order.kind == "Map" then
 		local scene = order.block and Cutscenes.Maps[order.block]
 		if scene then
