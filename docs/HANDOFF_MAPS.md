@@ -1,7 +1,7 @@
 # Handoff: new buildings for every map
 
 Branch `claude/map-redesign`, started from main 6f4d4be. Joseph's wish: a bank must look and work like a bank, no building printed again and again,
-maps made for PvPvE extraction. **All files are imported.**
+maps made for PvPvE extraction. **Waiting for import: `HZ_83.glb`, `HZ_84.glb` (repairs, 254 meshes of all maps, folder UPLOAD NOW 7).** Then read the ids from the saved .rbxm files, export all maps, test, merge to main together with `claude/hub-redesign`. Build 4 (`NEW BUILD IMPORT NOW 4`) only when both are in.
 
 ## How a map is made now
 - `assets/source/map/arch.py`: building kit (`Arch`: walls with openings, slabs, roofs, stairs, loot). `place(site, building, x, y, rot)` puts one into a block.
@@ -21,6 +21,13 @@ maps made for PvPvE extraction. **All files are imported.**
 
 New meshes without an id show as plain shapes, and `sound.test` says too few floors are known, until the GLBs are imported and `ids.py` has the numbers.
 `skins.test` stops with lune builds that lack `KeyCode.Unknown`; that has nothing to do with the maps.
+
+## Nothing may float
+- `check_loose.py -- block_x`: every bit of mesh must touch something that stands on the ground; prints LOOSE 0 when all is well, `ONE` lines are wide parts held in one place (lamps and parasols are fine).
+- `fix_loose.py -- <folder> block_x` for all eight maps, then Blender's python `fixes.py <folder>` (needs `pre.json`: module -> prefix of the map, such as `{"block_market": "Mark"}`): writes `fixes.json`, which `Site.done()` applies.
+  Run it again after changing a building or prop that is in there; "FIXES ARE OLD for X" says so.
+- `fix_pics.py`: one picture of every repaired place.
+- Merging with a branch that also changed meshes.json: keep both sets of entries; HZ_90 and HZ_91 belong to the hub.
 
 ## State
 | Map | State |
