@@ -32,7 +32,7 @@ def apply(site):
 
 def join(folder):
     """a prop that stands on several maps takes the longest list of fixes"""
-    R, pre = dict(bars={}, shifts={}, moves={}, size={}), json.load(open(os.path.join(folder, 'pre.json')))
+    R, pre = dict(bars={}, shifts={}, moves={}, size={}), json.load(open(os.path.join(os.path.dirname(HERE), 'fixes_pre.json')))
     best = {}
     for f in sorted(os.listdir(folder)):
         if not f.startswith('block_'):

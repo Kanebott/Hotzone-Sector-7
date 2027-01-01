@@ -24,7 +24,7 @@ New meshes without an id show as plain shapes, and `sound.test` says too few flo
 
 ## Nothing may float
 - `check_loose.py -- block_x`: every bit of mesh must touch something that stands on the ground; prints LOOSE 0 when all is well, `ONE` lines are wide parts held in one place (lamps and parasols are fine).
-- `fix_loose.py -- <folder> block_x` for all eight maps, then Blender's python `fixes.py <folder>` (needs `pre.json`: module -> prefix of the map, such as `{"block_market": "Mark"}`): writes `fixes.json`, which `Site.done()` applies.
+- `fix_loose.py -- <folder> block_x` for all eight maps, then Blender's python `fixes.py <folder>`: writes `fixes.json`, which `Site.done()` applies.
   Run it again after changing a building or prop that is in there; "FIXES ARE OLD for X" says so.
 - `fix_pics.py`: one picture of every repaired place.
 - Merging with a branch that also changed meshes.json: keep both sets of entries; HZ_90 and HZ_91 belong to the hub.
