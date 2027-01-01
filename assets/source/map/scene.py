@@ -6,7 +6,7 @@ import numpy as np
 from mb import TINT
 from tex import OUT
 
-ALPHA = {'Leaf': 'clip', 'Decal': 'blend', 'Puddle': 'blend', 'Glass': 'blend'}
+ALPHA = {'Leaf': 'clip', 'Decal': 'blend', 'Puddle': 'blend', 'Glass': 'blend', 'Paint': 'blend'}
 
 
 def material(key):
