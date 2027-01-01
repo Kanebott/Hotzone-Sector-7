@@ -42,22 +42,22 @@ local Types: { [string]: Mutant } = {
 	StillOne = {
 		name = "Still One", health = 120, damage = 45, every = 2, windup = 0.25, reach = 6, radius = 2.2, height = 3,
 		walk = 4, run = 24, xp = 45, group = { min = 1, max = 1 }, cost = 3,
-		zones = { Yellow = true, Red = true }, notBefore = 120,
+		zones = { Yellow = true, Red = true }, notBefore = 60,
 	},
 	Moth = {
 		name = "Moth", health = 45, damage = 12, every = 0.9, windup = 0.35, reach = 6, radius = 2, height = 5,
 		walk = 6, run = 18, xp = 15, group = { min = 2, max = 4 }, cost = 1,
-		zones = { Green = true, Yellow = true, Red = true }, notBefore = 60,
+		zones = { Green = true, Yellow = true, Red = true }, notBefore = 30,
 	},
 	Snatcher = {
 		name = "Snatcher", health = 60, damage = 5, every = 2, windup = 0.3, reach = 6, radius = 2, height = 2.2,
 		walk = 6, run = 20, xp = 30, group = { min = 1, max = 1 }, cost = 2,
-		zones = { Yellow = true, Red = true }, notBefore = 120,
+		zones = { Yellow = true, Red = true }, notBefore = 60,
 	},
 	Crier = {
 		name = "Crier", health = 40, damage = 0, every = 1, windup = 1.4, reach = 0, radius = 2, height = 3,
 		walk = 5, run = 17, xp = 25, group = { min = 1, max = 1 }, cost = 2,
-		zones = { Green = true, Yellow = true }, notBefore = 60,
+		zones = { Green = true, Yellow = true }, notBefore = 30,
 	},
 	Brute = {
 		name = "Brute", health = 320, damage = 50, every = 2.4, windup = 0.7, reach = 8.5, radius = 3.2, height = 3.6,
@@ -126,8 +126,8 @@ return table.freeze({
 		-- Without this the common kinds fill every free place first and the others are hardly ever met: from `debutFrom`
 		-- seconds into a raid, a kind that has not come for `debutAgain` seconds comes every `debutEvery` seconds, even if all
 		-- places are taken.
-		debutFrom = 60,
-		debutEvery = 30,
+		debutFrom = 30,
+		debutEvery = 20,
 		debutAgain = 240,
 		debutExtra = 6, -- how far over the budget such a visit may go (in `cost`)
 		calm = 8, -- no new spawns for this long after a mutant hurt someone
