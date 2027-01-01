@@ -30,7 +30,8 @@ New meshes without an id show as plain shapes, and `sound.test` says too few flo
 | Hospital (`block_med.py`; `block_hospital.py` still gives the boiler house to others) | done: main hospital, clinic, medical depot, maternity house, ambulance station, closed ward, morgue, quarantine lab, chapel, winter garden, boiler house |
 | Factory (`block_works.py`, buildings in `places_works.py`) | done; import `HZ_70.glb`, `HZ_71.glb`, `HZ_72.glb`, the four Factory minimap PNGs and `HZ_Full_Factory.jpg` |
 | School (`block_learn.py`, buildings in `places_school.py`) | done; import `HZ_73.glb`, `HZ_74.glb`, `HZ_75.glb`, the four School minimap PNGs and `HZ_Full_School.jpg` |
-| Station, Military, Sewers | to do |
+| Station (`block_rail.py`, buildings in `places_rail.py`) | done; import `HZ_76.glb`, `HZ_77.glb`, the four Station minimap PNGs and `HZ_Full_Station.jpg` |
+| Military, Sewers | to do |
 
 ## To import for Market
 - Models: `HZ_60.glb` to `HZ_63.glb`
@@ -47,13 +48,14 @@ New meshes without an id show as plain shapes, and `sound.test` says too few flo
 ## Notes for whoever goes on
 Resumed the same day: the new main is merged into this branch and Factory is finished.
 1. `tests/client.test.luau` can fail when it runs beside exports; run it alone before looking for a fault.
-2. Next: School, Station, Military, Sewers.
+2. Next: Military, Sewers.
 3. School: training copies it. Keep the flat corner round the truck and update the crate names in `TrainingBlock.luau`.
 4. `foot` of a building cuts the lawn out below it, `keep` only keeps trees away. Porches and passages need `keep`.
 5. Floor plates thinner than 1.1 can be missed by the walk check.
 
 ## Crates and helpers (2027-01-01)
-- Joseph asked for slightly more crates on the new maps: `Site.crates()` in `blockkit.py` adds about a third more at the foot of house walls. It runs in `done()`, so every map gets them. They come last, so other containers keep their names.
+- Joseph asked (2027-01-01) for clearly more crates and at least 2 of every kind, old and new, on every map. `Site.crates()` in `blockkit.py` nearly doubles the plain crates, 60 or more per map, and stops when fewer than 4 of its own stand under open sky (air drops need that). It runs in `done()`, so every map gets them. They come last, so other containers keep their names.
+- `MapCrates.luau` first places `SpecialCrates.Least` (2) of each of the ten special kinds, then rolls the rest by the weights of the map. `tests/crates.test.luau` checks both, and that every map file holds 2 or more of each original kind.
 - Training takes `Crate153` and `AmmoBox152` from School (`TrainingBlock.luau`, `tests/tutorial.test.luau`). When a box is added before them in `block_learn.py`, these numbers change.
 - A gable roof is solid inside: no lofts under it.
 - Helper commands (`places`, `looks`, `fin`, `bigmap`, `w`) are in `tools/maps/env.sh`; its paths point at a scratch folder and must be adapted.

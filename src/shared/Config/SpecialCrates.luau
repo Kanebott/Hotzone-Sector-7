@@ -5,10 +5,11 @@
 local TALL = 7 -- studs a crate with a high door needs above the floor
 
 return table.freeze({
-	Share = 0.5, -- of a map's plain crates
-	Most = { AirDrop = 1, GunSafe = 2, CryoCase = 3 } :: { [string]: number }, -- in one map
+	Share = 0.55, -- of a map's plain crates
+	Least = 2, -- of every kind on every map, whatever Maps says
+	Most = { AirDrop = 2, GunSafe = 3, CryoCase = 4 } :: { [string]: number }, -- in one map
 	Headroom = { GunSafe = TALL, ServerRack = TALL, DepositBoxes = 5.5, AirDrop = 60 } :: { [string]: number }, -- an air drop needs open sky
-	-- How likely each one is on a map, by the name of the block in Blocks. Maps that are not listed use Default.
+	-- How likely each one is on a map once the least of every kind stands, by the name of the block in Blocks. Maps that are not listed use Default.
 	Maps = {
 		Default = { WeaponCase = 1, GunSafe = 1, TraumaCase = 1, ServerRack = 1, DepositBoxes = 1, CashCart = 1, AirDrop = 1, CryoCase = 1, SmugglerTrunk = 1, ToolChest = 1 },
 		ResidentialNorth = { SmugglerTrunk = 4, ToolChest = 3, TraumaCase = 2, CashCart = 1, GunSafe = 1, AirDrop = 1 },

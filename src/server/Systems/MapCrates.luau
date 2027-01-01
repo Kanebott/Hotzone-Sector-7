@@ -142,7 +142,29 @@ function MapCrates.setup(block: string, markers: BlockLoader.Markers, random: ((
 		local other = 1 + math.floor(dice() * left)
 		plain[left], plain[other] = plain[other], plain[left]
 	end
-	for number = 1, math.floor(#plain * Special.Share + 0.5) do
+	local left = math.floor(#plain * Special.Share + 0.5)
+	-- First some of every kind, the ones that need most room before the others.
+	local kinds = {}
+	for kind in Rigs do
+		table.insert(kinds, kind)
+	end
+	table.sort(kinds, function(a, b)
+		local high, low = Special.Headroom[a] or 0, Special.Headroom[b] or 0
+		return if high == low then a < b else high > low
+	end)
+	for _, kind in kinds do
+		local at = 1
+		while (used[kind] or 0) < Special.Least and at <= #plain do
+			local floor = floorOf(list[plain[at]]) :: CFrame
+			if fits(kind, floor, list[plain[at]]) then
+				swap(table.remove(plain, at) :: number, kind, floor)
+				left -= 1
+			else
+				at += 1
+			end
+		end
+	end
+	for number = 1, math.min(left, #plain) do
 		local at = plain[number]
 		local floor = floorOf(list[at]) :: CFrame
 		local kind = choose(weights, used, floor, list[at], dice)

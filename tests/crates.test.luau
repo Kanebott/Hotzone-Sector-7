@@ -1,5 +1,6 @@
 --!nocheck
 -- The special crates: what a map gets, where they fit, and that lids and doors open the right way.
+local fs = require("@lune/fs")
 local process = require("@lune/process")
 local roblox = require("@lune/roblox")
 local Check = require("./check")
@@ -64,17 +65,35 @@ end
 local seen = {}
 for map, weights in Special.Maps do
 	for _ = 1, 20 do
-		local count = place(map, 20)
-		Check.equal(count.Crate, 10, `{map}: half of the crates are special`)
+		local count = place(map, 60)
+		Check.equal(count.Crate, 27, `{map}: more than half of the crates are special`)
+		for kind in Rigs do
+			Check.that((count[kind] or 0) >= 2, `{map}: at least two {kind}`)
+		end
 		for kind, n in count do
 			seen[kind] = true
-			Check.that(kind == "Crate" or weights[kind], `{map} may have {kind}`)
-			Check.that(n <= (Special.Most[kind] or 20), `{map}: not too many {kind}`)
+			Check.that(kind == "Crate" or n == Special.Least or weights[kind], `{map} may have more {kind}`)
+			Check.that(n <= (Special.Most[kind] or 60), `{map}: not too many {kind}`)
 		end
 	end
 end
 for kind in Rigs do
 	Check.that(seen[kind], `{kind} turns up`)
+end
+-- The maps themselves: enough of every old kind too, and of the plain crates the special ones come from.
+for map in Special.Maps do
+	if map ~= "Default" then
+		local block = roblox.deserializeModel(fs.readFile(`assets/blocks/{map}.rbxm`))[1]
+		local has = {}
+		for _, marker in block.Markers.Containers:GetChildren() do
+			local kind = marker:GetAttribute("Type")
+			has[kind] = (has[kind] or 0) + 1
+		end
+		for _, kind in { "Wardrobe", "Corpse", "Safe", "Toolbox", "MedCabinet", "AmmoBox" } do
+			Check.that((has[kind] or 0) >= 2, `{map}: at least two {kind}, has {has[kind]}`)
+		end
+		Check.that((has.Crate or 0) >= 60, `{map}: at least 60 crates, has {has.Crate}`)
+	end
 end
 Check.equal(place("School", 6, "OldBanknotes:3").Crate, 6, "crates with fixed loot stay as they are")
 -- A low ceiling everywhere: nothing tall, no air drop.

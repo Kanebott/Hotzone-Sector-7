@@ -267,7 +267,7 @@ class Site:
             s.mark('MutantSpawns', 'Mutant%d' % (i + 1), x, y, (q[3] if len(q) > 3 else 0) + 1, 4, 4, 1, 0, **({'Type': t} if t else {}))
             s.solid.append((x, y, 7)) if len(q) < 4 else None
 
-    def crates(s, share=.35):
+    def crates(s, share=.9, least=60):
         """more crates in the open: at the foot of house walls, away from doors, far apart. Last in the list, so no other container gets a new name"""
         r, old = np.random.default_rng(97), [(q[1], q[2]) for q in s.puts if q[0] == 'Crate']
         B, D = [], []
@@ -278,23 +278,28 @@ class Site:
                 B.append((x + c * u - d * v, y + d * u + c * v, abs(c) * w + abs(d) * h, abs(d) * w + abs(c) * h, z + q[2], z + q[5]))
             D += [(x + c * q[0] - d * q[1], y + d * q[0] + c * q[1]) for q in s.P[n].doors if z + q[2] < 4]
         B, D = np.array(B), np.array(D or [(9e3, 9e3)])
-        B = B[(B[:, 4] < 5) & (B[:, 5] > .4)]
-        want, got = max(9, round(share * len(old))), []
-        for t in range(9000):
+        A, B = B[(B[:, 5] > 3) & (B[:, 4] < 62)], B[(B[:, 4] < 5) & (B[:, 5] > .4)]
+        want, got = max(least - len(old), round(share * len(old))), []
+        for t in range(24000):
             if len(got) == want:
                 break
             a, b, c, d = s.foot[int(r.integers(len(s.foot)))]
             side, u, v = int(r.integers(4)), float(r.uniform(a + 3, max(a + 3.1, c - 3))), float(r.uniform(b + 3, max(b + 3.1, d - 3)))
-            g = 3.4 + 2 * (t > 3000)
+            g = 3.4 + 2 * (t > 3000) + 3 * (t > 9000)
             x, y = ((u, b - g), (u, d + g), (a - g, v), (c + g, v))[side]
+            if t > 14000:                                    # no wall left: in the open, by yards and roads
+                x, y = float(r.uniform(-500, 500)), float(r.uniform(-500, 500))
             if max(abs(x), abs(y)) > 540 or (x > 380 and y > 380) or any(p < x < q and w < y < h for p, w, q, h in s.foot + s.holes + s.asphalt + s.walk):
                 continue
             if ((abs(B[:, 0] - x) < B[:, 2] + 2.1) & (abs(B[:, 1] - y) < B[:, 3] + 2.1)).any():
                 continue
-            if np.hypot(D[:, 0] - x, D[:, 1] - y).min() < 9 or any(math.hypot(x - p, y - q) < 70 - 40 * (t > 5000) for p, q in got) or any(math.hypot(x - p, y - q) < 25 for p, q in old) or any(math.hypot(x - m[2], y - m[3]) < 9 for m in s.marks if m[0] in ('PlayerSpawns', 'MutantSpawns', 'Anomalies')):
+            if np.hypot(D[:, 0] - x, D[:, 1] - y).min() < 9 or any(math.hypot(x - p, y - q) < max(24, 70 - t / 200) for p, q in got) or any(math.hypot(x - p, y - q) < 25 for p, q in old) or any(math.hypot(x - m[2], y - m[3]) < 9 for m in s.marks if m[0] in ('PlayerSpawns', 'MutantSpawns', 'Anomalies')):
                 continue
             got.append((x, y)), s.clear.append((x, y, 5)), s.box('Crate', x, y, .1, 90 * (side > 1) + float(r.uniform(-12, 12)))
-        print('crates', len(old), '+', len(got))
+        T = np.array([(q[1], q[2]) for q in s.puts if q[5] == 'Trees'] or [(9e3, 9e3)])
+        sky = sum(np.hypot(T[:, 0] - x, T[:, 1] - y).min() > 13 and not ((abs(A[:, 0] - x) < A[:, 2] + 3) & (abs(A[:, 1] - y) < A[:, 3] + 3)).any() for x, y in got)
+        print('crates', len(old), '+', len(got), 'under open sky', sky)
+        assert len(old) + len(got) >= least and sky >= 4, 'two air drops need open sky'
 
     # ---------- result ----------
     def done(s):
