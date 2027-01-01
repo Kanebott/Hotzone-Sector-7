@@ -1,7 +1,7 @@
 # Handoff: new buildings for every map
 
 Branch `claude/map-redesign`, started from main 6f4d4be. Joseph's wish: a bank must look and work like a bank, no building printed again and again,
-maps made for PvPvE extraction. **Nothing goes to main or the local Hotzone folder before Joseph has imported the files and given the ids.**
+maps made for PvPvE extraction. **The local HotZone folder waits until Joseph has imported the files and given the ids.**
 
 ## How a map is made now
 - `assets/source/map/arch.py`: building kit (`Arch`: walls with openings, slabs, roofs, stairs, loot). `place(site, building, x, y, rot)` puts one into a block.
@@ -49,7 +49,7 @@ New meshes without an id show as plain shapes, and `sound.test` says too few flo
 ## Notes for whoever goes on
 Resumed the same day: the new main is merged into this branch and Factory is finished.
 1. `tests/client.test.luau` can fail when it runs beside exports; run it alone before looking for a fault.
-2. All eight maps are built and the enemy spawn fix and tutorial fix (`claude/project-thread-8xtw7l`) are merged in. Waiting for Joseph: 23 models and 40 pictures, listed in `UPLOAD TO ROBLOX/HOW TO.txt`. Then `ids.py` with the saved models and the picture table, all `run.py ... export` again, all tests (sound.test must pass then), rebuild. main and the local HotZone folder only after his go.
+2. All eight maps are built and the enemy spawn fix and tutorial fix (`claude/project-thread-8xtw7l`) are merged in. Waiting for Joseph: 23 models and 40 pictures, listed in `UPLOAD TO ROBLOX/HOW TO.txt`. Then `ids.py` with the saved models and the picture table, all `run.py ... export` again, all tests (sound.test must pass then), rebuild. Merged into main on 2027-01-01 at Joseph's word, before the import: new buildings show as plain shapes until the ids are in. The local HotZone folder waits for the imports and ids.
 3. School: training copies it. Keep the flat corner round the truck and update the crate names in `TrainingBlock.luau`.
 4. `foot` of a building cuts the lawn out below it, `keep` only keeps trees away. Porches and passages need `keep`.
 5. Floor plates thinner than 1.1 can be missed by the walk check.
