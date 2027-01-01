@@ -1,6 +1,6 @@
 HOTZONE: SECTOR 7 - UPLOADS
 
-Waiting: the new hub. Models/HZ_90.glb and HZ_91.glb, and the 19 pictures in "Hub pictures".
+The new hub (HZ_90, HZ_91 and the 19 "Hub pictures") came in on 1 Jan 2027.
 (The eight new maps, HZ_60 to HZ_82 and their 40 pictures, came in on 1 Jan 2027.)
 
 The saved models are in "Saved back", and the picture numbers are in the .csv files next to them.
