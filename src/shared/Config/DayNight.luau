@@ -14,13 +14,14 @@ return table.freeze({
 	Forced = { Day = { 14, 0 }, Night = { 0.5, 1 } },
 	DarkAt = 0.5, -- from this darkness on it counts as night: the night vision goggles switch on
 	-- What Lighting is at full darkness. By day it is what the map set.
+	-- Dark, but one can still make out walls and doors without goggles (Joseph, 1 Jan 2027: it was pitch black).
 	Night = {
-		Brightness = 1.1,
-		Ambient = Color3.fromRGB(22, 24, 36),
-		OutdoorAmbient = Color3.fromRGB(38, 44, 66),
+		Brightness = 1.7,
+		Ambient = Color3.fromRGB(44, 48, 66),
+		OutdoorAmbient = Color3.fromRGB(70, 79, 108),
 		ColorShift_Top = Color3.fromRGB(110, 130, 190),
-		EnvironmentDiffuseScale = 0.2,
+		EnvironmentDiffuseScale = 0.35,
 		EnvironmentSpecularScale = 0.3,
 	},
-	Air = { Color = Color3.fromRGB(34, 40, 58), Decay = Color3.fromRGB(14, 17, 28), Glare = 0 },
+	Air = { Color = Color3.fromRGB(48, 56, 78), Decay = Color3.fromRGB(23, 28, 43), Glare = 0 },
 })
