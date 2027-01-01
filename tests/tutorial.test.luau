@@ -325,6 +325,51 @@ World.request(old, "ClientReady")
 Check.equal(DataService.get(old).tutorial, 2, "old players skip it")
 Check.equal(old.received.GuideSync, nil, "and hear nothing")
 
+-- The owner of the game sees it once more, whatever their save says; nobody else does ----------------------
+World.leave(old)
+World.leave(x) -- they would be first in line for the training ground
+World.leave(y)
+World.advance(40)
+World.game.CreatorId, World.game.CreatorType = 55, roblox.Enum.CreatorType.Group
+local asked = 0
+rawset(World.game:GetService("GroupService"), "GetGroupInfoAsync", function(_, id)
+	asked += 1
+	if asked == 1 then
+		error("groups are down")
+	end
+	Check.equal(id, 55, "asks for the group of the game")
+	return { Owner = { Id = 9002, Name = "Owner" } }
+end)
+local function visit(id: number)
+	local one = World.join(id)
+	World.enter(one)
+	World.advance(1.5)
+	World.request(one, "ClientReady")
+	return one
+end
+for _, id in { "9002", "9003" } do
+	World.saves[id] = '{"version":3,"tutorial":2,"stats":{"firstJoin":5,"sessions":3,"extractions":2,"deaths":1}}'
+end
+local boss = visit(9002)
+Check.equal(DataService.needsTraining(boss), false, "the group cannot be asked: no replay this time")
+World.leave(boss)
+World.advance(5)
+local guest = visit(9003)
+Check.equal(DataService.needsTraining(guest), false, "other returning players get no replay")
+World.leave(guest)
+World.advance(5)
+boss = visit(9002)
+Check.equal(DataService.needsTraining(boss), true, "the owner gets one")
+Check.equal(DataService.get(boss).stats.extractions, 2, "and keeps everything else")
+World.advance(Tutorial.HelloSeconds + 14)
+local replay = Runs.get(boss)
+Check.that(replay ~= nil and replay.training ~= nil, "and is sent to training")
+World.leave(boss)
+World.advance(5)
+boss = visit(9002)
+Check.equal(DataService.needsTraining(boss), false, "only once")
+World.leave(boss)
+
 for _, err in World.errors do
 	Check.that(false, err)
 end

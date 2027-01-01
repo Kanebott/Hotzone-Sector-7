@@ -9,6 +9,7 @@ local ShopLogic = require(Shared.Logic.Shop)
 local Progression = require(Shared.Config.Progression)
 local Items = require(Shared.Config.Items)
 local Event = require(Shared.Config.Event)
+local Tutorial = require(Shared.Config.Tutorial)
 local Attachments = require(Shared.Logic.Attachments)
 local AmmoConvert = require(Shared.Logic.AmmoConvert)
 local Inventory = require(Shared.Logic.Inventory)
@@ -289,6 +290,23 @@ local function clean(stacks: { Stack })
 	end
 end
 
+local ownerId: number?
+
+-- The one account that owns the game, or the group the game belongs to. nil: not known now.
+local function owner(): number?
+	if not ownerId and game.CreatorId > 0 then
+		if game.CreatorType == Enum.CreatorType.Group then
+			local ok, info: any = pcall(function(): any
+				return game:GetService("GroupService"):GetGroupInfoAsync(game.CreatorId)
+			end)
+			ownerId = if ok and info and info.Owner then info.Owner.Id else nil
+		else
+			ownerId = game.CreatorId
+		end
+	end
+	return ownerId
+end
+
 local function prepare(data: Data)
 	while data.version < VERSION do
 		MIGRATIONS[data.version](data)
@@ -320,7 +338,8 @@ local function prepare(data: Data)
 		DataService.carry(data, gear)
 	end
 	-- Who played before there was a tutorial does not need it.
-	if data.tutorial == 0 and data.stats.extractions + data.stats.deaths > 0 then
+	-- With a replay under way it stays at 0, also on the server the training run is on.
+	if data.tutorial == 0 and not data.tutorialReplay and data.stats.extractions + data.stats.deaths > 0 then
 		data.tutorial = 2
 	end
 	if data.stats.firstJoin == 0 then
@@ -348,6 +367,16 @@ function DataService.load(player: Player): boolean
 		return false
 	end
 	prepare(profile.Data)
+	-- The owner sees the tutorial once more to check it; nobody else who is done with it does.
+	local data: Data = profile.Data
+	if data.tutorial > 0 and data.tutorialReplay ~= Tutorial.OwnerReplay and owner() == player.UserId then
+		data.tutorialReplay = Tutorial.OwnerReplay
+		data.tutorial = 0
+	end
+	if player.Parent ~= Players then
+		profile:EndSession()
+		return false
+	end
 	profile.OnSessionEnd:Connect(function()
 		profiles[player] = nil
 		-- The server a player travels to may ask for the save before this one noticed that they left.

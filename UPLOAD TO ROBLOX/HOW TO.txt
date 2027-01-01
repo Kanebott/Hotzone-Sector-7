@@ -1,19 +1,6 @@
 HOTZONE: SECTOR 7 - UPLOADS
 
-WAITING: the eight redesigned maps. Everything else in this folder is uploaded.
+Everything has been uploaded; nothing is waiting. (The eight new maps, HZ_60 to HZ_82 and their 40 pictures, came in on 1 Jan 2027.)
 
-1. MODELS: 23 files, Models/HZ_60.glb to Models/HZ_82.glb
-   Roblox Studio > Home > Import 3D, one file at a time, no options changed.
-   Afterwards right-click the imported model > Save to File (.rbxm), same name: HZ_60.rbxm and so on.
-2. PICTURES: 40 files, Roblox Studio > Asset Manager > Bulk Import
-   Minimap/HZ_Map_<map>.png, _Gray.png, _Under.png, _Under_Gray.png   32 files
-   Full map/HZ_Full_<map>.jpg                                           8 files
-   Send back a table with one line per picture: name,number   (example: HZ_Full_Market,123456789012)
-
-Same picture names as last time, new numbers. HZ_MapIcons.png stays as it is.
-
-Market HZ_60-63, Residential HZ_64-66, Hospital HZ_67-69, Factory HZ_70-72, School HZ_73-75,
-Station HZ_76-77, Military HZ_78-80, Sewers HZ_81-82.
-
-The saved models of earlier uploads are in "Saved back", and the picture numbers are in the .csv files next to them.
+The saved models are in "Saved back", and the picture numbers are in the .csv files next to them.
 Other HOW TO files in the sub folders are kept as notes and may list things that are already done.

@@ -421,7 +421,7 @@ function Methods.Stop() end
 
 -- Services -----------------------------------------------------------------------------------------------
 local services = {}
-local game = { JobId = "test", PlaceId = 0, PrivateServerId = "", PrivateServerOwnerId = 0, _close = {} }
+local game = { JobId = "test", PlaceId = 0, PrivateServerId = "", PrivateServerOwnerId = 0, CreatorId = 0, _close = {} }
 World.game = game
 function game.GetService(_, name)
 	services[name] = services[name] or new(name)

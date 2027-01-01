@@ -66,6 +66,7 @@ export type ProfileData = {
 	receipts: { [string]: boolean },
 	settings: { [string]: any },
 	tutorial: number, -- 0: training still ahead, 1: just done, 2: done and told what comes next
+	tutorialReplay: number?, -- the last Tutorial.OwnerReplay this account has had; only the owner of the game gets one
 	stats: { firstJoin: number, sessions: number, extractions: number, deaths: number },
 	cooldowns: { lastDailyClaim: number, lastContractRefresh: number },
 	event: EventProgress,

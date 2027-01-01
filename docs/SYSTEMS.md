@@ -26,7 +26,7 @@ It is no noise for `NoiseService`: mutants do not hear it. Numbers: `Config/Extr
 ## The starter tutorial
 
 A new player (`data.tutorial == 0`) meets Flare in the depot and has to play one training run before a gate opens. It starts once: whoever
-leaves the game in the middle of it is not sent again. It is a
+leaves the game in the middle of it is not sent again. The owner of the game (of the group, if a group owns it) gets one replay per number in `Tutorial.OwnerReplay`. It is a
 normal run on gate 0, alone, on the block `Training`: a copy of School No. 7 with the few markers of `TrainingBlock`.
 `Config/Tutorial` has the 13 steps and all texts, `TutorialService` decides when a step is done, `UI/Guide` shows the pop-up.
 Only free gear goes in, health stops at 30, and falling out of the world starts it over. The loot found (271 rubles) is kept; statistics and

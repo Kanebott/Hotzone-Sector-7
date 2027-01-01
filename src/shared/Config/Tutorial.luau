@@ -135,6 +135,8 @@ return table.freeze({
 	Map = "School", -- the map it takes place on
 	Request = { rookie = true, items = {} :: { { uid: number, n: number } } }, -- nothing from the stash is at risk
 
+	OwnerReplay = 1, -- the owner of the game plays it once more; one higher gives them another go
+
 	HoldSeconds = 10, -- at the exit, instead of Extraction.HoldSeconds
 	LowestHealth = 30, -- nobody dies in training
 	HelloSeconds = 12, -- in the depot, until the training starts by itself
