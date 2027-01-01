@@ -213,11 +213,13 @@ export type TradeView = {
 -- Somebody on a ride (Config/Travel): who they are and what they carry.
 export type TravelMember = { id: number, name: string, gun: string? }
 export type CutsceneOrder = {
-	kind: "Leave" | "Map" | "Return",
+	kind: "Leave" | "Map" | "Return" | "Skip" | "Votes", -- "Skip": all voted; "Votes": how many have
 	gate: number?,
 	block: string?, -- the map; for "Leave" and "Return" it picks the ride
 	died: boolean?,
 	party: { TravelMember }?, -- "Leave": everybody who departs together
+	votes: number?,
+	needed: number?,
 }
 
 return nil

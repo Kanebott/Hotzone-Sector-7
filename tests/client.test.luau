@@ -1115,4 +1115,18 @@ Check.equal(MapIntel.way(ways, street, tunnel), ways[1], "a marker in the tunnel
 Check.equal(MapIntel.way(ways, V3.new(-90, -18, 0), V3.new(-80, 3, 0)), ways[2], "and out of the tunnels the same way")
 Check.equal(MapIntel.title("House3North"), "House 3 North", "place names read well")
 Check.equal(MapIntel.title("DepartmentStore"), "Department Store", "place names have spaces")
+-- A cutscene on the way in: one key press is a vote, the server's "Skip" ends it.
+local order = World.game:GetService("ReplicatedStorage").Shared.Remotes.Cutscene
+order:FireClient(player, { kind = "Map", block = "Hospital" })
+wait(1)
+order:FireClient(player, { kind = "Votes", votes = 1, needed = 3 })
+wait(0.2)
+Check.that(text("vote to skip") and text("1/3"), "the screen says how many have voted")
+World.game:GetService("UserInputService").InputBegan.fire({ KeyCode = roblox.Enum.KeyCode.Space, UserInputType = roblox.Enum.UserInputType.Keyboard }, false)
+wait(0.2)
+Check.that(player:GetAttribute("Cutscene") == true, "one vote does not end it here")
+Check.that(text("Waiting for the others"), "and says what it waits for")
+order:FireClient(player, { kind = "Skip" })
+wait(0.2)
+Check.that(player:GetAttribute("Cutscene") == nil, "the server's word does")
 Check.finish("client")

@@ -102,6 +102,8 @@ if hasLobby then
 	end)
 end
 
+CutsceneService.start()
+
 if Role == "Combined" then
 	-- One block at a time: the first player at a gate decides which one.
 	GateService.start({
@@ -195,11 +197,20 @@ local function arrive(player: Player)
 		waited += task.wait(0.2)
 	end
 	local _, info = MatchService.gate()
+	-- A group skips only together, also those of it who are still on the way.
+	local crew: CutsceneService.Crew? = nil
+	if ticket.home and ticket.members then
+		local ids = {}
+		for _, member in ticket.members do
+			table.insert(ids, member.id)
+		end
+		crew = { key = ticket.home.group, ids = ids }
+	end
 	-- The lobby did not know the map of a new run, so the ride to it is shown here, once.
 	if not ticket.ride and ticket.gate ~= Tutorial.Gate then
-		CutsceneService.leave({ player }, ticket.gate, info.block, ticket.members)
+		CutsceneService.leave({ player }, ticket.gate, info.block, ticket.members, crew)
 	end
-	CutsceneService.map({ player }, info.block)
+	CutsceneService.map({ player }, info.block, crew)
 	local ok, code = MatchService.deploy(player, ticket.request, if ticket.home then ticket.home.group else nil)
 	if not ok and player.Parent == Players then
 		NetService.send(player, "Notice", code)

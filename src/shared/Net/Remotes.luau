@@ -47,6 +47,7 @@ local Remotes: { [string]: Remote } = {
 	SetSprint = { class = "RemoteEvent", args = { "boolean" }, limit = { calls = 8, per = 1 } },
 
 	ClaimEvent = { class = "RemoteFunction", args = {}, limit = { calls = 2, per = 1 } }, -- today's reward of the event
+	SkipCutscene = { class = "RemoteEvent", args = {}, limit = { calls = 4, per = 1 } }, -- a vote; all who travel together must
 	StartTraining = { class = "RemoteEvent", args = {}, limit = { calls = 2, per = 1 } }, -- in the depot, before the first real run
 	GuideStep = { class = "RemoteEvent", args = { "int" }, limit = { calls = 4, per = 1 } }, -- tutorial step whose window is open
 
