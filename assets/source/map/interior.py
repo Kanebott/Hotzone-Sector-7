@@ -81,14 +81,14 @@ def Wheelchair(p, rng):
 
 @prop
 def OpTable(p, rng):
-    """operating table under a round lamp hanging from the ceiling (z 11)"""
+    """operating table under a round lamp on a floor stand"""
     p.box('Rust:steel', -1.2, -1.5, 0, 1.2, 1.5, .35, 'z'), p.tube('Rust:steel', [(0, 0, .3), (0, 0, 2.6)], .5, 10, False)
     p.box('Rust:steel', -1.05, -3.3, 2.6, 1.05, 3.3, 2.8)
     for a, b in ((-3.2, -1.2), (-1.1, 1.6), (1.7, 3.2)):
         p.box('Rust:teal', -1., a, 2.8, 1., b, 3.15, 'z')
     for s in (-1, 1):
         p.box('Rust:teal', *sorted((s * 1.05, s * 2.9))[:1], .5, 2.75, sorted((s * 1.05, s * 2.9))[1], 1.0, 2.9)
-    p.tube('Rust:steel', [(1.2, 0, 11), (1.2, 0, 9.2), (.6, 0, 8.3), (0, 0, 8.4)], .13, 6)
+    p.tube('Rust:steel', [(2.3, 1.8, .1), (2.3, 1.8, 8.4), (1.9, 1.5, 9.2), (.6, .5, 9.2), (0, 0, 8.4)], .14, 6), p.box('Rust:steel', 1.5, 1, 0, 3.1, 2.6, .25, 'z')
     with p.at(0, 0, 7.4):
         p.lathe('Rust:white', [(2.1, 0), (2.15, .25), (1.6, .8), (.4, 1.05), (0, 1.05)], 18), p.lathe('Stucco:dark', [(0, .3), (2.05, .02)], 18)
         for i in range(7):

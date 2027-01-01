@@ -231,6 +231,10 @@ class Arch:
                     for i in range(4):
                         p.solid(a, -W * (1 - i / 4), h * i / 4, b, W * (1 - i / 4), h * (i + 1) / 4)
             p.box(mat, -r, -.35, h + .1, r, .35, h + .75, 'z')
+            for q in (-1, 1):                                # wall plate: walls end a slab lower, the roof has to lie on something
+                p.box('Wood:brown', -L - .04, *sorted((q * (W + .04), q * (W - 1)))[:1], -1.65, L + .04, sorted((q * (W + .04), q * (W - 1)))[1], .02)
+                if hip:
+                    p.box('Wood:brown', *sorted((q * (L + .04), q * (L - 1)))[:1], -W, -1.65, sorted((q * (L + .04), q * (L - 1)))[1], W, .02)
 
     def _wedge(s, x0, y0, x1, y1, z0, z1, up):
         q = Piece('_')
@@ -319,6 +323,11 @@ class Arch:
                 s.p.poly(mat, [(a, y, c), (d, y, e), (d, y, e + .3), (a, y, c + .3)], (0, g, 0))
                 if ends:
                     s.p.poly(ends, [(a, y - g * .4, c), (d, y - g * .4, e), (m, y - g * .4, z)], (0, g, 0)), s.p.poly(ends, [(a, y - g * .6, c), (d, y - g * .6, e), (m, y - g * .6, z)], (0, -g, 0))
+        t = 'Rust:white' if mat == 'Glass' else 'Concrete'   # wall plate under the vault, and under its ends
+        for a, d in ((x0 - .04, x0 + 1), (x1 - 1, x1 + .04)):
+            s.p.box(t, a, y0, z - 1.1, d, y1, z + .05)
+        for a, d in ((y0 - .04, y0 + 1), (y1 - 1, y1 + .04)) if ends else ():
+            s.p.box(t, x0, a, z - 1.1, x1, d, z + .05)
 
     def drum(s, x, y, r, z, h, skin, inn, n=24, gaps=(), wins=(), top=9., sill=3.):
         """round wall of n flat pieces, piece 0 starts at east and they go round against the clock; gaps: pieces that are open up to top, wins: pieces with a pane from sill to top"""

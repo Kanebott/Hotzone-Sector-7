@@ -34,6 +34,8 @@ def PassengerCar(p, rng):
             for x in (-27.1, 27.1):                          # steps and grab rails
                 for i in range(3):
                     p.box('Rust:steel', x - 2, -5.9 + i * .1, 1.6 + i * 1.1, x + 2, -4.7, 1.75 + i * 1.1)
+                for d in (-2, 1.85):                         # the steps hang between two plates
+                    p.poly('Rust:steel', [(x + d, -5.9, 1.6), (x + d, -4.5, 1.6), (x + d, -4.5, 4.7), (x + d, -5.5, 4.7)], (-1, 0, 0)), p.poly('Rust:steel', [(x + d + .15, -5.9, 1.6), (x + d + .15, -4.5, 1.6), (x + d + .15, -4.5, 4.7), (x + d + .15, -5.5, 4.7)], (1, 0, 0)), p.poly('Rust:steel', [(x + d, -5.9, 1.6), (x + d + .15, -5.9, 1.6), (x + d + .15, -5.5, 4.7), (x + d, -5.5, 4.7)], (0, -1, 0))
                 for d in (-2.6, 2.6):
                     p.tube(c, [(x + d, -4.95, 6), (x + d, -5.25, 6.3), (x + d, -5.25, 10.5), (x + d, -4.95, 10.8)], .07, 4, False)
             # end wall with a passage door
@@ -151,6 +153,7 @@ def SteamEngine(p, rng):
     for y, z in ((-1.4, 10.6), (0, 11), (1.4, 10.6)):
         with p.at(5.7, y, z, roll=-90):
             p.lathe('Rust:cream', [(.5, 0), (.5, .2), (0, .2)], 10)
+    p.box(k, -9.2, -.6, 3.6, -7.6, .6, 4.3)                  # drawbar
     # tender
     for x in (-24, -18, -12):
         for s in (-1, 1):

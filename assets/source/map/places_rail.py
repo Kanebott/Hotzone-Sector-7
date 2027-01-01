@@ -172,13 +172,13 @@ def FreightHall():
     b = Arch('FreightHall', 103, 'Rust:steel', 'plain', 'Wood:old', 'Wood:old')
     p, X, Y, F = b.p, 48, 20, 4.
     b.ground(-X, -Y - 9, X, Y + 9, 'Concrete', 'Concrete')
-    p.box('Concrete', -X, -Y - 7, 0, X, Y + 7, F, 'zZ', True), p.rect('Wood:old', -X + 1, -Y + 1, X - 1, Y - 1, F + .03)
+    p.box('Concrete', -X, -Y - 7, 0, X, Y + 7, F, 'z', True), p.rect('Wood:old', -X + 1, -Y + 1, X - 1, Y - 1, F + .03)
     G = lambda L: [('gate', x, 12, 0, 11, dict(up=u)) for x, u in L]
     b.shell(-X, -Y, X, Y, F, 14, G(((-36, 11), (-12, 7), (12, 11), (36, 4))), G(((-36, 5), (-12, 11), (12, 8), (36, 11))), [('door', 0)], [('win', -10, 6, 4, 10), ('door', 6)])
     for q in (-1, 1):
         b.flight(q * 24, -Y - 13, 0, 7, -.55, F, 6, 'Concrete', ''), b.flight(q * 24, Y + 13, 180, 7, -.55, F, 6, 'Concrete', '')
         for x in np.linspace(-X + 2, X - 2, 7):
-            p.box('Wood:bark', x - .4, q * (Y + 6) - .4, F, x + .4, q * (Y + 6) + .4, F + 11.4, '', True), beam(p, 'Wood:bark', (x, q * (Y + 6), F + 7), (x, q * (Y + 2), F + 12), .3)
+            p.box('Wood:bark', x - .4, q * (Y + 6) - .4, F, x + .4, q * (Y + 6) + .4, F + 12, '', True), beam(p, 'Wood:bark', (x, q * (Y + 6), F + 7), (x, q * (Y + 2), F + 12), .3)
     b.flight(-X - 6, 0, -90, 5, -.55, F, 6, 'Concrete', ''), b.flight(X + 6, 6, 90, 5, -.55, F, 6, 'Concrete', '')
     b.cage(20, 4, 47, 4, F, 9, (18, 5)), b.cage(20, 4, 20, 19, F, 9), b.p.box('Wood:old', 20, 4, F + 9, 47, 19, F + 10, '', True)
     for x, y, r in ((-40, -12, 4), (-27, -6, -8), (-30, 9, 12), (-4, 8, 0), (2, -11, 20), (22, -12, -6), (30, -5, 3)):
@@ -209,7 +209,8 @@ def HotelCosmos():
         b.put('Bed', -16.6, 2.4, z, 90), b.put('Bed', 16.6, -1 if k % 2 else 2.4, z, -90), b.put('Table', -8.6, -3.4, z), b.put('Bed', 5, 16.6, z, 0) if k % 2 else b.put('Sofa', 6, 17, z, 0), b.put('Bed', -7, 15.6, z, 0), b.put('Television', 6.2, 1, z, 90) if k % 2 else b.put('Desk', 15, -4, z, 180), b.put('Sofa', 0, -18, z, 180)
         b.loot(L[2 * k % 8], -7, 4.6, z, 0), b.loot(L[(2 * k + 1) % 8], 2.4, 9 if L[(2 * k + 1) % 8] != 'MedCabinet' else 8, z, 90 if L[(2 * k + 1) % 8] != 'MedCabinet' else 180)
         for x, y, l in ((-12, 0, k % 2), (12, 0, 1), (-9, 13, 1), (9, 13, (k + 1) % 2), (0, -13, 1)):
-            b.lamp(x, y, z + 11, l)
+            if not k:                                        # part F is used again for every floor, lamps and all
+                b.lamp(x, y, z + 11, l)
     rooms(0)
     b.counter(-15, -12, -9, -10.6), b.put('Sofa', 10, -13, 0, 150), b.put('PlantPot', 7, -17), b.put('Sofa', 17, 1, 0, -90), b.put('Stove', -5, 18), b.put('Fridge', -9, 17, 0, 20), b.put('Table', -9, 12), b.put('WashMachine', 5, 18.4), b.put('WashMachine', 8, 17.6, 0, -20)
     b.loot('Safe', -14, -8.6, 0, 0), b.loot('Corpse', 2, -12, 0, 30), b.loot('Crate', -14, 2, 0, 0), b.loot('Toolbox', 5, 9, 0, 0)

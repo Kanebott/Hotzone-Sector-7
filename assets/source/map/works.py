@@ -373,13 +373,21 @@ def spheretank():
         with p.at(12.6 * c, 12.6 * s, 0):
             p.box('Concrete', -1.2, -1.2, 0, 1.2, 1.2, 1, 'z'), p.solid(-.8, -.8, 0, .8, .8, 16)
     p.lathe('Rust:wine', [(r + .05, z - .9), (r + .3, z - .8), (r + .3, z + .8), (r + .05, z + .9)], 26)
-    n = 22                                                   # stairs winding round the ball
+    n, L = 22, []                                            # stairs winding round the ball
     for i in range(n):
         t = i / n
         a, zz = -1.2 + t * 3.0, .6 + t * 28
         q = max(r * math.sqrt(max(0, 1 - ((zz - z) / r) ** 2)), 5 if zz > z else 13.2) + .4
         with p.at(q * math.cos(a), q * math.sin(a), zz, math.degrees(a)):
             p.box('Rust:steel', 0, -.7, 0, 2.6, .7, .15), p.tube('Rust:steel', [(2.5, 0, 0), (2.5, 0, 3)], .07, 4, False)
+        L.append([((q + d) * math.cos(a), (q + d) * math.sin(a), zz + h) for d, h in ((.15, -.05), (2.5, -.05), (2.5, 3))])
+        if i % 3 == 0 and zz > 6:
+            k = max(0, 1 - ((zz - 1.5 - z) / r) ** 2) ** .5 * r - .2
+            p.tube('Rust:steel', [(k * math.cos(a), k * math.sin(a), zz - 1.5), L[-1][1]], .09, 4, False)
+    for P, w in zip(zip(*L), (.16, .16, .08)):               # two stringers and the handrail
+        p.tube('Rust:steel', P, w, 4, True)
+    for x in (0, 1):                                         # they start on the ground
+        p.tube('Rust:steel', [(*L[0][x][:2], 0), L[0][x]], .16, 4, True)
     p.lathe('Rust:steel', [(3.4, 30.8), (3.4, 31), (0, 31)], 14), p.solid(-8, -8, 6, 8, 8, 28)
     return p
 

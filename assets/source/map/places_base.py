@@ -384,7 +384,8 @@ def MissileSilo():
     p.solid(-4.6, -4.6, 0, 4.6, 4.6, 56)
     for x, y, l in ((-4, -38, 1), (-8, -22, 0), (-16, 0, 1), (4, 16, 0)):
         b.lamp(x, y, 13, l)
-    p = b.part('M')                                          # the rocket
+    p = b.part('M')                                          # the rocket, its skirt stands in the launch ring
+    p.lathe('Rust:dark', [(3.1, 3.6), (4.2, 3.6), (4.6, 5), (4.6, 7.2), (4.2, 7.2)], 20)
     with p.at(0, 0, 4):
         p.lathe('Rust:dark', [(2, 0), (3, 1.6), (3.4, 3)], 20), p.lathe('Rust:olive', [(4.4, 3), (4.4, 16)], 20), p.lathe('Rust:white', [(4.4, 16), (4.4, 18)], 20), p.lathe('Rust:olive', [(4.4, 18), (4.4, 32), (3.8, 34), (3.8, 42)], 20), p.lathe('Rust:wine', [(3.8, 42), (3.2, 46), (1.8, 50.4), (0, 53)], 20)
         for i in range(4):

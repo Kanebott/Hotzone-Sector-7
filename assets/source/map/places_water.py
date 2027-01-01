@@ -93,6 +93,7 @@ def FilterHall():
         for k in range(5):
             a, c = sorted((q * Y * (1 - k / 5), q * Y * (1 - (k + 1) / 5)))
             p.solid(-X, a, 19 + 1. * k, X, c, 20 + 1. * k)
+        p.box('Rust:white', -X, *sorted((q * (Y + .5), q * (Y - 1)))[:1], 12.9, X, sorted((q * (Y + .5), q * (Y - 1)))[1], 14.15)
         p.poly('Panel:blue', [(q * X, -Y, 14), (q * X, Y, 14), (q * X, 0, 24)], (q, 0, 0)), p.poly('Tiles:mint', [(q * (X - .9), -Y, 14), (q * (X - .9), Y, 14), (q * (X - .9), 0, 24)], (-q, 0, 0))
     beam(p, 'Rust:white', (-X, 0, 24.2), (X, 0, 24.2), .5)
     b.sign('x', -Y, -1, 13, 11.9, 'FILTER HALL', 20, 1.8, 'Rust:white', 'Stucco:blue')
@@ -291,10 +292,11 @@ def PipeShop():
     b.ground(-X, -Y, X, Y, 'Asphalt', 'Concrete')
     b.wall('x', Y - .5, -X, X, 0, 9, [('hole', -20, 10, 0, 8), ('door', 0)], 1, skin='Brick:sand', inn='Brick:white'), b.wall('y', -X + .5, -Y, Y, 0, 9, [('hole', -4, 10, 0, 8)], -1, skin='Brick:sand', inn='Brick:white')
     for x in np.linspace(-X + 1, X - 1, 6):
-        for y in (-Y + 1, Y - 1):
-            p.box('Rust:teal', x - .5, y - .5, 0, x + .5, y + .5, 20, '', True)
-    for y in (-Y + 1, Y - 1):
-        beam(p, 'Rust:teal', (-X, y, 20), (X, y, 20), .6)
+        for y, h in ((-Y + 1, 20), (Y - 1, 22.7)):           # the back is higher, so that rain runs off the roof
+            p.box('Rust:teal', x - .5, y - .5, 0, x + .5, y + .5, h, '', True)
+    for y, h in ((-Y + 1, 20.35), (Y - 1, 23.05)):
+        beam(p, 'Rust:teal', (-X, y, h), (X, y, h), .6)
+    beam(p, 'Rust:teal', (-X, Y - 1, 18.6), (X, Y - 1, 18.6), .4)
     b.shell(12, 2, 33, 18, 0, 10, [('door', 17), ('hatch', 27, 8)], (), [('gap', 12, 5)], ()), b.slab(12, 2, 33, 18, 10, 'Parquet', 'Concrete')
     for k, (x, y) in enumerate(((-18, -12), (-18, 8), (4, -12))):     # racks with pipes
         for i in range(5 - k % 2):
@@ -316,7 +318,11 @@ def PipeShop():
         x0, x1 = -X + 11.33 * i, -X + 11.33 * (i + 1)
         if i != 2:
             p.poly('Rust:rust', [(x0, -Y - 1, 21), (x1, -Y - 1, 21), (x1, Y + 1, 24), (x0, Y + 1, 24)], (0, -3, 40)), p.poly('Rust:zinc', [(x0, -Y - 1, 20.8), (x1, -Y - 1, 20.8), (x1, Y + 1, 23.8), (x0, Y + 1, 23.8)], (0, 3, -40)), p.solid(x0, -Y - 1, 21, x1, Y + 1, 24)
-        beam(p, 'Rust:teal', (x0, -Y + 1, 20), (x0, Y - 1, 20), .4)
+    for i in range(7):                                       # rafters right under the sheets, purlins across the hole too
+        x = np.clip(-X + 11.33 * i, -X + .4, X - .4)
+        beam(p, 'Rust:teal', (x, -Y - .6, 20.42), (x, Y + .6, 23.37), .4)
+    for y in (-8, 8):
+        beam(p, 'Rust:steel', (-X, y, 20.5 + .075 * (y + 20)), (X, y, 20.5 + .075 * (y + 20)), .3)
     beam(p, 'Rust:yellow', (-6, -Y + 1, 18.6), (-6, Y - 1, 18.6), .8), p.box('Rust:dark', -7.4, -3, 16.4, -4.6, 0, 18.4), p.tube('Rust:dark', [(-6, -1.5, 16.4), (-6, -1.5, 10)], .14, 4)
     b.sign('x', -Y + .6, -1, 0, 17.4, 'PIPES + FITTINGS', 30, 2.4, 'Rust:white', 'Rust:teal')
     return b

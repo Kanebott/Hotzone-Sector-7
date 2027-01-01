@@ -70,7 +70,7 @@ def market_bay(v):
     for i in range(3):
         p.decal((14, 4, 9)[i], (rng.uniform(-8, 8), rng.uniform(-26, 26), .1), (3, 0, 0), (0, 3, 0))
     with p.at(0, 0, 21):
-        p.tube('Rust:dark', [(0, 0, .5), (0, 0, 12.8)], .06, 4, False), p.lathe('Rust:teal', [(1.7, -.6), (.6, .3), (0, .5)], 12), p.lathe('Glow' if v == 0 else 'Glass', [(0, -.9), (.5, -.7), (.45, -.2)], 8)
+        p.tube('Rust:dark', [(0, 0, -.6), (0, 0, 12.8)], .06, 4, False), p.lathe('Rust:teal', [(1.7, -.6), (.6, .3), (0, .5)], 12), p.lathe('Glow' if v == 0 else 'Glass', [(0, -.9), (.5, -.7), (.45, -.2)], 8)
     return p
 
 
@@ -294,7 +294,7 @@ def church():
         with p.at(0, 0, 26.6):
             dome(p, 3.4, 6)
         with p.at(0, 0, 11):
-            p.lathe('Rust:yellow', [(2.2, 0), (1.7, .8), (1.3, 2.6), (.6, 3.4), (0, 3.6)], 14), p.tube('Rust:dark', [(0, 0, 3.4), (0, 0, 11)], .12, 4, False)
+            p.lathe('Rust:yellow', [(2.2, 0), (1.7, .8), (1.3, 2.6), (.6, 3.4), (0, 3.6)], 14), p.tube('Rust:dark', [(0, 0, 3.4), (0, 0, 15.5)], .12, 4, False), p.box('Wood:old', -6.4, -.4, 15.2, 6.4, .4, 15.9)
     # inside: wall of pictures, columns, candle stands
     p.box('Wood:brown', -20, 22, 0, -3, 22.8, 17), p.box('Wood:brown', 3, 22, 0, 20, 22.8, 17), p.box('Wood:brown', -3, 22, 10, 3, 22.8, 17), p.solid(-20, 22, 0, -3, 22.8, 17), p.solid(3, 22, 0, 20, 22.8, 17)
     for i in range(5):
@@ -427,7 +427,7 @@ def StoreRack(p, rng):
             for s in (-1, 1):
                 p.poly(m, [(x, -.35, 4.7), (x, .35, 4.7), (x, 1, 4.2), (x, .8, 4.8 - h), (x, -.8, 4.8 - h), (x, -1, 4.2)], (s, 0, 0))
     with p.at(4.2, .4, 0):
-        p.lathe('Rust:dark', [(.9, 0), (.9, .15), (.1, .2), (.1, 2.6)], 10), p.lathe('Stucco:cream', [(.45, 2.6), (.8, 3), (.55, 4), (.85, 5), (.8, 5.5), (.25, 5.9), (.22, 6.2)], 12)
+        p.lathe('Rust:dark', [(.9, 0), (.9, .15), (.1, .2), (.1, 2.6)], 10), p.lathe('Stucco:cream', [(.05, 2.6), (.45, 2.6), (.8, 3), (.55, 4), (.85, 5), (.8, 5.5), (.25, 5.9), (.22, 6.2)], 12)
         with p.at(0, 0, 6.7):
             ball(p, 'Stucco:cream', .55, 9, 6)
     p.solid(-2.6, -.6, 0, 5, 1, 5)

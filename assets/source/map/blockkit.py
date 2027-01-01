@@ -3,6 +3,7 @@ import math
 import numpy as np
 import block_north as north
 import civic
+import fixes
 import homes
 import interior
 import works
@@ -314,6 +315,7 @@ class Site:
         s.add(north.puddles(s.wet))
         north.PRE = old
         s.put(s.pre + 'Puddles', 0, 0, 0, 0, 'Ground')
+        fixes.apply(s)
         return dict(P=s.P, puts=s.puts, marks=s.marks, foot=s.foot, whole=s.whole, site=s)
 
     def ground(s, foot):

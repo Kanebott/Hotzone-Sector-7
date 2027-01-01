@@ -649,7 +649,7 @@ def Cafe():
     for x, y in ((-20, -10), (-12, -9), (20, -10), (12, -10), (-20, 0)):
         b.put('RoundTable', x, y, 0, 3 * x)
     for x, y in ((-21, -25), (-10, -26), (11, -25), (21, -26)):    # terrace
-        b.put('RoundTable', x, y, -.05, x), b.p.tube('Rust:steel', [(x, y, 2.8), (x, y, 8)], .12, 5)
+        b.put('RoundTable', x, y, -.05, x), b.p.tube('Rust:steel', [(x, y, 0), (x, y, 8.7)], .12, 5)
         with b.p.at(x, y, 7):
             b.p.lathe('Rust:wine', [(4.4, 0), (0, 1.8)], 8), b.p.lathe('Stucco:cream', [(0, 1.7), (4.4, -.05)], 8)
     b.put('Stove', -6, 16.6), b.put('Stove', -9, 16.6), b.put('Fridge', 8, 16.4), b.put('Fridge', -24, 12, 0, 90), b.put('Table', 2, 12), b.put('Sink', 20, 16.6), b.loot('Crate', 22, 10, 0, 90), b.loot('Toolbox', -14, 9), b.loot('Corpse', 12, 4, 0, 90), b.loot('Safe', 24, 14, 0, -90)
