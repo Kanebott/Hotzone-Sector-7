@@ -135,12 +135,12 @@ def shots(name):
 SHEETS = {}
 
 
-def add(sheet, name, x, level=-14., tail=.03):
+def add(sheet, name, x, level=-14., tail=.03, top=.94):
     """level = dB of the loudest 40 ms"""
     x = fade(unit(trim(x)) * 10 ** (level / 20), .001, tail)
     x = np.tanh(x * 1.15) / 1.15 if np.abs(x).max() > .5 else x
     p = np.abs(x).max()
-    SHEETS.setdefault(sheet, []).append((name, x * min(1, .94 / p)))
+    SHEETS.setdefault(sheet, []).append((name, x * min(1, top / p)))
 
 
 # ---------- footsteps: heel and toe of a boot on every floor ----------
@@ -281,6 +281,113 @@ def guns():
     add('Guns', 'Draw', mix((raw('clothBelt2'), .8, 0), (raw('metalClick'), .5, .25)), -20, .08)
 
 
+# ---------- every gun's own shot, and how each muzzle part changes it ----------
+# src: (recording, speed). thump: (pitch in Hz, seconds, gain) of the blow in the chest. crack: (gain, lowest Hz, seconds) of the bullet and the
+# edge of the blast. tone: low and high in dB. echo: (seconds, gain, highest Hz). act: the moving parts, (recording, speed, gain, start).
+# hand: (start, seconds) of a bolt or pump worked by hand, as in ACTIONS of Controllers/Viewmodel.
+SLIDE, BOLT, CLACK = 'metalClick', 'lever-2', 'impactMetal_light_001'
+OWN = {
+    # Pistols and submachine guns: short and dry
+    'ServicePistol': dict(src=(4, 1.08), thump=(120, .05, .5), crack=(.55, 2800, .005), tone=(0, 2), echo=(.9, .13, 3200), act=[(SLIDE, 1.15, .22, .05)], level=-9),
+    'Revolver': dict(src=(3, 1.02), thump=(88, .09, .9), crack=(.75, 1900, .008), tone=(2, 0), echo=(1.5, .24, 2400), act=[(SLIDE, .7, .1, .16)], level=-7),
+    'MachinePistol': dict(src=(4, 1.34), thump=(165, .03, .3), crack=(.7, 3600, .004), tone=(-4, 4), echo=(.45, .09, 4200), act=[(SLIDE, 1.5, .3, .03)], level=-10.5, auto=True),
+    'Submachine': dict(src=(2, 1.28), thump=(140, .04, .45), crack=(.4, 2400, .005), tone=(-1, 0), echo=(.5, .1, 3000), act=[(CLACK, 1.5, .3, .03)], level=-10, auto=True),
+    # Rifles: a crack in front and a long echo
+    'AssaultRifle': dict(src=(1, 1.0), thump=(95, .07, .75), crack=(.9, 2600, .007), tone=(0, 1), echo=(1.0, .17, 2800), act=[(CLACK, 1.2, .2, .04)], level=-7, auto=True),
+    'Carbine': dict(src=(1, 1.16), thump=(118, .055, .6), crack=(.6, 2700, .005), tone=(-2, 1), echo=(1.3, .2, 3400), act=[(SLIDE, .95, .25, .06)], level=-7.5),
+    'BoltRifle': dict(src=(2, .8), thump=(78, .1, .9), crack=(1.1, 2200, .009), tone=(1, 0), echo=(2.0, .34, 2000), act=[], hand=(.4, .6, 1.0), level=-6.5),
+    'MarksmanRifle': dict(src=(1, .86), thump=(84, .09, .8), crack=(1.3, 3000, .008), tone=(-1, 3), echo=(1.9, .28, 3000), act=[(CLACK, 1.0, .18, .06)], level=-6.5),
+    'RangerRifle': dict(src=(3, .9), thump=(74, .11, 1.0), crack=(1.0, 2000, .01), tone=(2, 1), echo=(1.9, .3, 2200), act=[(CLACK, .8, .24, .07)], level=-6.5),
+    'SniperRifle': dict(src=(2, .64), thump=(62, .14, 1.1), crack=(1.5, 2400, .012), tone=(1, 2), echo=(2.6, .42, 2200), act=[], hand=(.5, .7, .92), level=-6),
+    'FiftyCal': dict(src=(1, .56), thump=(44, .24, 1.7), crack=(1.5, 1500, .018), tone=(4, 0), echo=(3.0, .5, 1500), act=[(CLACK, .55, .15, .05)], hand=(.6, .9, .72), level=-5),
+    # Big ones
+    'HeavySniper': dict(src=(3, .58), thump=(52, .2, 1.5), crack=(1.2, 1900, .014), tone=(3, 1), echo=(2.8, .46, 1800), act=[('impactMetal_heavy_001', 1.1, .14, .05)], hand=(.6, .9, .82), level=-5.5),
+    'LightMachineGun': dict(src=(1, .8), thump=(72, .08, 1.1), crack=(.7, 1800, .009), tone=(3, -1), echo=(1.0, .18, 2000), act=[(CLACK, .85, .34, .04), ('chain-2', 1.6, .16, .05)], level=-6.5, auto=True),
+    'Shotgun': dict(src=(3, .74), thump=(66, .13, 1.3), crack=(.5, 1200, .02), tone=(3, -2), echo=(1.6, .28, 1800), act=[], hand=(.25, .45, .86), level=-6),
+    'DoubleBarrel': dict(src=(4, .6), thump=(56, .17, 1.5), crack=(.7, 900, .028), tone=(4, -1), echo=(2.0, .36, 1700), act=[], level=-5.5),
+    'DrumShotgun': dict(src=(2, .7), thump=(80, .09, 1.1), crack=(.5, 1500, .015), tone=(2, 0), echo=(1.1, .2, 2400), act=[('impactMetal_heavy_001', 1.5, .2, .08), ('metalPot1', .8, .1, .1)], level=-6.5),
+    # Silenced from the factory
+    'Whisper': dict(src=(4, .9), thump=(105, .045, .9), crack=(0, 2500, .005), tone=(0, 0), echo=(.35, .06, 1500), act=[(CLACK, 1.35, .5, .035), (SLIDE, 1.3, .3, .06)], level=-17, auto=True, quiet=(900, .7, .05, 1900)),
+}
+LONG_GUNS = ('BoltRifle', 'Carbine', 'AssaultRifle', 'LightMachineGun', 'MarksmanRifle', 'RangerRifle', 'SniperRifle')
+SNIPERS = ('MarksmanRifle', 'RangerRifle', 'SniperRifle')
+FITS = {                                                     # as in Config/Attachments; tests/sound.test.luau compares
+    'Suppressor': LONG_GUNS + ('ServicePistol', 'MachinePistol', 'Submachine', 'FiftyCal'),
+    'OilCan': ('BoltRifle', 'Carbine', 'AssaultRifle', 'LightMachineGun', 'MarksmanRifle', 'ServicePistol', 'MachinePistol', 'Submachine'),
+    'LongSuppressor': SNIPERS + ('FiftyCal',),
+    'Brake': LONG_GUNS + ('Shotgun', 'DrumShotgun'),
+    'HeavyBrake': SNIPERS,
+    'Choke': ('Shotgun', 'DrumShotgun'),
+}
+
+
+def own_shot(g, muzzle, i):
+    r = 1 + .025 * (i - 1)
+    takes = shots('gunshot-%d' % g['src'][0])
+    takes = [x for x in takes if len(x) > .25 * SR]
+    x = speed(cut(takes[i % len(takes)], 0, .6), g['src'][1] * r)
+    hz, sec, blow = g['thump']
+    crack, edge, snap = g['crack']
+    size, wet, top = g['echo']
+    low, high = g['tone']
+    act = [(speed(raw(n), v * r), k, t) for n, v, k, t in g['act']]
+    t = np.arange(int(sec * 6 * SR)) / SR
+    thump = lambda f, d: np.sin(2 * np.pi * np.cumsum(f * r * (1 + 1.6 * np.exp(-t / .012))) / SR) * np.exp(-t / d)
+    burst = lambda lo, d, hi=15000: band(noise(d * 7) * decay(d * 7, d), lo, hi)
+    quiet = g.get('quiet')
+    if muzzle == 'Suppressor':
+        quiet = (1100, .55, .04 + sec * .25, 2300)
+    elif muzzle == 'OilCan':
+        quiet = (1700, .8, .06 + sec * .3, 3800)
+    elif muzzle == 'LongSuppressor':
+        quiet = (650, .5, .09 + sec * .3, 1300)
+    if quiet:                                                # cutoff of the bang, gain and seconds of the gas, highest Hz of the gas
+        cutoff, gas, hiss, gas_top = quiet
+        bang = band(x, 50, cutoff) * np.exp(-np.arange(len(x)) / SR / (.05 + sec * .5))
+        air = band(noise(hiss * 6) * decay(hiss * 6, hiss), 350, gas_top)
+        layers = [(bang, 1, 0), (thump(hz * 1.15, sec * .6), blow * .55, 0), (air, gas, .004)]
+        layers += [(a, k * (1.5 if g.get('quiet') is None else 1), s) for a, k, s in act]                   # the moving parts are what is left to hear
+        if crack > .8:                                       # a can does nothing about a fast bullet
+            layers.append((burst(3500, .003, 9000), .16, 0))
+        if muzzle == 'OilCan':                               # thin tin: it rings, and the filter inside rattles
+            n = np.arange(int(.35 * SR)) / SR
+            ring = sum(a * np.sin(2 * np.pi * f * r * n) * np.exp(-n / d) for f, a, d in ((430 + hz, 1, .05), (1130 + hz, .6, .07), (2210, .35, .04)))
+            layers += [(ring, .5, .002), (speed(raw('impactTin_medium_00%d' % (i % 2)), 1.3 * r), .3, .012)]
+        y = room(mix(*layers), .25 + size * .2, wet * .35, 120, 1400, .02)
+    else:
+        layers = [(tilt(x, low, high), 1, 0), (thump(hz, sec), blow, 0)]
+        if muzzle == 'Brake':                                # gas thrown sideways: sharp, and a second slap right behind the first
+            layers += [(burst(edge * 1.25, snap * 1.3), crack * 1.5 + .3, 0), (burst(600, .022, 7000), 1.1, .016), (tilt(x, -8, 5), .5, .016)]
+            size, wet, top = size * 1.1, wet * 1.35, top * 1.4
+        elif muzzle == 'HeavyBrake':                         # a wall of air in front of the shooter
+            layers += [(burst(edge, snap * 1.8), crack * 1.3, 0), (burst(250, .045, 5000), 1.0, .008), (thump(hz * .72, sec * 1.5), blow * .8, .006)]
+            size, wet = size * 1.25, wet * 1.5
+        elif muzzle == 'Choke':                              # the shot leaves as one: a hard knock, higher and shorter
+            layers = [(tilt(speed(x, 1.14), low - 5, high + 2) * np.exp(-np.arange(len(speed(x, 1.14))) / SR / .12), 1, 0), (thump(hz * 1.5, sec * .6), blow * .7, 0),
+                      (band(burst(700, .02), 700, 2600), .7, 0), (burst(edge * 1.8, snap * .6), crack, 0)]
+            size, wet = size * .8, wet * .75
+        else:
+            layers.append((burst(edge, snap), crack, 0))
+        y = room(mix(*layers, *act), size, wet, 110, top, .03)
+    if 'hand' in g:                                          # bolt or pump: back, then forward; as loud whatever is on the muzzle
+        at, sec, v = g['hand']
+        rack = cut(raw('reload-2'), .85, 1.38)
+        half = len(rack) // 2
+        k = .5 if quiet else .2
+        y = mix((y, 1, 0), (fade(speed(rack[:half], v)), k, at), (fade(speed(rack[half:], v)), k * 1.1, at + sec * .5))
+    return y
+
+
+def own_guns():
+    """One file for the loud ones, one for the silenced ones. 3 takes of every gun as it comes and of everything automatic, 2 of the rest."""
+    for gun, g in OWN.items():
+        for muzzle in [None] + [m for m in FITS if gun in FITS[m]]:
+            hushed = 'quiet' in g or muzzle in ('Suppressor', 'OilCan', 'LongSuppressor')
+            level = g['level'] + {'Suppressor': -10, 'OilCan': -7, 'LongSuppressor': -11.5, 'Brake': 1, 'HeavyBrake': 1.5}.get(muzzle, 0)
+            for i in range(3 if not muzzle or g.get('auto') else 2):
+                add('Hushed' if hushed else 'Shots', 'Shot' + gun + (muzzle or ''), own_shot(g, muzzle, i), level, .1 if hushed else .25, .86)
+
+
 # ---------- monsters ----------
 def monsters():
     deep = lambda n, r, lo=50, hi=5000: band(speed(raw(n), r), lo, hi)
@@ -369,7 +476,7 @@ def main():
     state = rng.bit_generator.state
     fresh()
     rng.bit_generator.state = state
-    for make in (opening, alarm):
+    for make in (opening, alarm, own_guns):                  # new ones go last, or the noise in the older files changes
         make()
     regions = {}
     for sheet, items in SHEETS.items():

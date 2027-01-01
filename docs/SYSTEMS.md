@@ -90,10 +90,13 @@ season goals do not count it. The attribute `SkipTutorial` on the workspace turn
 
 ## Sounds
 
-- `assets/source/sfx/build.py` cuts and mixes free recordings into 7 files in `UPLOAD TO ROBLOX/Sounds` and writes `Config/SfxRegions`,
+- `assets/source/sfx/build.py` cuts and mixes free recordings into the `HZ_SFX_` files in `UPLOAD TO ROBLOX/Sounds` and writes `Config/SfxRegions`,
   where each sound sits in its file. After a change, upload the file again. The asset ids go into `Config/Sfx`; with 0 a file is silent
   and guns and the Geiger counter fall back to built-in sounds.
 - `Controllers/Sfx` plays one sound by name. Give it `metres` from `Config/Noise` and it is as loud, and carries as far, as mutants hear it.
+- Every gun has its own shot, `Shot<gun>`, and another for every muzzle part it takes, `Shot<gun><part>` (`OWN` and `FITS` in `build.py`): loud ones
+  in the file Shots, silenced ones in Hushed. A new gun or muzzle part needs a line there. Until they are uploaded, `Shot<class>` from Guns plays.
+  The bolt and the pump are in the shot, timed as in `ACTIONS` of `Controllers/Viewmodel`.
 - `Controllers/Sounds` decides when: footsteps, breath (from `State.stamina` and `State.exhausted`), heartbeat, searching, mutant voices, wind.
   Before the first person camera sends `State.changed("step")`, the own footsteps are counted from the distance walked.
 - `Controllers/Floors` finds the floor from the names of the visible meshes, because the solid boxes of the maps have no material.

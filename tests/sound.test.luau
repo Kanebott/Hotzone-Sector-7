@@ -71,6 +71,30 @@ for _, name in { "StepHard", "StepWood", "StepSoft", "StepGround", "StepMetal", 
 	Check.that(Regions[name], `{name} exists`)
 end
 
+-- Every gun has its own shot, and one more for every muzzle part it takes
+local Weapons, Attachments = client(shared.Config.Weapons).Types, client(shared.Config.Attachments)
+local shotNames, shotCount = {}, 0
+for gun, weapon in Weapons do
+	if weapon.magazine then
+		shotNames["Shot" .. gun] = true
+		for _, part in Attachments.Guns[gun] or {} do
+			if Attachments.Types[part].slot == "Muzzle" then
+				shotNames[`Shot{gun}{part}`] = true
+			end
+		end
+	end
+end
+for name in shotNames do
+	shotCount += 1
+	Check.that(Regions[name] and #Regions[name].takes >= 2, `{name} exists, in more than one take`)
+end
+for name, region in Regions do
+	if region.sheet == "Shots" or region.sheet == "Hushed" then
+		Check.that(shotNames[name], `{name} is a sound for a gun and part that do not go together`)
+	end
+end
+Check.that(shotCount > 50, `shots: {shotCount}`)
+
 local voices = fs.readFile("src/client/Controllers/Sounds.luau"):split("local VOICES")[2]:split("\n}\n")[1]
 for name in voices:gmatch('"(%a+)"') do
 	Check.that(Regions[name], `voice {name} exists`)
@@ -115,6 +139,38 @@ Check.that(#walking >= 12 and #walking <= 14, `steps in 5 s of walking: {#walkin
 Check.that(#sprinting > #walking, `sprinting has more steps: {#sprinting}`)
 Check.that(sneaking[1].volume < walking[1].volume and walking[1].volume < sprinting[1].volume, "sneaking < walking < sprinting")
 Check.near(walking[1].range, Noise.Walk * 3.57 * 1.25, 0.1, "steps carry as far as the noise, a little farther for players")
+
+-- Shots: the gun's own, the one of its muzzle part, and the class sound while the files are not uploaded
+do
+	local sheets = client(shared.Config.Sfx).Ids
+	local Inventory = run(shared.Logic.Inventory)
+	for _, case in {
+		{ gun = "AssaultRifle", name = "ShotAssaultRifle" },
+		{ gun = "AssaultRifle", muzzle = "Suppressor", name = "ShotAssaultRifleSuppressor" },
+		{ gun = "AssaultRifle", muzzle = "Brake", name = "ShotAssaultRifleBrake" },
+		{ gun = "Shotgun", muzzle = "Choke", name = "ShotShotgunChoke" },
+		{ gun = "Whisper", name = "ShotWhisper" },
+		{ gun = "Revolver", name = "ShotRevolver" },
+		{ gun = "AssaultRifle", muzzle = "Suppressor", name = "ShotRifle", missing = true },
+	} do
+		sheets.Shots, sheets.Hushed = if case.missing then 0 else 1, if case.missing then 0 else 1
+		Inventory.add(current.items, current.nextUid, case.gun, 1)
+		local stack = current.items[#current.items]
+		stack.mods = if case.muzzle then { Muzzle = case.muzzle } else nil
+		stack.dur = 100
+		World.advance(3)
+		local equipped, why = World.request(player, "EquipWeapon", stack.uid)
+		Check.that(equipped, `{case.gun} in the hands: {why}`)
+		World.advance(3)
+		current.magazines[stack.uid] = { own = 2, bound = 0 }
+		World.played = {}
+		World.request(player, "Attack", root.Position + V3.new(0, 0, -50))
+		wait(0.2)
+		Check.equal(#heard(case.name), 1, `{case.name} is heard`)
+		Inventory.take(current.items, stack.uid, 1)
+	end
+	sheets.Shots, sheets.Hushed = 1, 1
+end
 
 -- The Geiger counter
 local function clicks(zone, seconds)
