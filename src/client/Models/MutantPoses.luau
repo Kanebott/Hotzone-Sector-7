@@ -463,13 +463,12 @@ function Poses.Burrower(motion: Motion): (Pose, Vector3, boolean)
 	pair(pose, "fore", stepR * 0.4, stepL * 0.4)
 	pair(pose, "leg", stepL, stepR)
 	if state == "Emerge" then
-		-- Only the claws, the feelers and the thorns break the surface until the strike.
-		local up = ramp(time, 0, 1.3)
+		-- The warning: it crouches on the floor, digging, while the dirt flies. Never below the floor, where it looks stuck.
 		pose.head = v(16, dig * 7, dig * 4)
 		pose.jaw = v(-6 + dig * 6, 0, 0)
 		pair(pose, "arm", 44 + dig * 22, 44 - dig * 22, 0, 10)
 		pair(pose, "claw", 20 - dig * 26, 20 + dig * 26)
-		return pose, v(20, -4.6 + 2 * up, dig * 1.5), false
+		return pose, v(8, 0, dig * 1.5), true
 	elseif state == "Attack" and time < 0.85 then
 		-- Bursts out of the ground with its claws wide, hangs there, and crashes down on whoever stood above it.
 		local rise = ramp(time, 0, 0.16)
@@ -488,7 +487,7 @@ function Poses.Burrower(motion: Motion): (Pose, Vector3, boolean)
 		pair(pose, "leg", -30 * up + 18 * down, -30 * up + 18 * down, 0, 12 * up)
 		-- Ends flat on the ground, where the surfaced pose takes over.
 		local tilt = 20 * (1 - rise) + 52 * up - 12 * down
-		local height = -2.6 * (1 - rise) + 2.3 * up
+		local height = 2.3 * up + 1.6 * down -- the claws come down on the floor, not through it
 		return pose, v(tilt, height, 0), false
 	elseif state == "Shriek" then
 		-- Rears up: the warning before the shockwave (0.9 s).

@@ -3,6 +3,7 @@
 -- and draw pooled models. That keeps the server and phones fast, and makes every hit check plain arithmetic.
 local PathfindingService = game:GetService("PathfindingService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
 local Shared = ReplicatedStorage.Shared
 local Game = require(Shared.Config.Game)
 local Mutants = require(Shared.Config.Mutants)
@@ -389,7 +390,12 @@ local function thinkBurrower(mutant: Mutant, dt: number)
 			end
 		end
 		if prey and math.abs(feet(prey).Y - mutant.position.Y) < 6 then
-			if distance <= mutant.config.reach * 0.6 and now >= mutant.nextAttack then
+			-- It comes up on the floor its prey stands on: underground it may have run into a platform or a raised floor.
+			local spot = if distance <= mutant.config.reach * 0.6 and now >= mutant.nextAttack
+				then findGround(Vector3.new(mutant.position.X, feet(prey).Y, mutant.position.Z))
+				else nil
+			if spot and clear(spot, feet(prey)) then
+				mutant.position = spot
 				setMode(mutant, "emerge", mutant.config.windup)
 			else
 				step(mutant, feet(prey), mutant.config.run, dt) -- through the ground, so walls do not matter
@@ -852,6 +858,35 @@ local function send()
 	end
 end
 
+-- For the server command line (F9): print(game.ServerStorage:GetAttribute("Enemies")). Command lines cannot reach into
+-- this module, and ServerStorage is not sent to players.
+local nextReport = 0
+local function report()
+	local now = os.clock()
+	if now < nextReport then
+		return
+	end
+	nextReport = now + 2
+	local count: { [string]: number } = {}
+	local lines = {}
+	for _, mutant in mutants do
+		if mutant.health > 0 then
+			count[mutant.type] = (count[mutant.type] or 0) + 1
+			local at = mutant.position
+			local where = string.format("%.0f, %.0f, %.0f", at.X, at.Y, at.Z)
+			table.insert(lines, `{mutant.type} at {where}{if mutant.mode == "buried" then " (underground)" else ""}`)
+		end
+	end
+	table.sort(lines)
+	local totals = {}
+	for kind, number in count do
+		table.insert(totals, `{kind} {number}`)
+	end
+	table.sort(totals)
+	table.insert(lines, `{#lines} alive: {table.concat(totals, ", ")}`)
+	ServerStorage:SetAttribute("Enemies", table.concat(lines, "\n"))
+end
+
 function MutantService.step(dt: number, seconds: number)
 	params = rayParams()
 	StealthService.step(dt, rush)
@@ -875,6 +910,7 @@ function MutantService.step(dt: number, seconds: number)
 		end
 	end
 	send()
+	report()
 end
 
 function MutantService.start()
