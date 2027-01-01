@@ -267,8 +267,38 @@ class Site:
             s.mark('MutantSpawns', 'Mutant%d' % (i + 1), x, y, (q[3] if len(q) > 3 else 0) + 1, 4, 4, 1, 0, **({'Type': t} if t else {}))
             s.solid.append((x, y, 7)) if len(q) < 4 else None
 
+    def crates(s, share=.35):
+        """more crates in the open: at the foot of house walls, away from doors, far apart. Last in the list, so no other container gets a new name"""
+        r, old = np.random.default_rng(97), [(q[1], q[2]) for q in s.puts if q[0] == 'Crate']
+        B, D = [], []
+        for n, x, y, z, a, *_ in s.puts:
+            c, d = math.cos(math.radians(a)), math.sin(math.radians(a))
+            for q in s.P[n].col + [v[0] for v in s.P[n].ramps]:
+                u, v, w, h = (q[0] + q[3]) / 2, (q[1] + q[4]) / 2, (q[3] - q[0]) / 2, (q[4] - q[1]) / 2
+                B.append((x + c * u - d * v, y + d * u + c * v, abs(c) * w + abs(d) * h, abs(d) * w + abs(c) * h, z + q[2], z + q[5]))
+            D += [(x + c * q[0] - d * q[1], y + d * q[0] + c * q[1]) for q in s.P[n].doors if z + q[2] < 4]
+        B, D = np.array(B), np.array(D or [(9e3, 9e3)])
+        B = B[(B[:, 4] < 5) & (B[:, 5] > .4)]
+        want, got = max(9, round(share * len(old))), []
+        for t in range(9000):
+            if len(got) == want:
+                break
+            a, b, c, d = s.foot[int(r.integers(len(s.foot)))]
+            side, u, v = int(r.integers(4)), float(r.uniform(a + 3, max(a + 3.1, c - 3))), float(r.uniform(b + 3, max(b + 3.1, d - 3)))
+            g = 3.4 + 2 * (t > 3000)
+            x, y = ((u, b - g), (u, d + g), (a - g, v), (c + g, v))[side]
+            if max(abs(x), abs(y)) > 540 or (x > 380 and y > 380) or any(p < x < q and w < y < h for p, w, q, h in s.foot + s.holes + s.asphalt + s.walk):
+                continue
+            if ((abs(B[:, 0] - x) < B[:, 2] + 2.1) & (abs(B[:, 1] - y) < B[:, 3] + 2.1)).any():
+                continue
+            if np.hypot(D[:, 0] - x, D[:, 1] - y).min() < 9 or any(math.hypot(x - p, y - q) < 70 - 40 * (t > 5000) for p, q in got) or any(math.hypot(x - p, y - q) < 25 for p, q in old) or any(math.hypot(x - m[2], y - m[3]) < 9 for m in s.marks if m[0] in ('PlayerSpawns', 'MutantSpawns', 'Anomalies')):
+                continue
+            got.append((x, y)), s.clear.append((x, y, 5)), s.box('Crate', x, y, .1, 90 * (side > 1) + float(r.uniform(-12, 12)))
+        print('crates', len(old), '+', len(got))
+
     # ---------- result ----------
     def done(s):
+        s.crates()
         s.puts = [q for q in s.puts if q[5] not in ('Plants', 'Trees') or all(math.hypot(q[1] - x, q[2] - y) > r for x, y, r in s.clear)]
         p = Piece(s.pre + 'RoadPaint')
         for c, a, u, v in s.paint:

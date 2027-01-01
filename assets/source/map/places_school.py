@@ -37,7 +37,7 @@ def MainSchool():
     H = [b.ustair(q * 40, 3.4, 0, 4.2, 0, 13, 8.4, 4) for q in (-1, 1)]
     b.put('Podium', 0, -12, 0, 180), b.put('PlantPot', -12, -15), b.put('PlantPot', 12, -15), b.put('Bench', 0, 2, 0, 180), b.loot('Corpse', 5, -9, 0, 30)
     klass(b, -53, -34, -10, 0), klass(b, -33, -14, -10, 0), klass(b, 14, 33, -10, 0, side=-1), klass(b, 34, 53, -10, 0, side=-1)
-    b.put('Table', -26, 8), b.loot('Crate', -33, 13, 0, 90), b.loot('Toolbox', 24, 7, 0, 90), b.put('Sink', 26, 15.4), b.put('Toilet', 32, 15), None, b.loot('Safe', -35.4, -15, 0, -90), b.loot('MedCabinet', 52.8, -14.6, 0, -90)
+    b.put('Table', -26, 8), b.loot('Crate', -33, 13, 0, 90), b.loot('Toolbox', 24, 7, 0, 90), b.put('Sink', 23.6, 12, 0, 90), b.put('Toilet', 33, 8, 0, -90), None, b.loot('Safe', -35.4, -15, 0, -90), b.loot('MedCabinet', 52.8, -14.6, 0, -90)
     for x, y, l in ((-43, -10, 1), (-24, -10, 0), (24, -10, 1), (43, -10, 0), (0, -9, 1), (-30, 0, 0), (0, 0, 1), (30, 0, 1)):
         b.lamp(x, y, 12, l)
     # portico with balcony
@@ -67,7 +67,7 @@ def MainSchool():
     for x in (-15.6, 15.6):
         p.box('Stucco:rose', x - 2.4, 46.4, 3, x + 2.4, 47, 21, '', True)
     p.box('Stucco:rose', -18, 46.2, 18, 18, 47.2, 23), p.box('Wood:brown', -21, 46, 0, -17, 46.6, 24, '', False)
-    p.box('Wood:brown', -21, 17.6, 11.9, 21, 26, 13, '', True), b.rail((-21, 25.8, 13), (21, 25.8, 13), True, 'Rust:white')
+    p.box('Wood:brown', -21, 16.9, 11.9, 21, 26, 13, '', True), b.rail((-21, 25.8, 13), (21, 25.8, 13), True, 'Rust:white')
     b.put('Piano', -8, 51, 3, 20), b.put('Podium', 6, 49, 3, 0), b.loot('Safe', 13, 54.6, 3), b.loot('Corpse', 2, 52, 3, 70), b.loot('AmmoBox', -14, 21, 13, 0), b.loot('Corpse', 12, 21, 13, 20)
     for i in range(4):
         for x in (-12, 12):
@@ -96,10 +96,10 @@ def SportsHall():
     p, X, Y = b.p, 24, 36
     b.ground(-X, -Y, X, Y, 'Parquet', 'Concrete')
     b.shell(-X, -Y, X, Y, 0, 16, [('win', -17, 7), ('dbl', 0, 8), ('win', 17, 7)], [('door', -16), ('gate', 8, 13, 0, 11, dict(up=8))], [('steel', y, 10, 7, 14) for y in (-8, 5, 18, 30)] + [('door', -27)], [('steel', y, 10, 7, 14) for y in (-8, 5, 30)] + [('door', 18)])
-    b.wall('x', -18, -23, 23, 0, 10.4, [('door', -19), ('gap', 0, 7), ('door', 19)]), b.wall('y', -7, -35, -18.4, 0, 10.4, [('door', -30)]), b.wall('y', 7, -35, -18.4, 0, 10.4, [('door', -30)])
+    b.wall('x', -18, -23, 23, 0, 10.4, [('door', -12), ('gap', 0, 7), ('door', 19)]), b.wall('y', -7, -35, -18.4, 0, 10.4, [('door', -30)]), b.wall('y', 7, -35, -18.4, 0, 10.4, [('door', -30)])
     for q in (-1, 1):
-        b.put('Lockers', q * 20, -34.4, 0, 180), b.put('Lockers', q * 12, -34.4, 0, 180), b.put('Bench', q * 14, -25)
-    b.loot('Wardrobe', -22.4, -21, 0, 90), b.loot('MedCabinet', 23, -24, 0, -90), b.loot('Corpse', 12, -22, 0, 60), b.put('PlantPot', 5, -33.6)
+        b.put('Lockers', q * 20, -34.4, 0, 180), b.put('Lockers', q * 12, -34.4, 0, 180), b.put('Bench', q * 13, -27)
+    b.loot('Wardrobe', 5.4, -22.6, 0, -90), b.loot('MedCabinet', 23, -24, 0, -90), b.loot('Corpse', 12, -22, 0, 60), b.put('PlantPot', 5, -33.6)
     for y, r in ((33.6, 0), (-16.6, 180)):                   # hoops on the end walls
         with p.at(0, y, 0, r):
             p.box('Rust:white', -3, .6, 9.4, 3, .9, 13.4), p.box('Rust:wine', -1, .5, 10, 1, .62, 11.6), p.tube('Rust:rust', [(1.1 * math.cos(TAU * i / 10), -1.1 + 1.1 * math.sin(TAU * i / 10), 10) for i in range(11)], .1, 4, False), p.tube('Rust:steel', [(0, .8, 11.4), (0, 1.6 if r == 0 else .9, 11.4)], .2, 4)
@@ -165,7 +165,7 @@ def Library():
     for a, c in (((-13, -10), (13, -10)), ((-13, -10), (-13, 24)), ((13, -10), (13, 24))):
         b.rail((*a, 14), (*c, 14), True, 'Wood:brown')
     p.box('Parquet', -13, 4.4, 12.9, -4.6, 9, 14, '', True), p.box('Parquet', 4.6, 4.4, 12.9, 13, 9, 14, '', True), b.rail((-4.7, 4.4, 14), (-4.7, 9, 14), True, 'Wood:brown'), b.rail((4.7, 4.4, 14), (4.7, 9, 14), True, 'Wood:brown')
-    b.shell(-X, -Y, X, Y, 14, 12, [('win', x, 6) for x in (-29, -19, -6, 6, 19, 29)], [('win', x, 6) for x in (-28, -18, 18, 28)], [('win', y, 6) for y in (-14, 0)] + [('door', 14)], [('win', y, 6) for y in (-14, 0, 14)])
+    b.shell(-X, -Y, X, Y, 14, 12, [('win', x, 6) for x in (-29, -19, -6, 6, 19, 29)], [('win', x, 6) for x in (-28, -18, 18, 28)], [('win', y, 6) for y in (-14, 0, 14)], [('win', y, 6) for y in (-14, 0, 14)])
     b.wall('y', -17, -24, 24, 14, 12, [('gap', -15, 6), ('door', 6.7), ('gap', 19, 6)]), b.wall('y', 17, -24, 24, 14, 12, [('gap', -15, 6), ('gap', 6.7, 6)]), b.wall('x', 14, 17.4, 35, 14, 12, [('door', 30)])
     for x in (-31, -25):
         for y in (-18, -9, 1, 10):
@@ -264,7 +264,7 @@ def Nursery():
     b.ground(-50, -4, 50, 4, 'Tiles:sand', 'Concrete')
     HS = ((-34, -1, 'Panel:yellow', 'Rust:wine'), (34, -1, 'Panel:red', 'Rust:teal'), (-37, 1, 'Panel:blue', 'Rust:yellow'), (0, 1, 'Panel:mint', 'Rust:wine'), (37, 1, 'Panel:pale', 'Rust:exit'))
     S = [('glass', x, 7, 1, 9) for x in (-18, -9.6, 9.6, 18)] + [('dbl', 0, 7), ('gap', -34, 6), ('gap', 34, 6), ('door', -47.4), ('door', 47.4)]
-    b.shell(-50, -4, 50, 4, 0, 11, S, [('glass', x, 7, 1, 9) for x in (-19, 19)] + [('gap', -37, 6), ('gap', 0, 6), ('gap', 37, 6)], [('dbl', 0, 5)], [('dbl', 0, 5)])
+    b.shell(-50, -4, 50, 4, 0, 11, S, [('glass', x, 7, 1, 9) for x in (-19, 19)] + [('gap', -37, 6), ('gap', 0, 6), ('gap', 37, 6)], [('dbl', 0, 6)], [('dbl', 0, 6)])
     for i, (x, q, skin, roof) in enumerate(HS):
         y0, y1 = (4, 27) if q > 0 else (-27, -4)
         b.ground(x - 11.5, y0, x + 11.5, y1, 'Parquet', 'Concrete')
@@ -287,8 +287,7 @@ def Nursery():
         b.gable(x - 11.5, y0, x + 11.5, y1, 11, 12, 'y', roof, 1.4, skin=skin)
         with p.at(x, (y1 if q > 0 else y0) + q * .1, 14.4, tilt=90 if q < 0 else -90):    # round window with a picture
             p.lathe('Rust:white', [(2.6, 0), (2.6, .3), (2, .3), (2, .1)], 16), p.lathe(('Rust:yellow', 'Rust:teal', 'Rust:white', 'Rust:wine', 'Rust:exit')[i], [(2, .15), (0, .15)], 16)
-    p.box('Wood:old', -47.6, 14, 9.9, -26.4, 26, 11, '', True), b.rail((-47.6, 14.1, 11), (-34, 14.1, 11)), b.flight(-32, 5.6, 0, 3.4, 0, 11, 9, 'Wood:brown')
-    b.loot('AmmoBox', -40, 20, 11, 20), b.loot('Crate', -36, 24, 11, 0)
+    b.loot('AmmoBox', -30, 9, 0, 20), b.loot('Crate', 9, 9, 0, 0)
     for k, (x, c) in enumerate(((-7, 'Rust:wine'), (-4.4, 'Rust:yellow'), (4.4, 'Rust:exit'), (7, 'Rust:teal'))):     # porch of building blocks
         for j in range(4):
             p.box(('Rust:wine', 'Rust:yellow', 'Rust:exit', 'Rust:teal')[(k + j) % 4], x - 1.2 + .15 * (j % 2), -9.4, -.6 + 2.7 * j, x + 1.2 + .15 * (j % 2), -7, 2.1 + 2.7 * j, '', True)
@@ -304,7 +303,7 @@ def Planetarium():
     b.ground(-21, -40, 21, -16, 'Tiles:grey', 'Concrete'), b.disc(0, 0, R, 0, 'Tiles:grey', foot=True, th=1.2)
     b.drum(0, 0, R, -.6, .6, 'Concrete', 'Concrete')
     b.drum(0, 0, R, 0, 15, 'Stucco:white', 'Stucco:blue', gaps=(17, 18, 0, 6, 11), wins=(2, 3, 8, 9))
-    b.wall('x', -39.5, -21, 21, 0, 15, [('glass', -14, 9, 1, 12), ('dbl', 0, 8), ('glass', 14, 9, 1, 12)], -1), b.wall('y', -20.5, -40, -15.6, 0, 15, [('door', -30)], -1), b.wall('y', 20.5, -40, -15.6, 0, 15, [('door', -30)], 1)
+    b.wall('x', -39.5, -21, 21, 0, 15, [('glass', -14, 9, 1, 12), ('dbl', 0, 8), ('glass', 14, 9, 1, 12)], -1), b.wall('y', -20.5, -40, -15.6, 0, 15, [('door', -30)], -1), b.wall('y', 20.5, -40, -15.6, 0, 15, [('slit', -20.6, 5, 9, 12)], 1)
     b.counter(-15, -33, -8, -31.4), b.put('SeatRow', 14, -36, 0, 180), b.put('GlassCase', 10, -29), b.put('GlassCase', 15, -26), b.loot('Safe', -18, -23, 0, 90), b.loot('Corpse', 6, -34, 0, 30), b.loot('Wardrobe', -18.6, -35, 0, 90), b.loot('Toolbox', 18, -20, 0, -90)
     # projector: two balls of lenses on a frame, and rows of seats
     p.lathe('Rust:dark', [(4, 0), (4, 1), (2, 1.4), (1.2, 4), (1.2, 5)], 14), p.solid(-3.4, -3.4, 0, 3.4, 3.4, 5)
@@ -396,8 +395,11 @@ def MusicSchool():
         p.box('Rust:white', x + .06, -22.8, 11, x + 1.94, -21.9, 13.6, '')
         if i % 7 in (0, 1, 3, 4, 5):
             p.box('Rust:dark', x + 1.4, -23.3, 11.9, x + 2.6, -21.9, 13.7, '')
-    with p.at(-1, -23, 25.4):                                # treble clef in steel
-        p.tube('Rust:wine', [(1.6 * math.sin(t * 1.0) * (1 - .1 * t) + .2, 0, 2.4 + t * 1.0) for t in np.linspace(0, 7.2, 24)], .3, 6), None
+    for x in (-4, 3):                                        # two notes in steel on the roof
+        with p.at(x, -21.4, 27.6, tilt=90):
+            p.lathe('Rust:dark', [(1.9, -.4), (1.9, .4), (0, .4)], 14), p.lathe('Rust:dark', [(0, -.4), (1.9, -.4)], 14)
+        p.box('Rust:dark', x + 1.4, -21.7, 27.6, x + 1.9, -21.1, 37, '', False)
+    p.box('Rust:dark', -2.6, -21.8, 35.4, 4.9, -21, 37.2, '')
     b.sign('x', -22, -1, 12, 13.8, 'MUSIC SCHOOL', 20, 2, 'Rust:dark', 'Rust:cream')
     return b
 
@@ -411,7 +413,7 @@ def ScienceHouse():
     b.wall('x', 1, -31, -4, 0, 12, [('door', -27), ('door', -8)]), b.wall('x', 1, 6, 31, 0, 12, [('door', 10), ('door', 28)]), b.wall('y', -4, -14, 1, 0, 12, [('gap', -9, 6)]), b.wall('y', 6, -14, 1, 0, 12, [('door', -9)]), b.wall('y', -17, 1.4, 14, 0, 12, [('door', 5)]), b.wall('y', 17, 1.4, 14, 0, 12)
     klass(b, -31, -5, -7, 0, True), klass(b, 7, 31, -7, 0, True, -1)
     h = b.ustair(1, 1.6, 0, 4.2, 0, 12, 8, 4)
-    b.put('OpTable', -24, 8), b.put('MedShelf', -22, 13.6), b.put('LabTable', -10.6, 7), b.put('BarrelRad', 19.6, 12.6), b.put('BarrelRad', 22, 13.4), b.put('Files', 20, 3, 0, 180), b.loot('MedCabinet', -30.8, 7, 0, 90), b.loot('Safe', 13, 13, 0), b.loot('Toolbox', -14, 12, 0, 20), b.loot('Corpse', 24, 6, 0, 70)
+    b.put('OpTable', -24, 8), b.put('MedShelf', -22, 13.6), b.put('LabTable', -10.6, 7), b.put('BarrelRad', 19.4, 3.4), b.put('BarrelRad', 19.4, 6), b.loot('MedCabinet', -30.8, 7, 0, 90), b.loot('Safe', 13, 13, 0), b.loot('Toolbox', -14, 12, 0, 20), b.loot('Corpse', 24, 6, 0, 70)
     for x, y, l in ((-18, -7, 1), (18, -7, 1), (-24, 7, 0), (12, 6, 0), (24, 7, 1)):
         b.lamp(x, y, 11, l)
     p = b.part('B')
@@ -534,7 +536,7 @@ def GhostTrain():
     for x, y in ((13, 5), (3, -8.6), (-12.6, -2)):           # ghosts of bed linen
         with p.at(x, y, 6.4):
             p.lathe('Rust:white', [(0, 3), (.8, 2.7), (1.1, 1.8), (1.2, 0), (1.7, -2.4)], 9), p.box('Rust:dark', -.5, -1.2, 1.6, -.15, -1, 2.2), p.box('Rust:dark', .15, -1.2, 1.6, .5, -1, 2.2)
-    b.put('WorkBench', 1, 16.2), b.put('Drums', 20.6, 15.6), b.loot('Toolbox', 5, 9, 0, 0), b.loot('Safe', -20.6, 16, 0, 0), b.loot('Corpse', -18.6, 2, 0, 0), b.loot('Crate', 20.8, -3, 0, -90), b.loot('Corpse', 5, -14.6, 0, 80), b.loot('AmmoBox', -7.4, -14.6, 0, 0), b.loot('Wardrobe', -7.4, -7, 0, 90)
+    b.put('WorkBench', 1, 16.2), b.put('Drums', 20.6, 15.6), b.loot('Toolbox', 5, 9, 0, 0), b.loot('Safe', -20.6, 16, 0, 0), b.loot('Corpse', -18.6, 2, 0, 0), b.loot('Crate', 20.8, -9, 0, -90), b.loot('Corpse', 5, -14.6, 0, 80), b.loot('AmmoBox', -7.4, -14.6, 0, 0), b.loot('Wardrobe', -7.4, -7, 0, 90)
     for x, y, l in ((-15, 0, 0), (14, -3, 1), (4.6, -10, 0), (8, 13, 1), (-6, -6, 1)):
         b.lamp(x, y, 12, l)
     p = b.part('B')
@@ -555,6 +557,6 @@ def GhostTrain():
         p.poly('Rust:dark', [(-1.1, -2.7, 10.6), (1.1, -2.7, 10.6), (0, -2.7, 13)], (0, -1, 0))
         for i in range(6):
             p.box('Rust:dark', -4.6 + 1.7 * i, -1.95, 4, -4.3 + 1.7 * i, -1.8, 8)
-    b.sign('x', -Y - .6, -1, 14.8, 14.6, 'GHOST', 11, 3, 'Rust:wine', 'Rust:yellow'), b.sign('x', -Y - .6, -1, -14.8, 14.6, 'TRAIN', 11, 3, 'Rust:wine', 'Rust:yellow')
+    b.sign('x', -Y - .6, -1, 14.8, 14.6, 'TRAIN', 11, 3, 'Rust:wine', 'Rust:yellow'), b.sign('x', -Y - .6, -1, -14.8, 14.6, 'GHOST', 11, 3, 'Rust:wine', 'Rust:yellow')
     b.keep.append((-X - 3, -Y - 5, X + 3, -Y))
     return b

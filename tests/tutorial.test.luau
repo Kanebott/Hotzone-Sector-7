@@ -174,7 +174,7 @@ World.request(player, "SetCrouch", true)
 finish("Move", "Search")
 World.request(player, "SetCrouch", false)
 
-local crate = ground.Containers.Crate72.PrimaryPart
+local crate = ground.Containers.Crate153.PrimaryPart
 move(V3.new(458.6, 0, -492))
 move(crate.Position + V3.new(-6, 0, 2))
 preview("t03-search")

@@ -29,7 +29,8 @@ New meshes without an id show as plain shapes, and `sound.test` says too few flo
 | Residential (`block_home.py`; `block_north.py` stays as the library for all maps) | done: pub, laundromat, kindergarten, bathhouse, post office, family house, farmhouse, villa, building site, tower, heating plant, cinema, brick tenement; the panel house, grocery and garages stay |
 | Hospital (`block_med.py`; `block_hospital.py` still gives the boiler house to others) | done: main hospital, clinic, medical depot, maternity house, ambulance station, closed ward, morgue, quarantine lab, chapel, winter garden, boiler house |
 | Factory (`block_works.py`, buildings in `places_works.py`) | done; import `HZ_70.glb`, `HZ_71.glb`, `HZ_72.glb`, the four Factory minimap PNGs and `HZ_Full_Factory.jpg` |
-| School (also Training), Station, Military, Sewers | open |
+| School (`block_learn.py`, buildings in `places_school.py`) | done; import `HZ_73.glb`, `HZ_74.glb`, `HZ_75.glb`, the four School minimap PNGs and `HZ_Full_School.jpg` |
+| Station, Military, Sewers | to do |
 
 ## To import for Market
 - Models: `HZ_60.glb` to `HZ_63.glb`
@@ -51,19 +52,9 @@ Resumed the same day: the new main is merged into this branch and Factory is fin
 4. `foot` of a building cuts the lawn out below it, `keep` only keeps trees away. Porches and passages need `keep`.
 5. Floor plates thinner than 1.1 can be missed by the walk check.
 
-## School: half done (stopped at the usage limit, 2026-12-31)
-Factory passed the big map test (375,080 checks). `places_school.py` holds ten new buildings; `arch.py` got `drum`, `disc` and `dome` for round houses. The map itself still uses the old `block_school.py`; nothing in the game changed yet.
-Helper commands (`places`, `looks`, `fin`, `bigmap`, `w`) are in `tools/maps/env.sh`; its paths point at a scratch folder and must be adapted.
-
-Walk check: SportsHall, MusicSchool, BoardingHouse, Library, Planetarium, ScienceHouse, Grandstand are fine. Open:
-1. MainSchool: the two boxes on the balcony of the assembly hall (z 13) cannot be reached. On the first floor the room x -22..22, y 3.4..17 is cut off too, so look at the way into it from the corridor (`floor(z)`, gap at x 0) and at the door at y 17.
-2. Nursery: the loft at z 11 in the blue house cannot be reached (stairs at x -32, probably too little head room under the gable).
-3. GhostTrain: the door in the east wall at y -1 is blocked by the crate at (20.8, -3).
-4. None of the ten has been rendered yet: run `looks` and look at them.
-
-Layout planned (Blender x, y, rot), in a new `block_learn.py` with Id School, Site('Schl', 23, ...), taking streets, canal, exits and spawns from `block_school.py`:
-MainSchool (0,-116,0), ScienceHouse (0,10,180), MusicSchool (100,-60,90), SportsHall about (-150,-30), Library (270,-130,0), BoardingHouse (270,100,180), Nursery (-400,-150,90), Planetarium about (-430,180), Grandstand (-350,-352,0) facing the pitch, GhostTrain (-118,262,0) with the swing boats moved to (-110,215) and the carousels to (-120,120) and (-120,160). Keep `town.pool` and the Ferris wheel. Ideas for yards: hedge maze, skate park.
-Keep (70,-200) to (20,-195) free: the arrival camera flies there.
-Tutorial: leave x 380..560, y 380..560 as it is, then put the new names of the crate and ammo box at the truck into `TrainingBlock.luau` and `tests/tutorial.test.luau` (now `Crate72`, `AmmoBox71`).
-Then `fin <module> School 73`, bigmap, pictures, table above, commit. After that Station, Military, Sewers, and one import list for Joseph.
-Nothing goes to main or the local HotZone folder before Joseph has imported and said so.
+## Crates and helpers (2027-01-01)
+- Joseph asked for slightly more crates on the new maps: `Site.crates()` in `blockkit.py` adds about a third more at the foot of house walls. It runs in `done()`, so every map gets them. They come last, so other containers keep their names.
+- Training takes `Crate153` and `AmmoBox152` from School (`TrainingBlock.luau`, `tests/tutorial.test.luau`). When a box is added before them in `block_learn.py`, these numbers change.
+- A gable roof is solid inside: no lofts under it.
+- Helper commands (`places`, `looks`, `fin`, `bigmap`, `w`) are in `tools/maps/env.sh`; its paths point at a scratch folder and must be adapted.
+- The enemy spawn fix is on `claude/project-thread-8xtw7l` and goes into the same build as the maps. Nothing goes to main or the local HotZone folder before all maps are done and Joseph has imported and said so.

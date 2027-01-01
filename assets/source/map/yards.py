@@ -228,6 +228,30 @@ def Well(p, rng):
     p.tube('Wood:bark', [(-3, 0, 6), (3, 0, 6)], .4, 8)
 
 
+@prop
+def QuarterPipe(p, rng):
+    """skate ramp 12 wide, 5.4 high: the curve faces -y, a deck to stand on behind it"""
+    P = [(-4 + 7 * math.sin(a), 5.4 - 5.4 * math.cos(a)) for a in np.linspace(0, math.pi / 2, 7)]
+    for (a, c), (d, e) in zip(P, P[1:]):
+        p.poly('Wood:old', [(-6, a, c), (6, a, c), (6, d, e), (-6, d, e)], (0, c - e, d - a))
+        for q in (-1, 1):
+            p.poly('Panel:blue', [(q * 6, a, 0), (q * 6, d, 0), (q * 6, d, e), (q * 6, a, c)], (q, 0, 0))
+    p.box('Wood:old', -6, 3, 0, 6, 7, 5.4, 'z', True), p.tube('Rust:zinc', [(-6, 3, 5.4), (6, 3, 5.4)], .16, 6)
+    p.ramp(-6, -3.4, 0, 6, 3, 5.4, '+y')
+
+
+@prop
+def FunBox(p, rng):
+    """low table with a slope on two sides and a rail over it"""
+    p.box('Panel:red', -4, -3, 0, 4, 3, 2.6, 'z', True)
+    for q in (-1, 1):
+        p.poly('Wood:old', [(-4, q * 9, 0), (4, q * 9, 0), (4, q * 3, 2.6), (-4, q * 3, 2.6)], (0, q * 2.6, 6))
+        for x in (-4, 4):
+            p.poly('Panel:red', [(x, q * 9, 0), (x, q * 3, 0), (x, q * 3, 2.6)], (x, 0, 0))
+    p.ramp(-4, -9, 0, 4, -3, 2.6, '+y'), p.ramp(-4, 3, 0, 4, 9, 2.6, '-y')
+    p.tube('Rust:zinc', [(3.4, -3, 2.6), (3.4, -3, 4.4), (3.4, 3, 4.4), (3.4, 3, 2.6)], .14, 5)
+
+
 # ---------- places ----------
 class Yard:
     """local frame of one place; ring() closes it with a fence and leaves gaps as gates"""
@@ -356,3 +380,42 @@ def court(site, x, y, rot=0):
             Y.put('FieldWall', i * 14, q * 27, 0), Y.put('FieldWall', q * 41, i * 14, 90) if i != q else 0
         Y.put('Goal', q * 32, 0, 90 * q), Y.put('Bench', q * 14, 22, 0)
     Y.put('Carcass', 6, 4, 50), Y.put('Dumpster', -20, -20, 20), Y.put('Sandbags', -8, -6, 70), Y.box('Crate', 8, 14, 20), Y.box('Corpse', -14, 8, 0), Y.box('Toolbox', 30, -14, 0)
+
+
+def maze(site, x, y, rot=0, nx=7, ny=6, seed=5):
+    """hedge maze with four ways in, the best thing stands in the middle"""
+    Y, r = Yard(site, x, y, rot, nx * 12, ny * 12), np.random.default_rng(seed)
+    seen, open_, st = {(nx // 2, ny // 2)}, set(), [(nx // 2, ny // 2)]
+    while st:
+        i, j = st[-1]
+        N = [(i + a, j + b) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)) if 0 <= i + a < nx and 0 <= j + b < ny and (i + a, j + b) not in seen]
+        if not N:
+            st.pop()
+            continue
+        k = N[int(r.integers(len(N)))]
+        seen.add(k), open_.add(frozenset(((i, j), k))), st.append(k)
+    P = lambda i, j: (-nx * 6 + 12 * i, -ny * 6 + 12 * j)
+    for i in range(nx):
+        for j in range(ny):
+            u, v = P(i, j)
+            if i + 1 < nx and frozenset(((i, j), (i + 1, j))) not in open_ and r.random() > .2:      # some hedges are trampled down: loops, no dead trap
+                Y.put('Hedge', u + 12, v + 6, 90)
+            if j + 1 < ny and frozenset(((i, j), (i, j + 1))) not in open_ and r.random() > .2:
+                Y.put('Hedge', u + 6, v + 12, 0)
+    Y.ring('Hedge', (('s', -24), ('n', 24), ('w', 6), ('e', -18)))
+    c = P(nx // 2, ny // 2)
+    Y.put('Bench', c[0] + 6, c[1] + 9, 0), Y.box('Safe', c[0] + 8.6, c[1] + 4, -90)
+    for t, i, j in (('Corpse', 0, 0), ('Crate', nx - 1, ny - 1), ('AmmoBox', 0, ny - 1), ('Toolbox', nx - 1, 0), ('Corpse', 2, 3)):
+        Y.box(t, P(i, j)[0] + 6, P(i, j)[1] + 6, 50 * i)
+
+
+def skatepark(site, x, y, rot=0):
+    """ramps on a concrete field: low cover on open ground"""
+    Y = Yard(site, x, y, rot, 96, 64)
+    c = [Y.T(u, v) for u in (-46, 46) for v in (-30, 30)]
+    site.asphalt.append((min(t[0] for t in c), min(t[1] for t in c), max(t[0] for t in c), max(t[1] for t in c)))
+    for u, v, a in ((-30, 24, 0), (-18, 24, 0), (20, -24, 180), (32, -24, 180), (40, 8, -90), (-40, -10, 90)):
+        Y.put('QuarterPipe', u, v, a)
+    Y.put('FunBox', -8, -2, 90), Y.put('FunBox', 16, 8, 0), Y.put('Bench', 8, 27, 0), Y.put('Dumpster', -26, -24, 180), Y.put('Carcass', 24, 22, 70)
+    for t, u, v, a in (('Crate', -24, 27.6, 0), ('Corpse', -8, 8, 40), ('Toolbox', 26, -28, 0), ('AmmoBox', 34, 20, 10)):
+        Y.box(t, u, v, a, 5.45 if t in ('Crate', 'Toolbox') else 0)
