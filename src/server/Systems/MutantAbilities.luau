@@ -42,7 +42,7 @@ local function flat(v: Vector3): Vector3
 end
 
 local function alive(run: Runs.Run?): boolean
-	return run ~= nil and run.open and run.spawned and run.humanoid.Health > 0
+	return run ~= nil and run.open and run.spawned and run.humanoid.Health > 0 and not run.ghost
 end
 
 local function face(mutant: any, to: Vector3)

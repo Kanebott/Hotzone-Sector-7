@@ -20,6 +20,7 @@ local CrateService = require(Systems.CrateService)
 local CutsceneService = require(Systems.CutsceneService)
 local EventService = require(Systems.EventService)
 local MatchService = require(Systems.MatchService)
+local AdminService = require(Systems.AdminService)
 local Outfit = require(Systems.Outfit)
 local LootService = require(Systems.LootService)
 local AnomalyService = require(Systems.AnomalyService)
@@ -103,6 +104,7 @@ if hasLobby then
 end
 
 CutsceneService.start()
+AdminService.start()
 
 if Role == "Combined" then
 	-- One block at a time: the first player at a gate decides which one.

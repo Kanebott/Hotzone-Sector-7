@@ -263,7 +263,8 @@ function CombatService.start()
 			return false, "NotOwned"
 		end
 		-- Free rookie gear never leaves the run, so a part put on it would be lost with it.
-		if not held or held.bound then
+		-- Free gear and real gear do not mix, either way.
+		if not held or (held.bound == true) ~= (part.bound == true) then
 			return false, "NotAllowed"
 		end
 		local mods = Attachments.with(held.id, held.mods, part.id)

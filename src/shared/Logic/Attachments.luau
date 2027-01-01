@@ -121,7 +121,7 @@ function Attachments.fit(stacks: { Stack }, gunUid: number, partUid: number, nex
 	Inventory.take(stacks, partUid, 1)
 	gun.mods = mods
 	if old then
-		Inventory.add(stacks, nextUid, old, 1)
+		Inventory.add(stacks, nextUid, old, 1, nil, gun.bound)
 	end
 	return true, nil
 end

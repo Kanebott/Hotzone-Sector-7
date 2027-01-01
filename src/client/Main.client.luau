@@ -48,6 +48,7 @@ local Trade = require("./UI/Trade")
 local NoiseMeter = require("./UI/NoiseMeter")
 local SquadList = require("./UI/SquadList")
 local Prompts = require("./UI/Prompts")
+local AdminPanel = require("./UI/AdminPanel")
 
 StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Health, false)
 StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false)
@@ -206,6 +207,7 @@ Input.start({
 	end,
 })
 State.start()
+AdminPanel.start()
 
 -- The bench and the traders have a camera of their own, set after the camera script of the engine.
 RunService:BindToRenderStep("HotzoneBench", Enum.RenderPriority.Camera.Value + 3, function()
