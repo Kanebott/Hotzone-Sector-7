@@ -184,7 +184,7 @@ function Page.draw(canvas: Instance, host: Host): () -> ()
 		menu(Parts.slot(holder, (index - 1) % 4 * 104, (index - 1) // 4 * 104, 104, 104, packed[index], selected, pick), packed[index])
 	end
 	Kit.text(bag, 16, 596, "Only the backpack comes along.\nShift+click moves an item across.", 21, Theme.Muted, "Left", 410)
-	Parts.weight(bag, 144, 652, Stacks.weight(packed), Stacks.capacity(packed, profile.capacityKg))
+	Parts.weight(bag, 144, 652, Stacks.loadoutWeight(packed), Stacks.capacity(packed, profile.capacityKg))
 	Kit.button(bag, "OpenBackpack", 16, 760, 410, 52, "OPEN BACKPACK", "plain", host.backpack)
 	Split.draw(canvas, profile.stash, false, host.redraw)
 	return function() end

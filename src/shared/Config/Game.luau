@@ -31,6 +31,7 @@ return table.freeze({
 	SpeedTolerance = 1.8,
 
 	BaseCarryKg = 30,
+	LoadoutWeight = 0.5, -- share of its weight that gear taken into the raid counts for; pickups count in full
 	HardCapFactor = 1.5, -- above capacity you are slow; above capacity * this you cannot pick up more
 
 	PackLimits = { weapon = 2, armor = 1, mask = 1, headgear = 1, backpack = 1 } :: { [string]: number }, -- per run and category

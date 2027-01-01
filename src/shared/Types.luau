@@ -2,7 +2,7 @@
 -- A stack of items. `uid` is unique inside one inventory; `dur` is durability (or filter seconds for masks).
 -- `bound` marks free rookie gear: it can be used but never leaves the run, so it cannot be farmed.
 -- `mods` are the attachments on a weapon, by slot. Never change that table in place, copies of a stack may share it.
-export type Stack = { uid: number, id: string, n: number, dur: number?, bound: boolean?, mods: { [string]: string }? }
+export type Stack = { uid: number, id: string, n: number, dur: number?, bound: boolean?, mods: { [string]: string }?, packed: { [string]: string }? }
 -- An attachment in the works. `doneAt` is Unix time; they are made one after the other.
 export type CraftJob = { id: string, doneAt: number }
 
@@ -18,6 +18,7 @@ export type ShopState = {
 	insuredDay: number,
 	insuredToday: number,
 	starter: boolean,
+	packed: { [string]: string }?, -- set on loadout gear during a raid: the attachments it came in with
 }
 export type SeasonState = {
 	id: string,

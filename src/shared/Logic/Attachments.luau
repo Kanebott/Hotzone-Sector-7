@@ -118,10 +118,19 @@ function Attachments.fit(stacks: { Stack }, gunUid: number, partUid: number, nex
 	elseif old == part.id then
 		return false, "NotNeeded"
 	end
+	-- A part and a gun that both came in with the loadout stay loadout weight together.
+	local packed = gun.packed
+	local slot = Config.Types[part.id].slot
+	local was = packed ~= nil and old ~= nil and packed[slot] == old
+	if packed then
+		local now = table.clone(packed)
+		now[slot] = if part.packed then part.id else now[slot]
+		gun.packed = now
+	end
 	Inventory.take(stacks, partUid, 1)
 	gun.mods = mods
 	if old then
-		Inventory.add(stacks, nextUid, old, 1)
+		Inventory.add(stacks, nextUid, old, 1, nil, nil, nil, if was then {} else nil)
 	end
 	return true, nil
 end
@@ -134,10 +143,12 @@ function Attachments.remove(stacks: { Stack }, gunUid: number, slot: string?, ne
 	end
 	local left: Mods = {}
 	local off: { string } = {}
+	local came: { boolean } = {} -- whether each of `off` was part of the loadout
 	for _, name in Config.Slots do
 		local part = if gun.mods then gun.mods[name] else nil
 		if part and (not slot or slot == name) then
 			table.insert(off, part)
+			table.insert(came, gun.packed ~= nil and gun.packed[name] == part)
 		elseif part then
 			left[name] = part
 		end
@@ -146,8 +157,8 @@ function Attachments.remove(stacks: { Stack }, gunUid: number, slot: string?, ne
 		return false, "NotNeeded"
 	end
 	gun.mods = if next(left) then left else nil
-	for _, part in off do
-		Inventory.add(stacks, nextUid, part, 1)
+	for index, part in off do
+		Inventory.add(stacks, nextUid, part, 1, nil, nil, nil, if came[index] then {} else nil)
 	end
 	return true, nil
 end

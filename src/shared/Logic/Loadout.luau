@@ -64,6 +64,10 @@ return function(stash: { Stack }, request: Request, baseKg: number, nextUid: () 
 		end
 	end
 
+	for _, stack in gear do
+		stack.packed = table.clone((stack.mods or {}) :: { [string]: string })
+	end
+
 	if Inventory.weight(gear) > Inventory.capacity(gear, baseKg) then
 		return nil, nil, "TooHeavy"
 	end

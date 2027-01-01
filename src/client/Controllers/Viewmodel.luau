@@ -238,6 +238,17 @@ local function reloading(weapon: Weapons.Weapon, rig: Rigs.Rig, t: number): (CFr
 	return gun, MAGAZINE_OUT * out, MAGAZINE_OUT * out + Vector3.new(0, -0.15, 0.6) * reach, rack
 end
 
+-- The server puts a torch on the gun in the character's hand for the others to see. The own one would be a second
+-- beam from the hidden body, swaying on the floor with the arm, beside the lamp of the weapon on screen.
+local function darken(character: Model)
+	local held = character:FindFirstChild("HeldWeapon")
+	local beam = held and held:FindFirstChild("Beam", true)
+	local light = beam and beam:FindFirstChildOfClass("SpotLight")
+	if light then
+		light.Brightness = 0 -- not Enabled, which the server sets again when F is pressed
+	end
+end
+
 local function show(dt: number)
 	local camera = workspace.CurrentCamera
 	local character = player.Character
@@ -252,6 +263,7 @@ local function show(dt: number)
 	if shownId ~= stack.id or select(3, looks(stack.id)) ~= shownLooks or not sameMods(shownMods, stack.mods) or not model or model.Parent ~= camera then
 		build(stack.id, stack.mods)
 	end
+	darken(character :: Model)
 	local now = os.clock()
 	local rig = Rigs[stack.id]
 	local kind = stance(rig)

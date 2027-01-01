@@ -125,7 +125,7 @@ for _, found in DataService.stash(data) do
 		table.insert(bag, found)
 	end
 end
-Check.that(Inventory.weight(bag) <= Inventory.capacity(bag, Levels.carryKg(data.progression.level)), "the backpack is never filled past what a run allows")
+Check.that(Inventory.loadoutWeight(bag) <= Inventory.capacity(bag, Levels.carryKg(data.progression.level)), "the backpack is never filled past what a run allows")
 Check.equal((count("AmmoMedium") - ammo) % 60, 0, "every round paid for is owned")
 Check.equal(data.currencies.rubles, 100000 - (count("AmmoMedium") - ammo) * run(Shared.Config.Items).AmmoMedium.price, "and paid once")
 restore()

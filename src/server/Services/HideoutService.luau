@@ -52,7 +52,7 @@ local function deliver(data: any, order: { { id: string, n: number } }): ({ Type
 				return nil, nil
 			end
 		end
-		if #uids > MAX_PACKED or Inventory.weight(more) > Inventory.capacity(more, baseKg) then
+		if #uids > MAX_PACKED or Inventory.loadoutWeight(more) > Inventory.capacity(more, baseKg) then
 			return nil, nil
 		end
 		return more, uids

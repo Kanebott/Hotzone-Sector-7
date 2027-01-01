@@ -9,15 +9,23 @@ type NextUid = () -> number
 
 local Inventory = {}
 
+-- What was deployed with (`packed`) weighs less, with the attachments it had on then. Whatever is picked up or
+-- fitted during the raid weighs in full.
 function Inventory.weight(stacks: { Stack }): number
 	local total = 0
 	for _, stack in stacks do
-		total += Items[stack.id].weight * stack.n
-		for _, part in (stack.mods or {}) :: { [string]: string } do
-			total += Items[part].weight
+		local packed = stack.packed
+		total += Items[stack.id].weight * stack.n * (if packed then Game.LoadoutWeight else 1)
+		for slot, part in (stack.mods or {}) :: { [string]: string } do
+			total += Items[part].weight * (if packed and packed[slot] == part then Game.LoadoutWeight else 1)
 		end
 	end
 	return total
+end
+
+-- The weight of gear that is still packed for a raid, all of which will count as loadout.
+function Inventory.loadoutWeight(stacks: { Stack }): number
+	return Inventory.weight(stacks) * Game.LoadoutWeight
 end
 
 -- What the trader pays for one of a stack, with the attachments on it.
@@ -76,7 +84,8 @@ function Inventory.add(
 	n: number,
 	dur: number?,
 	bound: boolean?,
-	mods: { [string]: string }?
+	mods: { [string]: string }?,
+	packed: { [string]: string }?
 )
 	local item = Items[id]
 	if item.stack > 1 then
@@ -84,7 +93,7 @@ function Inventory.add(
 			if n <= 0 then
 				return
 			end
-			if stack.id == id and stack.bound == bound and stack.n < item.stack then
+			if stack.id == id and stack.bound == bound and (stack.packed == nil) == (packed == nil) and stack.n < item.stack then
 				local moved = math.min(n, item.stack - stack.n)
 				stack.n += moved
 				n -= moved
@@ -93,7 +102,7 @@ function Inventory.add(
 	end
 	while n > 0 do
 		local moved = math.min(n, item.stack)
-		table.insert(stacks, { uid = nextUid(), id = id, n = moved, dur = dur or item.durability, bound = bound, mods = mods })
+		table.insert(stacks, { uid = nextUid(), id = id, n = moved, dur = dur or item.durability, bound = bound, mods = mods, packed = packed })
 		n -= moved
 	end
 end

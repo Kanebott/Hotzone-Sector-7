@@ -156,7 +156,16 @@ local function problem(items)
 end
 Check.equal(problem({ { uid = 9999, n = 1 } }), "NotOwned", "unknown uid")
 Check.equal(problem({ { uid = stash[1].uid, n = 1 }, { uid = stash[1].uid, n = 1 } }), "NotOwned", "same item twice")
-Check.equal(problem({ { uid = stash[2].uid, n = 10 }, { uid = stash[3].uid, n = 10 } }), "TooHeavy", "over the limit")
+local heavy = { { uid = stash[2].uid, n = 10 }, { uid = stash[3].uid, n = 10 } } -- 40 kg
+Check.equal(problem(heavy), nil, "gear taken in weighs half, so 40 kg fit 30")
+Check.equal(select(3, loadout(stash, { rookie = false, items = heavy }, 19, nextUid)), "TooHeavy", "over the limit")
+
+-- weight: what came in weighs half, what is picked up weighs in full
+local taken = loadout(stash, { rookie = false, items = heavy }, 30, nextUid)
+Check.near(Inventory.weight(taken), 20, 1e-6, "the loadout at half")
+Inventory.add(taken, nextUid, "RadAway", 1)
+Inventory.add(taken, nextUid, "ScrapMetal", 1)
+Check.near(Inventory.weight(taken), 20 + Items.RadAway.weight + Items.ScrapMetal.weight, 1e-6, "pickups in full")
 
 -- levels
 Check.equal(Levels.add(1, 0, 99), 1, "99 xp is not enough")
