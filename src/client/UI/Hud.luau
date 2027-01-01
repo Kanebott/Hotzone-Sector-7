@@ -120,7 +120,7 @@ local function buildStatus(toggleInventory: () -> ())
 	stat(body, "Bolt", "BOLTS", 130, 84)
 	boltLabel = Components.label(body, "", UDim2.fromOffset(34, 18), UDim2.fromOffset(154, 85), 13)
 	boltLabel.TextXAlignment = Enum.TextXAlignment.Left
-	local over, overLabel = tag(root, "Warn", "OVERWEIGHT: SLOWED", UDim2.fromOffset(196, 22), UDim2.fromOffset(8, 119), Theme.Yellow)
+	local over, overLabel = tag(root, "Warn", "OVERWEIGHT: SLOWED", UDim2.fromOffset(196, 22), UDim2.fromOffset(8, 145), Theme.Yellow)
 	overLabel.TextColor3 = Theme.Yellow
 	warning = over
 	warning.Visible = false
@@ -314,7 +314,7 @@ local function buildWeapon()
 		onClick = Combat.reload,
 	})
 
-	safeBadge = tag(root, "Shield", "NO PVP", UDim2.fromOffset(100, 26), UDim2.fromOffset(8, 144), Tactical.Green)
+	safeBadge = tag(root, "Shield", "NO PVP", UDim2.fromOffset(100, 26), UDim2.fromOffset(8, 170), Tactical.Green)
 	safeBadge.Visible = false
 
 	local stun, stunText = tag(root, "Warn", "STUNNED", UDim2.fromOffset(160, 32), UDim2.new(0.5, -90, 0.5, 30), Tactical.Orange)

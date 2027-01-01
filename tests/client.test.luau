@@ -1115,6 +1115,25 @@ Check.equal(MapIntel.way(ways, street, tunnel), ways[1], "a marker in the tunnel
 Check.equal(MapIntel.way(ways, V3.new(-90, -18, 0), V3.new(-80, 3, 0)), ways[2], "and out of the tunnels the same way")
 Check.equal(MapIntel.title("House3North"), "House 3 North", "place names read well")
 Check.equal(MapIntel.title("DepartmentStore"), "Department Store", "place names have spaces")
+-- Proximity voice: the tag under the health says whether the others hear, T mutes, Q stays with the weapons.
+Check.that(text("NO VOICE CHAT"), "without voice chat the tag says so")
+local device = World.new("AudioDeviceInput")
+device.Muted = false
+device.Parent = player
+wait(0.2)
+Check.that(text("MIC ON"), "a microphone shows as live")
+key("T")
+Check.that(device.Muted == true and text("MUTED"), "T mutes")
+key("Q")
+Check.that(device.Muted == true, "Q does not touch the microphone")
+key("T")
+Check.that(device.Muted == false and text("MIC ON"), "T unmutes")
+device.Muted = true -- the microphone button of Roblox itself
+wait(0.2)
+Check.that(text("MUTED"), "the tag follows it")
+device:Destroy()
+wait(0.2)
+Check.that(text("NO VOICE CHAT"), "and notices when it is gone")
 -- A cutscene on the way in: one key press is a vote, the server's "Skip" ends it.
 local order = World.game:GetService("ReplicatedStorage").Shared.Remotes.Cutscene
 order:FireClient(player, { kind = "Map", block = "Hospital" })

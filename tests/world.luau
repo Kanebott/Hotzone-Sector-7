@@ -154,7 +154,7 @@ local SIGNALS = {
 	Triggered = true, PromptTriggered = true, DescendantAdded = true, Died = true, HealthChanged = true, Activated = true, FocusLost = true, MouseButton2Click = true, MouseButton1Down = true, MouseButton1Up = true,
 	MouseLeave = true, MouseEnter = true, MouseMoved = true, OnServerEvent = true, OnClientEvent = true, PlayerAdded = true, PlayerRemoving = true,
 	CharacterAdded = true, InputBegan = true, InputChanged = true, InputEnded = true, JumpRequest = true, WindowFocusReleased = true, LastInputTypeChanged = true, RenderStepped = true,
-	Heartbeat = true, CharacterRemoving = true, TeleportInitFailed = true, PromptTriggered = true, Destroying = true, ChildAdded = true, Completed = true, Ended = true,
+	Heartbeat = true, CharacterRemoving = true, TeleportInitFailed = true, PromptTriggered = true, Destroying = true, ChildAdded = true, ChildRemoved = true, Completed = true, Ended = true,
 	PromptGamePassPurchaseFinished = true,
 	PromptShown = true, PromptHidden = true, PromptButtonHoldBegan = true, PromptButtonHoldEnded = true,
 }
@@ -255,6 +255,12 @@ Meta.__newindex = function(self, key, value)
 		p.Parent = value
 		if value then
 			table.insert(value._children, self)
+		end
+		if old and old._signals.ChildRemoved then
+			old._signals.ChildRemoved.fire(self)
+		end
+		if value and value._signals.ChildAdded then
+			value._signals.ChildAdded.fire(self)
 		end
 		return
 	end

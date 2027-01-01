@@ -9,6 +9,7 @@ local FirstPerson = require("./FirstPerson")
 local Movement = require("./Movement")
 local State = require("./State")
 local Viewmodel = require("./Viewmodel")
+local Voice = require("./Voice")
 
 export type Windows = {
 	toggleInventory: () -> (),
@@ -46,6 +47,9 @@ function Input.start(windows: Windows)
 		local key = input.KeyCode
 		if key == Enum.KeyCode.V and not processed then
 			FirstPerson.toggleMouse() -- in the depot too
+			return
+		elseif key == Enum.KeyCode.T and not processed then
+			Voice.toggle() -- Q, the usual pick, already switches weapons and leans
 			return
 		elseif not State.run then
 			-- Running works in the depot too.

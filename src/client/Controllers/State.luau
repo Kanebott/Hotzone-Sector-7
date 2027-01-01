@@ -48,6 +48,7 @@ local State = {
 	lean = 0, -- -1 left, 1 right; only while aiming
 	freeMouse = false, -- the player let go of the mouse without opening a window
 	shake = 0, -- 0..1, set by Effects; the first person camera shakes with it
+	voice = "off", -- the microphone: "live", "muted", or "off" without voice chat (Voice)
 	stamina = 1,
 	exhausted = false,
 }
