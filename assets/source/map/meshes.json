@@ -43,6 +43,83 @@
 1.5
 ]
 },
+"HZ_AerationBasinA__Asphalt": {
+"file": "HZ_81.glb",
+"h": "c60e0a49cd",
+"i": 2,
+"key": "Asphalt",
+"s": [
+62.0,
+0.0,
+40.0
+]
+},
+"HZ_AerationBasinA__Concrete": {
+"file": "HZ_81.glb",
+"h": "30c79e30f1",
+"i": 0,
+"key": "Concrete",
+"s": [
+70.0,
+7.8,
+66.0
+]
+},
+"HZ_AerationBasinA__Rust_dark": {
+"file": "HZ_81.glb",
+"h": "20784b8b22",
+"i": 1,
+"key": "Rust:dark",
+"s": [
+44.88,
+9.5983,
+66.18
+]
+},
+"HZ_AerationBasinA__Rust_rust": {
+"file": "HZ_81.glb",
+"h": "3a3ad39d30",
+"i": 6,
+"key": "Rust:rust",
+"s": [
+58.0,
+1.4,
+30.4
+]
+},
+"HZ_AerationBasinA__Rust_steel": {
+"file": "HZ_81.glb",
+"h": "2edc5f81eb",
+"i": 3,
+"key": "Rust:steel",
+"s": [
+26.8,
+0.9,
+40.0
+]
+},
+"HZ_AerationBasinA__Rust_yellow": {
+"file": "HZ_81.glb",
+"h": "2cdd34bab6",
+"i": 4,
+"key": "Rust:yellow",
+"s": [
+70.18,
+3.3046,
+48.18
+]
+},
+"HZ_AerationBasinA__Water": {
+"file": "HZ_81.glb",
+"h": "0c7ca0432d",
+"i": 5,
+"key": "Water",
+"s": [
+29.8,
+0.0,
+21.8
+]
+},
 "HZ_AmbulanceStationA__Concrete": {
 "file": "HZ_67.glb",
 "h": "c5ae9d3165",
@@ -526,6 +603,336 @@
 3.7,
 1.48,
 1.7
+]
+},
+"HZ_ArmouryA__Asphalt": {
+"file": "HZ_78.glb",
+"h": "5476cd0336",
+"i": 0,
+"key": "Asphalt",
+"s": [
+60.0,
+0.0,
+48.0
+]
+},
+"HZ_ArmouryA__Concrete": {
+"file": "HZ_78.glb",
+"h": "ed1b78e5cd",
+"i": 1,
+"key": "Concrete",
+"s": [
+61.0,
+16.6,
+49.0
+]
+},
+"HZ_ArmouryA__Glass": {
+"file": "HZ_78.glb",
+"h": "880eaa6066",
+"i": 4,
+"key": "Glass",
+"s": [
+58.26,
+1.6,
+46.26
+]
+},
+"HZ_ArmouryA__Glow": {
+"file": "HZ_78.glb",
+"h": "1a34b029e2",
+"i": 11,
+"key": "Glow",
+"s": [
+44.2,
+0.1,
+22.5
+]
+},
+"HZ_ArmouryA__Rust_dark": {
+"file": "HZ_78.glb",
+"h": "fb3aa958f6",
+"i": 9,
+"key": "Rust:dark",
+"s": [
+18.6,
+9.0,
+0.2
+]
+},
+"HZ_ArmouryA__Rust_steel": {
+"file": "HZ_78.glb",
+"h": "1bd7808dd8",
+"i": 3,
+"key": "Rust:steel",
+"s": [
+59.52,
+12.0,
+47.87
+]
+},
+"HZ_ArmouryA__Rust_white": {
+"file": "HZ_78.glb",
+"h": "8bc34db66f",
+"i": 10,
+"key": "Rust:white",
+"s": [
+44.4,
+0.4,
+26.7
+]
+},
+"HZ_ArmouryA__Rust_yellow": {
+"file": "HZ_78.glb",
+"h": "09288a79b9",
+"i": 7,
+"key": "Rust:yellow",
+"s": [
+31.33,
+11.2425,
+25.2281
+]
+},
+"HZ_ArmouryA__Rust_zinc": {
+"file": "HZ_78.glb",
+"h": "8607e1665e",
+"i": 6,
+"key": "Rust:zinc",
+"s": [
+61.5,
+10.0,
+49.5
+]
+},
+"HZ_ArmouryA__Stone": {
+"file": "HZ_78.glb",
+"h": "103ed40bb0",
+"i": 2,
+"key": "Stone",
+"s": [
+63.2,
+15.0,
+48.0
+]
+},
+"HZ_ArmouryA__Stucco_white": {
+"file": "HZ_78.glb",
+"h": "2861fac8cc",
+"i": 5,
+"key": "Stucco:white",
+"s": [
+57.7,
+7.32,
+45.7
+]
+},
+"HZ_ArmouryA__Wood_brown": {
+"file": "HZ_78.glb",
+"h": "3d43022471",
+"i": 8,
+"key": "Wood:brown",
+"s": [
+15.0,
+3.5,
+1.4
+]
+},
+"HZ_ArmouryB__Concrete": {
+"file": "HZ_78.glb",
+"h": "9ebedabb74",
+"i": 17,
+"key": "Concrete",
+"s": [
+60.0,
+14.0,
+48.0
+]
+},
+"HZ_ArmouryB__Decal": {
+"file": "HZ_78.glb",
+"h": "e6f5df40a3",
+"i": 18,
+"key": "Decal",
+"s": [
+30.6584,
+11.0,
+16.6237
+]
+},
+"HZ_ArmouryB__Felt": {
+"file": "HZ_78.glb",
+"h": "c2eac2ad2a",
+"i": 14,
+"key": "Felt",
+"s": [
+60.0,
+11.0,
+48.0
+]
+},
+"HZ_ArmouryB__Glass": {
+"file": "HZ_78.glb",
+"h": "90010165b0",
+"i": 19,
+"key": "Glass",
+"s": [
+11.1707,
+1.6,
+5.5748
+]
+},
+"HZ_ArmouryB__Glow": {
+"file": "HZ_78.glb",
+"h": "3a91b50fb1",
+"i": 22,
+"key": "Glow",
+"s": [
+4.2,
+0.1,
+0.5
+]
+},
+"HZ_ArmouryB__Rust_dark": {
+"file": "HZ_78.glb",
+"h": "6a3d51a904",
+"i": 13,
+"key": "Rust:dark",
+"s": [
+4.8,
+17.5546,
+19.58
+]
+},
+"HZ_ArmouryB__Rust_steel": {
+"file": "HZ_78.glb",
+"h": "8b720f0231",
+"i": 12,
+"key": "Rust:steel",
+"s": [
+44.1,
+24.0,
+23.12
+]
+},
+"HZ_ArmouryB__Rust_white": {
+"file": "HZ_78.glb",
+"h": "698174dcae",
+"i": 21,
+"key": "Rust:white",
+"s": [
+4.4,
+0.4,
+0.7
+]
+},
+"HZ_ArmouryB__Rust_zinc": {
+"file": "HZ_78.glb",
+"h": "75031a8e42",
+"i": 20,
+"key": "Rust:zinc",
+"s": [
+13.37,
+0.5,
+11.37
+]
+},
+"HZ_ArmouryB__Stone": {
+"file": "HZ_78.glb",
+"h": "638a343365",
+"i": 16,
+"key": "Stone",
+"s": [
+60.8,
+14.55,
+48.8
+]
+},
+"HZ_ArmouryB__Stucco_white": {
+"file": "HZ_78.glb",
+"h": "d90d75b87e",
+"i": 15,
+"key": "Stucco:white",
+"s": [
+60.0,
+11.0,
+48.0
+]
+},
+"HZ_ArmouryC__Concrete": {
+"file": "HZ_78.glb",
+"h": "ec383f36cf",
+"i": 24,
+"key": "Concrete",
+"s": [
+69.2,
+12.07,
+57.2
+]
+},
+"HZ_ArmouryC__Glass": {
+"file": "HZ_78.glb",
+"h": "5bae036a27",
+"i": 26,
+"key": "Glass",
+"s": [
+66.9669,
+3.6,
+56.2
+]
+},
+"HZ_ArmouryC__Rust_olive": {
+"file": "HZ_78.glb",
+"h": "ef7e70dcc7",
+"i": 28,
+"key": "Rust:olive",
+"s": [
+71.2,
+20.6,
+59.2
+]
+},
+"HZ_ArmouryC__Rust_white": {
+"file": "HZ_78.glb",
+"h": "93e548e071",
+"i": 25,
+"key": "Rust:white",
+"s": [
+46.5985,
+11.0895,
+41.7593
+]
+},
+"HZ_ArmouryC__Stone": {
+"file": "HZ_78.glb",
+"h": "185aabda70",
+"i": 23,
+"key": "Stone",
+"s": [
+69.2,
+18.0,
+57.2
+]
+},
+"HZ_ArmouryC__Tiles_grey": {
+"file": "HZ_78.glb",
+"h": "1aa8ede0cf",
+"i": 27,
+"key": "Tiles:grey",
+"s": [
+68.4,
+0.0,
+56.4
+]
+},
+"HZ_ArmouryC__Wood_old": {
+"file": "HZ_78.glb",
+"h": "7922a36646",
+"i": 29,
+"key": "Wood:old",
+"s": [
+71.2,
+5.1,
+59.2
 ]
 },
 "HZ_ArmyTruck__Glass": {
@@ -2245,6 +2652,369 @@
 1.658
 ]
 },
+"HZ_BarracksA__Brick_red": {
+"file": "HZ_78.glb",
+"h": "7befd0c35c",
+"i": 32,
+"key": "Brick:red",
+"s": [
+84.0,
+12.0,
+28.0
+]
+},
+"HZ_BarracksA__Concrete": {
+"file": "HZ_78.glb",
+"h": "22e0e094c9",
+"i": 31,
+"key": "Concrete",
+"s": [
+85.2,
+14.6,
+29.4
+]
+},
+"HZ_BarracksA__Decal": {
+"file": "HZ_78.glb",
+"h": "c5c0b577a0",
+"i": 38,
+"key": "Decal",
+"s": [
+80.55,
+5.0,
+28.1
+]
+},
+"HZ_BarracksA__Glass": {
+"file": "HZ_78.glb",
+"h": "708283814c",
+"i": 36,
+"key": "Glass",
+"s": [
+79.13,
+5.2,
+26.26
+]
+},
+"HZ_BarracksA__Glow": {
+"file": "HZ_78.glb",
+"h": "3f664523e4",
+"i": 42,
+"key": "Glow",
+"s": [
+52.2,
+0.1,
+6.5
+]
+},
+"HZ_BarracksA__Rust_dark": {
+"file": "HZ_78.glb",
+"h": "e860f4bc5e",
+"i": 40,
+"key": "Rust:dark",
+"s": [
+0.98,
+14.5381,
+8.38
+]
+},
+"HZ_BarracksA__Rust_steel": {
+"file": "HZ_78.glb",
+"h": "4b37b42bbe",
+"i": 37,
+"key": "Rust:steel",
+"s": [
+77.7,
+1.576,
+26.8
+]
+},
+"HZ_BarracksA__Rust_white": {
+"file": "HZ_78.glb",
+"h": "cb40b032d9",
+"i": 41,
+"key": "Rust:white",
+"s": [
+68.4,
+0.4,
+13.7
+]
+},
+"HZ_BarracksA__Sheet": {
+"file": "HZ_78.glb",
+"h": "9b94d53de9",
+"i": 39,
+"key": "Sheet",
+"s": [
+57.05,
+6.0554,
+19.05
+]
+},
+"HZ_BarracksA__Stone": {
+"file": "HZ_78.glb",
+"h": "67ea6f366a",
+"i": 34,
+"key": "Stone",
+"s": [
+84.0,
+9.2,
+28.0
+]
+},
+"HZ_BarracksA__Stucco_green": {
+"file": "HZ_78.glb",
+"h": "b1bc53a499",
+"i": 33,
+"key": "Stucco:green",
+"s": [
+84.0,
+12.0,
+28.0
+]
+},
+"HZ_BarracksA__Stucco_white": {
+"file": "HZ_78.glb",
+"h": "39ea94f351",
+"i": 35,
+"key": "Stucco:white",
+"s": [
+83.5,
+10.6,
+28.24
+]
+},
+"HZ_BarracksA__Tiles_grey": {
+"file": "HZ_78.glb",
+"h": "2b819d5ee6",
+"i": 30,
+"key": "Tiles:grey",
+"s": [
+84.0,
+0.0,
+28.0
+]
+},
+"HZ_BarracksB__Brick_red": {
+"file": "HZ_78.glb",
+"h": "db73eb8723",
+"i": 46,
+"key": "Brick:red",
+"s": [
+84.0,
+11.0,
+28.0
+]
+},
+"HZ_BarracksB__Concrete": {
+"file": "HZ_78.glb",
+"h": "23956432bc",
+"i": 45,
+"key": "Concrete",
+"s": [
+85.4,
+10.85,
+29.4
+]
+},
+"HZ_BarracksB__Decal": {
+"file": "HZ_78.glb",
+"h": "873772f7b6",
+"i": 52,
+"key": "Decal",
+"s": [
+84.1,
+3.0,
+28.1
+]
+},
+"HZ_BarracksB__Glass": {
+"file": "HZ_78.glb",
+"h": "9ceb431fe2",
+"i": 49,
+"key": "Glass",
+"s": [
+82.26,
+5.2,
+26.26
+]
+},
+"HZ_BarracksB__Glow": {
+"file": "HZ_78.glb",
+"h": "b8cd666ad9",
+"i": 55,
+"key": "Glow",
+"s": [
+62.2,
+0.1,
+5.5
+]
+},
+"HZ_BarracksB__Parquet": {
+"file": "HZ_78.glb",
+"h": "b23e0ea698",
+"i": 43,
+"key": "Parquet",
+"s": [
+84.0,
+0.0,
+28.0
+]
+},
+"HZ_BarracksB__Rust_steel": {
+"file": "HZ_78.glb",
+"h": "cf79b5a367",
+"i": 50,
+"key": "Rust:steel",
+"s": [
+82.8,
+0.5,
+26.8
+]
+},
+"HZ_BarracksB__Rust_white": {
+"file": "HZ_78.glb",
+"h": "18083d52c9",
+"i": 54,
+"key": "Rust:white",
+"s": [
+62.4,
+0.4,
+14.7
+]
+},
+"HZ_BarracksB__Sheet": {
+"file": "HZ_78.glb",
+"h": "fc4f539ad7",
+"i": 51,
+"key": "Sheet",
+"s": [
+32.0,
+6.0779,
+25.1
+]
+},
+"HZ_BarracksB__Stone": {
+"file": "HZ_78.glb",
+"h": "8c56a5d529",
+"i": 48,
+"key": "Stone",
+"s": [
+84.0,
+9.2,
+28.0
+]
+},
+"HZ_BarracksB__Stucco_green": {
+"file": "HZ_78.glb",
+"h": "1a63de521a",
+"i": 47,
+"key": "Stucco:green",
+"s": [
+84.0,
+11.0,
+28.0
+]
+},
+"HZ_BarracksB__Stucco_white": {
+"file": "HZ_78.glb",
+"h": "15d1cf0a54",
+"i": 44,
+"key": "Stucco:white",
+"s": [
+84.0,
+10.6,
+28.12
+]
+},
+"HZ_BarracksB__Wood_old": {
+"file": "HZ_78.glb",
+"h": "eef2c5e2cd",
+"i": 53,
+"key": "Wood:old",
+"s": [
+61.7097,
+6.2017,
+0.2412
+]
+},
+"HZ_BarracksC__Brick_red": {
+"file": "HZ_78.glb",
+"h": "ffa872c4c0",
+"i": 60,
+"key": "Brick:red",
+"s": [
+49.4,
+11.0,
+3.4
+]
+},
+"HZ_BarracksC__Concrete": {
+"file": "HZ_78.glb",
+"h": "a9fa3f09ce",
+"i": 56,
+"key": "Concrete",
+"s": [
+84.0,
+0.0,
+28.0
+]
+},
+"HZ_BarracksC__Rust_dark": {
+"file": "HZ_78.glb",
+"h": "667ff1cd83",
+"i": 62,
+"key": "Rust:dark",
+"s": [
+7.4218,
+1.0779,
+0.16
+]
+},
+"HZ_BarracksC__Rust_teal": {
+"file": "HZ_78.glb",
+"h": "e606293119",
+"i": 58,
+"key": "Rust:teal",
+"s": [
+87.0,
+11.4714,
+31.0
+]
+},
+"HZ_BarracksC__Rust_white": {
+"file": "HZ_78.glb",
+"h": "1dcb2b9107",
+"i": 61,
+"key": "Rust:white",
+"s": [
+15.0,
+1.9,
+0.3
+]
+},
+"HZ_BarracksC__Wood_brown": {
+"file": "HZ_78.glb",
+"h": "e268d31e73",
+"i": 59,
+"key": "Wood:brown",
+"s": [
+87.0,
+0.35,
+31.0
+]
+},
+"HZ_BarracksC__Wood_old": {
+"file": "HZ_78.glb",
+"h": "24cd231fe3",
+"i": 57,
+"key": "Wood:old",
+"s": [
+87.0,
+11.5,
+31.0
+]
+},
 "HZ_BarracksE0__Concrete": {
 "file": "HZ_05.glb",
 "h": "a1acfb96bf",
@@ -3162,6 +3932,50 @@
 10.2348,
 1.7356,
 56.7
+]
+},
+"HZ_BarracksG__Rust_dark": {
+"file": "HZ_78.glb",
+"h": "64fac60e50",
+"i": 65,
+"key": "Rust:dark",
+"s": [
+108.18,
+15.0863,
+4.52
+]
+},
+"HZ_BarracksG__Rust_teal": {
+"file": "HZ_78.glb",
+"h": "8dd72e7e9e",
+"i": 66,
+"key": "Rust:teal",
+"s": [
+86.0,
+2.6,
+7.0
+]
+},
+"HZ_BarracksG__Wood_brown": {
+"file": "HZ_78.glb",
+"h": "7a15fc0ae5",
+"i": 64,
+"key": "Wood:brown",
+"s": [
+108.0,
+20.6,
+5.31
+]
+},
+"HZ_BarracksG__Wood_old": {
+"file": "HZ_78.glb",
+"h": "43f9e1c3da",
+"i": 63,
+"key": "Wood:old",
+"s": [
+86.0,
+11.4,
+7.0
 ]
 },
 "HZ_BarracksR0__Concrete": {
@@ -5052,6 +5866,50 @@
 8.0,
 1.9,
 1.59
+]
+},
+"HZ_BigPump__Concrete": {
+"file": "HZ_81.glb",
+"h": "f0d6497d0b",
+"i": 7,
+"key": "Concrete",
+"s": [
+12.0,
+1.0,
+6.0
+]
+},
+"HZ_BigPump__Rust_dark": {
+"file": "HZ_81.glb",
+"h": "e88c29e2cd",
+"i": 9,
+"key": "Rust:dark",
+"s": [
+0.6,
+7.6,
+7.5226
+]
+},
+"HZ_BigPump__Rust_steel": {
+"file": "HZ_81.glb",
+"h": "638ed3319d",
+"i": 10,
+"key": "Rust:steel",
+"s": [
+4.8291,
+0.8994,
+0.7
+]
+},
+"HZ_BigPump__Rust_teal": {
+"file": "HZ_81.glb",
+"h": "0ef240e60c",
+"i": 8,
+"key": "Rust:teal",
+"s": [
+4.0,
+9.6895,
+7.1544
 ]
 },
 "HZ_Billiard__Rust_wine": {
@@ -8414,6 +9272,292 @@
 45.86
 ]
 },
+"HZ_BrigA__Concrete": {
+"file": "HZ_78.glb",
+"h": "25add62b26",
+"i": 68,
+"key": "Concrete",
+"s": [
+47.4,
+13.6,
+67.2
+]
+},
+"HZ_BrigA__Decal": {
+"file": "HZ_78.glb",
+"h": "3cececf144",
+"i": 73,
+"key": "Decal",
+"s": [
+46.1,
+6.0,
+61.55
+]
+},
+"HZ_BrigA__Glass": {
+"file": "HZ_78.glb",
+"h": "767e6feb76",
+"i": 71,
+"key": "Glass",
+"s": [
+44.26,
+4.6,
+60.306
+]
+},
+"HZ_BrigA__Glow": {
+"file": "HZ_78.glb",
+"h": "c5ae0912f5",
+"i": 75,
+"key": "Glow",
+"s": [
+19.2,
+0.1,
+51.5
+]
+},
+"HZ_BrigA__Rust_dark": {
+"file": "HZ_78.glb",
+"h": "50bb80c110",
+"i": 72,
+"key": "Rust:dark",
+"s": [
+45.94,
+21.8,
+65.57
+]
+},
+"HZ_BrigA__Rust_steel": {
+"file": "HZ_78.glb",
+"h": "08cb5085ee",
+"i": 70,
+"key": "Rust:steel",
+"s": [
+45.52,
+12.0,
+66.24
+]
+},
+"HZ_BrigA__Rust_white": {
+"file": "HZ_78.glb",
+"h": "74a757e337",
+"i": 74,
+"key": "Rust:white",
+"s": [
+34.4,
+0.4,
+51.7
+]
+},
+"HZ_BrigA__Stucco_white": {
+"file": "HZ_78.glb",
+"h": "e0a98c05ce",
+"i": 69,
+"key": "Stucco:white",
+"s": [
+46.0,
+23.0,
+66.0
+]
+},
+"HZ_BrigA__Tiles_grey": {
+"file": "HZ_78.glb",
+"h": "cab1f7d8ec",
+"i": 67,
+"key": "Tiles:grey",
+"s": [
+46.0,
+0.0,
+66.0
+]
+},
+"HZ_BrigB__Concrete": {
+"file": "HZ_78.glb",
+"h": "267a9735a0",
+"i": 78,
+"key": "Concrete",
+"s": [
+47.4,
+11.0,
+67.4
+]
+},
+"HZ_BrigB__Decal": {
+"file": "HZ_78.glb",
+"h": "514fe6b38f",
+"i": 82,
+"key": "Decal",
+"s": [
+46.1,
+6.0,
+66.1
+]
+},
+"HZ_BrigB__Glass": {
+"file": "HZ_78.glb",
+"h": "39e387c124",
+"i": 80,
+"key": "Glass",
+"s": [
+44.26,
+5.2,
+64.26
+]
+},
+"HZ_BrigB__Glow": {
+"file": "HZ_78.glb",
+"h": "5d1b17b4f2",
+"i": 85,
+"key": "Glow",
+"s": [
+12.2,
+0.1,
+33.5
+]
+},
+"HZ_BrigB__Rust_dark": {
+"file": "HZ_78.glb",
+"h": "601c107aba",
+"i": 81,
+"key": "Rust:dark",
+"s": [
+45.94,
+9.0,
+65.94
+]
+},
+"HZ_BrigB__Rust_steel": {
+"file": "HZ_78.glb",
+"h": "ad5d486d39",
+"i": 79,
+"key": "Rust:steel",
+"s": [
+45.52,
+9.2,
+64.8
+]
+},
+"HZ_BrigB__Rust_white": {
+"file": "HZ_78.glb",
+"h": "2b374177c3",
+"i": 84,
+"key": "Rust:white",
+"s": [
+26.4,
+0.4,
+33.7
+]
+},
+"HZ_BrigB__Sheet": {
+"file": "HZ_78.glb",
+"h": "586c0e1bcc",
+"i": 83,
+"key": "Sheet",
+"s": [
+6.0,
+6.038,
+0.18
+]
+},
+"HZ_BrigB__Stucco_white": {
+"file": "HZ_78.glb",
+"h": "82cc7fb66f",
+"i": 77,
+"key": "Stucco:white",
+"s": [
+46.0,
+11.0,
+66.0
+]
+},
+"HZ_BrigB__Tiles_grey": {
+"file": "HZ_78.glb",
+"h": "d68033b5b1",
+"i": 76,
+"key": "Tiles:grey",
+"s": [
+46.0,
+0.0,
+66.0
+]
+},
+"HZ_BrigC__Concrete": {
+"file": "HZ_78.glb",
+"h": "d4bb14f25e",
+"i": 90,
+"key": "Concrete",
+"s": [
+46.8,
+4.55,
+66.8
+]
+},
+"HZ_BrigC__Decal": {
+"file": "HZ_78.glb",
+"h": "187088a9b4",
+"i": 91,
+"key": "Decal",
+"s": [
+16.1159,
+0.0,
+23.106
+]
+},
+"HZ_BrigC__Felt": {
+"file": "HZ_78.glb",
+"h": "b88be21991",
+"i": 88,
+"key": "Felt",
+"s": [
+46.0,
+0.0,
+66.0
+]
+},
+"HZ_BrigC__Rust_dark": {
+"file": "HZ_78.glb",
+"h": "2309f8569a",
+"i": 87,
+"key": "Rust:dark",
+"s": [
+55.7,
+25.5627,
+54.39
+]
+},
+"HZ_BrigC__Rust_steel": {
+"file": "HZ_78.glb",
+"h": "0c24d4377a",
+"i": 86,
+"key": "Rust:steel",
+"s": [
+55.7,
+23.0,
+47.6
+]
+},
+"HZ_BrigC__Rust_white": {
+"file": "HZ_78.glb",
+"h": "e64ddcee05",
+"i": 92,
+"key": "Rust:white",
+"s": [
+11.387,
+1.0211,
+0.16
+]
+},
+"HZ_BrigC__Stucco_white": {
+"file": "HZ_78.glb",
+"h": "52a6b85945",
+"i": 89,
+"key": "Stucco:white",
+"s": [
+46.0,
+0.0,
+66.0
+]
+},
 "HZ_BrokenSlab__Concrete": {
 "file": "HZ_01.glb",
 "h": "285ae4015c",
@@ -10746,6 +11890,226 @@
 4.1311
 ]
 },
+"HZ_CaretakerHouseA__Concrete": {
+"file": "HZ_81.glb",
+"h": "a187b359aa",
+"i": 13,
+"key": "Concrete",
+"s": [
+39.0,
+10.4,
+29.0
+]
+},
+"HZ_CaretakerHouseA__Glass": {
+"file": "HZ_81.glb",
+"h": "49c4a42d83",
+"i": 17,
+"key": "Glass",
+"s": [
+36.26,
+5.2,
+26.26
+]
+},
+"HZ_CaretakerHouseA__Glow": {
+"file": "HZ_81.glb",
+"h": "61000b033f",
+"i": 23,
+"key": "Glow",
+"s": [
+23.2,
+0.1,
+6.5
+]
+},
+"HZ_CaretakerHouseA__Parquet": {
+"file": "HZ_81.glb",
+"h": "a276d7aedf",
+"i": 11,
+"key": "Parquet",
+"s": [
+38.0,
+0.0,
+28.0
+]
+},
+"HZ_CaretakerHouseA__Rust_steel": {
+"file": "HZ_81.glb",
+"h": "de7945a419",
+"i": 18,
+"key": "Rust:steel",
+"s": [
+36.8,
+0.5,
+26.8
+]
+},
+"HZ_CaretakerHouseA__Rust_white": {
+"file": "HZ_81.glb",
+"h": "95bae5b9b7",
+"i": 22,
+"key": "Rust:white",
+"s": [
+23.4,
+0.4,
+14.7
+]
+},
+"HZ_CaretakerHouseA__Rust_zinc": {
+"file": "HZ_81.glb",
+"h": "e230d7d832",
+"i": 20,
+"key": "Rust:zinc",
+"s": [
+39.5,
+0.5,
+29.5
+]
+},
+"HZ_CaretakerHouseA__Sheet": {
+"file": "HZ_81.glb",
+"h": "b6867ab051",
+"i": 21,
+"key": "Sheet",
+"s": [
+5.0,
+6.0991,
+0.18
+]
+},
+"HZ_CaretakerHouseA__Stone": {
+"file": "HZ_81.glb",
+"h": "69fe86d43c",
+"i": 12,
+"key": "Stone",
+"s": [
+11.0,
+4.22,
+7.0
+]
+},
+"HZ_CaretakerHouseA__Stucco_blue": {
+"file": "HZ_81.glb",
+"h": "2e73245ca0",
+"i": 16,
+"key": "Stucco:blue",
+"s": [
+37.5,
+9.2,
+28.24
+]
+},
+"HZ_CaretakerHouseA__Stucco_white": {
+"file": "HZ_81.glb",
+"h": "fe142bdcbc",
+"i": 19,
+"key": "Stucco:white",
+"s": [
+35.7,
+9.6,
+25.7
+]
+},
+"HZ_CaretakerHouseA__Wood_bark": {
+"file": "HZ_81.glb",
+"h": "19b194a92b",
+"i": 14,
+"key": "Wood:bark",
+"s": [
+40.0,
+11.3,
+30.0
+]
+},
+"HZ_CaretakerHouseA__Wood_old": {
+"file": "HZ_81.glb",
+"h": "b17cc078ca",
+"i": 15,
+"key": "Wood:old",
+"s": [
+38.0,
+14.2,
+28.0
+]
+},
+"HZ_CaretakerHouseB__Brick_red": {
+"file": "HZ_81.glb",
+"h": "bbb1eec387",
+"i": 30,
+"key": "Brick:red",
+"s": [
+3.0,
+12.0,
+3.0
+]
+},
+"HZ_CaretakerHouseB__Rust_teal": {
+"file": "HZ_81.glb",
+"h": "058f7a1963",
+"i": 26,
+"key": "Rust:teal",
+"s": [
+42.0,
+14.65,
+38.1
+]
+},
+"HZ_CaretakerHouseB__Stucco_blue": {
+"file": "HZ_81.glb",
+"h": "0fc016ac96",
+"i": 29,
+"key": "Stucco:blue",
+"s": [
+13.8,
+8.8,
+0.6
+]
+},
+"HZ_CaretakerHouseB__Stucco_cream": {
+"file": "HZ_81.glb",
+"h": "1661598769",
+"i": 28,
+"key": "Stucco:cream",
+"s": [
+38.0,
+12.6,
+26.0
+]
+},
+"HZ_CaretakerHouseB__Stucco_white": {
+"file": "HZ_81.glb",
+"h": "6f69a39920",
+"i": 25,
+"key": "Stucco:white",
+"s": [
+42.0,
+13.0579,
+32.0
+]
+},
+"HZ_CaretakerHouseB__Wood_brown": {
+"file": "HZ_81.glb",
+"h": "2634e3c28a",
+"i": 27,
+"key": "Wood:brown",
+"s": [
+42.0,
+12.6,
+32.0
+]
+},
+"HZ_CaretakerHouseB__Wood_old": {
+"file": "HZ_81.glb",
+"h": "a142a49d96",
+"i": 24,
+"key": "Wood:old",
+"s": [
+42.0,
+23.5,
+38.0
+]
+},
 "HZ_CargoBox__Rust_steel": {
 "file": "HZ_11.glb",
 "h": "b1201d9b8e",
@@ -10898,6 +12262,116 @@
 0.1,
 4.4,
 6.4
+]
+},
+"HZ_Catacombs__Brick_sand": {
+"file": "HZ_81.glb",
+"h": "18c8bf0575",
+"i": 31,
+"key": "Brick:sand",
+"s": [
+85.0,
+14.4,
+85.0
+]
+},
+"HZ_Catacombs__Concrete": {
+"file": "HZ_81.glb",
+"h": "d15a8ed69a",
+"i": 33,
+"key": "Concrete",
+"s": [
+49.45,
+1.7,
+49.45
+]
+},
+"HZ_Catacombs__Glass": {
+"file": "HZ_81.glb",
+"h": "93c81b82c5",
+"i": 39,
+"key": "Glass",
+"s": [
+1.0,
+0.8,
+44.0
+]
+},
+"HZ_Catacombs__Glow": {
+"file": "HZ_81.glb",
+"h": "9aea5ca375",
+"i": 37,
+"key": "Glow",
+"s": [
+65.9196,
+13.4636,
+65.6978
+]
+},
+"HZ_Catacombs__Rust_dark": {
+"file": "HZ_81.glb",
+"h": "f175e2cea5",
+"i": 38,
+"key": "Rust:dark",
+"s": [
+65.4,
+1.2855,
+65.4
+]
+},
+"HZ_Catacombs__Stone": {
+"file": "HZ_81.glb",
+"h": "f55c155763",
+"i": 32,
+"key": "Stone",
+"s": [
+83.9,
+13.75,
+83.9
+]
+},
+"HZ_Catacombs__Stucco_cream": {
+"file": "HZ_81.glb",
+"h": "e00030fd41",
+"i": 36,
+"key": "Stucco:cream",
+"s": [
+83.0455,
+7.0,
+83.0724
+]
+},
+"HZ_Catacombs__Stucco_dark": {
+"file": "HZ_81.glb",
+"h": "5d6682df94",
+"i": 35,
+"key": "Stucco:dark",
+"s": [
+83.0,
+3.4,
+70.8
+]
+},
+"HZ_Catacombs__Walk": {
+"file": "HZ_81.glb",
+"h": "86ef972af8",
+"i": 34,
+"key": "Walk",
+"s": [
+84.0,
+0.0,
+84.0
+]
+},
+"HZ_Catacombs__Wood_brown": {
+"file": "HZ_81.glb",
+"h": "66fe0bcf3c",
+"i": 40,
+"key": "Wood:brown",
+"s": [
+3.8,
+5.6,
+0.4
 ]
 },
 "HZ_ChairDown__Wood_brown": {
@@ -11371,6 +12845,215 @@
 1.8,
 126.0049,
 3.3015
+]
+},
+"HZ_ChlorineStoreA__Asphalt": {
+"file": "HZ_81.glb",
+"h": "0eec59f999",
+"i": 41,
+"key": "Asphalt",
+"s": [
+54.0,
+0.0,
+30.0
+]
+},
+"HZ_ChlorineStoreA__Concrete": {
+"file": "HZ_81.glb",
+"h": "b3caba6d7e",
+"i": 42,
+"key": "Concrete",
+"s": [
+55.2,
+13.6,
+31.4
+]
+},
+"HZ_ChlorineStoreA__Decal": {
+"file": "HZ_81.glb",
+"h": "d02f176978",
+"i": 49,
+"key": "Decal",
+"s": [
+48.55,
+3.0,
+30.1
+]
+},
+"HZ_ChlorineStoreA__Glass": {
+"file": "HZ_81.glb",
+"h": "2843e4bfa1",
+"i": 47,
+"key": "Glass",
+"s": [
+47.13,
+1.6,
+28.26
+]
+},
+"HZ_ChlorineStoreA__Glow": {
+"file": "HZ_81.glb",
+"h": "87018cd03e",
+"i": 52,
+"key": "Glow",
+"s": [
+42.2,
+0.1,
+7.5
+]
+},
+"HZ_ChlorineStoreA__Rust_dark": {
+"file": "HZ_81.glb",
+"h": "2434b61f9d",
+"i": 50,
+"key": "Rust:dark",
+"s": [
+40.17,
+9.0,
+27.2548
+]
+},
+"HZ_ChlorineStoreA__Rust_steel": {
+"file": "HZ_81.glb",
+"h": "1866e5c3e9",
+"i": 44,
+"key": "Rust:steel",
+"s": [
+53.52,
+8.3,
+29.87
+]
+},
+"HZ_ChlorineStoreA__Rust_white": {
+"file": "HZ_81.glb",
+"h": "7bd86b2067",
+"i": 51,
+"key": "Rust:white",
+"s": [
+42.4,
+0.4,
+15.7
+]
+},
+"HZ_ChlorineStoreA__Rust_yellow": {
+"file": "HZ_81.glb",
+"h": "8baff71a76",
+"i": 46,
+"key": "Rust:yellow",
+"s": [
+51.83,
+9.6,
+30.6
+]
+},
+"HZ_ChlorineStoreA__Rust_zinc": {
+"file": "HZ_81.glb",
+"h": "315662e048",
+"i": 45,
+"key": "Rust:zinc",
+"s": [
+18.0,
+3.6,
+29.0
+]
+},
+"HZ_ChlorineStoreA__Stucco_white": {
+"file": "HZ_81.glb",
+"h": "d44fd4560b",
+"i": 48,
+"key": "Stucco:white",
+"s": [
+47.6,
+10.6,
+27.7
+]
+},
+"HZ_ChlorineStoreA__Tiles_grey": {
+"file": "HZ_81.glb",
+"h": "69202a8761",
+"i": 43,
+"key": "Tiles:grey",
+"s": [
+54.0,
+12.0,
+30.0
+]
+},
+"HZ_ChlorineStoreB__Concrete": {
+"file": "HZ_81.glb",
+"h": "6e5ce465a2",
+"i": 57,
+"key": "Concrete",
+"s": [
+54.8,
+3.55,
+30.8
+]
+},
+"HZ_ChlorineStoreB__Decal": {
+"file": "HZ_81.glb",
+"h": "d1d7a4d860",
+"i": 58,
+"key": "Decal",
+"s": [
+26.0526,
+0.0,
+11.0726
+]
+},
+"HZ_ChlorineStoreB__Felt": {
+"file": "HZ_81.glb",
+"h": "5f6f99437a",
+"i": 55,
+"key": "Felt",
+"s": [
+54.0,
+0.0,
+30.0
+]
+},
+"HZ_ChlorineStoreB__Rust_dark": {
+"file": "HZ_81.glb",
+"h": "3a868fafa9",
+"i": 54,
+"key": "Rust:dark",
+"s": [
+52.8073,
+17.25,
+33.89
+]
+},
+"HZ_ChlorineStoreB__Rust_steel": {
+"file": "HZ_81.glb",
+"h": "7e8563842e",
+"i": 53,
+"key": "Rust:steel",
+"s": [
+5.0,
+12.0,
+16.4
+]
+},
+"HZ_ChlorineStoreB__Rust_yellow": {
+"file": "HZ_81.glb",
+"h": "9b45819c6a",
+"i": 59,
+"key": "Rust:yellow",
+"s": [
+38.5,
+19.3,
+16.0
+]
+},
+"HZ_ChlorineStoreB__Stucco_white": {
+"file": "HZ_81.glb",
+"h": "1d32c69f0e",
+"i": 56,
+"key": "Stucco:white",
+"s": [
+54.0,
+0.0,
+30.0
 ]
 },
 "HZ_Church__Concrete": {
@@ -13036,6 +14719,28 @@
 27.8
 ]
 },
+"HZ_Coffin__Stone": {
+"file": "HZ_81.glb",
+"h": "84547f6c1b",
+"i": 60,
+"key": "Stone",
+"s": [
+5.5265,
+3.25,
+8.6163
+]
+},
+"HZ_Coffin__Stucco_dark": {
+"file": "HZ_81.glb",
+"h": "622d6f850a",
+"i": 61,
+"key": "Stucco:dark",
+"s": [
+2.8,
+0.02,
+6.6
+]
+},
 "HZ_ContainerRust__Rust_dark": {
 "file": "HZ_60.glb",
 "h": "136c18165e",
@@ -13474,6 +15179,831 @@
 68.0,
 0.0,
 40.0
+]
+},
+"HZ_ControlTowerA__Concrete": {
+"file": "HZ_78.glb",
+"h": "8f558920c4",
+"i": 94,
+"key": "Concrete",
+"s": [
+61.2,
+14.6,
+23.4
+]
+},
+"HZ_ControlTowerA__Decal": {
+"file": "HZ_78.glb",
+"h": "2df2e9517b",
+"i": 101,
+"key": "Decal",
+"s": [
+58.55,
+4.0,
+22.1
+]
+},
+"HZ_ControlTowerA__Glass": {
+"file": "HZ_78.glb",
+"h": "f8110c7ae2",
+"i": 99,
+"key": "Glass",
+"s": [
+57.49,
+5.2,
+20.63
+]
+},
+"HZ_ControlTowerA__Glow": {
+"file": "HZ_78.glb",
+"h": "bf91662bca",
+"i": 103,
+"key": "Glow",
+"s": [
+4.2,
+0.1,
+0.5
+]
+},
+"HZ_ControlTowerA__Rust_dark": {
+"file": "HZ_78.glb",
+"h": "d7d199d015",
+"i": 102,
+"key": "Rust:dark",
+"s": [
+28.99,
+14.5393,
+14.39
+]
+},
+"HZ_ControlTowerA__Rust_steel": {
+"file": "HZ_78.glb",
+"h": "312089f078",
+"i": 100,
+"key": "Rust:steel",
+"s": [
+59.52,
+8.3,
+22.24
+]
+},
+"HZ_ControlTowerA__Rust_white": {
+"file": "HZ_78.glb",
+"h": "941af0296e",
+"i": 98,
+"key": "Rust:white",
+"s": [
+51.88,
+8.0,
+20.76
+]
+},
+"HZ_ControlTowerA__Stone": {
+"file": "HZ_78.glb",
+"h": "97fc228fd2",
+"i": 97,
+"key": "Stone",
+"s": [
+60.0,
+9.2,
+22.0
+]
+},
+"HZ_ControlTowerA__Stucco_cream": {
+"file": "HZ_78.glb",
+"h": "249e6785d6",
+"i": 96,
+"key": "Stucco:cream",
+"s": [
+60.0,
+12.0,
+22.0
+]
+},
+"HZ_ControlTowerA__Stucco_white": {
+"file": "HZ_78.glb",
+"h": "1538e18a67",
+"i": 95,
+"key": "Stucco:white",
+"s": [
+60.0,
+12.0,
+22.0
+]
+},
+"HZ_ControlTowerA__Tiles_sand": {
+"file": "HZ_78.glb",
+"h": "8d72c3481a",
+"i": 93,
+"key": "Tiles:sand",
+"s": [
+60.0,
+0.0,
+22.0
+]
+},
+"HZ_ControlTowerR__Concrete": {
+"file": "HZ_78.glb",
+"h": "7b92c522a8",
+"i": 106,
+"key": "Concrete",
+"s": [
+60.8,
+3.75,
+22.8
+]
+},
+"HZ_ControlTowerR__Decal": {
+"file": "HZ_78.glb",
+"h": "710294ea1a",
+"i": 107,
+"key": "Decal",
+"s": [
+51.032,
+0.0,
+18.1202
+]
+},
+"HZ_ControlTowerR__Felt": {
+"file": "HZ_78.glb",
+"h": "f92c9ab84c",
+"i": 104,
+"key": "Felt",
+"s": [
+60.0,
+0.0,
+22.0
+]
+},
+"HZ_ControlTowerR__Stucco_white": {
+"file": "HZ_78.glb",
+"h": "fe8703f66c",
+"i": 105,
+"key": "Stucco:white",
+"s": [
+60.0,
+3.2,
+22.0
+]
+},
+"HZ_ControlTowerS0__Concrete": {
+"file": "HZ_78.glb",
+"h": "251d83a6f0",
+"i": 110,
+"key": "Concrete",
+"s": [
+20.64,
+13.0,
+23.4
+]
+},
+"HZ_ControlTowerS0__Decal": {
+"file": "HZ_78.glb",
+"h": "ed1f0b67d5",
+"i": 117,
+"key": "Decal",
+"s": [
+4.0,
+3.0,
+22.1
+]
+},
+"HZ_ControlTowerS0__Glass": {
+"file": "HZ_78.glb",
+"h": "69506eb38c",
+"i": 114,
+"key": "Glass",
+"s": [
+3.0,
+5.2,
+20.26
+]
+},
+"HZ_ControlTowerS0__Glow": {
+"file": "HZ_78.glb",
+"h": "26588a3fdc",
+"i": 119,
+"key": "Glow",
+"s": [
+4.2,
+0.1,
+0.5
+]
+},
+"HZ_ControlTowerS0__Rust_dark": {
+"file": "HZ_78.glb",
+"h": "693e5eb76e",
+"i": 118,
+"key": "Rust:dark",
+"s": [
+0.98,
+14.5393,
+8.78
+]
+},
+"HZ_ControlTowerS0__Rust_steel": {
+"file": "HZ_78.glb",
+"h": "2a28455db0",
+"i": 115,
+"key": "Rust:steel",
+"s": [
+20.04,
+8.3,
+20.8
+]
+},
+"HZ_ControlTowerS0__Rust_white": {
+"file": "HZ_78.glb",
+"h": "3f1ba75a9a",
+"i": 113,
+"key": "Rust:white",
+"s": [
+4.4,
+8.0,
+20.76
+]
+},
+"HZ_ControlTowerS0__Sheet": {
+"file": "HZ_78.glb",
+"h": "bb423197c4",
+"i": 116,
+"key": "Sheet",
+"s": [
+4.0,
+6.0338,
+0.18
+]
+},
+"HZ_ControlTowerS0__Stone": {
+"file": "HZ_78.glb",
+"h": "d87a31fa3e",
+"i": 112,
+"key": "Stone",
+"s": [
+19.8,
+9.2,
+22.0
+]
+},
+"HZ_ControlTowerS0__Stucco_cream": {
+"file": "HZ_78.glb",
+"h": "e4e1e020ae",
+"i": 111,
+"key": "Stucco:cream",
+"s": [
+19.8,
+12.0,
+22.0
+]
+},
+"HZ_ControlTowerS0__Stucco_white": {
+"file": "HZ_78.glb",
+"h": "e9827dfd4e",
+"i": 109,
+"key": "Stucco:white",
+"s": [
+19.8,
+12.0,
+22.0
+]
+},
+"HZ_ControlTowerS0__Tiles_grey": {
+"file": "HZ_78.glb",
+"h": "fb7a25a0aa",
+"i": 108,
+"key": "Tiles:grey",
+"s": [
+19.8,
+0.0,
+22.0
+]
+},
+"HZ_ControlTowerS1__Concrete": {
+"file": "HZ_78.glb",
+"h": "9abca0c96b",
+"i": 122,
+"key": "Concrete",
+"s": [
+21.2,
+13.0,
+23.4
+]
+},
+"HZ_ControlTowerS1__Decal": {
+"file": "HZ_78.glb",
+"h": "d4dd4ab2e6",
+"i": 129,
+"key": "Decal",
+"s": [
+19.9,
+3.0,
+22.1
+]
+},
+"HZ_ControlTowerS1__Glass": {
+"file": "HZ_78.glb",
+"h": "3ab9275a5b",
+"i": 126,
+"key": "Glass",
+"s": [
+18.06,
+5.2,
+20.26
+]
+},
+"HZ_ControlTowerS1__Rust_dark": {
+"file": "HZ_78.glb",
+"h": "693e5eb76e",
+"i": 130,
+"key": "Rust:dark",
+"s": [
+0.98,
+14.5393,
+8.78
+]
+},
+"HZ_ControlTowerS1__Rust_steel": {
+"file": "HZ_78.glb",
+"h": "932cb6b334",
+"i": 127,
+"key": "Rust:steel",
+"s": [
+18.6,
+0.5,
+20.8
+]
+},
+"HZ_ControlTowerS1__Rust_white": {
+"file": "HZ_78.glb",
+"h": "bd9fed6955",
+"i": 125,
+"key": "Rust:white",
+"s": [
+18.56,
+8.0,
+20.76
+]
+},
+"HZ_ControlTowerS1__Sheet": {
+"file": "HZ_78.glb",
+"h": "1bb0951e10",
+"i": 128,
+"key": "Sheet",
+"s": [
+4.0,
+6.0501,
+0.18
+]
+},
+"HZ_ControlTowerS1__Stone": {
+"file": "HZ_78.glb",
+"h": "5efd10d953",
+"i": 124,
+"key": "Stone",
+"s": [
+19.8,
+6.2,
+22.0
+]
+},
+"HZ_ControlTowerS1__Stucco_cream": {
+"file": "HZ_78.glb",
+"h": "e40b90eaa9",
+"i": 123,
+"key": "Stucco:cream",
+"s": [
+19.8,
+12.0,
+22.0
+]
+},
+"HZ_ControlTowerS1__Stucco_white": {
+"file": "HZ_78.glb",
+"h": "7f340c645a",
+"i": 121,
+"key": "Stucco:white",
+"s": [
+19.8,
+12.0,
+22.0
+]
+},
+"HZ_ControlTowerS1__Tiles_grey": {
+"file": "HZ_78.glb",
+"h": "fb7a25a0aa",
+"i": 120,
+"key": "Tiles:grey",
+"s": [
+19.8,
+0.0,
+22.0
+]
+},
+"HZ_ControlTowerS2__Concrete": {
+"file": "HZ_78.glb",
+"h": "aa494c4e90",
+"i": 133,
+"key": "Concrete",
+"s": [
+21.2,
+13.0,
+23.4
+]
+},
+"HZ_ControlTowerS2__Decal": {
+"file": "HZ_78.glb",
+"h": "d4dd4ab2e6",
+"i": 139,
+"key": "Decal",
+"s": [
+19.9,
+3.0,
+22.1
+]
+},
+"HZ_ControlTowerS2__Glass": {
+"file": "HZ_78.glb",
+"h": "549604231c",
+"i": 137,
+"key": "Glass",
+"s": [
+18.06,
+5.2,
+20.26
+]
+},
+"HZ_ControlTowerS2__Glow": {
+"file": "HZ_78.glb",
+"h": "9aa7ad83a1",
+"i": 143,
+"key": "Glow",
+"s": [
+4.2,
+0.1,
+0.5
+]
+},
+"HZ_ControlTowerS2__Rust_dark": {
+"file": "HZ_78.glb",
+"h": "693e5eb76e",
+"i": 142,
+"key": "Rust:dark",
+"s": [
+0.98,
+14.5393,
+8.78
+]
+},
+"HZ_ControlTowerS2__Rust_steel": {
+"file": "HZ_78.glb",
+"h": "932cb6b334",
+"i": 138,
+"key": "Rust:steel",
+"s": [
+18.6,
+0.5,
+20.8
+]
+},
+"HZ_ControlTowerS2__Rust_white": {
+"file": "HZ_78.glb",
+"h": "464437bfc5",
+"i": 136,
+"key": "Rust:white",
+"s": [
+18.56,
+8.0,
+20.76
+]
+},
+"HZ_ControlTowerS2__Sheet": {
+"file": "HZ_78.glb",
+"h": "9b55d77c69",
+"i": 140,
+"key": "Sheet",
+"s": [
+4.0,
+6.0348,
+0.18
+]
+},
+"HZ_ControlTowerS2__Stone": {
+"file": "HZ_78.glb",
+"h": "f6af581ad2",
+"i": 135,
+"key": "Stone",
+"s": [
+19.8,
+6.2,
+22.0
+]
+},
+"HZ_ControlTowerS2__Stucco_cream": {
+"file": "HZ_78.glb",
+"h": "cf2f242acf",
+"i": 134,
+"key": "Stucco:cream",
+"s": [
+19.8,
+12.0,
+22.0
+]
+},
+"HZ_ControlTowerS2__Stucco_white": {
+"file": "HZ_78.glb",
+"h": "cec1697461",
+"i": 132,
+"key": "Stucco:white",
+"s": [
+19.8,
+12.0,
+22.0
+]
+},
+"HZ_ControlTowerS2__Tiles_grey": {
+"file": "HZ_78.glb",
+"h": "fb7a25a0aa",
+"i": 131,
+"key": "Tiles:grey",
+"s": [
+19.8,
+0.0,
+22.0
+]
+},
+"HZ_ControlTowerS2__Wood_old": {
+"file": "HZ_78.glb",
+"h": "c6f61210a4",
+"i": 141,
+"key": "Wood:old",
+"s": [
+0.2304,
+6.2595,
+5.9689
+]
+},
+"HZ_ControlTowerT__Concrete": {
+"file": "HZ_78.glb",
+"h": "082891282e",
+"i": 145,
+"key": "Concrete",
+"s": [
+36.0,
+19.9819,
+36.0
+]
+},
+"HZ_ControlTowerT__Decal": {
+"file": "HZ_78.glb",
+"h": "bdd68657a4",
+"i": 150,
+"key": "Decal",
+"s": [
+26.1,
+3.0,
+26.1
+]
+},
+"HZ_ControlTowerT__Glass": {
+"file": "HZ_78.glb",
+"h": "c4c31a40f0",
+"i": 149,
+"key": "Glass",
+"s": [
+25.0,
+6.2,
+25.0
+]
+},
+"HZ_ControlTowerT__Glow": {
+"file": "HZ_78.glb",
+"h": "c308bd590e",
+"i": 157,
+"key": "Glow",
+"s": [
+4.2,
+0.1,
+0.5
+]
+},
+"HZ_ControlTowerT__Panel_blue": {
+"file": "HZ_78.glb",
+"h": "cf17ce5f55",
+"i": 147,
+"key": "Panel:blue",
+"s": [
+26.0,
+12.0,
+26.0
+]
+},
+"HZ_ControlTowerT__Rust_dark": {
+"file": "HZ_78.glb",
+"h": "6b50360b65",
+"i": 146,
+"key": "Rust:dark",
+"s": [
+35.86,
+10.0,
+35.86
+]
+},
+"HZ_ControlTowerT__Rust_exit": {
+"file": "HZ_78.glb",
+"h": "20d3b006d7",
+"i": 154,
+"key": "Rust:exit",
+"s": [
+12.8,
+0.25,
+0.6
+]
+},
+"HZ_ControlTowerT__Rust_olive": {
+"file": "HZ_78.glb",
+"h": "99239f123b",
+"i": 152,
+"key": "Rust:olive",
+"s": [
+19.6,
+3.2,
+2.0
+]
+},
+"HZ_ControlTowerT__Rust_steel": {
+"file": "HZ_78.glb",
+"h": "fda2a5baee",
+"i": 151,
+"key": "Rust:steel",
+"s": [
+6.62,
+8.3,
+23.62
+]
+},
+"HZ_ControlTowerT__Rust_white": {
+"file": "HZ_78.glb",
+"h": "21c16b4691",
+"i": 156,
+"key": "Rust:white",
+"s": [
+20.4,
+0.4,
+0.7
+]
+},
+"HZ_ControlTowerT__Rust_wine": {
+"file": "HZ_78.glb",
+"h": "e9b4de22fd",
+"i": 153,
+"key": "Rust:wine",
+"s": [
+12.8,
+0.25,
+0.6
+]
+},
+"HZ_ControlTowerT__Rust_yellow": {
+"file": "HZ_78.glb",
+"h": "2de33cd55b",
+"i": 155,
+"key": "Rust:yellow",
+"s": [
+12.8,
+0.25,
+0.6
+]
+},
+"HZ_ControlTowerT__Stucco_cream": {
+"file": "HZ_78.glb",
+"h": "b250ffb707",
+"i": 148,
+"key": "Stucco:cream",
+"s": [
+26.0,
+12.0,
+26.0
+]
+},
+"HZ_ControlTowerT__Stucco_white": {
+"file": "HZ_78.glb",
+"h": "4792949bb5",
+"i": 158,
+"key": "Stucco:white",
+"s": [
+4.2,
+0.1,
+0.5
+]
+},
+"HZ_ControlTowerT__Tiles_grey": {
+"file": "HZ_78.glb",
+"h": "841396dff5",
+"i": 144,
+"key": "Tiles:grey",
+"s": [
+36.0,
+0.0,
+36.0
+]
+},
+"HZ_ControlTowerU__Concrete": {
+"file": "HZ_78.glb",
+"h": "91c2435e32",
+"i": 162,
+"key": "Concrete",
+"s": [
+26.8,
+2.95,
+26.8
+]
+},
+"HZ_ControlTowerU__Decal": {
+"file": "HZ_78.glb",
+"h": "b02a1ba116",
+"i": 163,
+"key": "Decal",
+"s": [
+15.0957,
+0.0,
+21.5127
+]
+},
+"HZ_ControlTowerU__Felt": {
+"file": "HZ_78.glb",
+"h": "356c9a4301",
+"i": 159,
+"key": "Felt",
+"s": [
+26.0,
+0.0,
+26.0
+]
+},
+"HZ_ControlTowerU__Glow": {
+"file": "HZ_78.glb",
+"h": "21dbb07619",
+"i": 165,
+"key": "Glow",
+"s": [
+1.0,
+1.0,
+1.0
+]
+},
+"HZ_ControlTowerU__Panel_blue": {
+"file": "HZ_78.glb",
+"h": "a73fe1961c",
+"i": 161,
+"key": "Panel:blue",
+"s": [
+26.0,
+2.4,
+26.0
+]
+},
+"HZ_ControlTowerU__Rust_steel": {
+"file": "HZ_78.glb",
+"h": "fdb7585c9c",
+"i": 164,
+"key": "Rust:steel",
+"s": [
+6.0,
+22.0,
+0.6
+]
+},
+"HZ_ControlTowerU__Rust_white": {
+"file": "HZ_78.glb",
+"h": "8f2a739937",
+"i": 167,
+"key": "Rust:white",
+"s": [
+5.1873,
+1.0211,
+0.16
+]
+},
+"HZ_ControlTowerU__Stucco_blue": {
+"file": "HZ_78.glb",
+"h": "392da8ddc7",
+"i": 166,
+"key": "Stucco:blue",
+"s": [
+9.0,
+1.8,
+0.3
+]
+},
+"HZ_ControlTowerU__Stucco_white": {
+"file": "HZ_78.glb",
+"h": "81c6aa8719",
+"i": 160,
+"key": "Stucco:white",
+"s": [
+26.0,
+0.0,
+26.0
 ]
 },
 "HZ_CoolingTower__Concrete": {
@@ -17207,6 +19737,611 @@
 44.0,
 0.0,
 9.6
+]
+},
+"HZ_DigestersA__Concrete": {
+"file": "HZ_81.glb",
+"h": "26154eea2f",
+"i": 63,
+"key": "Concrete",
+"s": [
+23.0,
+14.6,
+31.2
+]
+},
+"HZ_DigestersA__Decal": {
+"file": "HZ_81.glb",
+"h": "38c6f68a25",
+"i": 68,
+"key": "Decal",
+"s": [
+4.0,
+3.0,
+0.0
+]
+},
+"HZ_DigestersA__Glass": {
+"file": "HZ_81.glb",
+"h": "3d74303370",
+"i": 66,
+"key": "Glass",
+"s": [
+3.0,
+5.2,
+0.0
+]
+},
+"HZ_DigestersA__Glow": {
+"file": "HZ_81.glb",
+"h": "94b6cd19a2",
+"i": 71,
+"key": "Glow",
+"s": [
+4.2,
+0.1,
+0.5
+]
+},
+"HZ_DigestersA__Rust_dark": {
+"file": "HZ_81.glb",
+"h": "290ded936b",
+"i": 69,
+"key": "Rust:dark",
+"s": [
+0.98,
+14.5404,
+9.18
+]
+},
+"HZ_DigestersA__Rust_steel": {
+"file": "HZ_81.glb",
+"h": "6b4d36b567",
+"i": 65,
+"key": "Rust:steel",
+"s": [
+15.8,
+9.2,
+30.24
+]
+},
+"HZ_DigestersA__Rust_white": {
+"file": "HZ_81.glb",
+"h": "fce0625beb",
+"i": 70,
+"key": "Rust:white",
+"s": [
+4.4,
+0.4,
+0.7
+]
+},
+"HZ_DigestersA__Sheet": {
+"file": "HZ_81.glb",
+"h": "e87ee4a9bc",
+"i": 67,
+"key": "Sheet",
+"s": [
+4.0,
+5.9947,
+0.18
+]
+},
+"HZ_DigestersA__Stucco_white": {
+"file": "HZ_81.glb",
+"h": "cabd5e9a71",
+"i": 64,
+"key": "Stucco:white",
+"s": [
+22.0,
+12.0,
+30.0
+]
+},
+"HZ_DigestersA__Tiles_grey": {
+"file": "HZ_81.glb",
+"h": "cdfb828fa7",
+"i": 62,
+"key": "Tiles:grey",
+"s": [
+22.0,
+0.0,
+30.0
+]
+},
+"HZ_DigestersEE__Concrete": {
+"file": "HZ_81.glb",
+"h": "8d6f59b44b",
+"i": 74,
+"key": "Concrete",
+"s": [
+18.0,
+1.1,
+18.0
+]
+},
+"HZ_DigestersEE__Panel_yellow": {
+"file": "HZ_81.glb",
+"h": "cf32790e52",
+"i": 72,
+"key": "Panel:yellow",
+"s": [
+37.2,
+46.9,
+37.2
+]
+},
+"HZ_DigestersEE__Rust_dark": {
+"file": "HZ_81.glb",
+"h": "875ba2c9d8",
+"i": 75,
+"key": "Rust:dark",
+"s": [
+17.4093,
+3.29,
+17.84
+]
+},
+"HZ_DigestersEE__Rust_steel": {
+"file": "HZ_81.glb",
+"h": "5bc65fbd94",
+"i": 73,
+"key": "Rust:steel",
+"s": [
+36.7981,
+36.3053,
+36.8
+]
+},
+"HZ_DigestersEE__Rust_teal": {
+"file": "HZ_81.glb",
+"h": "e4ec081e73",
+"i": 78,
+"key": "Rust:teal",
+"s": [
+9.7941,
+1.0211,
+0.16
+]
+},
+"HZ_DigestersEE__Rust_white": {
+"file": "HZ_81.glb",
+"h": "c9152ee1ac",
+"i": 77,
+"key": "Rust:white",
+"s": [
+18.0,
+1.8,
+0.3
+]
+},
+"HZ_DigestersEE__Rust_yellow": {
+"file": "HZ_81.glb",
+"h": "3ae2833595",
+"i": 76,
+"key": "Rust:yellow",
+"s": [
+19.2,
+52.5963,
+1.2
+]
+},
+"HZ_DigestersEW__Concrete": {
+"file": "HZ_81.glb",
+"h": "37be16963b",
+"i": 81,
+"key": "Concrete",
+"s": [
+18.0,
+1.1,
+18.0
+]
+},
+"HZ_DigestersEW__Panel_mint": {
+"file": "HZ_81.glb",
+"h": "b61d96618b",
+"i": 79,
+"key": "Panel:mint",
+"s": [
+37.2,
+46.9,
+37.2
+]
+},
+"HZ_DigestersEW__Rust_dark": {
+"file": "HZ_81.glb",
+"h": "38f82c464c",
+"i": 82,
+"key": "Rust:dark",
+"s": [
+17.4093,
+3.29,
+17.84
+]
+},
+"HZ_DigestersEW__Rust_steel": {
+"file": "HZ_81.glb",
+"h": "f366c21c85",
+"i": 80,
+"key": "Rust:steel",
+"s": [
+36.7981,
+36.3053,
+36.8
+]
+},
+"HZ_DigestersEW__Rust_yellow": {
+"file": "HZ_81.glb",
+"h": "49542811c9",
+"i": 83,
+"key": "Rust:yellow",
+"s": [
+19.2,
+52.5963,
+1.2
+]
+},
+"HZ_DigestersS0__Concrete": {
+"file": "HZ_81.glb",
+"h": "bb733a44f0",
+"i": 86,
+"key": "Concrete",
+"s": [
+22.0,
+13.0,
+31.4
+]
+},
+"HZ_DigestersS0__Decal": {
+"file": "HZ_81.glb",
+"h": "94c7703670",
+"i": 89,
+"key": "Decal",
+"s": [
+14.0,
+3.0,
+30.1
+]
+},
+"HZ_DigestersS0__Glass": {
+"file": "HZ_81.glb",
+"h": "697145ac79",
+"i": 88,
+"key": "Glass",
+"s": [
+13.0,
+5.2,
+28.26
+]
+},
+"HZ_DigestersS0__Glow": {
+"file": "HZ_81.glb",
+"h": "0106a774a0",
+"i": 93,
+"key": "Glow",
+"s": [
+4.2,
+0.1,
+0.5
+]
+},
+"HZ_DigestersS0__Rust_dark": {
+"file": "HZ_81.glb",
+"h": "290ded936b",
+"i": 91,
+"key": "Rust:dark",
+"s": [
+0.98,
+14.5404,
+9.18
+]
+},
+"HZ_DigestersS0__Rust_steel": {
+"file": "HZ_81.glb",
+"h": "943382ddcd",
+"i": 87,
+"key": "Rust:steel",
+"s": [
+14.0,
+6.2,
+28.8
+]
+},
+"HZ_DigestersS0__Rust_white": {
+"file": "HZ_81.glb",
+"h": "37ae8a6ca2",
+"i": 92,
+"key": "Rust:white",
+"s": [
+4.4,
+0.4,
+0.7
+]
+},
+"HZ_DigestersS0__Stucco_white": {
+"file": "HZ_81.glb",
+"h": "a27ce7ed12",
+"i": 85,
+"key": "Stucco:white",
+"s": [
+22.0,
+12.0,
+30.0
+]
+},
+"HZ_DigestersS0__Tiles_grey": {
+"file": "HZ_81.glb",
+"h": "14bae37a31",
+"i": 84,
+"key": "Tiles:grey",
+"s": [
+22.0,
+0.0,
+30.0
+]
+},
+"HZ_DigestersS0__Wood_old": {
+"file": "HZ_81.glb",
+"h": "240c394320",
+"i": 90,
+"key": "Wood:old",
+"s": [
+5.6147,
+5.8318,
+0.1704
+]
+},
+"HZ_DigestersS1__Concrete": {
+"file": "HZ_81.glb",
+"h": "de931376ed",
+"i": 96,
+"key": "Concrete",
+"s": [
+22.0,
+13.0,
+31.4
+]
+},
+"HZ_DigestersS1__Decal": {
+"file": "HZ_81.glb",
+"h": "94c7703670",
+"i": 100,
+"key": "Decal",
+"s": [
+14.0,
+3.0,
+30.1
+]
+},
+"HZ_DigestersS1__Glass": {
+"file": "HZ_81.glb",
+"h": "fce6bb89c7",
+"i": 98,
+"key": "Glass",
+"s": [
+11.13,
+5.2,
+28.26
+]
+},
+"HZ_DigestersS1__Rust_dark": {
+"file": "HZ_81.glb",
+"h": "290ded936b",
+"i": 101,
+"key": "Rust:dark",
+"s": [
+0.98,
+14.5404,
+9.18
+]
+},
+"HZ_DigestersS1__Rust_steel": {
+"file": "HZ_81.glb",
+"h": "461aadd7a2",
+"i": 97,
+"key": "Rust:steel",
+"s": [
+14.0,
+6.2,
+28.8
+]
+},
+"HZ_DigestersS1__Rust_white": {
+"file": "HZ_81.glb",
+"h": "eb93b3944e",
+"i": 102,
+"key": "Rust:white",
+"s": [
+4.4,
+0.4,
+0.7
+]
+},
+"HZ_DigestersS1__Stucco_white": {
+"file": "HZ_81.glb",
+"h": "1f09524edb",
+"i": 95,
+"key": "Stucco:white",
+"s": [
+22.0,
+12.0,
+30.0
+]
+},
+"HZ_DigestersS1__Tiles_grey": {
+"file": "HZ_81.glb",
+"h": "14bae37a31",
+"i": 94,
+"key": "Tiles:grey",
+"s": [
+22.0,
+0.0,
+30.0
+]
+},
+"HZ_DigestersS1__Wood_old": {
+"file": "HZ_81.glb",
+"h": "879d9ce17f",
+"i": 99,
+"key": "Wood:old",
+"s": [
+6.0918,
+5.2546,
+0.225
+]
+},
+"HZ_DigestersS2__Concrete": {
+"file": "HZ_81.glb",
+"h": "f6c205ed08",
+"i": 105,
+"key": "Concrete",
+"s": [
+22.0,
+13.0,
+31.4
+]
+},
+"HZ_DigestersS2__Decal": {
+"file": "HZ_81.glb",
+"h": "94c7703670",
+"i": 108,
+"key": "Decal",
+"s": [
+14.0,
+3.0,
+30.1
+]
+},
+"HZ_DigestersS2__Glass": {
+"file": "HZ_81.glb",
+"h": "70831ec3c8",
+"i": 107,
+"key": "Glass",
+"s": [
+11.13,
+5.2,
+28.26
+]
+},
+"HZ_DigestersS2__Glow": {
+"file": "HZ_81.glb",
+"h": "a44bc54963",
+"i": 112,
+"key": "Glow",
+"s": [
+4.2,
+0.1,
+0.5
+]
+},
+"HZ_DigestersS2__Rust_dark": {
+"file": "HZ_81.glb",
+"h": "290ded936b",
+"i": 110,
+"key": "Rust:dark",
+"s": [
+0.98,
+14.5404,
+9.18
+]
+},
+"HZ_DigestersS2__Rust_steel": {
+"file": "HZ_81.glb",
+"h": "fc11f01652",
+"i": 106,
+"key": "Rust:steel",
+"s": [
+14.0,
+6.2,
+28.8
+]
+},
+"HZ_DigestersS2__Rust_white": {
+"file": "HZ_81.glb",
+"h": "e11467ba85",
+"i": 111,
+"key": "Rust:white",
+"s": [
+4.4,
+0.4,
+0.7
+]
+},
+"HZ_DigestersS2__Stucco_white": {
+"file": "HZ_81.glb",
+"h": "a7ad587bc3",
+"i": 104,
+"key": "Stucco:white",
+"s": [
+22.0,
+12.0,
+30.0
+]
+},
+"HZ_DigestersS2__Tiles_grey": {
+"file": "HZ_81.glb",
+"h": "14bae37a31",
+"i": 103,
+"key": "Tiles:grey",
+"s": [
+22.0,
+0.0,
+30.0
+]
+},
+"HZ_DigestersS2__Wood_old": {
+"file": "HZ_81.glb",
+"h": "bd9a0fde68",
+"i": 109,
+"key": "Wood:old",
+"s": [
+5.6939,
+6.0405,
+0.2164
+]
+},
+"HZ_DigestersT__Concrete": {
+"file": "HZ_81.glb",
+"h": "5fdafc8666",
+"i": 114,
+"key": "Concrete",
+"s": [
+22.0,
+1.02,
+30.0
+]
+},
+"HZ_DigestersT__Felt": {
+"file": "HZ_81.glb",
+"h": "cee0b77a79",
+"i": 113,
+"key": "Felt",
+"s": [
+22.0,
+0.0,
+30.0
+]
+},
+"HZ_DigestersT__Rust_dark": {
+"file": "HZ_81.glb",
+"h": "a0b7d4551d",
+"i": 115,
+"key": "Rust:dark",
+"s": [
+50.18,
+3.3046,
+30.0
+]
+},
+"HZ_DigestersT__Rust_steel": {
+"file": "HZ_81.glb",
+"h": "b747862ca2",
+"i": 116,
+"key": "Rust:steel",
+"s": [
+50.0,
+1.1,
+5.2
 ]
 },
 "HZ_Drums__Decal": {
@@ -23309,6 +26444,182 @@
 7.4182
 ]
 },
+"HZ_FieldHospitalA__Concrete": {
+"file": "HZ_78.glb",
+"h": "19b1d6ee04",
+"i": 169,
+"key": "Concrete",
+"s": [
+65.4,
+11.85,
+53.0
+]
+},
+"HZ_FieldHospitalA__Decal": {
+"file": "HZ_78.glb",
+"h": "0ba4c7d39a",
+"i": 175,
+"key": "Decal",
+"s": [
+64.1,
+3.0,
+37.0
+]
+},
+"HZ_FieldHospitalA__Glass": {
+"file": "HZ_78.glb",
+"h": "f4bda2452f",
+"i": 174,
+"key": "Glass",
+"s": [
+62.26,
+4.6,
+36.2421
+]
+},
+"HZ_FieldHospitalA__Glow": {
+"file": "HZ_78.glb",
+"h": "ba401dc88d",
+"i": 176,
+"key": "Glow",
+"s": [
+44.2,
+0.1,
+40.8
+]
+},
+"HZ_FieldHospitalA__Panel_mint": {
+"file": "HZ_78.glb",
+"h": "d1631743e6",
+"i": 170,
+"key": "Panel:mint",
+"s": [
+64.0,
+10.0,
+52.0
+]
+},
+"HZ_FieldHospitalA__Rust_steel": {
+"file": "HZ_78.glb",
+"h": "5b59bf193b",
+"i": 172,
+"key": "Rust:steel",
+"s": [
+62.8,
+8.9,
+52.24
+]
+},
+"HZ_FieldHospitalA__Rust_white": {
+"file": "HZ_78.glb",
+"h": "6c6aa7eb32",
+"i": 173,
+"key": "Rust:white",
+"s": [
+62.76,
+15.0,
+41.0
+]
+},
+"HZ_FieldHospitalA__Stucco_white": {
+"file": "HZ_78.glb",
+"h": "748a795c43",
+"i": 171,
+"key": "Stucco:white",
+"s": [
+64.0,
+15.6,
+52.0
+]
+},
+"HZ_FieldHospitalA__Tiles_grey": {
+"file": "HZ_78.glb",
+"h": "9727fae800",
+"i": 168,
+"key": "Tiles:grey",
+"s": [
+64.0,
+0.0,
+52.0
+]
+},
+"HZ_FieldHospitalB__Felt": {
+"file": "HZ_78.glb",
+"h": "4a156fdb24",
+"i": 182,
+"key": "Felt",
+"s": [
+16.0,
+0.0,
+12.0
+]
+},
+"HZ_FieldHospitalB__Panel_mint": {
+"file": "HZ_78.glb",
+"h": "e22132f5ab",
+"i": 179,
+"key": "Panel:mint",
+"s": [
+65.2,
+9.4,
+52.2
+]
+},
+"HZ_FieldHospitalB__Rust_olive": {
+"file": "HZ_78.glb",
+"h": "d2a196cb19",
+"i": 177,
+"key": "Rust:olive",
+"s": [
+65.2,
+9.7,
+53.0
+]
+},
+"HZ_FieldHospitalB__Rust_white": {
+"file": "HZ_78.glb",
+"h": "b4814452d9",
+"i": 180,
+"key": "Rust:white",
+"s": [
+45.2,
+6.9,
+53.5
+]
+},
+"HZ_FieldHospitalB__Rust_wine": {
+"file": "HZ_78.glb",
+"h": "35db578c38",
+"i": 181,
+"key": "Rust:wine",
+"s": [
+44.0,
+6.0022,
+53.8
+]
+},
+"HZ_FieldHospitalB__Rust_zinc": {
+"file": "HZ_78.glb",
+"h": "4464432cc6",
+"i": 178,
+"key": "Rust:zinc",
+"s": [
+65.2,
+9.4,
+53.0
+]
+},
+"HZ_FieldHospitalB__Stucco_white": {
+"file": "HZ_78.glb",
+"h": "2ca2099fc5",
+"i": 183,
+"key": "Stucco:white",
+"s": [
+16.0,
+0.0,
+12.0
+]
+},
 "HZ_FieldWall__Stone": {
 "file": "HZ_60.glb",
 "h": "439bf9e332",
@@ -23351,6 +26662,204 @@
 1.6,
 3.99,
 0.72
+]
+},
+"HZ_FilterHallA__Concrete": {
+"file": "HZ_81.glb",
+"h": "9cc6860c93",
+"i": 119,
+"key": "Concrete",
+"s": [
+105.0,
+15.85,
+47.4
+]
+},
+"HZ_FilterHallA__Decal": {
+"file": "HZ_81.glb",
+"h": "d2138b5123",
+"i": 123,
+"key": "Decal",
+"s": [
+90.0,
+3.0,
+46.1
+]
+},
+"HZ_FilterHallA__Glass": {
+"file": "HZ_81.glb",
+"h": "9ea63832c3",
+"i": 122,
+"key": "Glass",
+"s": [
+89.72,
+7.4,
+45.0
+]
+},
+"HZ_FilterHallA__Ground": {
+"file": "HZ_81.glb",
+"h": "56934de57b",
+"i": 127,
+"key": "Ground",
+"s": [
+96.0,
+0.0,
+38.0
+]
+},
+"HZ_FilterHallA__Panel_blue": {
+"file": "HZ_81.glb",
+"h": "ca4cbb82fd",
+"i": 120,
+"key": "Panel:blue",
+"s": [
+104.0,
+14.0,
+46.0
+]
+},
+"HZ_FilterHallA__Rust_dark": {
+"file": "HZ_81.glb",
+"h": "2aa91f8fac",
+"i": 121,
+"key": "Rust:dark",
+"s": [
+96.64,
+14.5291,
+45.4
+]
+},
+"HZ_FilterHallA__Rust_steel": {
+"file": "HZ_81.glb",
+"h": "6c75e34470",
+"i": 124,
+"key": "Rust:steel",
+"s": [
+104.24,
+12.0,
+46.24
+]
+},
+"HZ_FilterHallA__Rust_yellow": {
+"file": "HZ_81.glb",
+"h": "dfbdd596b3",
+"i": 126,
+"key": "Rust:yellow",
+"s": [
+96.2,
+3.3046,
+37.78
+]
+},
+"HZ_FilterHallA__Tiles_grey": {
+"file": "HZ_81.glb",
+"h": "a47dff1699",
+"i": 117,
+"key": "Tiles:grey",
+"s": [
+104.0,
+0.0,
+46.0
+]
+},
+"HZ_FilterHallA__Tiles_mint": {
+"file": "HZ_81.glb",
+"h": "86338da7b5",
+"i": 118,
+"key": "Tiles:mint",
+"s": [
+104.0,
+17.2,
+46.0
+]
+},
+"HZ_FilterHallA__Water": {
+"file": "HZ_81.glb",
+"h": "e11b7a9c6b",
+"i": 125,
+"key": "Water",
+"s": [
+96.0,
+0.0,
+38.0
+]
+},
+"HZ_FilterHallB__Rust_dark": {
+"file": "HZ_81.glb",
+"h": "b833dcd5d6",
+"i": 129,
+"key": "Rust:dark",
+"s": [
+102.98,
+3.3046,
+9.48
+]
+},
+"HZ_FilterHallB__Rust_steel": {
+"file": "HZ_81.glb",
+"h": "00deb526ce",
+"i": 128,
+"key": "Rust:steel",
+"s": [
+103.0,
+12.0,
+10.0
+]
+},
+"HZ_FilterHallC__Glass": {
+"file": "HZ_81.glb",
+"h": "7fdbba5ea3",
+"i": 130,
+"key": "Glass",
+"s": [
+104.0,
+9.9,
+47.2
+]
+},
+"HZ_FilterHallC__Panel_blue": {
+"file": "HZ_81.glb",
+"h": "59798d5065",
+"i": 132,
+"key": "Panel:blue",
+"s": [
+104.0,
+10.0,
+46.0
+]
+},
+"HZ_FilterHallC__Rust_white": {
+"file": "HZ_81.glb",
+"h": "d2bb213836",
+"i": 131,
+"key": "Rust:white",
+"s": [
+104.25,
+12.8,
+46.9931
+]
+},
+"HZ_FilterHallC__Stucco_blue": {
+"file": "HZ_81.glb",
+"h": "ce54b5811b",
+"i": 134,
+"key": "Stucco:blue",
+"s": [
+8.0596,
+1.008,
+0.16
+]
+},
+"HZ_FilterHallC__Tiles_mint": {
+"file": "HZ_81.glb",
+"h": "e757f12ab5",
+"i": 133,
+"key": "Tiles:mint",
+"s": [
+102.2,
+10.0,
+46.0
 ]
 },
 "HZ_Fir__Leaf_fir": {
@@ -32202,6 +35711,303 @@
 96.0
 ]
 },
+"HZ_HangarA__Asphalt": {
+"file": "HZ_78.glb",
+"h": "303dad6def",
+"i": 184,
+"key": "Asphalt",
+"s": [
+72.0,
+0.0,
+60.0
+]
+},
+"HZ_HangarA__Concrete": {
+"file": "HZ_78.glb",
+"h": "b49e200529",
+"i": 185,
+"key": "Concrete",
+"s": [
+73.4,
+18.6,
+61.2
+]
+},
+"HZ_HangarA__Decal": {
+"file": "HZ_78.glb",
+"h": "12c5b3873a",
+"i": 191,
+"key": "Decal",
+"s": [
+72.1,
+5.0,
+54.05
+]
+},
+"HZ_HangarA__Glass": {
+"file": "HZ_78.glb",
+"h": "71d820cfb7",
+"i": 189,
+"key": "Glass",
+"s": [
+71.0,
+9.5,
+53.13
+]
+},
+"HZ_HangarA__Panel_blue": {
+"file": "HZ_78.glb",
+"h": "7e60be52a9",
+"i": 186,
+"key": "Panel:blue",
+"s": [
+72.0,
+18.0,
+60.0
+]
+},
+"HZ_HangarA__Panel_pale": {
+"file": "HZ_78.glb",
+"h": "30f7fb0f06",
+"i": 187,
+"key": "Panel:pale",
+"s": [
+72.0,
+18.0,
+60.0
+]
+},
+"HZ_HangarA__Rust_dark": {
+"file": "HZ_78.glb",
+"h": "e48791cd58",
+"i": 195,
+"key": "Rust:dark",
+"s": [
+3.7,
+13.5462,
+12.18
+]
+},
+"HZ_HangarA__Rust_steel": {
+"file": "HZ_78.glb",
+"h": "1e632d1803",
+"i": 188,
+"key": "Rust:steel",
+"s": [
+72.24,
+13.0,
+54.12
+]
+},
+"HZ_HangarA__Rust_teal": {
+"file": "HZ_78.glb",
+"h": "48f7e9f6e1",
+"i": 194,
+"key": "Rust:teal",
+"s": [
+68.0,
+16.4,
+0.7
+]
+},
+"HZ_HangarA__Rust_zinc": {
+"file": "HZ_78.glb",
+"h": "cdb8c77f24",
+"i": 193,
+"key": "Rust:zinc",
+"s": [
+72.0,
+16.4,
+0.7
+]
+},
+"HZ_HangarA__Stucco_white": {
+"file": "HZ_78.glb",
+"h": "be4b6e1448",
+"i": 190,
+"key": "Stucco:white",
+"s": [
+25.5,
+0.2,
+0.85
+]
+},
+"HZ_HangarA__Wood_old": {
+"file": "HZ_78.glb",
+"h": "2ccfb7b2b8",
+"i": 192,
+"key": "Wood:old",
+"s": [
+6.6701,
+5.7462,
+0.2352
+]
+},
+"HZ_HangarB__Glow": {
+"file": "HZ_78.glb",
+"h": "fc88f9c743",
+"i": 201,
+"key": "Glow",
+"s": [
+60.2,
+0.1,
+0.5
+]
+},
+"HZ_HangarB__Parquet": {
+"file": "HZ_78.glb",
+"h": "aae345f93c",
+"i": 197,
+"key": "Parquet",
+"s": [
+70.0,
+0.0,
+21.0
+]
+},
+"HZ_HangarB__Rust_dark": {
+"file": "HZ_78.glb",
+"h": "e6d1d15cfb",
+"i": 198,
+"key": "Rust:dark",
+"s": [
+66.18,
+3.3046,
+0.2
+]
+},
+"HZ_HangarB__Rust_steel": {
+"file": "HZ_78.glb",
+"h": "59503fc8ae",
+"i": 199,
+"key": "Rust:steel",
+"s": [
+51.8,
+9.9,
+0.8
+]
+},
+"HZ_HangarB__Rust_white": {
+"file": "HZ_78.glb",
+"h": "74d032d87e",
+"i": 200,
+"key": "Rust:white",
+"s": [
+60.4,
+0.4,
+0.7
+]
+},
+"HZ_HangarB__Stucco_white": {
+"file": "HZ_78.glb",
+"h": "b0794ea67b",
+"i": 202,
+"key": "Stucco:white",
+"s": [
+4.2,
+0.1,
+0.5
+]
+},
+"HZ_HangarB__Wood_old": {
+"file": "HZ_78.glb",
+"h": "c99013a4b7",
+"i": 196,
+"key": "Wood:old",
+"s": [
+70.0,
+1.1,
+21.0
+]
+},
+"HZ_HangarC__Glow": {
+"file": "HZ_78.glb",
+"h": "61a2305cdc",
+"i": 208,
+"key": "Glow",
+"s": [
+37.8,
+0.1,
+1.0
+]
+},
+"HZ_HangarC__Panel_blue": {
+"file": "HZ_78.glb",
+"h": "b2f255f8c4",
+"i": 205,
+"key": "Panel:blue",
+"s": [
+72.0,
+15.0,
+59.2
+]
+},
+"HZ_HangarC__Rust_dark": {
+"file": "HZ_78.glb",
+"h": "465e5de66c",
+"i": 210,
+"key": "Rust:dark",
+"s": [
+15.6087,
+2.2692,
+0.16
+]
+},
+"HZ_HangarC__Rust_steel": {
+"file": "HZ_78.glb",
+"h": "8911e611f3",
+"i": 206,
+"key": "Rust:steel",
+"s": [
+70.6663,
+14.7568,
+48.7
+]
+},
+"HZ_HangarC__Rust_white": {
+"file": "HZ_78.glb",
+"h": "f94dacf102",
+"i": 207,
+"key": "Rust:white",
+"s": [
+38.0,
+6.8,
+35.5
+]
+},
+"HZ_HangarC__Rust_zinc": {
+"file": "HZ_78.glb",
+"h": "665f5c6a7f",
+"i": 203,
+"key": "Rust:zinc",
+"s": [
+72.0,
+15.3,
+60.0
+]
+},
+"HZ_HangarC__Stucco_white": {
+"file": "HZ_78.glb",
+"h": "e52aebfb8e",
+"i": 209,
+"key": "Stucco:white",
+"s": [
+5.8,
+0.1,
+1.0
+]
+},
+"HZ_HangarC__Wood_old": {
+"file": "HZ_78.glb",
+"h": "681c78f414",
+"i": 204,
+"key": "Wood:old",
+"s": [
+72.0,
+15.0,
+60.0
+]
+},
 "HZ_HayBale__Ground": {
 "file": "HZ_61.glb",
 "h": "6fb0af6a0e",
@@ -32937,6 +36743,633 @@
 104.0,
 48.0,
 34.0
+]
+},
+"HZ_HeadquartersA__Concrete": {
+"file": "HZ_78.glb",
+"h": "a3d6fe82c0",
+"i": 222,
+"key": "Concrete",
+"s": [
+73.7,
+13.0,
+12.4
+]
+},
+"HZ_HeadquartersA__Decal": {
+"file": "HZ_78.glb",
+"h": "bf6b3d1a23",
+"i": 219,
+"key": "Decal",
+"s": [
+139.4,
+13.45,
+44.74
+]
+},
+"HZ_HeadquartersA__Glass": {
+"file": "HZ_78.glb",
+"h": "13ffd0c02d",
+"i": 216,
+"key": "Glass",
+"s": [
+136.2421,
+7.8,
+42.26
+]
+},
+"HZ_HeadquartersA__Glow": {
+"file": "HZ_78.glb",
+"h": "06dd6400f2",
+"i": 224,
+"key": "Glow",
+"s": [
+121.2,
+0.1,
+25.5
+]
+},
+"HZ_HeadquartersA__Rust_dark": {
+"file": "HZ_78.glb",
+"h": "a4be332853",
+"i": 221,
+"key": "Rust:dark",
+"s": [
+66.98,
+15.5684,
+11.78
+]
+},
+"HZ_HeadquartersA__Rust_steel": {
+"file": "HZ_78.glb",
+"h": "c7b0716029",
+"i": 217,
+"key": "Rust:steel",
+"s": [
+132.6,
+0.5,
+42.8
+]
+},
+"HZ_HeadquartersA__Rust_white": {
+"file": "HZ_78.glb",
+"h": "2fff621730",
+"i": 223,
+"key": "Rust:white",
+"s": [
+121.4,
+0.4,
+25.7
+]
+},
+"HZ_HeadquartersA__Sheet": {
+"file": "HZ_78.glb",
+"h": "dfa4328cdc",
+"i": 220,
+"key": "Sheet",
+"s": [
+5.0,
+8.6334,
+0.18
+]
+},
+"HZ_HeadquartersA__Stone": {
+"file": "HZ_78.glb",
+"h": "7d089be22f",
+"i": 212,
+"key": "Stone",
+"s": [
+151.0,
+15.6,
+56.95
+]
+},
+"HZ_HeadquartersA__Stucco_cream": {
+"file": "HZ_78.glb",
+"h": "f0a08dcb91",
+"i": 214,
+"key": "Stucco:cream",
+"s": [
+150.0,
+13.0,
+44.0
+]
+},
+"HZ_HeadquartersA__Stucco_olive": {
+"file": "HZ_78.glb",
+"h": "f5f4fede98",
+"i": 213,
+"key": "Stucco:olive",
+"s": [
+150.0,
+13.0,
+44.0
+]
+},
+"HZ_HeadquartersA__Stucco_white": {
+"file": "HZ_78.glb",
+"h": "4c212fcbd5",
+"i": 218,
+"key": "Stucco:white",
+"s": [
+144.4,
+11.6,
+41.7
+]
+},
+"HZ_HeadquartersA__Tiles_sand": {
+"file": "HZ_78.glb",
+"h": "b72a221082",
+"i": 211,
+"key": "Tiles:sand",
+"s": [
+150.0,
+0.0,
+44.0
+]
+},
+"HZ_HeadquartersA__Wood_brown": {
+"file": "HZ_78.glb",
+"h": "2ecb981ecc",
+"i": 215,
+"key": "Wood:brown",
+"s": [
+150.24,
+10.3,
+44.24
+]
+},
+"HZ_HeadquartersB__Concrete": {
+"file": "HZ_78.glb",
+"h": "42b66e3249",
+"i": 227,
+"key": "Concrete",
+"s": [
+73.7,
+1.02,
+16.0
+]
+},
+"HZ_HeadquartersB__Decal": {
+"file": "HZ_78.glb",
+"h": "d30a0f8105",
+"i": 235,
+"key": "Decal",
+"s": [
+150.74,
+10.85,
+44.74
+]
+},
+"HZ_HeadquartersB__Felt": {
+"file": "HZ_78.glb",
+"h": "9e5101a3a6",
+"i": 237,
+"key": "Felt",
+"s": [
+17.2,
+0.0,
+7.2
+]
+},
+"HZ_HeadquartersB__Glass": {
+"file": "HZ_78.glb",
+"h": "3a9f7cfe52",
+"i": 232,
+"key": "Glass",
+"s": [
+148.26,
+5.2,
+42.26
+]
+},
+"HZ_HeadquartersB__Glow": {
+"file": "HZ_79.glb",
+"h": "bc74353341",
+"i": 1,
+"key": "Glow",
+"s": [
+117.2,
+0.1,
+24.5
+]
+},
+"HZ_HeadquartersB__Parquet": {
+"file": "HZ_78.glb",
+"h": "8d66608ac2",
+"i": 225,
+"key": "Parquet",
+"s": [
+150.0,
+0.0,
+44.0
+]
+},
+"HZ_HeadquartersB__Rust_dark": {
+"file": "HZ_79.glb",
+"h": "8d767361f8",
+"i": 2,
+"key": "Rust:dark",
+"s": [
+0.98,
+14.5426,
+10.18
+]
+},
+"HZ_HeadquartersB__Rust_steel": {
+"file": "HZ_78.glb",
+"h": "087bc3b718",
+"i": 233,
+"key": "Rust:steel",
+"s": [
+148.8,
+0.5,
+42.8
+]
+},
+"HZ_HeadquartersB__Rust_white": {
+"file": "HZ_79.glb",
+"h": "7992cfd96f",
+"i": 0,
+"key": "Rust:white",
+"s": [
+132.4,
+0.4,
+24.7
+]
+},
+"HZ_HeadquartersB__Rust_wine": {
+"file": "HZ_78.glb",
+"h": "1d55162aa6",
+"i": 239,
+"key": "Rust:wine",
+"s": [
+12.2556,
+0.46,
+6.4142
+]
+},
+"HZ_HeadquartersB__Sheet": {
+"file": "HZ_78.glb",
+"h": "9d8920206a",
+"i": 236,
+"key": "Sheet",
+"s": [
+142.05,
+6.0726,
+23.05
+]
+},
+"HZ_HeadquartersB__Stone": {
+"file": "HZ_78.glb",
+"h": "e70eaa9d73",
+"i": 230,
+"key": "Stone",
+"s": [
+152.9,
+12.0,
+46.9
+]
+},
+"HZ_HeadquartersB__Stucco_blue": {
+"file": "HZ_78.glb",
+"h": "6032ca0fc9",
+"i": 238,
+"key": "Stucco:blue",
+"s": [
+7.6051,
+0.46,
+5.7308
+]
+},
+"HZ_HeadquartersB__Stucco_cream": {
+"file": "HZ_78.glb",
+"h": "70ed209949",
+"i": 229,
+"key": "Stucco:cream",
+"s": [
+150.0,
+12.0,
+44.0
+]
+},
+"HZ_HeadquartersB__Stucco_olive": {
+"file": "HZ_78.glb",
+"h": "240fa7ffde",
+"i": 228,
+"key": "Stucco:olive",
+"s": [
+150.0,
+12.0,
+44.0
+]
+},
+"HZ_HeadquartersB__Stucco_white": {
+"file": "HZ_78.glb",
+"h": "1a712eb0d1",
+"i": 226,
+"key": "Stucco:white",
+"s": [
+150.0,
+11.6,
+44.0
+]
+},
+"HZ_HeadquartersB__Wood_brown": {
+"file": "HZ_78.glb",
+"h": "ce342b4b0b",
+"i": 231,
+"key": "Wood:brown",
+"s": [
+148.76,
+9.2,
+42.76
+]
+},
+"HZ_HeadquartersB__Wood_old": {
+"file": "HZ_78.glb",
+"h": "768bacc998",
+"i": 234,
+"key": "Wood:old",
+"s": [
+6.4688,
+5.5786,
+0.2251
+]
+},
+"HZ_HeadquartersC__Concrete": {
+"file": "HZ_79.glb",
+"h": "cb02d7f674",
+"i": 6,
+"key": "Concrete",
+"s": [
+150.8,
+3.95,
+44.8
+]
+},
+"HZ_HeadquartersC__Decal": {
+"file": "HZ_79.glb",
+"h": "fe3593a95f",
+"i": 7,
+"key": "Decal",
+"s": [
+119.982,
+10.85,
+44.74
+]
+},
+"HZ_HeadquartersC__Felt": {
+"file": "HZ_79.glb",
+"h": "10d16727f5",
+"i": 3,
+"key": "Felt",
+"s": [
+150.0,
+0.0,
+44.0
+]
+},
+"HZ_HeadquartersC__Glass": {
+"file": "HZ_79.glb",
+"h": "0532eda8d9",
+"i": 12,
+"key": "Glass",
+"s": [
+58.26,
+5.2,
+42.26
+]
+},
+"HZ_HeadquartersC__Glow": {
+"file": "HZ_79.glb",
+"h": "0a28714703",
+"i": 16,
+"key": "Glow",
+"s": [
+46.2,
+0.1,
+0.5
+]
+},
+"HZ_HeadquartersC__Parquet": {
+"file": "HZ_79.glb",
+"h": "42e6dfa685",
+"i": 8,
+"key": "Parquet",
+"s": [
+60.0,
+0.0,
+44.0
+]
+},
+"HZ_HeadquartersC__Rust_steel": {
+"file": "HZ_79.glb",
+"h": "582d817a65",
+"i": 13,
+"key": "Rust:steel",
+"s": [
+58.8,
+0.5,
+42.8
+]
+},
+"HZ_HeadquartersC__Rust_white": {
+"file": "HZ_79.glb",
+"h": "71a7dfd4b5",
+"i": 15,
+"key": "Rust:white",
+"s": [
+46.4,
+0.4,
+6.7
+]
+},
+"HZ_HeadquartersC__Stone": {
+"file": "HZ_79.glb",
+"h": "eaf7aa82a7",
+"i": 10,
+"key": "Stone",
+"s": [
+62.9,
+11.45,
+46.9
+]
+},
+"HZ_HeadquartersC__Stucco_cream": {
+"file": "HZ_79.glb",
+"h": "d8186ed64b",
+"i": 9,
+"key": "Stucco:cream",
+"s": [
+60.0,
+12.0,
+44.0
+]
+},
+"HZ_HeadquartersC__Stucco_olive": {
+"file": "HZ_79.glb",
+"h": "0976a2d334",
+"i": 5,
+"key": "Stucco:olive",
+"s": [
+150.0,
+12.0,
+44.0
+]
+},
+"HZ_HeadquartersC__Stucco_white": {
+"file": "HZ_79.glb",
+"h": "988046e382",
+"i": 4,
+"key": "Stucco:white",
+"s": [
+150.0,
+11.6,
+44.0
+]
+},
+"HZ_HeadquartersC__Wood_brown": {
+"file": "HZ_79.glb",
+"h": "dbce9b0f49",
+"i": 11,
+"key": "Wood:brown",
+"s": [
+60.24,
+9.2,
+42.76
+]
+},
+"HZ_HeadquartersC__Wood_old": {
+"file": "HZ_79.glb",
+"h": "675af19e60",
+"i": 14,
+"key": "Wood:old",
+"s": [
+54.6064,
+6.4722,
+0.2507
+]
+},
+"HZ_HeadquartersD__Concrete": {
+"file": "HZ_79.glb",
+"h": "c1350e4790",
+"i": 20,
+"key": "Concrete",
+"s": [
+60.8,
+4.55,
+44.8
+]
+},
+"HZ_HeadquartersD__Decal": {
+"file": "HZ_79.glb",
+"h": "b81665f165",
+"i": 21,
+"key": "Decal",
+"s": [
+51.1122,
+0.0,
+30.9735
+]
+},
+"HZ_HeadquartersD__Felt": {
+"file": "HZ_79.glb",
+"h": "aa0e9bb7ee",
+"i": 17,
+"key": "Felt",
+"s": [
+60.0,
+0.0,
+44.0
+]
+},
+"HZ_HeadquartersD__Rust_steel": {
+"file": "HZ_79.glb",
+"h": "176d2204e7",
+"i": 24,
+"key": "Rust:steel",
+"s": [
+0.6062,
+29.0,
+0.7
+]
+},
+"HZ_HeadquartersD__Rust_wine": {
+"file": "HZ_79.glb",
+"h": "59614faa2c",
+"i": 25,
+"key": "Rust:wine",
+"s": [
+11.0,
+8.0,
+1.0
+]
+},
+"HZ_HeadquartersD__Rust_zinc": {
+"file": "HZ_79.glb",
+"h": "36878eb0a5",
+"i": 23,
+"key": "Rust:zinc",
+"s": [
+67.1,
+0.15,
+51.1
+]
+},
+"HZ_HeadquartersD__Stone": {
+"file": "HZ_79.glb",
+"h": "7604ab6011",
+"i": 22,
+"key": "Stone",
+"s": [
+66.8,
+4.4,
+50.8
+]
+},
+"HZ_HeadquartersD__Stucco_olive": {
+"file": "HZ_79.glb",
+"h": "ae2da0ea69",
+"i": 19,
+"key": "Stucco:olive",
+"s": [
+60.0,
+4.0,
+44.0
+]
+},
+"HZ_HeadquartersD__Stucco_white": {
+"file": "HZ_79.glb",
+"h": "4deeeb7757",
+"i": 18,
+"key": "Stucco:white",
+"s": [
+60.0,
+0.0,
+44.0
+]
+},
+"HZ_HeadquartersP__Rust_dark": {
+"file": "HZ_79.glb",
+"h": "9a460fda41",
+"i": 27,
+"key": "Rust:dark",
+"s": [
+11.5593,
+1.278,
+0.16
+]
+},
+"HZ_HeadquartersP__Stone": {
+"file": "HZ_79.glb",
+"h": "79ae0ae78f",
+"i": 26,
+"key": "Stone",
+"s": [
+65.0,
+30.0,
+11.8
 ]
 },
 "HZ_HeatPipe__Concrete": {
@@ -44602,6 +49035,72 @@
 0.6191
 ]
 },
+"HZ_Jet__Glass": {
+"file": "HZ_79.glb",
+"h": "84abc44878",
+"i": 33,
+"key": "Glass",
+"s": [
+2.6,
+2.6,
+8.4
+]
+},
+"HZ_Jet__Rust_dark": {
+"file": "HZ_79.glb",
+"h": "11cdcdeed1",
+"i": 31,
+"key": "Rust:dark",
+"s": [
+8.8,
+2.4,
+19.056
+]
+},
+"HZ_Jet__Rust_steel": {
+"file": "HZ_79.glb",
+"h": "5c4dd3466b",
+"i": 30,
+"key": "Rust:steel",
+"s": [
+8.3978,
+4.0209,
+17.38
+]
+},
+"HZ_Jet__Rust_white": {
+"file": "HZ_79.glb",
+"h": "dcd1e2fc3d",
+"i": 32,
+"key": "Rust:white",
+"s": [
+16.9,
+0.9,
+7.4
+]
+},
+"HZ_Jet__Rust_wine": {
+"file": "HZ_79.glb",
+"h": "c05e222577",
+"i": 29,
+"key": "Rust:wine",
+"s": [
+20.8532,
+0.68,
+2.7135
+]
+},
+"HZ_Jet__Rust_zinc": {
+"file": "HZ_79.glb",
+"h": "ab1785f15e",
+"i": 28,
+"key": "Rust:zinc",
+"s": [
+30.0,
+11.5,
+42.0
+]
+},
 "HZ_KinderE0__Concrete": {
 "file": "HZ_14.glb",
 "h": "0ca3863f2f",
@@ -47387,10 +51886,33 @@
 "h": "24caec59c9",
 "i": 26,
 "key": "Tiles:grey",
+"next": "HZ_Laboratory__Tiles_grey_v2",
 "s": [
 85.0,
 14.4,
 85.0
+]
+},
+"HZ_Laboratory__Tiles_grey_v2": {
+"file": "HZ_81.glb",
+"h": "01bf4cabcb",
+"i": 135,
+"key": "Tiles:grey",
+"s": [
+85.0,
+14.4,
+85.0
+]
+},
+"HZ_Laboratory__Tiles_sand": {
+"file": "HZ_81.glb",
+"h": "98af5b97ff",
+"i": 136,
+"key": "Tiles:sand",
+"s": [
+84.0,
+0.0,
+84.0
 ]
 },
 "HZ_Lamp__Concrete": {
@@ -48160,6 +52682,50 @@
 "s": [
 4.3,
 6.85,
+0.34
+]
+},
+"HZ_Leaf_Woodbrown_44_72__Rust_steel": {
+"file": "HZ_81.glb",
+"h": "646e26d1c4",
+"i": 138,
+"key": "Rust:steel",
+"s": [
+0.25,
+0.2,
+0.7
+]
+},
+"HZ_Leaf_Woodbrown_44_72__Wood_brown": {
+"file": "HZ_81.glb",
+"h": "729012551e",
+"i": 137,
+"key": "Wood:brown",
+"s": [
+4.3,
+7.05,
+0.34
+]
+},
+"HZ_Leaf_Woodbrown_44_76__Rust_steel": {
+"file": "HZ_81.glb",
+"h": "f510cb8145",
+"i": 140,
+"key": "Rust:steel",
+"s": [
+0.25,
+0.2,
+0.7
+]
+},
+"HZ_Leaf_Woodbrown_44_76__Wood_brown": {
+"file": "HZ_81.glb",
+"h": "d1263d3133",
+"i": 139,
+"key": "Wood:brown",
+"s": [
+4.3,
+7.45,
 0.34
 ]
 },
@@ -57972,6 +62538,18 @@
 "h": "c5d6f52aad",
 "i": 58,
 "key": "Ground",
+"next": "HZ_MiliGround_0_0__Ground_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_MiliGround_0_0__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "4773142b53",
+"i": 34,
+"key": "Ground",
 "s": [
 142.0,
 0.0,
@@ -57982,6 +62560,18 @@
 "file": "HZ_23.glb",
 "h": "d712bfaf67",
 "i": 59,
+"key": "Ground",
+"next": "HZ_MiliGround_0_1__Ground_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_MiliGround_0_1__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "9b6268588b",
+"i": 35,
 "key": "Ground",
 "s": [
 142.0,
@@ -57994,6 +62584,18 @@
 "h": "4c9bc069ed",
 "i": 60,
 "key": "Ground",
+"next": "HZ_MiliGround_0_2__Ground_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_MiliGround_0_2__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "c534875e15",
+"i": 36,
+"key": "Ground",
 "s": [
 142.0,
 0.0,
@@ -58005,16 +62607,40 @@
 "h": "8ab71ee0e3",
 "i": 64,
 "key": "Decal",
+"next": "HZ_MiliGround_0_3__Decal_v2",
 "s": [
 32.0,
 0.016,
 8.6998
 ]
 },
+"HZ_MiliGround_0_3__Decal_v2": {
+"file": "HZ_79.glb",
+"h": "3d86ae2fa0",
+"i": 40,
+"key": "Decal",
+"s": [
+7.3378,
+0.0,
+8.4214
+]
+},
 "HZ_MiliGround_0_3__Ground": {
 "file": "HZ_23.glb",
 "h": "dc7108617b",
 "i": 61,
+"key": "Ground",
+"next": "HZ_MiliGround_0_3__Ground_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_MiliGround_0_3__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "5968fd0eb5",
+"i": 37,
 "key": "Ground",
 "s": [
 142.0,
@@ -58027,8 +62653,20 @@
 "h": "0087a0a0a3",
 "i": 63,
 "key": "Stone",
+"next": "HZ_MiliGround_0_3__Stone_v2",
 "s": [
 32.0,
+0.38,
+8.0
+]
+},
+"HZ_MiliGround_0_3__Stone_v2": {
+"file": "HZ_79.glb",
+"h": "5f32b87434",
+"i": 39,
+"key": "Stone",
+"s": [
+7.0,
 0.38,
 8.0
 ]
@@ -58038,8 +62676,20 @@
 "h": "836dcfd0b7",
 "i": 62,
 "key": "Walk",
+"next": "HZ_MiliGround_0_3__Walk_v2",
 "s": [
 32.0,
+0.0,
+8.0
+]
+},
+"HZ_MiliGround_0_3__Walk_v2": {
+"file": "HZ_79.glb",
+"h": "aa40b0e249",
+"i": 38,
+"key": "Walk",
+"s": [
+7.0,
 0.0,
 8.0
 ]
@@ -58048,6 +62698,18 @@
 "file": "HZ_23.glb",
 "h": "c5b241e230",
 "i": 69,
+"key": "Asphalt",
+"next": "HZ_MiliGround_0_4__Asphalt_v2",
+"s": [
+142.0,
+0.0,
+50.0
+]
+},
+"HZ_MiliGround_0_4__Asphalt_v2": {
+"file": "HZ_79.glb",
+"h": "0e7dfa2700",
+"i": 45,
 "key": "Asphalt",
 "s": [
 142.0,
@@ -58060,16 +62722,40 @@
 "h": "fee053d63b",
 "i": 68,
 "key": "Decal",
+"next": "HZ_MiliGround_0_4__Decal_v2",
 "s": [
 142.0,
 0.516,
 62.7062
 ]
 },
+"HZ_MiliGround_0_4__Decal_v2": {
+"file": "HZ_79.glb",
+"h": "17c01f5f10",
+"i": 44,
+"key": "Decal",
+"s": [
+142.0,
+0.516,
+62.7122
+]
+},
 "HZ_MiliGround_0_4__Ground": {
 "file": "HZ_23.glb",
 "h": "35cdd30363",
 "i": 65,
+"key": "Ground",
+"next": "HZ_MiliGround_0_4__Ground_v2",
+"s": [
+142.0,
+0.12,
+142.0
+]
+},
+"HZ_MiliGround_0_4__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "7d21f1c373",
+"i": 41,
 "key": "Ground",
 "s": [
 142.0,
@@ -58082,6 +62768,18 @@
 "h": "1879d7ddcc",
 "i": 67,
 "key": "Stone",
+"next": "HZ_MiliGround_0_4__Stone_v2",
+"s": [
+142.0,
+0.53,
+12.0
+]
+},
+"HZ_MiliGround_0_4__Stone_v2": {
+"file": "HZ_79.glb",
+"h": "9c7f02ab2a",
+"i": 43,
+"key": "Stone",
 "s": [
 142.0,
 0.53,
@@ -58092,6 +62790,18 @@
 "file": "HZ_23.glb",
 "h": "7887265e3d",
 "i": 66,
+"key": "Walk",
+"next": "HZ_MiliGround_0_4__Walk_v2",
+"s": [
+142.0,
+0.0,
+12.0
+]
+},
+"HZ_MiliGround_0_4__Walk_v2": {
+"file": "HZ_79.glb",
+"h": "ae3f6429ac",
+"i": 42,
 "key": "Walk",
 "s": [
 142.0,
@@ -58104,6 +62814,18 @@
 "h": "52180024c3",
 "i": 70,
 "key": "Ground",
+"next": "HZ_MiliGround_0_5__Ground_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_MiliGround_0_5__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "bec757d21a",
+"i": 46,
+"key": "Ground",
 "s": [
 142.0,
 0.0,
@@ -58114,6 +62836,18 @@
 "file": "HZ_23.glb",
 "h": "3edb16641f",
 "i": 71,
+"key": "Ground",
+"next": "HZ_MiliGround_0_6__Ground_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_MiliGround_0_6__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "d739505d5d",
+"i": 47,
 "key": "Ground",
 "s": [
 142.0,
@@ -58126,6 +62860,18 @@
 "h": "fe4fc79a4b",
 "i": 72,
 "key": "Ground",
+"next": "HZ_MiliGround_0_7__Ground_v2",
+"s": [
+142.0,
+0.0,
+138.0
+]
+},
+"HZ_MiliGround_0_7__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "1bb14c1efb",
+"i": 48,
+"key": "Ground",
 "s": [
 142.0,
 0.0,
@@ -58136,6 +62882,18 @@
 "file": "HZ_23.glb",
 "h": "00ba3e714a",
 "i": 73,
+"key": "Ground",
+"next": "HZ_MiliGround_1_0__Ground_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_MiliGround_1_0__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "d1d1448c7e",
+"i": 49,
 "key": "Ground",
 "s": [
 142.0,
@@ -58148,6 +62906,18 @@
 "h": "8af7554867",
 "i": 74,
 "key": "Ground",
+"next": "HZ_MiliGround_1_1__Ground_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_MiliGround_1_1__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "33978c5eb4",
+"i": 50,
+"key": "Ground",
 "s": [
 142.0,
 0.0,
@@ -58158,6 +62928,18 @@
 "file": "HZ_23.glb",
 "h": "60cba98cff",
 "i": 75,
+"key": "Ground",
+"next": "HZ_MiliGround_1_2__Ground_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_MiliGround_1_2__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "2a28c7a141",
+"i": 51,
 "key": "Ground",
 "s": [
 142.0,
@@ -58170,16 +62952,40 @@
 "h": "67f0fec37c",
 "i": 79,
 "key": "Decal",
+"next": "HZ_MiliGround_1_3__Decal_v2",
 "s": [
 104.1959,
 0.016,
 8.6916
 ]
 },
+"HZ_MiliGround_1_3__Decal_v2": {
+"file": "HZ_79.glb",
+"h": "72e0c46208",
+"i": 55,
+"key": "Decal",
+"s": [
+104.2376,
+0.016,
+8.6742
+]
+},
 "HZ_MiliGround_1_3__Ground": {
 "file": "HZ_23.glb",
 "h": "723793f556",
 "i": 76,
+"key": "Ground",
+"next": "HZ_MiliGround_1_3__Ground_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_MiliGround_1_3__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "d9e123b609",
+"i": 52,
 "key": "Ground",
 "s": [
 142.0,
@@ -58192,6 +62998,18 @@
 "h": "9b3ee55fd1",
 "i": 78,
 "key": "Stone",
+"next": "HZ_MiliGround_1_3__Stone_v2",
+"s": [
+104.0,
+0.38,
+8.0
+]
+},
+"HZ_MiliGround_1_3__Stone_v2": {
+"file": "HZ_79.glb",
+"h": "992d9f505d",
+"i": 54,
+"key": "Stone",
 "s": [
 104.0,
 0.38,
@@ -58202,6 +63020,18 @@
 "file": "HZ_23.glb",
 "h": "b28b1a178f",
 "i": 77,
+"key": "Walk",
+"next": "HZ_MiliGround_1_3__Walk_v2",
+"s": [
+104.0,
+0.0,
+8.0
+]
+},
+"HZ_MiliGround_1_3__Walk_v2": {
+"file": "HZ_79.glb",
+"h": "20f53513fe",
+"i": 53,
 "key": "Walk",
 "s": [
 104.0,
@@ -58214,6 +63044,18 @@
 "h": "79b9dc921a",
 "i": 84,
 "key": "Asphalt",
+"next": "HZ_MiliGround_1_4__Asphalt_v2",
+"s": [
+142.0,
+0.0,
+50.0
+]
+},
+"HZ_MiliGround_1_4__Asphalt_v2": {
+"file": "HZ_79.glb",
+"h": "70f0f51f25",
+"i": 60,
+"key": "Asphalt",
 "s": [
 142.0,
 0.0,
@@ -58225,16 +63067,40 @@
 "h": "e7dbd9a175",
 "i": 83,
 "key": "Decal",
+"next": "HZ_MiliGround_1_4__Decal_v2",
 "s": [
 142.0,
 0.516,
 62.7143
 ]
 },
+"HZ_MiliGround_1_4__Decal_v2": {
+"file": "HZ_79.glb",
+"h": "3d858cf7f1",
+"i": 59,
+"key": "Decal",
+"s": [
+142.0,
+0.516,
+62.7134
+]
+},
 "HZ_MiliGround_1_4__Ground": {
 "file": "HZ_23.glb",
 "h": "9a41119c27",
 "i": 80,
+"key": "Ground",
+"next": "HZ_MiliGround_1_4__Ground_v2",
+"s": [
+142.0,
+0.12,
+142.0
+]
+},
+"HZ_MiliGround_1_4__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "a7b6d21d9e",
+"i": 56,
 "key": "Ground",
 "s": [
 142.0,
@@ -58247,6 +63113,18 @@
 "h": "f4dfd89841",
 "i": 82,
 "key": "Stone",
+"next": "HZ_MiliGround_1_4__Stone_v2",
+"s": [
+142.0,
+0.53,
+12.0
+]
+},
+"HZ_MiliGround_1_4__Stone_v2": {
+"file": "HZ_79.glb",
+"h": "de51de11b4",
+"i": 58,
+"key": "Stone",
 "s": [
 142.0,
 0.53,
@@ -58257,6 +63135,18 @@
 "file": "HZ_23.glb",
 "h": "c37ed118c2",
 "i": 81,
+"key": "Walk",
+"next": "HZ_MiliGround_1_4__Walk_v2",
+"s": [
+142.0,
+0.0,
+12.0
+]
+},
+"HZ_MiliGround_1_4__Walk_v2": {
+"file": "HZ_79.glb",
+"h": "d560c61453",
+"i": 57,
 "key": "Walk",
 "s": [
 142.0,
@@ -58269,6 +63159,18 @@
 "h": "9a96a3d55a",
 "i": 85,
 "key": "Ground",
+"next": "HZ_MiliGround_1_5__Ground_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_MiliGround_1_5__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "2938c0ae65",
+"i": 61,
+"key": "Ground",
 "s": [
 142.0,
 0.0,
@@ -58279,6 +63181,18 @@
 "file": "HZ_23.glb",
 "h": "d0a0190038",
 "i": 86,
+"key": "Ground",
+"next": "HZ_MiliGround_1_6__Ground_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_MiliGround_1_6__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "c21a67f84a",
+"i": 62,
 "key": "Ground",
 "s": [
 142.0,
@@ -58291,6 +63205,18 @@
 "h": "e8d1d9ca04",
 "i": 87,
 "key": "Ground",
+"next": "HZ_MiliGround_1_7__Ground_v2",
+"s": [
+142.0,
+0.0,
+138.0
+]
+},
+"HZ_MiliGround_1_7__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "5160a0d9d5",
+"i": 63,
+"key": "Ground",
 "s": [
 142.0,
 0.0,
@@ -58301,6 +63227,18 @@
 "file": "HZ_23.glb",
 "h": "b8fb9b7025",
 "i": 88,
+"key": "Ground",
+"next": "HZ_MiliGround_2_0__Ground_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_MiliGround_2_0__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "d46c631247",
+"i": 64,
 "key": "Ground",
 "s": [
 142.0,
@@ -58313,6 +63251,18 @@
 "h": "8fd88119e9",
 "i": 93,
 "key": "Asphalt",
+"next": "HZ_MiliGround_2_1__Asphalt_v2",
+"s": [
+100.0,
+0.0,
+18.0
+]
+},
+"HZ_MiliGround_2_1__Asphalt_v2": {
+"file": "HZ_79.glb",
+"h": "392ff449ce",
+"i": 69,
+"key": "Asphalt",
 "s": [
 100.0,
 0.0,
@@ -58324,10 +63274,22 @@
 "h": "1e533ce002",
 "i": 92,
 "key": "Decal",
+"next": "HZ_MiliGround_2_1__Decal_v2",
 "s": [
 114.3592,
 0.508,
 18.3492
+]
+},
+"HZ_MiliGround_2_1__Decal_v2": {
+"file": "HZ_79.glb",
+"h": "42bde6b994",
+"i": 68,
+"key": "Decal",
+"s": [
+114.2957,
+0.508,
+18.3482
 ]
 },
 "HZ_MiliGround_2_1__Ground": {
@@ -58347,6 +63309,18 @@
 "h": "1501d2bf09",
 "i": 131,
 "key": "Ground",
+"next": "HZ_MiliGround_2_1__Ground_v3",
+"s": [
+142.0,
+0.12,
+142.0
+]
+},
+"HZ_MiliGround_2_1__Ground_v3": {
+"file": "HZ_79.glb",
+"h": "9190c32838",
+"i": 65,
+"key": "Ground",
 "s": [
 142.0,
 0.12,
@@ -58357,6 +63331,18 @@
 "file": "HZ_23.glb",
 "h": "62c8968655",
 "i": 91,
+"key": "Stone",
+"next": "HZ_MiliGround_2_1__Stone_v2",
+"s": [
+14.0,
+0.53,
+18.0
+]
+},
+"HZ_MiliGround_2_1__Stone_v2": {
+"file": "HZ_79.glb",
+"h": "dce281139b",
+"i": 67,
 "key": "Stone",
 "s": [
 14.0,
@@ -58369,6 +63355,18 @@
 "h": "e51da39396",
 "i": 90,
 "key": "Walk",
+"next": "HZ_MiliGround_2_1__Walk_v2",
+"s": [
+14.0,
+0.0,
+18.0
+]
+},
+"HZ_MiliGround_2_1__Walk_v2": {
+"file": "HZ_79.glb",
+"h": "d8a8a85e95",
+"i": 66,
+"key": "Walk",
 "s": [
 14.0,
 0.0,
@@ -58379,6 +63377,18 @@
 "file": "HZ_23.glb",
 "h": "72fcb5328b",
 "i": 98,
+"key": "Asphalt",
+"next": "HZ_MiliGround_2_2__Asphalt_v2",
+"s": [
+100.0,
+0.0,
+142.0
+]
+},
+"HZ_MiliGround_2_2__Asphalt_v2": {
+"file": "HZ_79.glb",
+"h": "37f32ebb2f",
+"i": 74,
 "key": "Asphalt",
 "s": [
 100.0,
@@ -58391,8 +63401,20 @@
 "h": "d9f0617b63",
 "i": 97,
 "key": "Decal",
+"next": "HZ_MiliGround_2_2__Decal_v2",
 "s": [
 114.3429,
+0.516,
+142.0
+]
+},
+"HZ_MiliGround_2_2__Decal_v2": {
+"file": "HZ_79.glb",
+"h": "cc2185ed75",
+"i": 73,
+"key": "Decal",
+"s": [
+114.3521,
 0.516,
 142.0
 ]
@@ -58401,6 +63423,18 @@
 "file": "HZ_23.glb",
 "h": "2174b1cf16",
 "i": 94,
+"key": "Ground",
+"next": "HZ_MiliGround_2_2__Ground_v2",
+"s": [
+142.0,
+0.12,
+142.0
+]
+},
+"HZ_MiliGround_2_2__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "ed0883d129",
+"i": 70,
 "key": "Ground",
 "s": [
 142.0,
@@ -58413,6 +63447,18 @@
 "h": "5b53875a99",
 "i": 96,
 "key": "Stone",
+"next": "HZ_MiliGround_2_2__Stone_v2",
+"s": [
+114.0,
+0.53,
+142.0
+]
+},
+"HZ_MiliGround_2_2__Stone_v2": {
+"file": "HZ_79.glb",
+"h": "3ba4ef29c8",
+"i": 72,
+"key": "Stone",
 "s": [
 114.0,
 0.53,
@@ -58423,6 +63469,18 @@
 "file": "HZ_23.glb",
 "h": "704f16cddf",
 "i": 95,
+"key": "Walk",
+"next": "HZ_MiliGround_2_2__Walk_v2",
+"s": [
+114.0,
+0.0,
+142.0
+]
+},
+"HZ_MiliGround_2_2__Walk_v2": {
+"file": "HZ_79.glb",
+"h": "a93844a98a",
+"i": 71,
 "key": "Walk",
 "s": [
 114.0,
@@ -58435,6 +63493,18 @@
 "h": "2833ba1db1",
 "i": 103,
 "key": "Asphalt",
+"next": "HZ_MiliGround_2_3__Asphalt_v2",
+"s": [
+100.0,
+0.0,
+142.0
+]
+},
+"HZ_MiliGround_2_3__Asphalt_v2": {
+"file": "HZ_79.glb",
+"h": "4b56ad27e4",
+"i": 79,
+"key": "Asphalt",
 "s": [
 100.0,
 0.0,
@@ -58446,8 +63516,20 @@
 "h": "1f734e70bb",
 "i": 102,
 "key": "Decal",
+"next": "HZ_MiliGround_2_3__Decal_v2",
 "s": [
 100.9302,
+0.516,
+142.0
+]
+},
+"HZ_MiliGround_2_3__Decal_v2": {
+"file": "HZ_79.glb",
+"h": "751ca79e2e",
+"i": 78,
+"key": "Decal",
+"s": [
+101.1656,
 0.516,
 142.0
 ]
@@ -58456,6 +63538,18 @@
 "file": "HZ_23.glb",
 "h": "11de23de7c",
 "i": 99,
+"key": "Ground",
+"next": "HZ_MiliGround_2_3__Ground_v2",
+"s": [
+122.0,
+0.12,
+142.0
+]
+},
+"HZ_MiliGround_2_3__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "e0cebe3d96",
+"i": 75,
 "key": "Ground",
 "s": [
 122.0,
@@ -58468,6 +63562,18 @@
 "h": "49e5c27c0f",
 "i": 101,
 "key": "Stone",
+"next": "HZ_MiliGround_2_3__Stone_v2",
+"s": [
+104.0,
+0.53,
+142.0
+]
+},
+"HZ_MiliGround_2_3__Stone_v2": {
+"file": "HZ_79.glb",
+"h": "c9919ecae4",
+"i": 77,
+"key": "Stone",
 "s": [
 104.0,
 0.53,
@@ -58478,6 +63584,18 @@
 "file": "HZ_23.glb",
 "h": "a628d29665",
 "i": 100,
+"key": "Walk",
+"next": "HZ_MiliGround_2_3__Walk_v2",
+"s": [
+104.0,
+0.0,
+142.0
+]
+},
+"HZ_MiliGround_2_3__Walk_v2": {
+"file": "HZ_79.glb",
+"h": "0da41a4d40",
+"i": 76,
 "key": "Walk",
 "s": [
 104.0,
@@ -58490,6 +63608,18 @@
 "h": "f3ebdf1f04",
 "i": 108,
 "key": "Asphalt",
+"next": "HZ_MiliGround_2_4__Asphalt_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_MiliGround_2_4__Asphalt_v2": {
+"file": "HZ_79.glb",
+"h": "156d9c55b5",
+"i": 84,
+"key": "Asphalt",
 "s": [
 142.0,
 0.0,
@@ -58500,6 +63630,18 @@
 "file": "HZ_23.glb",
 "h": "4adaec6056",
 "i": 107,
+"key": "Decal",
+"next": "HZ_MiliGround_2_4__Decal_v2",
+"s": [
+142.0,
+0.516,
+142.0
+]
+},
+"HZ_MiliGround_2_4__Decal_v2": {
+"file": "HZ_79.glb",
+"h": "7f0b420ae5",
+"i": 83,
 "key": "Decal",
 "s": [
 142.0,
@@ -58512,6 +63654,18 @@
 "h": "24eb919992",
 "i": 104,
 "key": "Ground",
+"next": "HZ_MiliGround_2_4__Ground_v2",
+"s": [
+142.0,
+0.12,
+142.0
+]
+},
+"HZ_MiliGround_2_4__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "699cf545db",
+"i": 80,
+"key": "Ground",
 "s": [
 142.0,
 0.12,
@@ -58522,6 +63676,18 @@
 "file": "HZ_23.glb",
 "h": "4c02011bbc",
 "i": 106,
+"key": "Stone",
+"next": "HZ_MiliGround_2_4__Stone_v2",
+"s": [
+142.0,
+0.53,
+120.0
+]
+},
+"HZ_MiliGround_2_4__Stone_v2": {
+"file": "HZ_79.glb",
+"h": "c185dffc5d",
+"i": 82,
 "key": "Stone",
 "s": [
 142.0,
@@ -58534,6 +63700,18 @@
 "h": "e6414ea79a",
 "i": 105,
 "key": "Walk",
+"next": "HZ_MiliGround_2_4__Walk_v2",
+"s": [
+142.0,
+0.0,
+120.0
+]
+},
+"HZ_MiliGround_2_4__Walk_v2": {
+"file": "HZ_79.glb",
+"h": "2ec95f57fc",
+"i": 81,
+"key": "Walk",
 "s": [
 142.0,
 0.0,
@@ -58544,6 +63722,18 @@
 "file": "HZ_23.glb",
 "h": "f85c80f2d0",
 "i": 110,
+"key": "Asphalt",
+"next": "HZ_MiliGround_2_5__Asphalt_v2",
+"s": [
+40.0,
+0.0,
+118.0
+]
+},
+"HZ_MiliGround_2_5__Asphalt_v2": {
+"file": "HZ_79.glb",
+"h": "c8f736e565",
+"i": 86,
 "key": "Asphalt",
 "s": [
 40.0,
@@ -58556,16 +63746,40 @@
 "h": "d2de8dda92",
 "i": 111,
 "key": "Decal",
+"next": "HZ_MiliGround_2_5__Decal_v2",
 "s": [
 40.6735,
 0.016,
 118.2804
 ]
 },
+"HZ_MiliGround_2_5__Decal_v2": {
+"file": "HZ_79.glb",
+"h": "e4831164f3",
+"i": 87,
+"key": "Decal",
+"s": [
+40.708,
+0.016,
+118.3592
+]
+},
 "HZ_MiliGround_2_5__Ground": {
 "file": "HZ_23.glb",
 "h": "b3c1257d0c",
 "i": 109,
+"key": "Ground",
+"next": "HZ_MiliGround_2_5__Ground_v2",
+"s": [
+142.0,
+0.12,
+142.0
+]
+},
+"HZ_MiliGround_2_5__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "764c044921",
+"i": 85,
 "key": "Ground",
 "s": [
 142.0,
@@ -58578,6 +63792,18 @@
 "h": "f2f2eacd8a",
 "i": 112,
 "key": "Ground",
+"next": "HZ_MiliGround_2_6__Ground_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_MiliGround_2_6__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "1b402603e3",
+"i": 88,
+"key": "Ground",
 "s": [
 142.0,
 0.0,
@@ -58588,6 +63814,18 @@
 "file": "HZ_23.glb",
 "h": "eedeeb2dc7",
 "i": 113,
+"key": "Ground",
+"next": "HZ_MiliGround_2_7__Ground_v2",
+"s": [
+142.0,
+0.0,
+138.0
+]
+},
+"HZ_MiliGround_2_7__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "2f992676e0",
+"i": 89,
 "key": "Ground",
 "s": [
 142.0,
@@ -58600,6 +63838,18 @@
 "h": "4d568f35b3",
 "i": 118,
 "key": "Asphalt",
+"next": "HZ_MiliGround_3_0__Asphalt_v2",
+"s": [
+27.0,
+0.0,
+142.0
+]
+},
+"HZ_MiliGround_3_0__Asphalt_v2": {
+"file": "HZ_79.glb",
+"h": "638883ca70",
+"i": 94,
+"key": "Asphalt",
 "s": [
 27.0,
 0.0,
@@ -58611,8 +63861,20 @@
 "h": "e7f3be7134",
 "i": 117,
 "key": "Decal",
+"next": "HZ_MiliGround_3_0__Decal_v2",
 "s": [
 7.1762,
+0.016,
+142.0
+]
+},
+"HZ_MiliGround_3_0__Decal_v2": {
+"file": "HZ_79.glb",
+"h": "6ddc1d5bc4",
+"i": 93,
+"key": "Decal",
+"s": [
+7.1449,
 0.016,
 142.0
 ]
@@ -58621,6 +63883,18 @@
 "file": "HZ_23.glb",
 "h": "9bc6777f2e",
 "i": 114,
+"key": "Ground",
+"next": "HZ_MiliGround_3_0__Ground_v2",
+"s": [
+101.0,
+0.0,
+142.0
+]
+},
+"HZ_MiliGround_3_0__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "b8c5eee892",
+"i": 90,
 "key": "Ground",
 "s": [
 101.0,
@@ -58633,6 +63907,18 @@
 "h": "f6f5be4c89",
 "i": 116,
 "key": "Stone",
+"next": "HZ_MiliGround_3_0__Stone_v2",
+"s": [
+14.0,
+0.53,
+142.0
+]
+},
+"HZ_MiliGround_3_0__Stone_v2": {
+"file": "HZ_79.glb",
+"h": "dc1c166edc",
+"i": 92,
+"key": "Stone",
 "s": [
 14.0,
 0.53,
@@ -58643,6 +63929,18 @@
 "file": "HZ_23.glb",
 "h": "3f8ef9b090",
 "i": 115,
+"key": "Walk",
+"next": "HZ_MiliGround_3_0__Walk_v2",
+"s": [
+14.0,
+0.0,
+142.0
+]
+},
+"HZ_MiliGround_3_0__Walk_v2": {
+"file": "HZ_79.glb",
+"h": "cee9928b8c",
+"i": 91,
 "key": "Walk",
 "s": [
 14.0,
@@ -58655,6 +63953,18 @@
 "h": "a74bed0751",
 "i": 120,
 "key": "Asphalt",
+"next": "HZ_MiliGround_3_1__Asphalt_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_MiliGround_3_1__Asphalt_v2": {
+"file": "HZ_79.glb",
+"h": "2214edbfac",
+"i": 96,
+"key": "Asphalt",
 "s": [
 142.0,
 0.0,
@@ -58666,16 +63976,40 @@
 "h": "d7c3337ada",
 "i": 121,
 "key": "Decal",
+"next": "HZ_MiliGround_3_1__Decal_v2",
 "s": [
 107.8044,
 0.516,
 130.3482
 ]
 },
+"HZ_MiliGround_3_1__Decal_v2": {
+"file": "HZ_79.glb",
+"h": "4ad2c432dd",
+"i": 97,
+"key": "Decal",
+"s": [
+107.7965,
+0.516,
+130.3338
+]
+},
 "HZ_MiliGround_3_1__Ground": {
 "file": "HZ_23.glb",
 "h": "32a7dc9cca",
 "i": 119,
+"key": "Ground",
+"next": "HZ_MiliGround_3_1__Ground_v2",
+"s": [
+101.0,
+0.12,
+124.0
+]
+},
+"HZ_MiliGround_3_1__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "4ecf1bd713",
+"i": 95,
 "key": "Ground",
 "s": [
 101.0,
@@ -58688,6 +64022,18 @@
 "h": "3cd6297ff2",
 "i": 123,
 "key": "Stone",
+"next": "HZ_MiliGround_3_1__Stone_v2",
+"s": [
+14.0,
+0.53,
+124.0
+]
+},
+"HZ_MiliGround_3_1__Stone_v2": {
+"file": "HZ_79.glb",
+"h": "8ea4aa8ff2",
+"i": 99,
+"key": "Stone",
 "s": [
 14.0,
 0.53,
@@ -58698,6 +64044,18 @@
 "file": "HZ_23.glb",
 "h": "68ee62f789",
 "i": 122,
+"key": "Walk",
+"next": "HZ_MiliGround_3_1__Walk_v2",
+"s": [
+14.0,
+0.0,
+124.0
+]
+},
+"HZ_MiliGround_3_1__Walk_v2": {
+"file": "HZ_79.glb",
+"h": "e41ea92365",
+"i": 98,
 "key": "Walk",
 "s": [
 14.0,
@@ -58710,6 +64068,18 @@
 "h": "f432219d5f",
 "i": 124,
 "key": "Asphalt",
+"next": "HZ_MiliGround_3_2__Asphalt_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_MiliGround_3_2__Asphalt_v2": {
+"file": "HZ_79.glb",
+"h": "8aee50dd72",
+"i": 100,
+"key": "Asphalt",
 "s": [
 142.0,
 0.0,
@@ -58721,16 +64091,40 @@
 "h": "286caa2972",
 "i": 125,
 "key": "Decal",
+"next": "HZ_MiliGround_3_2__Decal_v2",
 "s": [
 121.1057,
 0.516,
 85.027
 ]
 },
+"HZ_MiliGround_3_2__Decal_v2": {
+"file": "HZ_79.glb",
+"h": "b44aacf6e1",
+"i": 101,
+"key": "Decal",
+"s": [
+121.5126,
+0.516,
+85.0661
+]
+},
 "HZ_MiliGround_3_2__Ground": {
 "file": "HZ_23.glb",
 "h": "d7b68bff2f",
 "i": 126,
+"key": "Ground",
+"next": "HZ_MiliGround_3_2__Ground_v2",
+"s": [
+115.0,
+0.12,
+72.0
+]
+},
+"HZ_MiliGround_3_2__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "472928d92b",
+"i": 102,
 "key": "Ground",
 "s": [
 115.0,
@@ -58743,6 +64137,18 @@
 "h": "90e7ba1217",
 "i": 128,
 "key": "Stone",
+"next": "HZ_MiliGround_3_2__Stone_v2",
+"s": [
+115.0,
+0.53,
+10.0
+]
+},
+"HZ_MiliGround_3_2__Stone_v2": {
+"file": "HZ_79.glb",
+"h": "d9a522d294",
+"i": 104,
+"key": "Stone",
 "s": [
 115.0,
 0.53,
@@ -58753,6 +64159,18 @@
 "file": "HZ_23.glb",
 "h": "95ed26984d",
 "i": 127,
+"key": "Walk",
+"next": "HZ_MiliGround_3_2__Walk_v2",
+"s": [
+115.0,
+0.0,
+10.0
+]
+},
+"HZ_MiliGround_3_2__Walk_v2": {
+"file": "HZ_79.glb",
+"h": "35bb7454ce",
+"i": 103,
 "key": "Walk",
 "s": [
 115.0,
@@ -58765,6 +64183,18 @@
 "h": "40ec81e9a0",
 "i": 129,
 "key": "Asphalt",
+"next": "HZ_MiliGround_3_3__Asphalt_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_MiliGround_3_3__Asphalt_v2": {
+"file": "HZ_79.glb",
+"h": "dbab506d6f",
+"i": 105,
+"key": "Asphalt",
 "s": [
 142.0,
 0.0,
@@ -58775,6 +64205,18 @@
 "file": "HZ_23.glb",
 "h": "6d24edc373",
 "i": 130,
+"key": "Asphalt",
+"next": "HZ_MiliGround_3_4__Asphalt_v2",
+"s": [
+142.0,
+0.0,
+108.0
+]
+},
+"HZ_MiliGround_3_4__Asphalt_v2": {
+"file": "HZ_79.glb",
+"h": "9b1418c0b4",
+"i": 106,
 "key": "Asphalt",
 "s": [
 142.0,
@@ -58787,16 +64229,40 @@
 "h": "b92e1c26c2",
 "i": 133,
 "key": "Decal",
+"next": "HZ_MiliGround_3_4__Decal_v2",
 "s": [
 142.0,
 0.516,
 98.6909
 ]
 },
+"HZ_MiliGround_3_4__Decal_v2": {
+"file": "HZ_79.glb",
+"h": "3d12c36d56",
+"i": 109,
+"key": "Decal",
+"s": [
+142.0,
+0.516,
+99.1461
+]
+},
 "HZ_MiliGround_3_4__Ground": {
 "file": "HZ_23.glb",
 "h": "933b13a69e",
 "i": 134,
+"key": "Ground",
+"next": "HZ_MiliGround_3_4__Ground_v2",
+"s": [
+142.0,
+0.12,
+114.0
+]
+},
+"HZ_MiliGround_3_4__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "260af19d92",
+"i": 110,
 "key": "Ground",
 "s": [
 142.0,
@@ -58809,6 +64275,18 @@
 "h": "c4f29c0f0a",
 "i": 132,
 "key": "Stone",
+"next": "HZ_MiliGround_3_4__Stone_v2",
+"s": [
+142.0,
+0.53,
+102.0
+]
+},
+"HZ_MiliGround_3_4__Stone_v2": {
+"file": "HZ_79.glb",
+"h": "ac791fae35",
+"i": 108,
+"key": "Stone",
 "s": [
 142.0,
 0.53,
@@ -58819,6 +64297,18 @@
 "file": "HZ_23.glb",
 "h": "cd61d474ba",
 "i": 131,
+"key": "Walk",
+"next": "HZ_MiliGround_3_4__Walk_v2",
+"s": [
+142.0,
+0.0,
+102.0
+]
+},
+"HZ_MiliGround_3_4__Walk_v2": {
+"file": "HZ_79.glb",
+"h": "808ca1c04d",
+"i": 107,
 "key": "Walk",
 "s": [
 142.0,
@@ -58831,6 +64321,18 @@
 "h": "32f89d9c18",
 "i": 135,
 "key": "Ground",
+"next": "HZ_MiliGround_3_5__Ground_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_MiliGround_3_5__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "4cc5da85f6",
+"i": 111,
+"key": "Ground",
 "s": [
 142.0,
 0.0,
@@ -58841,6 +64343,18 @@
 "file": "HZ_23.glb",
 "h": "b01754cd90",
 "i": 136,
+"key": "Ground",
+"next": "HZ_MiliGround_3_6__Ground_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_MiliGround_3_6__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "9c3c244713",
+"i": 112,
 "key": "Ground",
 "s": [
 142.0,
@@ -58853,6 +64367,18 @@
 "h": "bade57893a",
 "i": 137,
 "key": "Ground",
+"next": "HZ_MiliGround_3_7__Ground_v2",
+"s": [
+142.0,
+0.0,
+138.0
+]
+},
+"HZ_MiliGround_3_7__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "c368eb6e6c",
+"i": 113,
+"key": "Ground",
 "s": [
 142.0,
 0.0,
@@ -58863,6 +64389,18 @@
 "file": "HZ_23.glb",
 "h": "f38d2569ff",
 "i": 138,
+"key": "Asphalt",
+"next": "HZ_MiliGround_4_0__Asphalt_v2",
+"s": [
+23.0,
+0.0,
+142.0
+]
+},
+"HZ_MiliGround_4_0__Asphalt_v2": {
+"file": "HZ_79.glb",
+"h": "6f6c02aef5",
+"i": 114,
 "key": "Asphalt",
 "s": [
 23.0,
@@ -58875,8 +64413,20 @@
 "h": "f8105eb865",
 "i": 141,
 "key": "Decal",
+"next": "HZ_MiliGround_4_0__Decal_v2",
 "s": [
 6.8554,
+0.016,
+142.0
+]
+},
+"HZ_MiliGround_4_0__Decal_v2": {
+"file": "HZ_79.glb",
+"h": "d5c4cc89cf",
+"i": 117,
+"key": "Decal",
+"s": [
+7.1941,
 0.016,
 142.0
 ]
@@ -58898,6 +64448,18 @@
 "h": "e2df5aed8c",
 "i": 132,
 "key": "Ground",
+"next": "HZ_MiliGround_4_0__Ground_v3",
+"s": [
+105.0,
+0.0,
+142.0
+]
+},
+"HZ_MiliGround_4_0__Ground_v3": {
+"file": "HZ_79.glb",
+"h": "8a44eec6e2",
+"i": 118,
+"key": "Ground",
 "s": [
 105.0,
 0.0,
@@ -58908,6 +64470,18 @@
 "file": "HZ_23.glb",
 "h": "a3384b5c8a",
 "i": 140,
+"key": "Stone",
+"next": "HZ_MiliGround_4_0__Stone_v2",
+"s": [
+14.0,
+0.53,
+142.0
+]
+},
+"HZ_MiliGround_4_0__Stone_v2": {
+"file": "HZ_79.glb",
+"h": "f0f2652e5e",
+"i": 116,
 "key": "Stone",
 "s": [
 14.0,
@@ -58920,6 +64494,18 @@
 "h": "20a3c00c8f",
 "i": 139,
 "key": "Walk",
+"next": "HZ_MiliGround_4_0__Walk_v2",
+"s": [
+14.0,
+0.0,
+142.0
+]
+},
+"HZ_MiliGround_4_0__Walk_v2": {
+"file": "HZ_79.glb",
+"h": "8e27d528d0",
+"i": 115,
+"key": "Walk",
 "s": [
 14.0,
 0.0,
@@ -58930,6 +64516,18 @@
 "file": "HZ_23.glb",
 "h": "3012f72cc7",
 "i": 143,
+"key": "Asphalt",
+"next": "HZ_MiliGround_4_1__Asphalt_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_MiliGround_4_1__Asphalt_v2": {
+"file": "HZ_79.glb",
+"h": "d47312afce",
+"i": 119,
 "key": "Asphalt",
 "s": [
 142.0,
@@ -58942,16 +64540,40 @@
 "h": "f17ba5f3a5",
 "i": 146,
 "key": "Decal",
+"next": "HZ_MiliGround_4_1__Decal_v2",
 "s": [
 111.6746,
 0.516,
 130.8369
 ]
 },
+"HZ_MiliGround_4_1__Decal_v2": {
+"file": "HZ_79.glb",
+"h": "55c7f92f7b",
+"i": 122,
+"key": "Decal",
+"s": [
+111.4915,
+0.516,
+130.8302
+]
+},
 "HZ_MiliGround_4_1__Ground": {
 "file": "HZ_23.glb",
 "h": "3666b12ece",
 "i": 147,
+"key": "Ground",
+"next": "HZ_MiliGround_4_1__Ground_v2",
+"s": [
+105.0,
+0.12,
+124.0
+]
+},
+"HZ_MiliGround_4_1__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "bda5675688",
+"i": 123,
 "key": "Ground",
 "s": [
 105.0,
@@ -58964,6 +64586,18 @@
 "h": "9234201f9d",
 "i": 145,
 "key": "Stone",
+"next": "HZ_MiliGround_4_1__Stone_v2",
+"s": [
+14.0,
+0.53,
+124.0
+]
+},
+"HZ_MiliGround_4_1__Stone_v2": {
+"file": "HZ_79.glb",
+"h": "5749aa4cec",
+"i": 121,
+"key": "Stone",
 "s": [
 14.0,
 0.53,
@@ -58974,6 +64608,18 @@
 "file": "HZ_23.glb",
 "h": "e3936f5f2c",
 "i": 144,
+"key": "Walk",
+"next": "HZ_MiliGround_4_1__Walk_v2",
+"s": [
+14.0,
+0.0,
+124.0
+]
+},
+"HZ_MiliGround_4_1__Walk_v2": {
+"file": "HZ_79.glb",
+"h": "c61c15f4bd",
+"i": 120,
 "key": "Walk",
 "s": [
 14.0,
@@ -58986,6 +64632,18 @@
 "h": "a3a401ac6d",
 "i": 148,
 "key": "Asphalt",
+"next": "HZ_MiliGround_4_2__Asphalt_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_MiliGround_4_2__Asphalt_v2": {
+"file": "HZ_79.glb",
+"h": "a40c2d0088",
+"i": 124,
+"key": "Asphalt",
 "s": [
 142.0,
 0.0,
@@ -58997,16 +64655,40 @@
 "h": "b5d42dd0de",
 "i": 149,
 "key": "Decal",
+"next": "HZ_MiliGround_4_2__Decal_v2",
 "s": [
 125.7965,
 0.516,
 85.5866
 ]
 },
+"HZ_MiliGround_4_2__Decal_v2": {
+"file": "HZ_79.glb",
+"h": "fcffdaf800",
+"i": 125,
+"key": "Decal",
+"s": [
+125.6746,
+0.516,
+85.4241
+]
+},
 "HZ_MiliGround_4_2__Ground": {
 "file": "HZ_23.glb",
 "h": "4669190610",
 "i": 150,
+"key": "Ground",
+"next": "HZ_MiliGround_4_2__Ground_v2",
+"s": [
+119.0,
+0.12,
+72.0
+]
+},
+"HZ_MiliGround_4_2__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "ccf63b269a",
+"i": 126,
 "key": "Ground",
 "s": [
 119.0,
@@ -59019,6 +64701,18 @@
 "h": "c103022e80",
 "i": 152,
 "key": "Stone",
+"next": "HZ_MiliGround_4_2__Stone_v2",
+"s": [
+119.0,
+0.53,
+10.0
+]
+},
+"HZ_MiliGround_4_2__Stone_v2": {
+"file": "HZ_79.glb",
+"h": "10d4af6c97",
+"i": 128,
+"key": "Stone",
 "s": [
 119.0,
 0.53,
@@ -59029,6 +64723,18 @@
 "file": "HZ_23.glb",
 "h": "0408c4188f",
 "i": 151,
+"key": "Walk",
+"next": "HZ_MiliGround_4_2__Walk_v2",
+"s": [
+119.0,
+0.0,
+10.0
+]
+},
+"HZ_MiliGround_4_2__Walk_v2": {
+"file": "HZ_79.glb",
+"h": "4db18c1164",
+"i": 127,
 "key": "Walk",
 "s": [
 119.0,
@@ -59041,6 +64747,18 @@
 "h": "7630585844",
 "i": 153,
 "key": "Asphalt",
+"next": "HZ_MiliGround_4_3__Asphalt_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_MiliGround_4_3__Asphalt_v2": {
+"file": "HZ_79.glb",
+"h": "4705e4a7c9",
+"i": 129,
+"key": "Asphalt",
 "s": [
 142.0,
 0.0,
@@ -59051,6 +64769,18 @@
 "file": "HZ_23.glb",
 "h": "a435d89b2a",
 "i": 154,
+"key": "Asphalt",
+"next": "HZ_MiliGround_4_4__Asphalt_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_MiliGround_4_4__Asphalt_v2": {
+"file": "HZ_79.glb",
+"h": "c33c884901",
+"i": 130,
 "key": "Asphalt",
 "s": [
 142.0,
@@ -59063,16 +64793,40 @@
 "h": "2dfff1f9f1",
 "i": 155,
 "key": "Decal",
+"next": "HZ_MiliGround_4_4__Decal_v2",
 "s": [
 142.0,
 0.516,
 120.7444
 ]
 },
+"HZ_MiliGround_4_4__Decal_v2": {
+"file": "HZ_79.glb",
+"h": "353c23ef60",
+"i": 131,
+"key": "Decal",
+"s": [
+142.0,
+0.516,
+120.7883
+]
+},
 "HZ_MiliGround_4_4__Ground": {
 "file": "HZ_23.glb",
 "h": "aa110bd6c9",
 "i": 158,
+"key": "Ground",
+"next": "HZ_MiliGround_4_4__Ground_v2",
+"s": [
+142.0,
+0.12,
+114.0
+]
+},
+"HZ_MiliGround_4_4__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "3e347c015e",
+"i": 134,
 "key": "Ground",
 "s": [
 142.0,
@@ -59085,6 +64839,18 @@
 "h": "bb4e744efe",
 "i": 157,
 "key": "Stone",
+"next": "HZ_MiliGround_4_4__Stone_v2",
+"s": [
+142.0,
+0.53,
+102.0
+]
+},
+"HZ_MiliGround_4_4__Stone_v2": {
+"file": "HZ_79.glb",
+"h": "7030f8ec28",
+"i": 133,
+"key": "Stone",
 "s": [
 142.0,
 0.53,
@@ -59095,6 +64861,18 @@
 "file": "HZ_23.glb",
 "h": "ec4b2ec071",
 "i": 156,
+"key": "Walk",
+"next": "HZ_MiliGround_4_4__Walk_v2",
+"s": [
+142.0,
+0.0,
+102.0
+]
+},
+"HZ_MiliGround_4_4__Walk_v2": {
+"file": "HZ_79.glb",
+"h": "0117aa0dde",
+"i": 132,
 "key": "Walk",
 "s": [
 142.0,
@@ -59107,6 +64885,18 @@
 "h": "af8516c749",
 "i": 160,
 "key": "Asphalt",
+"next": "HZ_MiliGround_4_5__Asphalt_v2",
+"s": [
+119.0,
+0.0,
+118.0
+]
+},
+"HZ_MiliGround_4_5__Asphalt_v2": {
+"file": "HZ_79.glb",
+"h": "059b6caaf9",
+"i": 136,
+"key": "Asphalt",
 "s": [
 119.0,
 0.0,
@@ -59118,16 +64908,40 @@
 "h": "c77ee00cab",
 "i": 161,
 "key": "Decal",
+"next": "HZ_MiliGround_4_5__Decal_v2",
 "s": [
 119.3378,
 0.016,
 118.3484
 ]
 },
+"HZ_MiliGround_4_5__Decal_v2": {
+"file": "HZ_79.glb",
+"h": "abddd338af",
+"i": 137,
+"key": "Decal",
+"s": [
+119.3598,
+0.016,
+118.3557
+]
+},
 "HZ_MiliGround_4_5__Ground": {
 "file": "HZ_23.glb",
 "h": "5d54c5cdcf",
 "i": 159,
+"key": "Ground",
+"next": "HZ_MiliGround_4_5__Ground_v2",
+"s": [
+142.0,
+0.12,
+142.0
+]
+},
+"HZ_MiliGround_4_5__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "1a38fa1747",
+"i": 135,
 "key": "Ground",
 "s": [
 142.0,
@@ -59140,6 +64954,18 @@
 "h": "f74d4073e4",
 "i": 162,
 "key": "Ground",
+"next": "HZ_MiliGround_4_6__Ground_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_MiliGround_4_6__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "f3b4f0a4e3",
+"i": 138,
+"key": "Ground",
 "s": [
 142.0,
 0.0,
@@ -59150,6 +64976,18 @@
 "file": "HZ_23.glb",
 "h": "1c8a15e1bd",
 "i": 163,
+"key": "Ground",
+"next": "HZ_MiliGround_4_7__Ground_v2",
+"s": [
+142.0,
+0.0,
+138.0
+]
+},
+"HZ_MiliGround_4_7__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "4ac865f34c",
+"i": 139,
 "key": "Ground",
 "s": [
 142.0,
@@ -59162,8 +65000,20 @@
 "h": "bfd0817d8a",
 "i": 165,
 "key": "Asphalt",
+"next": "HZ_MiliGround_5_0__Asphalt_v2",
 "s": [
 26.0,
+0.0,
+96.0
+]
+},
+"HZ_MiliGround_5_0__Asphalt_v2": {
+"file": "HZ_79.glb",
+"h": "9c1cfba8f4",
+"i": 141,
+"key": "Asphalt",
+"s": [
+80.0,
 0.0,
 96.0
 ]
@@ -59173,16 +65023,40 @@
 "h": "31801464f8",
 "i": 166,
 "key": "Decal",
+"next": "HZ_MiliGround_5_0__Decal_v2",
 "s": [
 26.3369,
 0.016,
 96.3362
 ]
 },
+"HZ_MiliGround_5_0__Decal_v2": {
+"file": "HZ_79.glb",
+"h": "f28463eece",
+"i": 142,
+"key": "Decal",
+"s": [
+80.3369,
+0.016,
+96.3376
+]
+},
 "HZ_MiliGround_5_0__Ground": {
 "file": "HZ_23.glb",
 "h": "e998d9ac0c",
 "i": 164,
+"key": "Ground",
+"next": "HZ_MiliGround_5_0__Ground_v2",
+"s": [
+142.0,
+0.12,
+142.0
+]
+},
+"HZ_MiliGround_5_0__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "e3f704a945",
+"i": 140,
 "key": "Ground",
 "s": [
 142.0,
@@ -59195,6 +65069,18 @@
 "h": "8c9ab99b27",
 "i": 168,
 "key": "Asphalt",
+"next": "HZ_MiliGround_5_1__Asphalt_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_MiliGround_5_1__Asphalt_v2": {
+"file": "HZ_79.glb",
+"h": "dbe3a40dd5",
+"i": 144,
+"key": "Asphalt",
 "s": [
 142.0,
 0.0,
@@ -59205,6 +65091,18 @@
 "file": "HZ_23.glb",
 "h": "2dddebafcc",
 "i": 169,
+"key": "Decal",
+"next": "HZ_MiliGround_5_1__Decal_v2",
+"s": [
+142.0,
+0.508,
+142.0
+]
+},
+"HZ_MiliGround_5_1__Decal_v2": {
+"file": "HZ_79.glb",
+"h": "b07ef4339f",
+"i": 145,
 "key": "Decal",
 "s": [
 142.0,
@@ -59217,6 +65115,18 @@
 "h": "19fbc65b9b",
 "i": 167,
 "key": "Ground",
+"next": "HZ_MiliGround_5_1__Ground_v2",
+"s": [
+142.0,
+0.12,
+142.0
+]
+},
+"HZ_MiliGround_5_1__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "0309e02dd1",
+"i": 143,
+"key": "Ground",
 "s": [
 142.0,
 0.12,
@@ -59227,6 +65137,18 @@
 "file": "HZ_23.glb",
 "h": "8a80f51a7c",
 "i": 171,
+"key": "Stone",
+"next": "HZ_MiliGround_5_1__Stone_v2",
+"s": [
+14.0,
+0.53,
+18.0
+]
+},
+"HZ_MiliGround_5_1__Stone_v2": {
+"file": "HZ_79.glb",
+"h": "baf1b141cc",
+"i": 147,
 "key": "Stone",
 "s": [
 14.0,
@@ -59239,6 +65161,18 @@
 "h": "a79b21a2d4",
 "i": 170,
 "key": "Walk",
+"next": "HZ_MiliGround_5_1__Walk_v2",
+"s": [
+14.0,
+0.0,
+18.0
+]
+},
+"HZ_MiliGround_5_1__Walk_v2": {
+"file": "HZ_79.glb",
+"h": "1e2fa15ed1",
+"i": 146,
+"key": "Walk",
 "s": [
 14.0,
 0.0,
@@ -59249,6 +65183,18 @@
 "file": "HZ_23.glb",
 "h": "7c8c9d5ac4",
 "i": 172,
+"key": "Asphalt",
+"next": "HZ_MiliGround_5_2__Asphalt_v2",
+"s": [
+96.0,
+0.0,
+142.0
+]
+},
+"HZ_MiliGround_5_2__Asphalt_v2": {
+"file": "HZ_79.glb",
+"h": "b3437593ac",
+"i": 148,
 "key": "Asphalt",
 "s": [
 96.0,
@@ -59261,8 +65207,20 @@
 "h": "4a5b309806",
 "i": 173,
 "key": "Decal",
+"next": "HZ_MiliGround_5_2__Decal_v2",
 "s": [
 110.3527,
+0.516,
+142.0
+]
+},
+"HZ_MiliGround_5_2__Decal_v2": {
+"file": "HZ_79.glb",
+"h": "e446619e38",
+"i": 149,
+"key": "Decal",
+"s": [
+110.3402,
 0.516,
 142.0
 ]
@@ -59271,6 +65229,18 @@
 "file": "HZ_23.glb",
 "h": "837039ce33",
 "i": 174,
+"key": "Ground",
+"next": "HZ_MiliGround_5_2__Ground_v2",
+"s": [
+142.0,
+0.12,
+142.0
+]
+},
+"HZ_MiliGround_5_2__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "d5abbeaf37",
+"i": 150,
 "key": "Ground",
 "s": [
 142.0,
@@ -59283,6 +65253,18 @@
 "h": "3f550f5541",
 "i": 176,
 "key": "Stone",
+"next": "HZ_MiliGround_5_2__Stone_v2",
+"s": [
+110.0,
+0.53,
+142.0
+]
+},
+"HZ_MiliGround_5_2__Stone_v2": {
+"file": "HZ_79.glb",
+"h": "54cce314fb",
+"i": 152,
+"key": "Stone",
 "s": [
 110.0,
 0.53,
@@ -59293,6 +65275,18 @@
 "file": "HZ_23.glb",
 "h": "7f50386ea0",
 "i": 175,
+"key": "Walk",
+"next": "HZ_MiliGround_5_2__Walk_v2",
+"s": [
+110.0,
+0.0,
+142.0
+]
+},
+"HZ_MiliGround_5_2__Walk_v2": {
+"file": "HZ_79.glb",
+"h": "2191161d52",
+"i": 151,
 "key": "Walk",
 "s": [
 110.0,
@@ -59305,6 +65299,18 @@
 "h": "b41eb04332",
 "i": 177,
 "key": "Asphalt",
+"next": "HZ_MiliGround_5_3__Asphalt_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_MiliGround_5_3__Asphalt_v2": {
+"file": "HZ_79.glb",
+"h": "3dcf69501c",
+"i": 153,
+"key": "Asphalt",
 "s": [
 142.0,
 0.0,
@@ -59316,8 +65322,20 @@
 "h": "42a5098195",
 "i": 180,
 "key": "Decal",
+"next": "HZ_MiliGround_5_3__Decal_v2",
 "s": [
 132.2965,
+0.516,
+142.0
+]
+},
+"HZ_MiliGround_5_3__Decal_v2": {
+"file": "HZ_79.glb",
+"h": "8f77bd2da1",
+"i": 156,
+"key": "Decal",
+"s": [
+132.6155,
 0.516,
 142.0
 ]
@@ -59326,6 +65344,18 @@
 "file": "HZ_23.glb",
 "h": "7c3c7f6ec7",
 "i": 181,
+"key": "Ground",
+"next": "HZ_MiliGround_5_3__Ground_v2",
+"s": [
+126.0,
+0.12,
+142.0
+]
+},
+"HZ_MiliGround_5_3__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "fe4f33a839",
+"i": 157,
 "key": "Ground",
 "s": [
 126.0,
@@ -59338,6 +65368,18 @@
 "h": "cb35db8e2e",
 "i": 179,
 "key": "Stone",
+"next": "HZ_MiliGround_5_3__Stone_v2",
+"s": [
+104.0,
+0.53,
+142.0
+]
+},
+"HZ_MiliGround_5_3__Stone_v2": {
+"file": "HZ_79.glb",
+"h": "5fbfb2d248",
+"i": 155,
+"key": "Stone",
 "s": [
 104.0,
 0.53,
@@ -59348,6 +65390,18 @@
 "file": "HZ_23.glb",
 "h": "f2412986b9",
 "i": 178,
+"key": "Walk",
+"next": "HZ_MiliGround_5_3__Walk_v2",
+"s": [
+104.0,
+0.0,
+142.0
+]
+},
+"HZ_MiliGround_5_3__Walk_v2": {
+"file": "HZ_79.glb",
+"h": "e56caf9b78",
+"i": 154,
 "key": "Walk",
 "s": [
 104.0,
@@ -59360,6 +65414,18 @@
 "h": "bbdc7db6d9",
 "i": 182,
 "key": "Asphalt",
+"next": "HZ_MiliGround_5_4__Asphalt_v2",
+"s": [
+142.0,
+0.0,
+108.0
+]
+},
+"HZ_MiliGround_5_4__Asphalt_v2": {
+"file": "HZ_79.glb",
+"h": "efc01aabcf",
+"i": 158,
+"key": "Asphalt",
 "s": [
 142.0,
 0.0,
@@ -59371,16 +65437,40 @@
 "h": "6a100261c8",
 "i": 185,
 "key": "Decal",
+"next": "HZ_MiliGround_5_4__Decal_v2",
 "s": [
 142.0,
 0.516,
 120.3544
 ]
 },
+"HZ_MiliGround_5_4__Decal_v2": {
+"file": "HZ_79.glb",
+"h": "d646ca5024",
+"i": 161,
+"key": "Decal",
+"s": [
+142.0,
+0.516,
+120.3579
+]
+},
 "HZ_MiliGround_5_4__Ground": {
 "file": "HZ_23.glb",
 "h": "0ca29dabe4",
 "i": 186,
+"key": "Ground",
+"next": "HZ_MiliGround_5_4__Ground_v2",
+"s": [
+142.0,
+0.12,
+142.0
+]
+},
+"HZ_MiliGround_5_4__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "527fb86df0",
+"i": 162,
 "key": "Ground",
 "s": [
 142.0,
@@ -59393,6 +65483,18 @@
 "h": "b863a3bbe0",
 "i": 184,
 "key": "Stone",
+"next": "HZ_MiliGround_5_4__Stone_v2",
+"s": [
+142.0,
+0.53,
+120.0
+]
+},
+"HZ_MiliGround_5_4__Stone_v2": {
+"file": "HZ_79.glb",
+"h": "5d9c7ba786",
+"i": 160,
+"key": "Stone",
 "s": [
 142.0,
 0.53,
@@ -59403,6 +65505,18 @@
 "file": "HZ_23.glb",
 "h": "4106bdb684",
 "i": 183,
+"key": "Walk",
+"next": "HZ_MiliGround_5_4__Walk_v2",
+"s": [
+142.0,
+0.0,
+120.0
+]
+},
+"HZ_MiliGround_5_4__Walk_v2": {
+"file": "HZ_79.glb",
+"h": "ac6584e8ea",
+"i": 159,
 "key": "Walk",
 "s": [
 142.0,
@@ -59415,6 +65529,18 @@
 "h": "305ccf3eac",
 "i": 188,
 "key": "Asphalt",
+"next": "HZ_MiliGround_5_5__Asphalt_v2",
+"s": [
+142.0,
+0.0,
+30.0
+]
+},
+"HZ_MiliGround_5_5__Asphalt_v2": {
+"file": "HZ_79.glb",
+"h": "bbe01c7b4a",
+"i": 164,
+"key": "Asphalt",
 "s": [
 142.0,
 0.0,
@@ -59426,16 +65552,40 @@
 "h": "0b3be9d0f1",
 "i": 189,
 "key": "Decal",
+"next": "HZ_MiliGround_5_5__Decal_v2",
 "s": [
 147.4631,
 0.508,
 44.3578
 ]
 },
+"HZ_MiliGround_5_5__Decal_v2": {
+"file": "HZ_79.glb",
+"h": "9d498e0a7d",
+"i": 165,
+"key": "Decal",
+"s": [
+142.0,
+0.5,
+44.3544
+]
+},
 "HZ_MiliGround_5_5__Ground": {
 "file": "HZ_23.glb",
 "h": "17d4d9a832",
 "i": 187,
+"key": "Ground",
+"next": "HZ_MiliGround_5_5__Ground_v2",
+"s": [
+142.0,
+0.12,
+142.0
+]
+},
+"HZ_MiliGround_5_5__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "85f7bbefe7",
+"i": 163,
 "key": "Ground",
 "s": [
 142.0,
@@ -59448,8 +65598,20 @@
 "h": "ce8e8ce0c5",
 "i": 191,
 "key": "Stone",
+"next": "HZ_MiliGround_5_5__Stone_v2",
 "s": [
 101.0,
+0.53,
+14.0
+]
+},
+"HZ_MiliGround_5_5__Stone_v2": {
+"file": "HZ_79.glb",
+"h": "d2d9b2afef",
+"i": 167,
+"key": "Stone",
+"s": [
+10.0,
 0.53,
 14.0
 ]
@@ -59459,8 +65621,20 @@
 "h": "40d27e2da2",
 "i": 190,
 "key": "Walk",
+"next": "HZ_MiliGround_5_5__Walk_v2",
 "s": [
 101.0,
+0.0,
+14.0
+]
+},
+"HZ_MiliGround_5_5__Walk_v2": {
+"file": "HZ_79.glb",
+"h": "8764b9ce22",
+"i": 166,
+"key": "Walk",
+"s": [
+10.0,
 0.0,
 14.0
 ]
@@ -59469,6 +65643,18 @@
 "file": "HZ_23.glb",
 "h": "c195c6dcfa",
 "i": 192,
+"key": "Ground",
+"next": "HZ_MiliGround_5_6__Ground_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_MiliGround_5_6__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "4072e0f2e3",
+"i": 168,
 "key": "Ground",
 "s": [
 142.0,
@@ -59481,6 +65667,18 @@
 "h": "b2bb82c9d7",
 "i": 193,
 "key": "Ground",
+"next": "HZ_MiliGround_5_7__Ground_v2",
+"s": [
+142.0,
+0.0,
+138.0
+]
+},
+"HZ_MiliGround_5_7__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "a7ed6e4c42",
+"i": 169,
+"key": "Ground",
 "s": [
 142.0,
 0.0,
@@ -59491,6 +65689,18 @@
 "file": "HZ_23.glb",
 "h": "5f9a8cc28a",
 "i": 195,
+"key": "Asphalt",
+"next": "HZ_MiliGround_6_0__Asphalt_v2",
+"s": [
+142.0,
+0.0,
+96.0
+]
+},
+"HZ_MiliGround_6_0__Asphalt_v2": {
+"file": "HZ_79.glb",
+"h": "366b205afb",
+"i": 171,
 "key": "Asphalt",
 "s": [
 142.0,
@@ -59503,16 +65713,40 @@
 "h": "71dcbb3896",
 "i": 196,
 "key": "Decal",
+"next": "HZ_MiliGround_6_0__Decal_v2",
 "s": [
 142.0,
 0.016,
 7.0466
 ]
 },
+"HZ_MiliGround_6_0__Decal_v2": {
+"file": "HZ_79.glb",
+"h": "390ce34fa0",
+"i": 172,
+"key": "Decal",
+"s": [
+142.0,
+0.016,
+7.0423
+]
+},
 "HZ_MiliGround_6_0__Ground": {
 "file": "HZ_23.glb",
 "h": "8dcb1352b7",
 "i": 194,
+"key": "Ground",
+"next": "HZ_MiliGround_6_0__Ground_v2",
+"s": [
+142.0,
+0.12,
+46.0
+]
+},
+"HZ_MiliGround_6_0__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "1437aa3a96",
+"i": 170,
 "key": "Ground",
 "s": [
 142.0,
@@ -59525,6 +65759,18 @@
 "h": "e9a9e81222",
 "i": 197,
 "key": "Asphalt",
+"next": "HZ_MiliGround_6_1__Asphalt_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_MiliGround_6_1__Asphalt_v2": {
+"file": "HZ_79.glb",
+"h": "6dafecf215",
+"i": 173,
+"key": "Asphalt",
 "s": [
 142.0,
 0.0,
@@ -59536,16 +65782,40 @@
 "h": "2c3058bc9f",
 "i": 198,
 "key": "Decal",
+"next": "HZ_MiliGround_6_1__Decal_v2",
 "s": [
 142.0,
 0.016,
 53.9384
 ]
 },
+"HZ_MiliGround_6_1__Decal_v2": {
+"file": "HZ_79.glb",
+"h": "c376272b0d",
+"i": 174,
+"key": "Decal",
+"s": [
+142.0,
+0.016,
+54.762
+]
+},
 "HZ_MiliGround_6_1__Ground": {
 "file": "HZ_23.glb",
 "h": "9ec104033e",
 "i": 199,
+"key": "Ground",
+"next": "HZ_MiliGround_6_1__Ground_v2",
+"s": [
+142.0,
+0.12,
+48.0
+]
+},
+"HZ_MiliGround_6_1__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "bba3aa3bc5",
+"i": 175,
 "key": "Ground",
 "s": [
 142.0,
@@ -59558,8 +65828,20 @@
 "h": "833a0607e1",
 "i": 201,
 "key": "Asphalt",
+"next": "HZ_MiliGround_6_2__Asphalt_v2",
 "s": [
 116.0,
+0.0,
+142.0
+]
+},
+"HZ_MiliGround_6_2__Asphalt_v2": {
+"file": "HZ_79.glb",
+"h": "af332888ed",
+"i": 177,
+"key": "Asphalt",
+"s": [
+110.0,
 0.0,
 142.0
 ]
@@ -59569,8 +65851,20 @@
 "h": "e03a53bc7c",
 "i": 202,
 "key": "Decal",
+"next": "HZ_MiliGround_6_2__Decal_v2",
 "s": [
 116.0,
+0.016,
+142.0
+]
+},
+"HZ_MiliGround_6_2__Decal_v2": {
+"file": "HZ_79.glb",
+"h": "026a3d4744",
+"i": 178,
+"key": "Decal",
+"s": [
+110.3347,
 0.016,
 142.0
 ]
@@ -59579,6 +65873,18 @@
 "file": "HZ_23.glb",
 "h": "6706bf62ff",
 "i": 200,
+"key": "Ground",
+"next": "HZ_MiliGround_6_2__Ground_v2",
+"s": [
+142.0,
+0.12,
+142.0
+]
+},
+"HZ_MiliGround_6_2__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "6563c1a527",
+"i": 176,
 "key": "Ground",
 "s": [
 142.0,
@@ -59591,6 +65897,18 @@
 "h": "5d4825ec4d",
 "i": 204,
 "key": "Asphalt",
+"next": "HZ_MiliGround_6_3__Asphalt_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_MiliGround_6_3__Asphalt_v2": {
+"file": "HZ_79.glb",
+"h": "9499e6f133",
+"i": 180,
+"key": "Asphalt",
 "s": [
 142.0,
 0.0,
@@ -59602,8 +65920,20 @@
 "h": "0796d37a65",
 "i": 205,
 "key": "Decal",
+"next": "HZ_MiliGround_6_3__Decal_v2",
 "s": [
 60.7684,
+0.016,
+142.0
+]
+},
+"HZ_MiliGround_6_3__Decal_v2": {
+"file": "HZ_79.glb",
+"h": "e5c9274129",
+"i": 181,
+"key": "Decal",
+"s": [
+60.8244,
 0.016,
 142.0
 ]
@@ -59612,6 +65942,18 @@
 "file": "HZ_23.glb",
 "h": "8be6232268",
 "i": 203,
+"key": "Ground",
+"next": "HZ_MiliGround_6_3__Ground_v2",
+"s": [
+54.0,
+0.12,
+142.0
+]
+},
+"HZ_MiliGround_6_3__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "b30cb59464",
+"i": 179,
 "key": "Ground",
 "s": [
 54.0,
@@ -59624,6 +65966,18 @@
 "h": "7f118c9d42",
 "i": 210,
 "key": "Asphalt",
+"next": "HZ_MiliGround_6_4__Asphalt_v2",
+"s": [
+142.0,
+0.0,
+108.0
+]
+},
+"HZ_MiliGround_6_4__Asphalt_v2": {
+"file": "HZ_79.glb",
+"h": "af96044623",
+"i": 186,
+"key": "Asphalt",
 "s": [
 142.0,
 0.0,
@@ -59635,16 +65989,40 @@
 "h": "37ad2250f4",
 "i": 209,
 "key": "Decal",
+"next": "HZ_MiliGround_6_4__Decal_v2",
 "s": [
 142.0,
 0.516,
 120.3559
 ]
 },
+"HZ_MiliGround_6_4__Decal_v2": {
+"file": "HZ_79.glb",
+"h": "b53056d3d2",
+"i": 185,
+"key": "Decal",
+"s": [
+142.0,
+0.516,
+120.3589
+]
+},
 "HZ_MiliGround_6_4__Ground": {
 "file": "HZ_23.glb",
 "h": "53759b2a5c",
 "i": 206,
+"key": "Ground",
+"next": "HZ_MiliGround_6_4__Ground_v2",
+"s": [
+142.0,
+0.12,
+142.0
+]
+},
+"HZ_MiliGround_6_4__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "bc58badcb5",
+"i": 182,
 "key": "Ground",
 "s": [
 142.0,
@@ -59657,6 +66035,18 @@
 "h": "873c1d648e",
 "i": 208,
 "key": "Stone",
+"next": "HZ_MiliGround_6_4__Stone_v2",
+"s": [
+142.0,
+0.53,
+74.0
+]
+},
+"HZ_MiliGround_6_4__Stone_v2": {
+"file": "HZ_79.glb",
+"h": "529624a0b2",
+"i": 184,
+"key": "Stone",
 "s": [
 142.0,
 0.53,
@@ -59667,6 +66057,18 @@
 "file": "HZ_23.glb",
 "h": "00a8c6140a",
 "i": 207,
+"key": "Walk",
+"next": "HZ_MiliGround_6_4__Walk_v2",
+"s": [
+142.0,
+0.0,
+74.0
+]
+},
+"HZ_MiliGround_6_4__Walk_v2": {
+"file": "HZ_79.glb",
+"h": "f004aa13bc",
+"i": 183,
 "key": "Walk",
 "s": [
 142.0,
@@ -59679,6 +66081,18 @@
 "h": "f349a49640",
 "i": 212,
 "key": "Asphalt",
+"next": "HZ_MiliGround_6_5__Asphalt_v2",
+"s": [
+142.0,
+0.0,
+30.0
+]
+},
+"HZ_MiliGround_6_5__Asphalt_v2": {
+"file": "HZ_79.glb",
+"h": "c0548d54d4",
+"i": 188,
+"key": "Asphalt",
 "s": [
 142.0,
 0.0,
@@ -59690,16 +66104,40 @@
 "h": "e5f6033add",
 "i": 213,
 "key": "Decal",
+"next": "HZ_MiliGround_6_5__Decal_v2",
 "s": [
 142.0,
 0.508,
 44.3337
 ]
 },
+"HZ_MiliGround_6_5__Decal_v2": {
+"file": "HZ_79.glb",
+"h": "b23fb33194",
+"i": 189,
+"key": "Decal",
+"s": [
+142.0,
+0.016,
+30.7092
+]
+},
 "HZ_MiliGround_6_5__Ground": {
 "file": "HZ_23.glb",
 "h": "f0413c322d",
 "i": 211,
+"key": "Ground",
+"next": "HZ_MiliGround_6_5__Ground_v2",
+"s": [
+142.0,
+0.12,
+142.0
+]
+},
+"HZ_MiliGround_6_5__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "751fe0068b",
+"i": 187,
 "key": "Ground",
 "s": [
 142.0,
@@ -59734,6 +66172,18 @@
 "h": "7cc6982de1",
 "i": 216,
 "key": "Ground",
+"next": "HZ_MiliGround_6_6__Ground_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_MiliGround_6_6__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "52e50c2c15",
+"i": 190,
+"key": "Ground",
 "s": [
 142.0,
 0.0,
@@ -59744,6 +66194,18 @@
 "file": "HZ_23.glb",
 "h": "7375a17812",
 "i": 217,
+"key": "Ground",
+"next": "HZ_MiliGround_6_7__Ground_v2",
+"s": [
+142.0,
+0.0,
+138.0
+]
+},
+"HZ_MiliGround_6_7__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "8a6a3412a6",
+"i": 191,
 "key": "Ground",
 "s": [
 142.0,
@@ -59756,6 +66218,18 @@
 "h": "a80c5d11fd",
 "i": 219,
 "key": "Asphalt",
+"next": "HZ_MiliGround_7_0__Asphalt_v2",
+"s": [
+117.0,
+0.0,
+96.0
+]
+},
+"HZ_MiliGround_7_0__Asphalt_v2": {
+"file": "HZ_79.glb",
+"h": "d0ce38b7be",
+"i": 193,
+"key": "Asphalt",
 "s": [
 117.0,
 0.0,
@@ -59767,16 +66241,40 @@
 "h": "0663830b27",
 "i": 220,
 "key": "Decal",
+"next": "HZ_MiliGround_7_0__Decal_v2",
 "s": [
 117.3416,
 0.016,
 96.3386
 ]
 },
+"HZ_MiliGround_7_0__Decal_v2": {
+"file": "HZ_79.glb",
+"h": "f9b2b2b77d",
+"i": 194,
+"key": "Decal",
+"s": [
+117.3354,
+0.016,
+96.3483
+]
+},
 "HZ_MiliGround_7_0__Ground": {
 "file": "HZ_23.glb",
 "h": "36d5d38777",
 "i": 218,
+"key": "Ground",
+"next": "HZ_MiliGround_7_0__Ground_v2",
+"s": [
+138.0,
+0.12,
+142.0
+]
+},
+"HZ_MiliGround_7_0__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "a8ab5dae3d",
+"i": 192,
 "key": "Ground",
 "s": [
 138.0,
@@ -59789,6 +66287,18 @@
 "h": "759a8d159e",
 "i": 221,
 "key": "Asphalt",
+"next": "HZ_MiliGround_7_1__Asphalt_v2",
+"s": [
+117.0,
+0.0,
+94.0
+]
+},
+"HZ_MiliGround_7_1__Asphalt_v2": {
+"file": "HZ_79.glb",
+"h": "6889124536",
+"i": 195,
+"key": "Asphalt",
 "s": [
 117.0,
 0.0,
@@ -59800,16 +66310,40 @@
 "h": "569af62870",
 "i": 222,
 "key": "Decal",
+"next": "HZ_MiliGround_7_1__Decal_v2",
 "s": [
 117.355,
 0.016,
 94.332
 ]
 },
+"HZ_MiliGround_7_1__Decal_v2": {
+"file": "HZ_79.glb",
+"h": "aa53a83ba6",
+"i": 196,
+"key": "Decal",
+"s": [
+117.3589,
+0.016,
+94.347
+]
+},
 "HZ_MiliGround_7_1__Ground": {
 "file": "HZ_23.glb",
 "h": "a1f9c04bec",
 "i": 223,
+"key": "Ground",
+"next": "HZ_MiliGround_7_1__Ground_v2",
+"s": [
+138.0,
+0.12,
+142.0
+]
+},
+"HZ_MiliGround_7_1__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "ddbad482db",
+"i": 197,
 "key": "Ground",
 "s": [
 138.0,
@@ -59822,6 +66356,18 @@
 "h": "1bc4ff2497",
 "i": 225,
 "key": "Asphalt",
+"next": "HZ_MiliGround_7_2__Asphalt_v2",
+"s": [
+92.0,
+0.0,
+90.0
+]
+},
+"HZ_MiliGround_7_2__Asphalt_v2": {
+"file": "HZ_79.glb",
+"h": "5fb900d7e0",
+"i": 199,
+"key": "Asphalt",
 "s": [
 92.0,
 0.0,
@@ -59833,16 +66379,40 @@
 "h": "16f4004c64",
 "i": 226,
 "key": "Decal",
+"next": "HZ_MiliGround_7_2__Decal_v2",
 "s": [
 92.3551,
 0.016,
 90.2769
 ]
 },
+"HZ_MiliGround_7_2__Decal_v2": {
+"file": "HZ_79.glb",
+"h": "88c6354088",
+"i": 200,
+"key": "Decal",
+"s": [
+92.3533,
+0.016,
+90.351
+]
+},
 "HZ_MiliGround_7_2__Ground": {
 "file": "HZ_23.glb",
 "h": "6066f0a0dd",
 "i": 224,
+"key": "Ground",
+"next": "HZ_MiliGround_7_2__Ground_v2",
+"s": [
+138.0,
+0.12,
+142.0
+]
+},
+"HZ_MiliGround_7_2__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "723727183f",
+"i": 198,
 "key": "Ground",
 "s": [
 138.0,
@@ -59855,6 +66425,18 @@
 "h": "0c7963999d",
 "i": 227,
 "key": "Asphalt",
+"next": "HZ_MiliGround_7_3__Asphalt_v2",
+"s": [
+92.0,
+0.0,
+142.0
+]
+},
+"HZ_MiliGround_7_3__Asphalt_v2": {
+"file": "HZ_79.glb",
+"h": "69568ae1b5",
+"i": 201,
+"key": "Asphalt",
 "s": [
 92.0,
 0.0,
@@ -59866,8 +66448,20 @@
 "h": "56283b6c4c",
 "i": 228,
 "key": "Decal",
+"next": "HZ_MiliGround_7_3__Decal_v2",
 "s": [
 7.0269,
+0.016,
+142.0
+]
+},
+"HZ_MiliGround_7_3__Decal_v2": {
+"file": "HZ_79.glb",
+"h": "e96d496b43",
+"i": 202,
+"key": "Decal",
+"s": [
+6.7759,
 0.016,
 142.0
 ]
@@ -59876,6 +66470,18 @@
 "file": "HZ_23.glb",
 "h": "03b7cafa72",
 "i": 229,
+"key": "Ground",
+"next": "HZ_MiliGround_7_3__Ground_v2",
+"s": [
+46.0,
+0.12,
+142.0
+]
+},
+"HZ_MiliGround_7_3__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "5578147a13",
+"i": 203,
 "key": "Ground",
 "s": [
 46.0,
@@ -59888,6 +66494,18 @@
 "h": "998efa9cdb",
 "i": 230,
 "key": "Asphalt",
+"next": "HZ_MiliGround_7_4__Asphalt_v2",
+"s": [
+138.0,
+0.0,
+108.0
+]
+},
+"HZ_MiliGround_7_4__Asphalt_v2": {
+"file": "HZ_79.glb",
+"h": "4a9bb6f49d",
+"i": 204,
+"key": "Asphalt",
 "s": [
 138.0,
 0.0,
@@ -59899,16 +66517,40 @@
 "h": "37993878e9",
 "i": 231,
 "key": "Decal",
+"next": "HZ_MiliGround_7_4__Decal_v2",
 "s": [
 138.0,
 0.516,
 120.3549
 ]
 },
+"HZ_MiliGround_7_4__Decal_v2": {
+"file": "HZ_79.glb",
+"h": "6c8934835d",
+"i": 205,
+"key": "Decal",
+"s": [
+138.0,
+0.516,
+120.3565
+]
+},
 "HZ_MiliGround_7_4__Ground": {
 "file": "HZ_23.glb",
 "h": "2d4ac5bc76",
 "i": 232,
+"key": "Ground",
+"next": "HZ_MiliGround_7_4__Ground_v2",
+"s": [
+138.0,
+0.12,
+142.0
+]
+},
+"HZ_MiliGround_7_4__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "c38ad46503",
+"i": 206,
 "key": "Ground",
 "s": [
 138.0,
@@ -59921,6 +66563,18 @@
 "h": "ca5e98387b",
 "i": 234,
 "key": "Stone",
+"next": "HZ_MiliGround_7_4__Stone_v2",
+"s": [
+138.0,
+0.53,
+74.0
+]
+},
+"HZ_MiliGround_7_4__Stone_v2": {
+"file": "HZ_79.glb",
+"h": "ac63bc4b3b",
+"i": 208,
+"key": "Stone",
 "s": [
 138.0,
 0.53,
@@ -59931,6 +66585,18 @@
 "file": "HZ_23.glb",
 "h": "8edfb8c7f2",
 "i": 233,
+"key": "Walk",
+"next": "HZ_MiliGround_7_4__Walk_v2",
+"s": [
+138.0,
+0.0,
+74.0
+]
+},
+"HZ_MiliGround_7_4__Walk_v2": {
+"file": "HZ_79.glb",
+"h": "5c007368cd",
+"i": 207,
 "key": "Walk",
 "s": [
 138.0,
@@ -59943,6 +66609,18 @@
 "h": "265f2a9299",
 "i": 236,
 "key": "Asphalt",
+"next": "HZ_MiliGround_7_5__Asphalt_v2",
+"s": [
+72.0,
+0.0,
+30.0
+]
+},
+"HZ_MiliGround_7_5__Asphalt_v2": {
+"file": "HZ_79.glb",
+"h": "110d475edd",
+"i": 210,
+"key": "Asphalt",
 "s": [
 72.0,
 0.0,
@@ -59954,16 +66632,40 @@
 "h": "87535a9575",
 "i": 237,
 "key": "Decal",
+"next": "HZ_MiliGround_7_5__Decal_v2",
 "s": [
 72.2997,
 0.016,
 30.6901
 ]
 },
+"HZ_MiliGround_7_5__Decal_v2": {
+"file": "HZ_79.glb",
+"h": "82f5edcce6",
+"i": 211,
+"key": "Decal",
+"s": [
+72.3484,
+0.016,
+30.6897
+]
+},
 "HZ_MiliGround_7_5__Ground": {
 "file": "HZ_23.glb",
 "h": "460bf28604",
 "i": 235,
+"key": "Ground",
+"next": "HZ_MiliGround_7_5__Ground_v2",
+"s": [
+138.0,
+0.12,
+142.0
+]
+},
+"HZ_MiliGround_7_5__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "f665111f36",
+"i": 209,
 "key": "Ground",
 "s": [
 138.0,
@@ -59976,6 +66678,18 @@
 "h": "c3100db837",
 "i": 238,
 "key": "Ground",
+"next": "HZ_MiliGround_7_6__Ground_v2",
+"s": [
+138.0,
+0.0,
+142.0
+]
+},
+"HZ_MiliGround_7_6__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "a27f741d8f",
+"i": 212,
+"key": "Ground",
 "s": [
 138.0,
 0.0,
@@ -59986,6 +66700,18 @@
 "file": "HZ_23.glb",
 "h": "78a5276132",
 "i": 239,
+"key": "Ground",
+"next": "HZ_MiliGround_7_7__Ground_v2",
+"s": [
+138.0,
+0.0,
+138.0
+]
+},
+"HZ_MiliGround_7_7__Ground_v2": {
+"file": "HZ_79.glb",
+"h": "4b246e8f45",
+"i": 213,
 "key": "Ground",
 "s": [
 138.0,
@@ -60020,10 +66746,22 @@
 "h": "17ff958dd6",
 "i": 2,
 "key": "Puddle",
+"next": "HZ_MiliPuddles__Puddle_v2",
 "s": [
 770.3156,
 0.0,
 691.505
+]
+},
+"HZ_MiliPuddles__Puddle_v2": {
+"file": "HZ_79.glb",
+"h": "dfbc270a17",
+"i": 214,
+"key": "Puddle",
+"s": [
+688.4753,
+0.0,
+465.1976
 ]
 },
 "HZ_MiliRoadPaint__Decal": {
@@ -60035,6 +66773,402 @@
 1052.0,
 0.105,
 626.0
+]
+},
+"HZ_MissileSiloA__Concrete": {
+"file": "HZ_79.glb",
+"h": "5e36a07be6",
+"i": 216,
+"key": "Concrete",
+"s": [
+40.0,
+16.6,
+70.7
+]
+},
+"HZ_MissileSiloA__Decal": {
+"file": "HZ_79.glb",
+"h": "e43488a16b",
+"i": 222,
+"key": "Decal",
+"s": [
+27.55,
+3.0,
+16.55
+]
+},
+"HZ_MissileSiloA__Glass": {
+"file": "HZ_79.glb",
+"h": "0e5e838aa7",
+"i": 220,
+"key": "Glass",
+"s": [
+24.26,
+1.6,
+15.2609
+]
+},
+"HZ_MissileSiloA__Glow": {
+"file": "HZ_79.glb",
+"h": "90bc1737c7",
+"i": 225,
+"key": "Glow",
+"s": [
+16.2,
+0.1,
+38.5
+]
+},
+"HZ_MissileSiloA__Panel_pale": {
+"file": "HZ_79.glb",
+"h": "1fa57003eb",
+"i": 217,
+"key": "Panel:pale",
+"s": [
+38.0,
+14.0,
+38.0
+]
+},
+"HZ_MissileSiloA__Rust_dark": {
+"file": "HZ_79.glb",
+"h": "260d5b36be",
+"i": 223,
+"key": "Rust:dark",
+"s": [
+0.98,
+16.5063,
+8.58
+]
+},
+"HZ_MissileSiloA__Rust_steel": {
+"file": "HZ_79.glb",
+"h": "3c4958585e",
+"i": 219,
+"key": "Rust:steel",
+"s": [
+31.52,
+9.338,
+55.0697
+]
+},
+"HZ_MissileSiloA__Rust_white": {
+"file": "HZ_79.glb",
+"h": "0c31be1469",
+"i": 218,
+"key": "Rust:white",
+"s": [
+38.42,
+13.0,
+58.57
+]
+},
+"HZ_MissileSiloA__Rust_yellow": {
+"file": "HZ_79.glb",
+"h": "c0a82b3508",
+"i": 224,
+"key": "Rust:yellow",
+"s": [
+14.8,
+0.3,
+14.8
+]
+},
+"HZ_MissileSiloA__Stucco_white": {
+"file": "HZ_79.glb",
+"h": "72c4a68362",
+"i": 221,
+"key": "Stucco:white",
+"s": [
+26.6,
+6.32,
+65.1
+]
+},
+"HZ_MissileSiloA__Tiles_grey": {
+"file": "HZ_79.glb",
+"h": "d2f4ae55ac",
+"i": 215,
+"key": "Tiles:grey",
+"s": [
+40.0,
+0.0,
+70.0
+]
+},
+"HZ_MissileSiloB__Concrete": {
+"file": "HZ_79.glb",
+"h": "ed6962abee",
+"i": 228,
+"key": "Concrete",
+"s": [
+40.0,
+15.1,
+70.7
+]
+},
+"HZ_MissileSiloB__Decal": {
+"file": "HZ_79.glb",
+"h": "7b6429d82e",
+"i": 234,
+"key": "Decal",
+"s": [
+32.1,
+3.0,
+14.55
+]
+},
+"HZ_MissileSiloB__Glass": {
+"file": "HZ_79.glb",
+"h": "35414e9233",
+"i": 231,
+"key": "Glass",
+"s": [
+37.6711,
+6.0,
+68.3356
+]
+},
+"HZ_MissileSiloB__Glow": {
+"file": "HZ_79.glb",
+"h": "0f6fc72dd1",
+"i": 239,
+"key": "Glow",
+"s": [
+36.2,
+0.1,
+38.5
+]
+},
+"HZ_MissileSiloB__Panel_pale": {
+"file": "HZ_79.glb",
+"h": "ce8876a127",
+"i": 230,
+"key": "Panel:pale",
+"s": [
+38.0,
+14.0,
+38.0
+]
+},
+"HZ_MissileSiloB__Rust_dark": {
+"file": "HZ_79.glb",
+"h": "dfaf66963e",
+"i": 233,
+"key": "Rust:dark",
+"s": [
+27.0,
+17.2841,
+61.92
+]
+},
+"HZ_MissileSiloB__Rust_exit": {
+"file": "HZ_79.glb",
+"h": "4217167a20",
+"i": 237,
+"key": "Rust:exit",
+"s": [
+23.7,
+0.25,
+0.6
+]
+},
+"HZ_MissileSiloB__Rust_olive": {
+"file": "HZ_79.glb",
+"h": "e926e39efe",
+"i": 235,
+"key": "Rust:olive",
+"s": [
+26.4,
+3.2,
+2.4
+]
+},
+"HZ_MissileSiloB__Rust_steel": {
+"file": "HZ_79.glb",
+"h": "996e9d025c",
+"i": 229,
+"key": "Rust:steel",
+"s": [
+39.2,
+10.3,
+60.1
+]
+},
+"HZ_MissileSiloB__Rust_white": {
+"file": "HZ_79.glb",
+"h": "dbf5f0ac3e",
+"i": 232,
+"key": "Rust:white",
+"s": [
+36.4,
+13.0,
+38.7
+]
+},
+"HZ_MissileSiloB__Rust_wine": {
+"file": "HZ_79.glb",
+"h": "bd2332d38f",
+"i": 236,
+"key": "Rust:wine",
+"s": [
+23.7,
+0.25,
+0.6
+]
+},
+"HZ_MissileSiloB__Rust_yellow": {
+"file": "HZ_79.glb",
+"h": "8198c89a10",
+"i": 238,
+"key": "Rust:yellow",
+"s": [
+19.8,
+0.25,
+0.6
+]
+},
+"HZ_MissileSiloB__Stucco_white": {
+"file": "HZ_79.glb",
+"h": "a51345f5d9",
+"i": 227,
+"key": "Stucco:white",
+"s": [
+32.0,
+13.6,
+37.6
+]
+},
+"HZ_MissileSiloB__Tiles_grey": {
+"file": "HZ_79.glb",
+"h": "5cb7b6d5dd",
+"i": 226,
+"key": "Tiles:grey",
+"s": [
+39.2,
+0.0,
+69.6
+]
+},
+"HZ_MissileSiloC__Concrete": {
+"file": "HZ_80.glb",
+"h": "596c1210ef",
+"i": 1,
+"key": "Concrete",
+"s": [
+40.4,
+1.12,
+70.2
+]
+},
+"HZ_MissileSiloC__Felt": {
+"file": "HZ_80.glb",
+"h": "af955c66be",
+"i": 0,
+"key": "Felt",
+"s": [
+40.4,
+0.0,
+70.2
+]
+},
+"HZ_MissileSiloC__Glow": {
+"file": "HZ_80.glb",
+"h": "fc31a09ae2",
+"i": 5,
+"key": "Glow",
+"s": [
+33.909,
+1.0,
+29.5
+]
+},
+"HZ_MissileSiloC__Rust_dark": {
+"file": "HZ_80.glb",
+"h": "d2e1f687b9",
+"i": 3,
+"key": "Rust:dark",
+"s": [
+40.24,
+6.9046,
+70.42
+]
+},
+"HZ_MissileSiloC__Rust_steel": {
+"file": "HZ_80.glb",
+"h": "e8766a26e6",
+"i": 2,
+"key": "Rust:steel",
+"s": [
+40.4,
+0.0,
+40.4
+]
+},
+"HZ_MissileSiloC__Rust_wine": {
+"file": "HZ_80.glb",
+"h": "75cf9dc615",
+"i": 4,
+"key": "Rust:wine",
+"s": [
+33.409,
+16.0,
+29.0
+]
+},
+"HZ_MissileSiloC__Rust_yellow": {
+"file": "HZ_80.glb",
+"h": "330d923ce5",
+"i": 6,
+"key": "Rust:yellow",
+"s": [
+16.2424,
+1.248,
+0.16
+]
+},
+"HZ_MissileSiloM__Rust_dark": {
+"file": "HZ_80.glb",
+"h": "537df658ee",
+"i": 7,
+"key": "Rust:dark",
+"s": [
+16.0,
+12.0,
+16.0
+]
+},
+"HZ_MissileSiloM__Rust_olive": {
+"file": "HZ_80.glb",
+"h": "56fda8195e",
+"i": 8,
+"key": "Rust:olive",
+"s": [
+8.8,
+39.0,
+8.8
+]
+},
+"HZ_MissileSiloM__Rust_white": {
+"file": "HZ_80.glb",
+"h": "366f5baee8",
+"i": 9,
+"key": "Rust:white",
+"s": [
+8.8,
+2.0,
+8.8
+]
+},
+"HZ_MissileSiloM__Rust_wine": {
+"file": "HZ_80.glb",
+"h": "d75a91339f",
+"i": 10,
+"key": "Rust:wine",
+"s": [
+7.6,
+11.0,
+7.6
 ]
 },
 "HZ_MorgueA__Brick_red": {
@@ -60310,6 +67444,138 @@
 32.0,
 3.05,
 32.0
+]
+},
+"HZ_MushroomCave__Brick_white": {
+"file": "HZ_81.glb",
+"h": "6f1e85e6db",
+"i": 141,
+"key": "Brick:white",
+"s": [
+85.0,
+14.4,
+85.0
+]
+},
+"HZ_MushroomCave__Concrete": {
+"file": "HZ_81.glb",
+"h": "e7666d832d",
+"i": 143,
+"key": "Concrete",
+"s": [
+86.2103,
+16.1,
+84.0
+]
+},
+"HZ_MushroomCave__Felt": {
+"file": "HZ_81.glb",
+"h": "7390eca121",
+"i": 146,
+"key": "Felt",
+"s": [
+34.0,
+0.0,
+10.0
+]
+},
+"HZ_MushroomCave__Glass": {
+"file": "HZ_81.glb",
+"h": "bd3629c189",
+"i": 149,
+"key": "Glass",
+"s": [
+1.0,
+0.8,
+1.0
+]
+},
+"HZ_MushroomCave__Glow": {
+"file": "HZ_81.glb",
+"h": "e7c5065a63",
+"i": 148,
+"key": "Glow",
+"s": [
+1.0,
+0.8,
+1.0
+]
+},
+"HZ_MushroomCave__Ground": {
+"file": "HZ_81.glb",
+"h": "5ad05b1ead",
+"i": 144,
+"key": "Ground",
+"s": [
+84.0,
+0.0,
+84.0
+]
+},
+"HZ_MushroomCave__Rust_dark": {
+"file": "HZ_81.glb",
+"h": "d1dbd5cb7a",
+"i": 147,
+"key": "Rust:dark",
+"s": [
+69.4,
+1.2855,
+1.4
+]
+},
+"HZ_MushroomCave__Stone": {
+"file": "HZ_81.glb",
+"h": "64783fce13",
+"i": 142,
+"key": "Stone",
+"s": [
+85.0,
+13.75,
+16.5
+]
+},
+"HZ_MushroomCave__Water": {
+"file": "HZ_81.glb",
+"h": "5e89c7c08f",
+"i": 145,
+"key": "Water",
+"s": [
+16.0,
+0.01,
+15.7569
+]
+},
+"HZ_Mushrooms__Glow": {
+"file": "HZ_81.glb",
+"h": "2d0ef1a97a",
+"i": 152,
+"key": "Glow",
+"s": [
+4.7899,
+1.8315,
+3.7386
+]
+},
+"HZ_Mushrooms__Stucco_blue": {
+"file": "HZ_81.glb",
+"h": "9a7f0198c8",
+"i": 151,
+"key": "Stucco:blue",
+"s": [
+4.9908,
+2.6978,
+3.9411
+]
+},
+"HZ_Mushrooms__Stucco_cream": {
+"file": "HZ_81.glb",
+"h": "660b809b4c",
+"i": 150,
+"key": "Stucco:cream",
+"s": [
+3.4492,
+2.6822,
+2.5965
 ]
 },
 "HZ_MusicSchoolA__Concrete": {
@@ -67427,6 +74693,18 @@
 "h": "2565e58d48",
 "i": 136,
 "key": "Brick:white",
+"next": "HZ_OldBasin__Brick_white_v3",
+"s": [
+143.8,
+16.9,
+87.8
+]
+},
+"HZ_OldBasin__Brick_white_v3": {
+"file": "HZ_81.glb",
+"h": "2fee78072f",
+"i": 153,
+"key": "Brick:white",
 "s": [
 143.8,
 16.9,
@@ -71290,6 +78568,50 @@
 2.7
 ]
 },
+"HZ_PipeCampP0__Concrete": {
+"file": "HZ_81.glb",
+"h": "26de8a7f46",
+"i": 154,
+"key": "Concrete",
+"s": [
+86.4257,
+12.0,
+43.0764
+]
+},
+"HZ_PipeCampP0__Wood_old": {
+"file": "HZ_81.glb",
+"h": "a0792594d0",
+"i": 155,
+"key": "Wood:old",
+"s": [
+83.9764,
+0.7,
+40.5168
+]
+},
+"HZ_PipeCampP3__Concrete": {
+"file": "HZ_81.glb",
+"h": "6e933d28ca",
+"i": 156,
+"key": "Concrete",
+"s": [
+75.4477,
+12.0,
+28.2715
+]
+},
+"HZ_PipeCampP3__Wood_old": {
+"file": "HZ_81.glb",
+"h": "9d68f469dd",
+"i": 157,
+"key": "Wood:old",
+"s": [
+72.4193,
+0.7,
+24.2528
+]
+},
 "HZ_PipeRack__Concrete": {
 "file": "HZ_12.glb",
 "h": "89eb939bd2",
@@ -71354,6 +78676,369 @@
 28.0,
 7.2,
 8.0
+]
+},
+"HZ_PipeShopA__Asphalt": {
+"file": "HZ_81.glb",
+"h": "dca0f92242",
+"i": 158,
+"key": "Asphalt",
+"s": [
+68.0,
+0.0,
+38.0
+]
+},
+"HZ_PipeShopA__Brick_sand": {
+"file": "HZ_81.glb",
+"h": "9530d659bc",
+"i": 161,
+"key": "Brick:sand",
+"s": [
+68.0,
+9.0,
+38.0
+]
+},
+"HZ_PipeShopA__Brick_white": {
+"file": "HZ_81.glb",
+"h": "f7fc2dac8f",
+"i": 160,
+"key": "Brick:white",
+"s": [
+68.0,
+9.0,
+38.0
+]
+},
+"HZ_PipeShopA__Concrete": {
+"file": "HZ_81.glb",
+"h": "4a67bba52f",
+"i": 159,
+"key": "Concrete",
+"s": [
+69.0,
+11.85,
+39.0
+]
+},
+"HZ_PipeShopA__Decal": {
+"file": "HZ_81.glb",
+"h": "ac73249b6c",
+"i": 166,
+"key": "Decal",
+"s": [
+8.0,
+3.0,
+0.0
+]
+},
+"HZ_PipeShopA__Glow": {
+"file": "HZ_81.glb",
+"h": "a6c91728ea",
+"i": 172,
+"key": "Glow",
+"s": [
+37.0,
+11.1,
+10.75
+]
+},
+"HZ_PipeShopA__Panel_pale": {
+"file": "HZ_81.glb",
+"h": "8471e81bd9",
+"i": 165,
+"key": "Panel:pale",
+"s": [
+21.0,
+10.0,
+16.0
+]
+},
+"HZ_PipeShopA__Parquet": {
+"file": "HZ_81.glb",
+"h": "4aa2830836",
+"i": 167,
+"key": "Parquet",
+"s": [
+21.0,
+0.0,
+16.0
+]
+},
+"HZ_PipeShopA__Rust_dark": {
+"file": "HZ_81.glb",
+"h": "67978ab180",
+"i": 173,
+"key": "Rust:dark",
+"s": [
+10.58,
+12.509,
+3.5
+]
+},
+"HZ_PipeShopA__Rust_rust": {
+"file": "HZ_81.glb",
+"h": "d64d6c4c5e",
+"i": 168,
+"key": "Rust:rust",
+"s": [
+18.0,
+3.6,
+9.3119
+]
+},
+"HZ_PipeShopA__Rust_steel": {
+"file": "HZ_81.glb",
+"h": "5c49f1bbc3",
+"i": 163,
+"key": "Rust:steel",
+"s": [
+46.5,
+10.0,
+17.24
+]
+},
+"HZ_PipeShopA__Rust_teal": {
+"file": "HZ_81.glb",
+"h": "6cd610956a",
+"i": 164,
+"key": "Rust:teal",
+"s": [
+68.0,
+21.6,
+37.2
+]
+},
+"HZ_PipeShopA__Rust_white": {
+"file": "HZ_81.glb",
+"h": "6ce541a48c",
+"i": 171,
+"key": "Rust:white",
+"s": [
+37.2,
+11.4,
+10.95
+]
+},
+"HZ_PipeShopA__Rust_yellow": {
+"file": "HZ_81.glb",
+"h": "5ceae72419",
+"i": 169,
+"key": "Rust:yellow",
+"s": [
+41.0,
+7.4,
+27.9
+]
+},
+"HZ_PipeShopA__Rust_zinc": {
+"file": "HZ_81.glb",
+"h": "d64d6c4c5e",
+"i": 170,
+"key": "Rust:zinc",
+"s": [
+18.0,
+3.6,
+9.3119
+]
+},
+"HZ_PipeShopA__Stone": {
+"file": "HZ_81.glb",
+"h": "e3e5273c8b",
+"i": 162,
+"key": "Stone",
+"s": [
+36.2,
+8.0,
+28.0
+]
+},
+"HZ_PipeShopB__Concrete": {
+"file": "HZ_81.glb",
+"h": "4a358b4b23",
+"i": 177,
+"key": "Concrete",
+"s": [
+14.4,
+7.85,
+8.95
+]
+},
+"HZ_PipeShopB__Decal": {
+"file": "HZ_81.glb",
+"h": "e882d24c19",
+"i": 182,
+"key": "Decal",
+"s": [
+13.1,
+3.0,
+7.55
+]
+},
+"HZ_PipeShopB__Glass": {
+"file": "HZ_81.glb",
+"h": "c75bd874a4",
+"i": 179,
+"key": "Glass",
+"s": [
+11.26,
+3.0,
+6.13
+]
+},
+"HZ_PipeShopB__Glow": {
+"file": "HZ_81.glb",
+"h": "304ac3c41d",
+"i": 184,
+"key": "Glow",
+"s": [
+4.2,
+0.1,
+0.5
+]
+},
+"HZ_PipeShopB__Panel_pale": {
+"file": "HZ_81.glb",
+"h": "a0a474cbfa",
+"i": 176,
+"key": "Panel:pale",
+"s": [
+13.0,
+8.6,
+11.0
+]
+},
+"HZ_PipeShopB__Panel_yellow": {
+"file": "HZ_81.glb",
+"h": "5e4c1d0e72",
+"i": 175,
+"key": "Panel:yellow",
+"s": [
+13.0,
+8.6,
+11.0
+]
+},
+"HZ_PipeShopB__Rust_dark": {
+"file": "HZ_81.glb",
+"h": "fa8b7eb0e3",
+"i": 174,
+"key": "Rust:dark",
+"s": [
+20.98,
+3.3046,
+16.0
+]
+},
+"HZ_PipeShopB__Rust_steel": {
+"file": "HZ_81.glb",
+"h": "b9bef8aba3",
+"i": 178,
+"key": "Rust:steel",
+"s": [
+11.8,
+7.5,
+7.62
+]
+},
+"HZ_PipeShopB__Rust_white": {
+"file": "HZ_81.glb",
+"h": "1e40a8f5ae",
+"i": 183,
+"key": "Rust:white",
+"s": [
+4.4,
+0.4,
+0.7
+]
+},
+"HZ_PipeShopB__Sheet": {
+"file": "HZ_81.glb",
+"h": "1a5bb64b9b",
+"i": 181,
+"key": "Sheet",
+"s": [
+4.0,
+3.8857,
+0.18
+]
+},
+"HZ_PipeShopB__Stucco_white": {
+"file": "HZ_81.glb",
+"h": "06cabd0707",
+"i": 180,
+"key": "Stucco:white",
+"s": [
+11.1,
+0.2,
+6.6
+]
+},
+"HZ_PipeShopC__Rust_dark": {
+"file": "HZ_81.glb",
+"h": "14143371a8",
+"i": 189,
+"key": "Rust:dark",
+"s": [
+2.8,
+8.4,
+3.0
+]
+},
+"HZ_PipeShopC__Rust_rust": {
+"file": "HZ_81.glb",
+"h": "8b42dca3f2",
+"i": 185,
+"key": "Rust:rust",
+"s": [
+67.98,
+3.0,
+40.0
+]
+},
+"HZ_PipeShopC__Rust_teal": {
+"file": "HZ_81.glb",
+"h": "d3b4edddc8",
+"i": 187,
+"key": "Rust:teal",
+"s": [
+57.45,
+2.4895,
+36.86
+]
+},
+"HZ_PipeShopC__Rust_white": {
+"file": "HZ_81.glb",
+"h": "b1a301ad52",
+"i": 190,
+"key": "Rust:white",
+"s": [
+30.0,
+2.4,
+0.3
+]
+},
+"HZ_PipeShopC__Rust_yellow": {
+"file": "HZ_81.glb",
+"h": "e5ad4f04d9",
+"i": 188,
+"key": "Rust:yellow",
+"s": [
+1.6,
+1.6,
+36.0
+]
+},
+"HZ_PipeShopC__Rust_zinc": {
+"file": "HZ_81.glb",
+"h": "7ade7d91d4",
+"i": 186,
+"key": "Rust:zinc",
+"s": [
+67.98,
+3.0,
+40.0
 ]
 },
 "HZ_PlanetariumA__Concrete": {
@@ -74371,6 +82056,424 @@
 84.0
 ]
 },
+"HZ_PumpHouseA__Brick_red": {
+"file": "HZ_81.glb",
+"h": "fc0dae1bc2",
+"i": 194,
+"key": "Brick:red",
+"s": [
+54.0,
+13.0,
+71.0
+]
+},
+"HZ_PumpHouseA__Concrete": {
+"file": "HZ_81.glb",
+"h": "c22d6cf1e9",
+"i": 192,
+"key": "Concrete",
+"s": [
+54.0,
+13.2,
+65.2
+]
+},
+"HZ_PumpHouseA__Decal": {
+"file": "HZ_81.glb",
+"h": "ed0932fe48",
+"i": 200,
+"key": "Decal",
+"s": [
+27.75,
+3.0,
+16.75
+]
+},
+"HZ_PumpHouseA__Glass": {
+"file": "HZ_81.glb",
+"h": "f8c4082a49",
+"i": 197,
+"key": "Glass",
+"s": [
+48.5467,
+6.0,
+68.727
+]
+},
+"HZ_PumpHouseA__Glow": {
+"file": "HZ_81.glb",
+"h": "c555659a94",
+"i": 204,
+"key": "Glow",
+"s": [
+20.2,
+0.1,
+50.5
+]
+},
+"HZ_PumpHouseA__Rust_dark": {
+"file": "HZ_81.glb",
+"h": "825190bcaa",
+"i": 203,
+"key": "Rust:dark",
+"s": [
+0.98,
+14.5361,
+7.78
+]
+},
+"HZ_PumpHouseA__Rust_steel": {
+"file": "HZ_81.glb",
+"h": "bf2d9d1a69",
+"i": 198,
+"key": "Rust:steel",
+"s": [
+29.52,
+9.2,
+18.62
+]
+},
+"HZ_PumpHouseA__Rust_teal": {
+"file": "HZ_81.glb",
+"h": "adf6c6d232",
+"i": 202,
+"key": "Rust:teal",
+"s": [
+6.0,
+30.0,
+6.0
+]
+},
+"HZ_PumpHouseA__Rust_white": {
+"file": "HZ_81.glb",
+"h": "96b383cbc0",
+"i": 196,
+"key": "Rust:white",
+"s": [
+54.44,
+11.0,
+61.57
+]
+},
+"HZ_PumpHouseA__Sheet": {
+"file": "HZ_81.glb",
+"h": "387cafcc52",
+"i": 201,
+"key": "Sheet",
+"s": [
+5.0,
+6.0894,
+0.18
+]
+},
+"HZ_PumpHouseA__Stone": {
+"file": "HZ_81.glb",
+"h": "cb9fe0d704",
+"i": 193,
+"key": "Stone",
+"s": [
+54.0,
+13.55,
+72.0
+]
+},
+"HZ_PumpHouseA__Stucco_white": {
+"file": "HZ_81.glb",
+"h": "c9a3dfec7c",
+"i": 199,
+"key": "Stucco:white",
+"s": [
+29.85,
+7.72,
+51.1
+]
+},
+"HZ_PumpHouseA__Tiles_grey": {
+"file": "HZ_81.glb",
+"h": "27b148f560",
+"i": 191,
+"key": "Tiles:grey",
+"s": [
+54.0,
+0.0,
+71.0
+]
+},
+"HZ_PumpHouseA__Tiles_mint": {
+"file": "HZ_81.glb",
+"h": "946f74a162",
+"i": 195,
+"key": "Tiles:mint",
+"s": [
+52.0,
+13.0,
+70.0
+]
+},
+"HZ_PumpHouseB__Brick_red": {
+"file": "HZ_81.glb",
+"h": "89348ffb69",
+"i": 210,
+"key": "Brick:red",
+"s": [
+54.0,
+13.0,
+71.0
+]
+},
+"HZ_PumpHouseB__Concrete": {
+"file": "HZ_81.glb",
+"h": "59d5016d81",
+"i": 207,
+"key": "Concrete",
+"s": [
+54.0,
+13.1,
+65.2
+]
+},
+"HZ_PumpHouseB__Decal": {
+"file": "HZ_81.glb",
+"h": "1ff70587ce",
+"i": 215,
+"key": "Decal",
+"s": [
+30.1,
+3.0,
+16.75
+]
+},
+"HZ_PumpHouseB__Glass": {
+"file": "HZ_81.glb",
+"h": "27bbbb3369",
+"i": 212,
+"key": "Glass",
+"s": [
+53.0,
+6.0,
+69.63
+]
+},
+"HZ_PumpHouseB__Glow": {
+"file": "HZ_81.glb",
+"h": "b0660a7749",
+"i": 218,
+"key": "Glow",
+"s": [
+16.2,
+2.1,
+47.5
+]
+},
+"HZ_PumpHouseB__Rust_dark": {
+"file": "HZ_81.glb",
+"h": "85d5049389",
+"i": 209,
+"key": "Rust:dark",
+"s": [
+39.44,
+3.29,
+39.44
+]
+},
+"HZ_PumpHouseB__Rust_steel": {
+"file": "HZ_81.glb",
+"h": "adebbdbb22",
+"i": 208,
+"key": "Rust:steel",
+"s": [
+53.2,
+9.7,
+70.0
+]
+},
+"HZ_PumpHouseB__Rust_white": {
+"file": "HZ_81.glb",
+"h": "0694884961",
+"i": 213,
+"key": "Rust:white",
+"s": [
+44.4,
+11.0,
+47.7
+]
+},
+"HZ_PumpHouseB__Sheet": {
+"file": "HZ_81.glb",
+"h": "a1e8deb278",
+"i": 216,
+"key": "Sheet",
+"s": [
+5.0,
+5.3927,
+0.18
+]
+},
+"HZ_PumpHouseB__Stone": {
+"file": "HZ_81.glb",
+"h": "c0bcc8b0d9",
+"i": 214,
+"key": "Stone",
+"s": [
+32.0,
+9.7,
+18.0
+]
+},
+"HZ_PumpHouseB__Stucco_white": {
+"file": "HZ_81.glb",
+"h": "0070a9c40a",
+"i": 206,
+"key": "Stucco:white",
+"s": [
+39.1,
+11.6,
+50.25
+]
+},
+"HZ_PumpHouseB__Tiles_grey": {
+"file": "HZ_81.glb",
+"h": "52c07c06ae",
+"i": 205,
+"key": "Tiles:grey",
+"s": [
+53.2,
+0.0,
+70.6
+]
+},
+"HZ_PumpHouseB__Tiles_mint": {
+"file": "HZ_81.glb",
+"h": "50b6cf4ff4",
+"i": 211,
+"key": "Tiles:mint",
+"s": [
+52.0,
+13.0,
+70.0
+]
+},
+"HZ_PumpHouseB__Wood_old": {
+"file": "HZ_81.glb",
+"h": "5654019f15",
+"i": 217,
+"key": "Wood:old",
+"s": [
+0.2064,
+5.2519,
+6.6894
+]
+},
+"HZ_PumpHouseC__Brick_red": {
+"file": "HZ_81.glb",
+"h": "aa0961d735",
+"i": 221,
+"key": "Brick:red",
+"s": [
+30.0,
+2.6,
+20.0
+]
+},
+"HZ_PumpHouseC__Concrete": {
+"file": "HZ_81.glb",
+"h": "af15b12684",
+"i": 222,
+"key": "Concrete",
+"s": [
+30.8,
+3.15,
+20.8
+]
+},
+"HZ_PumpHouseC__Decal": {
+"file": "HZ_81.glb",
+"h": "93a492866a",
+"i": 223,
+"key": "Decal",
+"s": [
+22.6635,
+0.0,
+9.0252
+]
+},
+"HZ_PumpHouseC__Felt": {
+"file": "HZ_81.glb",
+"h": "4f558c01f4",
+"i": 219,
+"key": "Felt",
+"s": [
+30.0,
+0.0,
+20.0
+]
+},
+"HZ_PumpHouseC__Glass": {
+"file": "HZ_81.glb",
+"h": "e2edeebbd9",
+"i": 226,
+"key": "Glass",
+"s": [
+14.0,
+4.7,
+14.0
+]
+},
+"HZ_PumpHouseC__Rust_dark": {
+"file": "HZ_81.glb",
+"h": "85be50c371",
+"i": 224,
+"key": "Rust:dark",
+"s": [
+56.8,
+34.2384,
+72.86
+]
+},
+"HZ_PumpHouseC__Rust_white": {
+"file": "HZ_81.glb",
+"h": "7f7c8504fd",
+"i": 227,
+"key": "Rust:white",
+"s": [
+13.823,
+5.0,
+13.823
+]
+},
+"HZ_PumpHouseC__Stone": {
+"file": "HZ_81.glb",
+"h": "b896124078",
+"i": 228,
+"key": "Stone",
+"s": [
+20.0,
+1.7,
+0.3
+]
+},
+"HZ_PumpHouseC__Stucco_white": {
+"file": "HZ_81.glb",
+"h": "fe85b1bfae",
+"i": 220,
+"key": "Stucco:white",
+"s": [
+30.0,
+0.0,
+20.0
+]
+},
+"HZ_PumpHouseC__Wood_old": {
+"file": "HZ_81.glb",
+"h": "5df7554eff",
+"i": 225,
+"key": "Wood:old",
+"s": [
+56.8,
+12.4,
+56.8
+]
+},
 "HZ_QuarantineLabA__Concrete": {
 "file": "HZ_69.glb",
 "h": "b3a83f9ea5",
@@ -74600,6 +82703,424 @@
 12.0,
 5.4,
 11.0
+]
+},
+"HZ_RadarDomeA__Concrete": {
+"file": "HZ_80.glb",
+"h": "6c4150f9c6",
+"i": 12,
+"key": "Concrete",
+"s": [
+61.2,
+14.6,
+37.4
+]
+},
+"HZ_RadarDomeA__Decal": {
+"file": "HZ_80.glb",
+"h": "37ce122edd",
+"i": 19,
+"key": "Decal",
+"s": [
+54.55,
+3.0,
+36.1
+]
+},
+"HZ_RadarDomeA__Glass": {
+"file": "HZ_80.glb",
+"h": "7d757c73ce",
+"i": 17,
+"key": "Glass",
+"s": [
+53.13,
+5.2,
+34.26
+]
+},
+"HZ_RadarDomeA__Glow": {
+"file": "HZ_80.glb",
+"h": "cb3db1f0bb",
+"i": 23,
+"key": "Glow",
+"s": [
+44.2,
+0.1,
+17.5
+]
+},
+"HZ_RadarDomeA__Rust_dark": {
+"file": "HZ_80.glb",
+"h": "f896e05758",
+"i": 21,
+"key": "Rust:dark",
+"s": [
+0.98,
+14.5387,
+8.58
+]
+},
+"HZ_RadarDomeA__Rust_steel": {
+"file": "HZ_80.glb",
+"h": "a661f6c551",
+"i": 16,
+"key": "Rust:steel",
+"s": [
+59.52,
+9.2,
+36.24
+]
+},
+"HZ_RadarDomeA__Rust_white": {
+"file": "HZ_80.glb",
+"h": "24a85b297a",
+"i": 22,
+"key": "Rust:white",
+"s": [
+44.4,
+0.4,
+18.7
+]
+},
+"HZ_RadarDomeA__Sheet": {
+"file": "HZ_80.glb",
+"h": "ed8feee25b",
+"i": 20,
+"key": "Sheet",
+"s": [
+5.0,
+6.057,
+0.18
+]
+},
+"HZ_RadarDomeA__Stone": {
+"file": "HZ_80.glb",
+"h": "5ab5526a55",
+"i": 15,
+"key": "Stone",
+"s": [
+60.0,
+9.2,
+36.0
+]
+},
+"HZ_RadarDomeA__Stucco_green": {
+"file": "HZ_80.glb",
+"h": "93f18413a4",
+"i": 14,
+"key": "Stucco:green",
+"s": [
+60.0,
+12.0,
+36.0
+]
+},
+"HZ_RadarDomeA__Stucco_olive": {
+"file": "HZ_80.glb",
+"h": "5f756966c2",
+"i": 13,
+"key": "Stucco:olive",
+"s": [
+60.0,
+12.0,
+36.0
+]
+},
+"HZ_RadarDomeA__Stucco_white": {
+"file": "HZ_80.glb",
+"h": "c3efc6e03b",
+"i": 18,
+"key": "Stucco:white",
+"s": [
+53.6,
+7.72,
+33.7
+]
+},
+"HZ_RadarDomeA__Tiles_grey": {
+"file": "HZ_80.glb",
+"h": "e8e52dd46c",
+"i": 11,
+"key": "Tiles:grey",
+"s": [
+60.0,
+0.0,
+36.0
+]
+},
+"HZ_RadarDomeB__Concrete": {
+"file": "HZ_80.glb",
+"h": "8843c18f6f",
+"i": 26,
+"key": "Concrete",
+"s": [
+61.4,
+13.0,
+37.4
+]
+},
+"HZ_RadarDomeB__Decal": {
+"file": "HZ_80.glb",
+"h": "cebd55131a",
+"i": 32,
+"key": "Decal",
+"s": [
+60.1,
+6.4,
+36.1
+]
+},
+"HZ_RadarDomeB__Glass": {
+"file": "HZ_80.glb",
+"h": "c7712d923b",
+"i": 31,
+"key": "Glass",
+"s": [
+58.26,
+5.2,
+34.26
+]
+},
+"HZ_RadarDomeB__Glow": {
+"file": "HZ_80.glb",
+"h": "f17a3b1fc6",
+"i": 38,
+"key": "Glow",
+"s": [
+20.2,
+0.1,
+0.5
+]
+},
+"HZ_RadarDomeB__Rust_dark": {
+"file": "HZ_80.glb",
+"h": "2fe5a4e00b",
+"i": 36,
+"key": "Rust:dark",
+"s": [
+24.89,
+15.2887,
+16.89
+]
+},
+"HZ_RadarDomeB__Rust_exit": {
+"file": "HZ_80.glb",
+"h": "115c12c328",
+"i": 35,
+"key": "Rust:exit",
+"s": [
+29.4,
+2.3635,
+0.04
+]
+},
+"HZ_RadarDomeB__Rust_steel": {
+"file": "HZ_80.glb",
+"h": "7773d2820e",
+"i": 30,
+"key": "Rust:steel",
+"s": [
+58.8,
+9.2,
+34.8
+]
+},
+"HZ_RadarDomeB__Rust_teal": {
+"file": "HZ_80.glb",
+"h": "5f45824455",
+"i": 33,
+"key": "Rust:teal",
+"s": [
+33.0,
+5.6,
+2.8
+]
+},
+"HZ_RadarDomeB__Rust_white": {
+"file": "HZ_80.glb",
+"h": "f63de9bfa5",
+"i": 37,
+"key": "Rust:white",
+"s": [
+44.4,
+0.4,
+20.7
+]
+},
+"HZ_RadarDomeB__Stone": {
+"file": "HZ_80.glb",
+"h": "751ef456bf",
+"i": 29,
+"key": "Stone",
+"s": [
+60.0,
+6.2,
+36.0
+]
+},
+"HZ_RadarDomeB__Stucco_dark": {
+"file": "HZ_80.glb",
+"h": "5674a87457",
+"i": 34,
+"key": "Stucco:dark",
+"s": [
+30.6,
+3.5453,
+0.2
+]
+},
+"HZ_RadarDomeB__Stucco_green": {
+"file": "HZ_80.glb",
+"h": "d28d7a061e",
+"i": 28,
+"key": "Stucco:green",
+"s": [
+60.0,
+12.0,
+36.0
+]
+},
+"HZ_RadarDomeB__Stucco_olive": {
+"file": "HZ_80.glb",
+"h": "3f29683b44",
+"i": 27,
+"key": "Stucco:olive",
+"s": [
+60.0,
+12.0,
+36.0
+]
+},
+"HZ_RadarDomeB__Stucco_white": {
+"file": "HZ_80.glb",
+"h": "2b1ffe20dc",
+"i": 25,
+"key": "Stucco:white",
+"s": [
+60.0,
+11.6,
+36.0
+]
+},
+"HZ_RadarDomeB__Tiles_grey": {
+"file": "HZ_80.glb",
+"h": "8641151387",
+"i": 24,
+"key": "Tiles:grey",
+"s": [
+60.0,
+0.0,
+36.0
+]
+},
+"HZ_RadarDomeC__Concrete": {
+"file": "HZ_80.glb",
+"h": "5c08b080c9",
+"i": 41,
+"key": "Concrete",
+"s": [
+60.8,
+10.0,
+36.8
+]
+},
+"HZ_RadarDomeC__Felt": {
+"file": "HZ_80.glb",
+"h": "37aa3794f5",
+"i": 39,
+"key": "Felt",
+"s": [
+60.0,
+0.0,
+36.0
+]
+},
+"HZ_RadarDomeC__Rust_cream": {
+"file": "HZ_80.glb",
+"h": "fce123056d",
+"i": 45,
+"key": "Rust:cream",
+"s": [
+28.6,
+14.9933,
+28.6
+]
+},
+"HZ_RadarDomeC__Rust_dark": {
+"file": "HZ_80.glb",
+"h": "4065441e51",
+"i": 43,
+"key": "Rust:dark",
+"s": [
+44.34,
+16.9046,
+30.79
+]
+},
+"HZ_RadarDomeC__Rust_steel": {
+"file": "HZ_80.glb",
+"h": "59faea4d76",
+"i": 48,
+"key": "Rust:steel",
+"s": [
+1.8269,
+5.313,
+4.2745
+]
+},
+"HZ_RadarDomeC__Rust_teal": {
+"file": "HZ_80.glb",
+"h": "1a65bd139d",
+"i": 46,
+"key": "Rust:teal",
+"s": [
+3.6,
+8.4,
+3.5097
+]
+},
+"HZ_RadarDomeC__Rust_white": {
+"file": "HZ_80.glb",
+"h": "c813aafe42",
+"i": 44,
+"key": "Rust:white",
+"s": [
+30.22,
+37.1678,
+33.46
+]
+},
+"HZ_RadarDomeC__Rust_zinc": {
+"file": "HZ_80.glb",
+"h": "17d679622e",
+"i": 47,
+"key": "Rust:zinc",
+"s": [
+13.4989,
+9.4569,
+11.1531
+]
+},
+"HZ_RadarDomeC__Stucco_olive": {
+"file": "HZ_80.glb",
+"h": "8cc0433340",
+"i": 42,
+"key": "Stucco:olive",
+"s": [
+60.0,
+3.4,
+36.0
+]
+},
+"HZ_RadarDomeC__Stucco_white": {
+"file": "HZ_80.glb",
+"h": "9183aa30b8",
+"i": 40,
+"key": "Stucco:white",
+"s": [
+60.0,
+0.0,
+36.0
 ]
 },
 "HZ_RadarStation__Concrete": {
@@ -77526,6 +86047,39 @@
 6.3989,
 3.9,
 6.2342
+]
+},
+"HZ_RowBoat__Wood": {
+"file": "HZ_81.glb",
+"h": "d63767d861",
+"i": 231,
+"key": "Wood",
+"s": [
+5.4,
+0.2,
+3.8
+]
+},
+"HZ_RowBoat__Wood_brown": {
+"file": "HZ_81.glb",
+"h": "b0fbccb2d5",
+"i": 230,
+"key": "Wood:brown",
+"s": [
+13.0,
+1.76,
+4.8
+]
+},
+"HZ_RowBoat__Wood_old": {
+"file": "HZ_81.glb",
+"h": "3755388035",
+"i": 229,
+"key": "Wood:old",
+"s": [
+13.0,
+1.64,
+4.4
 ]
 },
 "HZ_Rubble__Brick_white": {
@@ -86323,6 +94877,457 @@
 26.8
 ]
 },
+"HZ_ScreenHouseA__Asphalt": {
+"file": "HZ_81.glb",
+"h": "2f1e920dad",
+"i": 232,
+"key": "Asphalt",
+"s": [
+48.0,
+0.0,
+30.0
+]
+},
+"HZ_ScreenHouseA__Brick_white": {
+"file": "HZ_81.glb",
+"h": "7ae728f18a",
+"i": 235,
+"key": "Brick:white",
+"s": [
+48.0,
+13.0,
+30.0
+]
+},
+"HZ_ScreenHouseA__Concrete": {
+"file": "HZ_81.glb",
+"h": "744ed9411e",
+"i": 233,
+"key": "Concrete",
+"s": [
+49.0,
+4.22,
+31.0
+]
+},
+"HZ_ScreenHouseA__Glass": {
+"file": "HZ_81.glb",
+"h": "705e220a5d",
+"i": 238,
+"key": "Glass",
+"s": [
+41.3721,
+5.2,
+28.26
+]
+},
+"HZ_ScreenHouseA__Glow": {
+"file": "HZ_82.glb",
+"h": "c7ddf8a92c",
+"i": 6,
+"key": "Glow",
+"s": [
+4.2,
+0.1,
+0.5
+]
+},
+"HZ_ScreenHouseA__Rust_steel": {
+"file": "HZ_81.glb",
+"h": "648d1d3ac1",
+"i": 239,
+"key": "Rust:steel",
+"s": [
+40.0,
+11.2,
+29.15
+]
+},
+"HZ_ScreenHouseA__Rust_teal": {
+"file": "HZ_82.glb",
+"h": "4731522c98",
+"i": 4,
+"key": "Rust:teal",
+"s": [
+14.0,
+3.0,
+2.6
+]
+},
+"HZ_ScreenHouseA__Rust_white": {
+"file": "HZ_82.glb",
+"h": "588eb75faf",
+"i": 5,
+"key": "Rust:white",
+"s": [
+26.4,
+0.4,
+4.7
+]
+},
+"HZ_ScreenHouseA__Rust_yellow": {
+"file": "HZ_82.glb",
+"h": "d8b61dd5bf",
+"i": 2,
+"key": "Rust:yellow",
+"s": [
+36.34,
+10.0,
+18.29
+]
+},
+"HZ_ScreenHouseA__Rust_zinc": {
+"file": "HZ_82.glb",
+"h": "c85960b964",
+"i": 0,
+"key": "Rust:zinc",
+"s": [
+43.37,
+7.4,
+31.5
+]
+},
+"HZ_ScreenHouseA__Stone": {
+"file": "HZ_81.glb",
+"h": "16598608b9",
+"i": 236,
+"key": "Stone",
+"s": [
+48.0,
+10.0,
+30.0
+]
+},
+"HZ_ScreenHouseA__Stucco_cream": {
+"file": "HZ_81.glb",
+"h": "485a37f235",
+"i": 234,
+"key": "Stucco:cream",
+"s": [
+48.0,
+13.0,
+30.0
+]
+},
+"HZ_ScreenHouseA__Stucco_white": {
+"file": "HZ_81.glb",
+"h": "f3f6c04096",
+"i": 237,
+"key": "Stucco:white",
+"s": [
+48.24,
+11.6,
+30.24
+]
+},
+"HZ_ScreenHouseA__Water": {
+"file": "HZ_82.glb",
+"h": "5700061d8e",
+"i": 3,
+"key": "Water",
+"s": [
+30.0,
+0.0,
+8.0
+]
+},
+"HZ_ScreenHouseA__Wood_old": {
+"file": "HZ_82.glb",
+"h": "dabf059658",
+"i": 1,
+"key": "Wood:old",
+"s": [
+6.7857,
+5.0969,
+0.2143
+]
+},
+"HZ_ScreenHouseB__Brick_white": {
+"file": "HZ_82.glb",
+"h": "da4f20e888",
+"i": 12,
+"key": "Brick:white",
+"s": [
+48.0,
+11.0,
+30.0
+]
+},
+"HZ_ScreenHouseB__Glass": {
+"file": "HZ_82.glb",
+"h": "acc711aba0",
+"i": 14,
+"key": "Glass",
+"s": [
+39.26,
+5.2,
+28.26
+]
+},
+"HZ_ScreenHouseB__Glow": {
+"file": "HZ_82.glb",
+"h": "29f3a4af85",
+"i": 18,
+"key": "Glow",
+"s": [
+4.2,
+0.1,
+0.5
+]
+},
+"HZ_ScreenHouseB__Parquet": {
+"file": "HZ_82.glb",
+"h": "a2b59275e7",
+"i": 9,
+"key": "Parquet",
+"s": [
+48.0,
+0.0,
+30.0
+]
+},
+"HZ_ScreenHouseB__Rust_dark": {
+"file": "HZ_82.glb",
+"h": "1febdfd7d0",
+"i": 8,
+"key": "Rust:dark",
+"s": [
+4.8,
+15.5399,
+17.58
+]
+},
+"HZ_ScreenHouseB__Rust_steel": {
+"file": "HZ_82.glb",
+"h": "d40b79e378",
+"i": 7,
+"key": "Rust:steel",
+"s": [
+52.1,
+19.104,
+28.8
+]
+},
+"HZ_ScreenHouseB__Rust_white": {
+"file": "HZ_82.glb",
+"h": "c0f2ebb369",
+"i": 17,
+"key": "Rust:white",
+"s": [
+28.4,
+0.4,
+0.7
+]
+},
+"HZ_ScreenHouseB__Rust_zinc": {
+"file": "HZ_82.glb",
+"h": "288d0f526a",
+"i": 15,
+"key": "Rust:zinc",
+"s": [
+44.37,
+0.5,
+31.5
+]
+},
+"HZ_ScreenHouseB__Stone": {
+"file": "HZ_82.glb",
+"h": "75259849d1",
+"i": 13,
+"key": "Stone",
+"s": [
+48.0,
+9.2,
+30.0
+]
+},
+"HZ_ScreenHouseB__Stucco_cream": {
+"file": "HZ_82.glb",
+"h": "3f75d09dac",
+"i": 11,
+"key": "Stucco:cream",
+"s": [
+48.0,
+11.0,
+30.0
+]
+},
+"HZ_ScreenHouseB__Stucco_white": {
+"file": "HZ_82.glb",
+"h": "ec5ac6ec9f",
+"i": 10,
+"key": "Stucco:white",
+"s": [
+48.12,
+10.6,
+30.0
+]
+},
+"HZ_ScreenHouseB__Wood_old": {
+"file": "HZ_82.glb",
+"h": "23e48ed8ac",
+"i": 16,
+"key": "Wood:old",
+"s": [
+18.5955,
+5.3606,
+0.2514
+]
+},
+"HZ_ScreenHouseC__Rust_rust": {
+"file": "HZ_82.glb",
+"h": "1853b4e4c2",
+"i": 19,
+"key": "Rust:rust",
+"s": [
+52.2,
+14.0,
+34.0
+]
+},
+"HZ_ScreenHouseC__Stucco_cream": {
+"file": "HZ_82.glb",
+"h": "923fad2665",
+"i": 22,
+"key": "Stucco:cream",
+"s": [
+48.0,
+13.6,
+30.0
+]
+},
+"HZ_ScreenHouseC__Stucco_white": {
+"file": "HZ_82.glb",
+"h": "1cc602412c",
+"i": 23,
+"key": "Stucco:white",
+"s": [
+52.0,
+14.5,
+34.0
+]
+},
+"HZ_ScreenHouseC__Wood_brown": {
+"file": "HZ_82.glb",
+"h": "5924724bfd",
+"i": 21,
+"key": "Wood:brown",
+"s": [
+52.0,
+0.35,
+34.0
+]
+},
+"HZ_ScreenHouseC__Wood_old": {
+"file": "HZ_82.glb",
+"h": "521f34e334",
+"i": 20,
+"key": "Wood:old",
+"s": [
+52.0,
+13.6,
+34.0
+]
+},
+"HZ_ScreenHouseW0__Concrete": {
+"file": "HZ_82.glb",
+"h": "cbf7844b36",
+"i": 26,
+"key": "Concrete",
+"s": [
+33.0,
+16.0,
+10.0
+]
+},
+"HZ_ScreenHouseW0__Rust_rust": {
+"file": "HZ_82.glb",
+"h": "da559403b0",
+"i": 25,
+"key": "Rust:rust",
+"s": [
+34.6718,
+20.6908,
+7.1606
+]
+},
+"HZ_ScreenHouseW0__Rust_steel": {
+"file": "HZ_82.glb",
+"h": "b436d562fb",
+"i": 24,
+"key": "Rust:steel",
+"s": [
+33.9104,
+17.0028,
+2.2
+]
+},
+"HZ_ScreenHouseW0__Rust_teal": {
+"file": "HZ_82.glb",
+"h": "2e2b99e268",
+"i": 27,
+"key": "Rust:teal",
+"s": [
+3.0,
+3.4,
+3.2
+]
+},
+"HZ_ScreenHouseW1__Concrete": {
+"file": "HZ_82.glb",
+"h": "930834340b",
+"i": 30,
+"key": "Concrete",
+"s": [
+33.0,
+16.0,
+10.0
+]
+},
+"HZ_ScreenHouseW1__Rust_cream": {
+"file": "HZ_82.glb",
+"h": "b70ed3fead",
+"i": 32,
+"key": "Rust:cream",
+"s": [
+9.8208,
+1.0779,
+0.16
+]
+},
+"HZ_ScreenHouseW1__Rust_rust": {
+"file": "HZ_82.glb",
+"h": "077777546a",
+"i": 29,
+"key": "Rust:rust",
+"s": [
+34.6718,
+20.6908,
+7.1606
+]
+},
+"HZ_ScreenHouseW1__Rust_steel": {
+"file": "HZ_82.glb",
+"h": "fff5474c8b",
+"i": 28,
+"key": "Rust:steel",
+"s": [
+33.9104,
+17.0028,
+2.2
+]
+},
+"HZ_ScreenHouseW1__Rust_teal": {
+"file": "HZ_82.glb",
+"h": "445d190dde",
+"i": 31,
+"key": "Rust:teal",
+"s": [
+36.4,
+5.8,
+23.9
+]
+},
 "HZ_Screen__Rust_white": {
 "file": "HZ_28.glb",
 "h": "e4d65a5221",
@@ -86372,6 +95377,18 @@
 "h": "b06de54c3c",
 "i": 142,
 "key": "Ground",
+"next": "HZ_SeweGround_0_0__Ground_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_SeweGround_0_0__Ground_v2": {
+"file": "HZ_82.glb",
+"h": "e168be954e",
+"i": 33,
+"key": "Ground",
 "s": [
 142.0,
 0.0,
@@ -86382,6 +95399,18 @@
 "file": "HZ_26.glb",
 "h": "ef730f61a3",
 "i": 143,
+"key": "Ground",
+"next": "HZ_SeweGround_0_1__Ground_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_SeweGround_0_1__Ground_v2": {
+"file": "HZ_82.glb",
+"h": "2360d5e878",
+"i": 34,
 "key": "Ground",
 "s": [
 142.0,
@@ -86394,6 +95423,18 @@
 "h": "6e8cdaa51d",
 "i": 144,
 "key": "Ground",
+"next": "HZ_SeweGround_0_2__Ground_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_SeweGround_0_2__Ground_v2": {
+"file": "HZ_82.glb",
+"h": "8de0850c5f",
+"i": 35,
+"key": "Ground",
 "s": [
 142.0,
 0.0,
@@ -86404,6 +95445,18 @@
 "file": "HZ_26.glb",
 "h": "55c8520f57",
 "i": 149,
+"key": "Asphalt",
+"next": "HZ_SeweGround_0_3__Asphalt_v2",
+"s": [
+142.0,
+0.0,
+27.0
+]
+},
+"HZ_SeweGround_0_3__Asphalt_v2": {
+"file": "HZ_82.glb",
+"h": "688855c743",
+"i": 40,
 "key": "Asphalt",
 "s": [
 142.0,
@@ -86416,6 +95469,18 @@
 "h": "262ac550ff",
 "i": 148,
 "key": "Decal",
+"next": "HZ_SeweGround_0_3__Decal_v2",
+"s": [
+142.0,
+0.016,
+7.143
+]
+},
+"HZ_SeweGround_0_3__Decal_v2": {
+"file": "HZ_82.glb",
+"h": "f49174f900",
+"i": 39,
+"key": "Decal",
 "s": [
 142.0,
 0.016,
@@ -86426,6 +95491,18 @@
 "file": "HZ_26.glb",
 "h": "ebd4768ed3",
 "i": 145,
+"key": "Ground",
+"next": "HZ_SeweGround_0_3__Ground_v2",
+"s": [
+142.0,
+0.0,
+103.0
+]
+},
+"HZ_SeweGround_0_3__Ground_v2": {
+"file": "HZ_82.glb",
+"h": "2593efe49b",
+"i": 36,
 "key": "Ground",
 "s": [
 142.0,
@@ -86438,6 +95515,18 @@
 "h": "abeaddf22b",
 "i": 147,
 "key": "Stone",
+"next": "HZ_SeweGround_0_3__Stone_v2",
+"s": [
+142.0,
+0.53,
+12.0
+]
+},
+"HZ_SeweGround_0_3__Stone_v2": {
+"file": "HZ_82.glb",
+"h": "a3f2971bdc",
+"i": 38,
+"key": "Stone",
 "s": [
 142.0,
 0.53,
@@ -86448,6 +95537,18 @@
 "file": "HZ_26.glb",
 "h": "4ed6be4be6",
 "i": 146,
+"key": "Walk",
+"next": "HZ_SeweGround_0_3__Walk_v2",
+"s": [
+142.0,
+0.0,
+12.0
+]
+},
+"HZ_SeweGround_0_3__Walk_v2": {
+"file": "HZ_82.glb",
+"h": "d65893aaf2",
+"i": 37,
 "key": "Walk",
 "s": [
 142.0,
@@ -86460,6 +95561,18 @@
 "h": "409a6c8740",
 "i": 150,
 "key": "Asphalt",
+"next": "HZ_SeweGround_0_4__Asphalt_v2",
+"s": [
+142.0,
+0.0,
+23.0
+]
+},
+"HZ_SeweGround_0_4__Asphalt_v2": {
+"file": "HZ_82.glb",
+"h": "2482539b38",
+"i": 41,
+"key": "Asphalt",
 "s": [
 142.0,
 0.0,
@@ -86470,6 +95583,18 @@
 "file": "HZ_26.glb",
 "h": "93bfcbab26",
 "i": 153,
+"key": "Decal",
+"next": "HZ_SeweGround_0_4__Decal_v2",
+"s": [
+142.0,
+0.016,
+7.1008
+]
+},
+"HZ_SeweGround_0_4__Decal_v2": {
+"file": "HZ_82.glb",
+"h": "44b94c619d",
+"i": 44,
 "key": "Decal",
 "s": [
 142.0,
@@ -86482,6 +95607,18 @@
 "h": "1f46af98a9",
 "i": 154,
 "key": "Ground",
+"next": "HZ_SeweGround_0_4__Ground_v2",
+"s": [
+142.0,
+0.0,
+107.0
+]
+},
+"HZ_SeweGround_0_4__Ground_v2": {
+"file": "HZ_82.glb",
+"h": "495bd10b17",
+"i": 45,
+"key": "Ground",
 "s": [
 142.0,
 0.0,
@@ -86492,6 +95629,18 @@
 "file": "HZ_26.glb",
 "h": "b293a906af",
 "i": 152,
+"key": "Stone",
+"next": "HZ_SeweGround_0_4__Stone_v2",
+"s": [
+142.0,
+0.53,
+12.0
+]
+},
+"HZ_SeweGround_0_4__Stone_v2": {
+"file": "HZ_82.glb",
+"h": "58434cd859",
+"i": 43,
 "key": "Stone",
 "s": [
 142.0,
@@ -86504,6 +95653,18 @@
 "h": "0ea37f9905",
 "i": 151,
 "key": "Walk",
+"next": "HZ_SeweGround_0_4__Walk_v2",
+"s": [
+142.0,
+0.0,
+12.0
+]
+},
+"HZ_SeweGround_0_4__Walk_v2": {
+"file": "HZ_82.glb",
+"h": "bda5095298",
+"i": 42,
+"key": "Walk",
 "s": [
 142.0,
 0.0,
@@ -86514,6 +95675,18 @@
 "file": "HZ_26.glb",
 "h": "48c1eff74e",
 "i": 155,
+"key": "Ground",
+"next": "HZ_SeweGround_0_5__Ground_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_SeweGround_0_5__Ground_v2": {
+"file": "HZ_82.glb",
+"h": "2f6840abba",
+"i": 46,
 "key": "Ground",
 "s": [
 142.0,
@@ -86526,6 +95699,18 @@
 "h": "ada398e1f0",
 "i": 156,
 "key": "Ground",
+"next": "HZ_SeweGround_0_6__Ground_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_SeweGround_0_6__Ground_v2": {
+"file": "HZ_82.glb",
+"h": "a9ce9c23f9",
+"i": 47,
+"key": "Ground",
 "s": [
 142.0,
 0.0,
@@ -86536,6 +95721,18 @@
 "file": "HZ_26.glb",
 "h": "47c9359e52",
 "i": 157,
+"key": "Ground",
+"next": "HZ_SeweGround_0_7__Ground_v2",
+"s": [
+142.0,
+0.0,
+138.0
+]
+},
+"HZ_SeweGround_0_7__Ground_v2": {
+"file": "HZ_82.glb",
+"h": "f1f3df93a1",
+"i": 48,
 "key": "Ground",
 "s": [
 142.0,
@@ -86548,6 +95745,18 @@
 "h": "214e8e9954",
 "i": 158,
 "key": "Ground",
+"next": "HZ_SeweGround_1_0__Ground_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_SeweGround_1_0__Ground_v2": {
+"file": "HZ_82.glb",
+"h": "7ed70c1808",
+"i": 49,
+"key": "Ground",
 "s": [
 142.0,
 0.0,
@@ -86558,6 +95767,18 @@
 "file": "HZ_26.glb",
 "h": "218e28447f",
 "i": 159,
+"key": "Ground",
+"next": "HZ_SeweGround_1_1__Ground_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_SeweGround_1_1__Ground_v2": {
+"file": "HZ_82.glb",
+"h": "ed0d31f11e",
+"i": 50,
 "key": "Ground",
 "s": [
 142.0,
@@ -86570,6 +95791,18 @@
 "h": "5f43acb2e6",
 "i": 160,
 "key": "Ground",
+"next": "HZ_SeweGround_1_2__Ground_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_SeweGround_1_2__Ground_v2": {
+"file": "HZ_82.glb",
+"h": "27e1d24398",
+"i": 51,
+"key": "Ground",
 "s": [
 142.0,
 0.0,
@@ -86580,6 +95813,18 @@
 "file": "HZ_26.glb",
 "h": "faa37ada08",
 "i": 165,
+"key": "Asphalt",
+"next": "HZ_SeweGround_1_3__Asphalt_v2",
+"s": [
+142.0,
+0.0,
+27.0
+]
+},
+"HZ_SeweGround_1_3__Asphalt_v2": {
+"file": "HZ_82.glb",
+"h": "320b5b970d",
+"i": 56,
 "key": "Asphalt",
 "s": [
 142.0,
@@ -86592,9 +95837,21 @@
 "h": "a8508d310d",
 "i": 164,
 "key": "Decal",
+"next": "HZ_SeweGround_1_3__Decal_v2",
 "s": [
 142.0,
 0.016,
+6.9656
+]
+},
+"HZ_SeweGround_1_3__Decal_v2": {
+"file": "HZ_82.glb",
+"h": "87c2af4edb",
+"i": 55,
+"key": "Decal",
+"s": [
+142.0,
+0.008,
 6.9656
 ]
 },
@@ -86602,6 +95859,18 @@
 "file": "HZ_26.glb",
 "h": "60fd178f62",
 "i": 161,
+"key": "Ground",
+"next": "HZ_SeweGround_1_3__Ground_v2",
+"s": [
+142.0,
+0.0,
+103.0
+]
+},
+"HZ_SeweGround_1_3__Ground_v2": {
+"file": "HZ_82.glb",
+"h": "6dea1752df",
+"i": 52,
 "key": "Ground",
 "s": [
 142.0,
@@ -86614,6 +95883,18 @@
 "h": "34b1cb867e",
 "i": 163,
 "key": "Stone",
+"next": "HZ_SeweGround_1_3__Stone_v2",
+"s": [
+142.0,
+0.53,
+12.0
+]
+},
+"HZ_SeweGround_1_3__Stone_v2": {
+"file": "HZ_82.glb",
+"h": "b0a7447d72",
+"i": 54,
+"key": "Stone",
 "s": [
 142.0,
 0.53,
@@ -86624,6 +95905,18 @@
 "file": "HZ_26.glb",
 "h": "78f519c806",
 "i": 162,
+"key": "Walk",
+"next": "HZ_SeweGround_1_3__Walk_v2",
+"s": [
+142.0,
+0.0,
+12.0
+]
+},
+"HZ_SeweGround_1_3__Walk_v2": {
+"file": "HZ_82.glb",
+"h": "24092c37e5",
+"i": 53,
 "key": "Walk",
 "s": [
 142.0,
@@ -86636,6 +95929,18 @@
 "h": "717f6ab891",
 "i": 166,
 "key": "Asphalt",
+"next": "HZ_SeweGround_1_4__Asphalt_v2",
+"s": [
+142.0,
+0.0,
+23.0
+]
+},
+"HZ_SeweGround_1_4__Asphalt_v2": {
+"file": "HZ_82.glb",
+"h": "c07c7f8cb4",
+"i": 57,
+"key": "Asphalt",
 "s": [
 142.0,
 0.0,
@@ -86647,16 +95952,40 @@
 "h": "e73fdd3a82",
 "i": 169,
 "key": "Decal",
+"next": "HZ_SeweGround_1_4__Decal_v2",
 "s": [
 142.0,
 0.016,
 6.8656
 ]
 },
+"HZ_SeweGround_1_4__Decal_v2": {
+"file": "HZ_82.glb",
+"h": "7e1d288158",
+"i": 60,
+"key": "Decal",
+"s": [
+142.0,
+0.008,
+6.5994
+]
+},
 "HZ_SeweGround_1_4__Ground": {
 "file": "HZ_26.glb",
 "h": "d35816aea7",
 "i": 170,
+"key": "Ground",
+"next": "HZ_SeweGround_1_4__Ground_v2",
+"s": [
+142.0,
+0.0,
+107.0
+]
+},
+"HZ_SeweGround_1_4__Ground_v2": {
+"file": "HZ_82.glb",
+"h": "4cf2a8f913",
+"i": 61,
 "key": "Ground",
 "s": [
 142.0,
@@ -86669,6 +95998,18 @@
 "h": "d25680fc35",
 "i": 168,
 "key": "Stone",
+"next": "HZ_SeweGround_1_4__Stone_v2",
+"s": [
+142.0,
+0.53,
+12.0
+]
+},
+"HZ_SeweGround_1_4__Stone_v2": {
+"file": "HZ_82.glb",
+"h": "c6f60cd113",
+"i": 59,
+"key": "Stone",
 "s": [
 142.0,
 0.53,
@@ -86679,6 +96020,18 @@
 "file": "HZ_26.glb",
 "h": "8b28ba9f5f",
 "i": 167,
+"key": "Walk",
+"next": "HZ_SeweGround_1_4__Walk_v2",
+"s": [
+142.0,
+0.0,
+12.0
+]
+},
+"HZ_SeweGround_1_4__Walk_v2": {
+"file": "HZ_82.glb",
+"h": "e938c75a87",
+"i": 58,
 "key": "Walk",
 "s": [
 142.0,
@@ -86703,6 +96056,18 @@
 "h": "d38a972cd9",
 "i": 185,
 "key": "Ground",
+"next": "HZ_SeweGround_1_5__Ground_v3",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_SeweGround_1_5__Ground_v3": {
+"file": "HZ_82.glb",
+"h": "bdd34f2718",
+"i": 62,
+"key": "Ground",
 "s": [
 142.0,
 0.0,
@@ -86713,6 +96078,18 @@
 "file": "HZ_26.glb",
 "h": "1dd940aa9f",
 "i": 172,
+"key": "Ground",
+"next": "HZ_SeweGround_1_6__Ground_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_SeweGround_1_6__Ground_v2": {
+"file": "HZ_82.glb",
+"h": "4c3ed4f1ae",
+"i": 63,
 "key": "Ground",
 "s": [
 142.0,
@@ -86725,6 +96102,18 @@
 "h": "21bf967f4e",
 "i": 173,
 "key": "Ground",
+"next": "HZ_SeweGround_1_7__Ground_v2",
+"s": [
+142.0,
+0.0,
+138.0
+]
+},
+"HZ_SeweGround_1_7__Ground_v2": {
+"file": "HZ_82.glb",
+"h": "6759f744ec",
+"i": 64,
+"key": "Ground",
 "s": [
 142.0,
 0.0,
@@ -86735,6 +96124,18 @@
 "file": "HZ_26.glb",
 "h": "21ac496735",
 "i": 174,
+"key": "Ground",
+"next": "HZ_SeweGround_2_0__Ground_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_SeweGround_2_0__Ground_v2": {
+"file": "HZ_82.glb",
+"h": "4f0bda8c1c",
+"i": 65,
 "key": "Ground",
 "s": [
 142.0,
@@ -86747,6 +96148,18 @@
 "h": "9a8d32f2ec",
 "i": 175,
 "key": "Ground",
+"next": "HZ_SeweGround_2_1__Ground_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_SeweGround_2_1__Ground_v2": {
+"file": "HZ_82.glb",
+"h": "75e41f8858",
+"i": 66,
+"key": "Ground",
 "s": [
 142.0,
 0.0,
@@ -86757,6 +96170,18 @@
 "file": "HZ_26.glb",
 "h": "e6d20d673d",
 "i": 176,
+"key": "Ground",
+"next": "HZ_SeweGround_2_2__Ground_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_SeweGround_2_2__Ground_v2": {
+"file": "HZ_82.glb",
+"h": "d1ad4d2dd4",
+"i": 67,
 "key": "Ground",
 "s": [
 142.0,
@@ -86769,6 +96194,18 @@
 "h": "0a87d5eb03",
 "i": 181,
 "key": "Asphalt",
+"next": "HZ_SeweGround_2_3__Asphalt_v2",
+"s": [
+142.0,
+0.0,
+27.0
+]
+},
+"HZ_SeweGround_2_3__Asphalt_v2": {
+"file": "HZ_82.glb",
+"h": "6bf567b4a2",
+"i": 72,
+"key": "Asphalt",
 "s": [
 142.0,
 0.0,
@@ -86780,16 +96217,40 @@
 "h": "d85233837f",
 "i": 180,
 "key": "Decal",
+"next": "HZ_SeweGround_2_3__Decal_v2",
 "s": [
 142.0,
 0.016,
 6.8953
 ]
 },
+"HZ_SeweGround_2_3__Decal_v2": {
+"file": "HZ_82.glb",
+"h": "d43ad64a18",
+"i": 71,
+"key": "Decal",
+"s": [
+142.0,
+0.016,
+7.0923
+]
+},
 "HZ_SeweGround_2_3__Ground": {
 "file": "HZ_26.glb",
 "h": "5d2d839268",
 "i": 177,
+"key": "Ground",
+"next": "HZ_SeweGround_2_3__Ground_v2",
+"s": [
+142.0,
+0.0,
+103.0
+]
+},
+"HZ_SeweGround_2_3__Ground_v2": {
+"file": "HZ_82.glb",
+"h": "a364a869f6",
+"i": 68,
 "key": "Ground",
 "s": [
 142.0,
@@ -86802,6 +96263,18 @@
 "h": "7bf4be28fc",
 "i": 179,
 "key": "Stone",
+"next": "HZ_SeweGround_2_3__Stone_v2",
+"s": [
+142.0,
+0.53,
+12.0
+]
+},
+"HZ_SeweGround_2_3__Stone_v2": {
+"file": "HZ_82.glb",
+"h": "10c49bd82b",
+"i": 70,
+"key": "Stone",
 "s": [
 142.0,
 0.53,
@@ -86812,6 +96285,18 @@
 "file": "HZ_26.glb",
 "h": "4d071357ab",
 "i": 178,
+"key": "Walk",
+"next": "HZ_SeweGround_2_3__Walk_v2",
+"s": [
+142.0,
+0.0,
+12.0
+]
+},
+"HZ_SeweGround_2_3__Walk_v2": {
+"file": "HZ_82.glb",
+"h": "8404b8d14b",
+"i": 69,
 "key": "Walk",
 "s": [
 142.0,
@@ -86824,6 +96309,18 @@
 "h": "d7ca555637",
 "i": 182,
 "key": "Asphalt",
+"next": "HZ_SeweGround_2_4__Asphalt_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_SeweGround_2_4__Asphalt_v2": {
+"file": "HZ_82.glb",
+"h": "cfa5c47fc4",
+"i": 73,
+"key": "Asphalt",
 "s": [
 142.0,
 0.0,
@@ -86835,16 +96332,40 @@
 "h": "9762da65b9",
 "i": 185,
 "key": "Decal",
+"next": "HZ_SeweGround_2_4__Decal_v2",
 "s": [
 142.0,
 0.516,
 113.5838
 ]
 },
+"HZ_SeweGround_2_4__Decal_v2": {
+"file": "HZ_82.glb",
+"h": "06f14fbd8d",
+"i": 76,
+"key": "Decal",
+"s": [
+142.0,
+0.516,
+113.8346
+]
+},
 "HZ_SeweGround_2_4__Ground": {
 "file": "HZ_26.glb",
 "h": "318227f33f",
 "i": 186,
+"key": "Ground",
+"next": "HZ_SeweGround_2_4__Ground_v2",
+"s": [
+142.0,
+0.12,
+107.0
+]
+},
+"HZ_SeweGround_2_4__Ground_v2": {
+"file": "HZ_82.glb",
+"h": "7bbba55b8e",
+"i": 77,
 "key": "Ground",
 "s": [
 142.0,
@@ -86857,6 +96378,18 @@
 "h": "2af0b68124",
 "i": 184,
 "key": "Stone",
+"next": "HZ_SeweGround_2_4__Stone_v2",
+"s": [
+142.0,
+0.53,
+12.0
+]
+},
+"HZ_SeweGround_2_4__Stone_v2": {
+"file": "HZ_82.glb",
+"h": "96e0cf901c",
+"i": 75,
+"key": "Stone",
 "s": [
 142.0,
 0.53,
@@ -86867,6 +96400,18 @@
 "file": "HZ_26.glb",
 "h": "f8afdef9d2",
 "i": 183,
+"key": "Walk",
+"next": "HZ_SeweGround_2_4__Walk_v2",
+"s": [
+142.0,
+0.0,
+12.0
+]
+},
+"HZ_SeweGround_2_4__Walk_v2": {
+"file": "HZ_82.glb",
+"h": "7c46e57b1c",
+"i": 74,
 "key": "Walk",
 "s": [
 142.0,
@@ -86879,6 +96424,18 @@
 "h": "f419c991e6",
 "i": 188,
 "key": "Asphalt",
+"next": "HZ_SeweGround_2_5__Asphalt_v2",
+"s": [
+50.0,
+0.0,
+142.0
+]
+},
+"HZ_SeweGround_2_5__Asphalt_v2": {
+"file": "HZ_82.glb",
+"h": "84d2e8ca86",
+"i": 79,
+"key": "Asphalt",
 "s": [
 50.0,
 0.0,
@@ -86890,8 +96447,20 @@
 "h": "57787151be",
 "i": 189,
 "key": "Decal",
+"next": "HZ_SeweGround_2_5__Decal_v2",
 "s": [
 50.718,
+0.016,
+142.0
+]
+},
+"HZ_SeweGround_2_5__Decal_v2": {
+"file": "HZ_82.glb",
+"h": "39eddd4405",
+"i": 80,
+"key": "Decal",
+"s": [
+50.7044,
 0.016,
 142.0
 ]
@@ -86900,6 +96469,18 @@
 "file": "HZ_26.glb",
 "h": "bac8a07dbb",
 "i": 187,
+"key": "Ground",
+"next": "HZ_SeweGround_2_5__Ground_v2",
+"s": [
+142.0,
+0.12,
+142.0
+]
+},
+"HZ_SeweGround_2_5__Ground_v2": {
+"file": "HZ_82.glb",
+"h": "229cf628c7",
+"i": 78,
 "key": "Ground",
 "s": [
 142.0,
@@ -86923,10 +96504,22 @@
 "h": "53a7282372",
 "i": 192,
 "key": "Decal",
+"next": "HZ_SeweGround_2_6__Decal_v2",
 "s": [
 50.7094,
 0.016,
 44.3471
+]
+},
+"HZ_SeweGround_2_6__Decal_v2": {
+"file": "HZ_82.glb",
+"h": "150ca0cd7c",
+"i": 82,
+"key": "Decal",
+"s": [
+50.6938,
+0.016,
+44.3343
 ]
 },
 "HZ_SeweGround_2_6__Ground": {
@@ -86946,6 +96539,18 @@
 "h": "ad3e1952f1",
 "i": 186,
 "key": "Ground",
+"next": "HZ_SeweGround_2_6__Ground_v3",
+"s": [
+142.0,
+0.12,
+142.0
+]
+},
+"HZ_SeweGround_2_6__Ground_v3": {
+"file": "HZ_82.glb",
+"h": "88854f1a77",
+"i": 81,
+"key": "Ground",
 "s": [
 142.0,
 0.12,
@@ -86956,6 +96561,18 @@
 "file": "HZ_26.glb",
 "h": "0de736c65e",
 "i": 193,
+"key": "Ground",
+"next": "HZ_SeweGround_2_7__Ground_v2",
+"s": [
+142.0,
+0.0,
+138.0
+]
+},
+"HZ_SeweGround_2_7__Ground_v2": {
+"file": "HZ_82.glb",
+"h": "271cf5c2e0",
+"i": 83,
 "key": "Ground",
 "s": [
 142.0,
@@ -86979,8 +96596,20 @@
 "h": "4859071008",
 "i": 196,
 "key": "Decal",
+"next": "HZ_SeweGround_3_0__Decal_v2",
 "s": [
 50.6986,
+0.016,
+142.0
+]
+},
+"HZ_SeweGround_3_0__Decal_v2": {
+"file": "HZ_82.glb",
+"h": "7f887ce2a7",
+"i": 84,
+"key": "Decal",
+"s": [
+50.7123,
 0.016,
 142.0
 ]
@@ -87012,8 +96641,20 @@
 "h": "b42960ab1d",
 "i": 199,
 "key": "Decal",
+"next": "HZ_SeweGround_3_1__Decal_v2",
 "s": [
 50.7123,
+0.016,
+142.0
+]
+},
+"HZ_SeweGround_3_1__Decal_v2": {
+"file": "HZ_82.glb",
+"h": "afbcf4ac58",
+"i": 85,
+"key": "Decal",
+"s": [
+50.6982,
 0.016,
 142.0
 ]
@@ -87046,6 +96687,18 @@
 "h": "dcfe1b4885",
 "i": 201,
 "key": "Asphalt",
+"next": "HZ_SeweGround_3_2__Asphalt_v2",
+"s": [
+50.0,
+0.0,
+142.0
+]
+},
+"HZ_SeweGround_3_2__Asphalt_v2": {
+"file": "HZ_82.glb",
+"h": "bcdded2a28",
+"i": 87,
+"key": "Asphalt",
 "s": [
 50.0,
 0.0,
@@ -87057,8 +96710,20 @@
 "h": "31e65eb2c6",
 "i": 202,
 "key": "Decal",
+"next": "HZ_SeweGround_3_2__Decal_v2",
 "s": [
 50.6978,
+0.016,
+142.0
+]
+},
+"HZ_SeweGround_3_2__Decal_v2": {
+"file": "HZ_82.glb",
+"h": "bd08ff52ff",
+"i": 88,
+"key": "Decal",
+"s": [
+50.6973,
 0.016,
 142.0
 ]
@@ -87067,6 +96732,18 @@
 "file": "HZ_26.glb",
 "h": "9d11d798dc",
 "i": 200,
+"key": "Ground",
+"next": "HZ_SeweGround_3_2__Ground_v2",
+"s": [
+142.0,
+0.12,
+142.0
+]
+},
+"HZ_SeweGround_3_2__Ground_v2": {
+"file": "HZ_82.glb",
+"h": "a83069530d",
+"i": 86,
 "key": "Ground",
 "s": [
 142.0,
@@ -87079,6 +96756,18 @@
 "h": "db979141c1",
 "i": 207,
 "key": "Asphalt",
+"next": "HZ_SeweGround_3_3__Asphalt_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_SeweGround_3_3__Asphalt_v2": {
+"file": "HZ_82.glb",
+"h": "40f239def7",
+"i": 91,
+"key": "Asphalt",
 "s": [
 142.0,
 0.0,
@@ -87090,16 +96779,40 @@
 "h": "3ddf2b00af",
 "i": 206,
 "key": "Decal",
+"next": "HZ_SeweGround_3_3__Decal_v2",
 "s": [
 142.0,
 0.516,
 109.684
 ]
 },
+"HZ_SeweGround_3_3__Decal_v2": {
+"file": "HZ_82.glb",
+"h": "7dc9258e42",
+"i": 90,
+"key": "Decal",
+"s": [
+142.0,
+0.516,
+109.7162
+]
+},
 "HZ_SeweGround_3_3__Ground": {
 "file": "HZ_26.glb",
 "h": "95a643cac3",
 "i": 203,
+"key": "Ground",
+"next": "HZ_SeweGround_3_3__Ground_v2",
+"s": [
+142.0,
+0.12,
+103.0
+]
+},
+"HZ_SeweGround_3_3__Ground_v2": {
+"file": "HZ_82.glb",
+"h": "f0b181fdde",
+"i": 89,
 "key": "Ground",
 "s": [
 142.0,
@@ -87145,16 +96858,40 @@
 "h": "e6dd5b4901",
 "i": 211,
 "key": "Decal",
+"next": "HZ_SeweGround_3_4__Decal_v2",
 "s": [
 142.0,
 0.016,
 7.1666
 ]
 },
+"HZ_SeweGround_3_4__Decal_v2": {
+"file": "HZ_82.glb",
+"h": "ad3203dba7",
+"i": 92,
+"key": "Decal",
+"s": [
+142.0,
+0.016,
+7.1762
+]
+},
 "HZ_SeweGround_3_4__Ground": {
 "file": "HZ_26.glb",
 "h": "e6a6d785fe",
 "i": 212,
+"key": "Ground",
+"next": "HZ_SeweGround_3_4__Ground_v2",
+"s": [
+142.0,
+0.0,
+107.0
+]
+},
+"HZ_SeweGround_3_4__Ground_v2": {
+"file": "HZ_82.glb",
+"h": "cf7883025c",
+"i": 93,
 "key": "Ground",
 "s": [
 142.0,
@@ -87189,6 +96926,18 @@
 "h": "26268cd66b",
 "i": 213,
 "key": "Ground",
+"next": "HZ_SeweGround_3_5__Ground_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_SeweGround_3_5__Ground_v2": {
+"file": "HZ_82.glb",
+"h": "e35c610d00",
+"i": 94,
+"key": "Ground",
 "s": [
 142.0,
 0.0,
@@ -87222,6 +96971,18 @@
 "h": "efb86ffab2",
 "i": 216,
 "key": "Ground",
+"next": "HZ_SeweGround_4_0__Ground_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_SeweGround_4_0__Ground_v2": {
+"file": "HZ_82.glb",
+"h": "f3223e57d2",
+"i": 95,
+"key": "Ground",
 "s": [
 142.0,
 0.0,
@@ -87232,6 +96993,18 @@
 "file": "HZ_26.glb",
 "h": "c38979113b",
 "i": 217,
+"key": "Ground",
+"next": "HZ_SeweGround_4_1__Ground_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_SeweGround_4_1__Ground_v2": {
+"file": "HZ_82.glb",
+"h": "bc4e311ada",
+"i": 96,
 "key": "Ground",
 "s": [
 142.0,
@@ -87244,6 +97017,18 @@
 "h": "ec7d20006f",
 "i": 218,
 "key": "Ground",
+"next": "HZ_SeweGround_4_2__Ground_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_SeweGround_4_2__Ground_v2": {
+"file": "HZ_82.glb",
+"h": "15a579a992",
+"i": 97,
+"key": "Ground",
 "s": [
 142.0,
 0.0,
@@ -87254,6 +97039,18 @@
 "file": "HZ_26.glb",
 "h": "2991c8c7e4",
 "i": 223,
+"key": "Asphalt",
+"next": "HZ_SeweGround_4_3__Asphalt_v2",
+"s": [
+142.0,
+0.0,
+27.0
+]
+},
+"HZ_SeweGround_4_3__Asphalt_v2": {
+"file": "HZ_82.glb",
+"h": "8158335f90",
+"i": 102,
 "key": "Asphalt",
 "s": [
 142.0,
@@ -87266,16 +97063,40 @@
 "h": "107770e657",
 "i": 222,
 "key": "Decal",
+"next": "HZ_SeweGround_4_3__Decal_v2",
 "s": [
 142.0,
 0.016,
 6.552
 ]
 },
+"HZ_SeweGround_4_3__Decal_v2": {
+"file": "HZ_82.glb",
+"h": "3a5432aca9",
+"i": 101,
+"key": "Decal",
+"s": [
+142.0,
+0.016,
+7.1453
+]
+},
 "HZ_SeweGround_4_3__Ground": {
 "file": "HZ_26.glb",
 "h": "f25bea3177",
 "i": 219,
+"key": "Ground",
+"next": "HZ_SeweGround_4_3__Ground_v2",
+"s": [
+142.0,
+0.0,
+103.0
+]
+},
+"HZ_SeweGround_4_3__Ground_v2": {
+"file": "HZ_82.glb",
+"h": "10f950a578",
+"i": 98,
 "key": "Ground",
 "s": [
 142.0,
@@ -87288,6 +97109,18 @@
 "h": "0ec145577b",
 "i": 221,
 "key": "Stone",
+"next": "HZ_SeweGround_4_3__Stone_v2",
+"s": [
+142.0,
+0.53,
+12.0
+]
+},
+"HZ_SeweGround_4_3__Stone_v2": {
+"file": "HZ_82.glb",
+"h": "ef889be940",
+"i": 100,
+"key": "Stone",
 "s": [
 142.0,
 0.53,
@@ -87298,6 +97131,18 @@
 "file": "HZ_26.glb",
 "h": "b793f9286e",
 "i": 220,
+"key": "Walk",
+"next": "HZ_SeweGround_4_3__Walk_v2",
+"s": [
+142.0,
+0.0,
+12.0
+]
+},
+"HZ_SeweGround_4_3__Walk_v2": {
+"file": "HZ_82.glb",
+"h": "07e16be83f",
+"i": 99,
 "key": "Walk",
 "s": [
 142.0,
@@ -87310,6 +97155,18 @@
 "h": "4797cac500",
 "i": 224,
 "key": "Asphalt",
+"next": "HZ_SeweGround_4_4__Asphalt_v2",
+"s": [
+142.0,
+0.0,
+23.0
+]
+},
+"HZ_SeweGround_4_4__Asphalt_v2": {
+"file": "HZ_82.glb",
+"h": "f74b31c356",
+"i": 103,
+"key": "Asphalt",
 "s": [
 142.0,
 0.0,
@@ -87321,16 +97178,40 @@
 "h": "9a8a8002b5",
 "i": 227,
 "key": "Decal",
+"next": "HZ_SeweGround_4_4__Decal_v2",
 "s": [
 142.0,
 0.016,
 7.1014
 ]
 },
+"HZ_SeweGround_4_4__Decal_v2": {
+"file": "HZ_82.glb",
+"h": "3f1ee7daa6",
+"i": 106,
+"key": "Decal",
+"s": [
+142.0,
+0.016,
+7.1625
+]
+},
 "HZ_SeweGround_4_4__Ground": {
 "file": "HZ_26.glb",
 "h": "c260239d84",
 "i": 228,
+"key": "Ground",
+"next": "HZ_SeweGround_4_4__Ground_v2",
+"s": [
+142.0,
+0.0,
+107.0
+]
+},
+"HZ_SeweGround_4_4__Ground_v2": {
+"file": "HZ_82.glb",
+"h": "b777e14fe1",
+"i": 107,
 "key": "Ground",
 "s": [
 142.0,
@@ -87343,6 +97224,18 @@
 "h": "634aac8cc0",
 "i": 226,
 "key": "Stone",
+"next": "HZ_SeweGround_4_4__Stone_v2",
+"s": [
+142.0,
+0.53,
+12.0
+]
+},
+"HZ_SeweGround_4_4__Stone_v2": {
+"file": "HZ_82.glb",
+"h": "d7e6f7aedc",
+"i": 105,
+"key": "Stone",
 "s": [
 142.0,
 0.53,
@@ -87354,6 +97247,18 @@
 "h": "6f5642cb7b",
 "i": 225,
 "key": "Walk",
+"next": "HZ_SeweGround_4_4__Walk_v2",
+"s": [
+142.0,
+0.0,
+12.0
+]
+},
+"HZ_SeweGround_4_4__Walk_v2": {
+"file": "HZ_82.glb",
+"h": "9768d06567",
+"i": 104,
+"key": "Walk",
 "s": [
 142.0,
 0.0,
@@ -87364,6 +97269,18 @@
 "file": "HZ_26.glb",
 "h": "f0c9f5ede1",
 "i": 229,
+"key": "Ground",
+"next": "HZ_SeweGround_4_5__Ground_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_SeweGround_4_5__Ground_v2": {
+"file": "HZ_82.glb",
+"h": "3e627662ca",
+"i": 108,
 "key": "Ground",
 "s": [
 142.0,
@@ -87388,6 +97305,18 @@
 "h": "c55b5e9e5e",
 "i": 188,
 "key": "Ground",
+"next": "HZ_SeweGround_4_6__Ground_v3",
+"s": [
+143.5,
+0.0,
+142.0
+]
+},
+"HZ_SeweGround_4_6__Ground_v3": {
+"file": "HZ_82.glb",
+"h": "ccb3b2c466",
+"i": 109,
+"key": "Ground",
 "s": [
 143.5,
 0.0,
@@ -87398,6 +97327,18 @@
 "file": "HZ_26.glb",
 "h": "2b6d7dace3",
 "i": 231,
+"key": "Ground",
+"next": "HZ_SeweGround_4_7__Ground_v2",
+"s": [
+142.0,
+0.0,
+138.0
+]
+},
+"HZ_SeweGround_4_7__Ground_v2": {
+"file": "HZ_82.glb",
+"h": "56a6749966",
+"i": 110,
 "key": "Ground",
 "s": [
 142.0,
@@ -87410,6 +97351,18 @@
 "h": "dd57bf45e3",
 "i": 232,
 "key": "Ground",
+"next": "HZ_SeweGround_5_0__Ground_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_SeweGround_5_0__Ground_v2": {
+"file": "HZ_82.glb",
+"h": "3873cf2a9d",
+"i": 111,
+"key": "Ground",
 "s": [
 142.0,
 0.0,
@@ -87420,6 +97373,18 @@
 "file": "HZ_26.glb",
 "h": "c4f6c30595",
 "i": 233,
+"key": "Ground",
+"next": "HZ_SeweGround_5_1__Ground_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_SeweGround_5_1__Ground_v2": {
+"file": "HZ_82.glb",
+"h": "5d166eecbf",
+"i": 112,
 "key": "Ground",
 "s": [
 142.0,
@@ -87432,6 +97397,18 @@
 "h": "cb1535de92",
 "i": 234,
 "key": "Ground",
+"next": "HZ_SeweGround_5_2__Ground_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_SeweGround_5_2__Ground_v2": {
+"file": "HZ_82.glb",
+"h": "28a0e60201",
+"i": 113,
+"key": "Ground",
 "s": [
 142.0,
 0.0,
@@ -87442,6 +97419,18 @@
 "file": "HZ_26.glb",
 "h": "e504d4cbea",
 "i": 239,
+"key": "Asphalt",
+"next": "HZ_SeweGround_5_3__Asphalt_v2",
+"s": [
+142.0,
+0.0,
+27.0
+]
+},
+"HZ_SeweGround_5_3__Asphalt_v2": {
+"file": "HZ_82.glb",
+"h": "7fe7625088",
+"i": 118,
 "key": "Asphalt",
 "s": [
 142.0,
@@ -87454,16 +97443,40 @@
 "h": "b88963a19c",
 "i": 238,
 "key": "Decal",
+"next": "HZ_SeweGround_5_3__Decal_v2",
 "s": [
 142.0,
 0.016,
 7.0585
 ]
 },
+"HZ_SeweGround_5_3__Decal_v2": {
+"file": "HZ_82.glb",
+"h": "d55731e644",
+"i": 117,
+"key": "Decal",
+"s": [
+142.0,
+0.016,
+7.1456
+]
+},
 "HZ_SeweGround_5_3__Ground": {
 "file": "HZ_26.glb",
 "h": "c3e43f9f10",
 "i": 235,
+"key": "Ground",
+"next": "HZ_SeweGround_5_3__Ground_v2",
+"s": [
+142.0,
+0.0,
+103.0
+]
+},
+"HZ_SeweGround_5_3__Ground_v2": {
+"file": "HZ_82.glb",
+"h": "beaf32c033",
+"i": 114,
 "key": "Ground",
 "s": [
 142.0,
@@ -87476,6 +97489,18 @@
 "h": "384507c445",
 "i": 237,
 "key": "Stone",
+"next": "HZ_SeweGround_5_3__Stone_v2",
+"s": [
+142.0,
+0.53,
+12.0
+]
+},
+"HZ_SeweGround_5_3__Stone_v2": {
+"file": "HZ_82.glb",
+"h": "25f148c925",
+"i": 116,
+"key": "Stone",
 "s": [
 142.0,
 0.53,
@@ -87486,6 +97511,18 @@
 "file": "HZ_26.glb",
 "h": "3404c0ee0e",
 "i": 236,
+"key": "Walk",
+"next": "HZ_SeweGround_5_3__Walk_v2",
+"s": [
+142.0,
+0.0,
+12.0
+]
+},
+"HZ_SeweGround_5_3__Walk_v2": {
+"file": "HZ_82.glb",
+"h": "15009e417c",
+"i": 115,
 "key": "Walk",
 "s": [
 142.0,
@@ -87498,6 +97535,18 @@
 "h": "788c008e77",
 "i": 0,
 "key": "Asphalt",
+"next": "HZ_SeweGround_5_4__Asphalt_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_SeweGround_5_4__Asphalt_v2": {
+"file": "HZ_82.glb",
+"h": "b7b24cb1ab",
+"i": 119,
+"key": "Asphalt",
 "s": [
 142.0,
 0.0,
@@ -87509,16 +97558,40 @@
 "h": "17d529d726",
 "i": 3,
 "key": "Decal",
+"next": "HZ_SeweGround_5_4__Decal_v2",
 "s": [
 142.0,
 0.516,
 113.418
 ]
 },
+"HZ_SeweGround_5_4__Decal_v2": {
+"file": "HZ_82.glb",
+"h": "fa2df87956",
+"i": 122,
+"key": "Decal",
+"s": [
+142.0,
+0.516,
+113.4243
+]
+},
 "HZ_SeweGround_5_4__Ground": {
 "file": "HZ_27.glb",
 "h": "2e38b61c0e",
 "i": 4,
+"key": "Ground",
+"next": "HZ_SeweGround_5_4__Ground_v2",
+"s": [
+142.0,
+0.12,
+107.0
+]
+},
+"HZ_SeweGround_5_4__Ground_v2": {
+"file": "HZ_82.glb",
+"h": "fca59047d1",
+"i": 123,
 "key": "Ground",
 "s": [
 142.0,
@@ -87531,6 +97604,18 @@
 "h": "b4016a9e83",
 "i": 2,
 "key": "Stone",
+"next": "HZ_SeweGround_5_4__Stone_v2",
+"s": [
+142.0,
+0.53,
+12.0
+]
+},
+"HZ_SeweGround_5_4__Stone_v2": {
+"file": "HZ_82.glb",
+"h": "3c5f41f074",
+"i": 121,
+"key": "Stone",
 "s": [
 142.0,
 0.53,
@@ -87541,6 +97626,18 @@
 "file": "HZ_27.glb",
 "h": "593fe932f5",
 "i": 1,
+"key": "Walk",
+"next": "HZ_SeweGround_5_4__Walk_v2",
+"s": [
+142.0,
+0.0,
+12.0
+]
+},
+"HZ_SeweGround_5_4__Walk_v2": {
+"file": "HZ_82.glb",
+"h": "883154fc97",
+"i": 120,
 "key": "Walk",
 "s": [
 142.0,
@@ -87553,6 +97650,18 @@
 "h": "2074b27d6a",
 "i": 6,
 "key": "Asphalt",
+"next": "HZ_SeweGround_5_5__Asphalt_v2",
+"s": [
+50.0,
+0.0,
+142.0
+]
+},
+"HZ_SeweGround_5_5__Asphalt_v2": {
+"file": "HZ_82.glb",
+"h": "059f1e7f13",
+"i": 125,
+"key": "Asphalt",
 "s": [
 50.0,
 0.0,
@@ -87564,8 +97673,20 @@
 "h": "1d9eb78bcb",
 "i": 7,
 "key": "Decal",
+"next": "HZ_SeweGround_5_5__Decal_v2",
 "s": [
 50.7154,
+0.016,
+142.0
+]
+},
+"HZ_SeweGround_5_5__Decal_v2": {
+"file": "HZ_82.glb",
+"h": "dd2a7de51e",
+"i": 126,
+"key": "Decal",
+"s": [
+50.7111,
 0.016,
 142.0
 ]
@@ -87587,6 +97708,18 @@
 "h": "6f04623eed",
 "i": 42,
 "key": "Ground",
+"next": "HZ_SeweGround_5_5__Ground_v3",
+"s": [
+142.0,
+0.12,
+142.0
+]
+},
+"HZ_SeweGround_5_5__Ground_v3": {
+"file": "HZ_82.glb",
+"h": "66df4a443e",
+"i": 124,
+"key": "Ground",
 "s": [
 142.0,
 0.12,
@@ -87597,6 +97730,18 @@
 "file": "HZ_27.glb",
 "h": "f9acd7663b",
 "i": 9,
+"key": "Asphalt",
+"next": "HZ_SeweGround_5_6__Asphalt_v2",
+"s": [
+50.0,
+0.0,
+142.0
+]
+},
+"HZ_SeweGround_5_6__Asphalt_v2": {
+"file": "HZ_82.glb",
+"h": "45b652ea3d",
+"i": 128,
 "key": "Asphalt",
 "s": [
 50.0,
@@ -87609,8 +97754,20 @@
 "h": "a980955dbc",
 "i": 10,
 "key": "Decal",
+"next": "HZ_SeweGround_5_6__Decal_v2",
 "s": [
 50.711,
+0.016,
+142.0
+]
+},
+"HZ_SeweGround_5_6__Decal_v2": {
+"file": "HZ_82.glb",
+"h": "85d034b86a",
+"i": 129,
+"key": "Decal",
+"s": [
+50.6877,
 0.016,
 142.0
 ]
@@ -87619,6 +97776,18 @@
 "file": "HZ_27.glb",
 "h": "3dc73e7839",
 "i": 8,
+"key": "Ground",
+"next": "HZ_SeweGround_5_6__Ground_v2",
+"s": [
+142.0,
+0.12,
+142.0
+]
+},
+"HZ_SeweGround_5_6__Ground_v2": {
+"file": "HZ_82.glb",
+"h": "26977ef7e9",
+"i": 127,
 "key": "Ground",
 "s": [
 142.0,
@@ -87631,6 +97800,18 @@
 "h": "133fcd9a10",
 "i": 12,
 "key": "Asphalt",
+"next": "HZ_SeweGround_5_7__Asphalt_v2",
+"s": [
+50.0,
+0.0,
+138.0
+]
+},
+"HZ_SeweGround_5_7__Asphalt_v2": {
+"file": "HZ_82.glb",
+"h": "ce6ba3d23e",
+"i": 131,
+"key": "Asphalt",
 "s": [
 50.0,
 0.0,
@@ -87642,8 +97823,20 @@
 "h": "78d3d3873a",
 "i": 13,
 "key": "Decal",
+"next": "HZ_SeweGround_5_7__Decal_v2",
 "s": [
 50.711,
+0.016,
+138.0
+]
+},
+"HZ_SeweGround_5_7__Decal_v2": {
+"file": "HZ_82.glb",
+"h": "77e2386f20",
+"i": 132,
+"key": "Decal",
+"s": [
+50.6973,
 0.016,
 138.0
 ]
@@ -87652,6 +97845,18 @@
 "file": "HZ_27.glb",
 "h": "e5cf06ef59",
 "i": 11,
+"key": "Ground",
+"next": "HZ_SeweGround_5_7__Ground_v2",
+"s": [
+142.0,
+0.12,
+138.0
+]
+},
+"HZ_SeweGround_5_7__Ground_v2": {
+"file": "HZ_82.glb",
+"h": "edc0f31aca",
+"i": 130,
 "key": "Ground",
 "s": [
 142.0,
@@ -87663,6 +97868,18 @@
 "file": "HZ_27.glb",
 "h": "3b4160d30e",
 "i": 14,
+"key": "Ground",
+"next": "HZ_SeweGround_6_0__Ground_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_SeweGround_6_0__Ground_v2": {
+"file": "HZ_82.glb",
+"h": "e3801a79a5",
+"i": 133,
 "key": "Ground",
 "s": [
 142.0,
@@ -87687,6 +97904,18 @@
 "h": "44820674e2",
 "i": 189,
 "key": "Ground",
+"next": "HZ_SeweGround_6_1__Ground_v3",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_SeweGround_6_1__Ground_v3": {
+"file": "HZ_82.glb",
+"h": "bd0cf623f9",
+"i": 134,
+"key": "Ground",
 "s": [
 142.0,
 0.0,
@@ -87697,6 +97926,18 @@
 "file": "HZ_27.glb",
 "h": "70aff9277e",
 "i": 16,
+"key": "Ground",
+"next": "HZ_SeweGround_6_2__Ground_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_SeweGround_6_2__Ground_v2": {
+"file": "HZ_82.glb",
+"h": "b1133dbc75",
+"i": 135,
 "key": "Ground",
 "s": [
 142.0,
@@ -87709,6 +97950,18 @@
 "h": "27c015478c",
 "i": 21,
 "key": "Asphalt",
+"next": "HZ_SeweGround_6_3__Asphalt_v2",
+"s": [
+142.0,
+0.0,
+27.0
+]
+},
+"HZ_SeweGround_6_3__Asphalt_v2": {
+"file": "HZ_82.glb",
+"h": "815a655b44",
+"i": 140,
+"key": "Asphalt",
 "s": [
 142.0,
 0.0,
@@ -87720,16 +97973,40 @@
 "h": "77a5e7eb86",
 "i": 20,
 "key": "Decal",
+"next": "HZ_SeweGround_6_3__Decal_v2",
 "s": [
 142.0,
 0.016,
 6.6343
 ]
 },
+"HZ_SeweGround_6_3__Decal_v2": {
+"file": "HZ_82.glb",
+"h": "833c1fcfad",
+"i": 139,
+"key": "Decal",
+"s": [
+142.0,
+0.016,
+7.1897
+]
+},
 "HZ_SeweGround_6_3__Ground": {
 "file": "HZ_27.glb",
 "h": "0631b30047",
 "i": 17,
+"key": "Ground",
+"next": "HZ_SeweGround_6_3__Ground_v2",
+"s": [
+142.0,
+0.0,
+103.0
+]
+},
+"HZ_SeweGround_6_3__Ground_v2": {
+"file": "HZ_82.glb",
+"h": "92efa79852",
+"i": 136,
 "key": "Ground",
 "s": [
 142.0,
@@ -87742,6 +98019,18 @@
 "h": "f34e2527ca",
 "i": 19,
 "key": "Stone",
+"next": "HZ_SeweGround_6_3__Stone_v2",
+"s": [
+142.0,
+0.53,
+12.0
+]
+},
+"HZ_SeweGround_6_3__Stone_v2": {
+"file": "HZ_82.glb",
+"h": "6136206d8a",
+"i": 138,
+"key": "Stone",
 "s": [
 142.0,
 0.53,
@@ -87752,6 +98041,18 @@
 "file": "HZ_27.glb",
 "h": "1b7b359963",
 "i": 18,
+"key": "Walk",
+"next": "HZ_SeweGround_6_3__Walk_v2",
+"s": [
+142.0,
+0.0,
+12.0
+]
+},
+"HZ_SeweGround_6_3__Walk_v2": {
+"file": "HZ_82.glb",
+"h": "b8245a4841",
+"i": 137,
 "key": "Walk",
 "s": [
 142.0,
@@ -87764,6 +98065,18 @@
 "h": "b51cb738a8",
 "i": 22,
 "key": "Asphalt",
+"next": "HZ_SeweGround_6_4__Asphalt_v2",
+"s": [
+142.0,
+0.0,
+23.0
+]
+},
+"HZ_SeweGround_6_4__Asphalt_v2": {
+"file": "HZ_82.glb",
+"h": "b36bb996dd",
+"i": 141,
+"key": "Asphalt",
 "s": [
 142.0,
 0.0,
@@ -87775,16 +98088,40 @@
 "h": "9d4f537fb9",
 "i": 25,
 "key": "Decal",
+"next": "HZ_SeweGround_6_4__Decal_v2",
 "s": [
 142.0,
 0.016,
 7.1934
 ]
 },
+"HZ_SeweGround_6_4__Decal_v2": {
+"file": "HZ_82.glb",
+"h": "bdde049bba",
+"i": 144,
+"key": "Decal",
+"s": [
+142.0,
+0.016,
+7.0836
+]
+},
 "HZ_SeweGround_6_4__Ground": {
 "file": "HZ_27.glb",
 "h": "940e66e56f",
 "i": 26,
+"key": "Ground",
+"next": "HZ_SeweGround_6_4__Ground_v2",
+"s": [
+142.0,
+0.0,
+107.0
+]
+},
+"HZ_SeweGround_6_4__Ground_v2": {
+"file": "HZ_82.glb",
+"h": "7bf7822a2c",
+"i": 145,
 "key": "Ground",
 "s": [
 142.0,
@@ -87797,6 +98134,18 @@
 "h": "a0d4bd7197",
 "i": 24,
 "key": "Stone",
+"next": "HZ_SeweGround_6_4__Stone_v2",
+"s": [
+142.0,
+0.53,
+12.0
+]
+},
+"HZ_SeweGround_6_4__Stone_v2": {
+"file": "HZ_82.glb",
+"h": "cd42ebaa91",
+"i": 143,
+"key": "Stone",
 "s": [
 142.0,
 0.53,
@@ -87807,6 +98156,18 @@
 "file": "HZ_27.glb",
 "h": "cb7583a5f4",
 "i": 23,
+"key": "Walk",
+"next": "HZ_SeweGround_6_4__Walk_v2",
+"s": [
+142.0,
+0.0,
+12.0
+]
+},
+"HZ_SeweGround_6_4__Walk_v2": {
+"file": "HZ_82.glb",
+"h": "7676dc8997",
+"i": 142,
 "key": "Walk",
 "s": [
 142.0,
@@ -87819,6 +98180,18 @@
 "h": "2e1fc44230",
 "i": 27,
 "key": "Ground",
+"next": "HZ_SeweGround_6_5__Ground_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_SeweGround_6_5__Ground_v2": {
+"file": "HZ_82.glb",
+"h": "b2fff85153",
+"i": 146,
+"key": "Ground",
 "s": [
 142.0,
 0.0,
@@ -87830,6 +98203,18 @@
 "h": "387cbe612c",
 "i": 28,
 "key": "Ground",
+"next": "HZ_SeweGround_6_6__Ground_v2",
+"s": [
+142.0,
+0.0,
+142.0
+]
+},
+"HZ_SeweGround_6_6__Ground_v2": {
+"file": "HZ_82.glb",
+"h": "7deb106d8b",
+"i": 147,
+"key": "Ground",
 "s": [
 142.0,
 0.0,
@@ -87840,6 +98225,18 @@
 "file": "HZ_27.glb",
 "h": "3d587ba4a8",
 "i": 29,
+"key": "Ground",
+"next": "HZ_SeweGround_6_7__Ground_v2",
+"s": [
+142.0,
+0.0,
+138.0
+]
+},
+"HZ_SeweGround_6_7__Ground_v2": {
+"file": "HZ_82.glb",
+"h": "ee0cb082c0",
+"i": 148,
 "key": "Ground",
 "s": [
 142.0,
@@ -87874,6 +98271,18 @@
 "h": "3612866e0a",
 "i": 32,
 "key": "Ground",
+"next": "HZ_SeweGround_7_2__Ground_v2",
+"s": [
+138.0,
+0.0,
+142.0
+]
+},
+"HZ_SeweGround_7_2__Ground_v2": {
+"file": "HZ_82.glb",
+"h": "7852d7986f",
+"i": 149,
+"key": "Ground",
 "s": [
 138.0,
 0.0,
@@ -87896,16 +98305,40 @@
 "h": "83abf15ad1",
 "i": 36,
 "key": "Decal",
+"next": "HZ_SeweGround_7_3__Decal_v2",
 "s": [
 138.0,
 0.016,
 7.1967
 ]
 },
+"HZ_SeweGround_7_3__Decal_v2": {
+"file": "HZ_82.glb",
+"h": "f21a82958b",
+"i": 151,
+"key": "Decal",
+"s": [
+138.0,
+0.016,
+6.8027
+]
+},
 "HZ_SeweGround_7_3__Ground": {
 "file": "HZ_27.glb",
 "h": "24f5148d2b",
 "i": 33,
+"key": "Ground",
+"next": "HZ_SeweGround_7_3__Ground_v2",
+"s": [
+138.0,
+0.0,
+103.0
+]
+},
+"HZ_SeweGround_7_3__Ground_v2": {
+"file": "HZ_82.glb",
+"h": "31c94d8886",
+"i": 150,
 "key": "Ground",
 "s": [
 138.0,
@@ -87951,16 +98384,40 @@
 "h": "8e75b370af",
 "i": 41,
 "key": "Decal",
+"next": "HZ_SeweGround_7_4__Decal_v2",
 "s": [
 138.0,
 0.016,
 6.6838
 ]
 },
+"HZ_SeweGround_7_4__Decal_v2": {
+"file": "HZ_82.glb",
+"h": "e8a8105391",
+"i": 152,
+"key": "Decal",
+"s": [
+138.0,
+0.016,
+6.9429
+]
+},
 "HZ_SeweGround_7_4__Ground": {
 "file": "HZ_27.glb",
 "h": "655d2b28df",
 "i": 42,
+"key": "Ground",
+"next": "HZ_SeweGround_7_4__Ground_v2",
+"s": [
+138.0,
+0.0,
+107.0
+]
+},
+"HZ_SeweGround_7_4__Ground_v2": {
+"file": "HZ_82.glb",
+"h": "39afdcf532",
+"i": 153,
 "key": "Ground",
 "s": [
 138.0,
@@ -87994,6 +98451,18 @@
 "file": "HZ_27.glb",
 "h": "9197606a2c",
 "i": 43,
+"key": "Ground",
+"next": "HZ_SeweGround_7_5__Ground_v2",
+"s": [
+138.0,
+0.0,
+142.0
+]
+},
+"HZ_SeweGround_7_5__Ground_v2": {
+"file": "HZ_82.glb",
+"h": "336caffefc",
+"i": 154,
 "key": "Ground",
 "s": [
 138.0,
@@ -88050,10 +98519,22 @@
 "h": "59b15c3b5c",
 "i": 48,
 "key": "Puddle",
+"next": "HZ_SewePuddles__Puddle_v2",
 "s": [
 446.3873,
 0.0,
 719.181
+]
+},
+"HZ_SewePuddles__Puddle_v2": {
+"file": "HZ_82.glb",
+"h": "5ee045c09d",
+"i": 155,
+"key": "Puddle",
+"s": [
+413.2782,
+0.0,
+1028.2829
 ]
 },
 "HZ_SeweRoadPaint__Decal": {
@@ -88949,9 +99430,21 @@
 "h": "e245fac723",
 "i": 43,
 "key": "Rust:dark",
+"next": "HZ_SignBunker1__Rust_dark_v2",
 "s": [
 7.0862,
 1.1348,
+0.0
+]
+},
+"HZ_SignBunker1__Rust_dark_v2": {
+"file": "HZ_80.glb",
+"h": "e87251609e",
+"i": 49,
+"key": "Rust:dark",
+"s": [
+7.92,
+0.8729,
 0.0
 ]
 },
@@ -90616,6 +101109,237 @@
 50.75
 ]
 },
+"HZ_SmugglersDen__Brick_red": {
+"file": "HZ_82.glb",
+"h": "703008a0f7",
+"i": 156,
+"key": "Brick:red",
+"s": [
+141.0,
+14.4,
+85.0
+]
+},
+"HZ_SmugglersDen__Concrete": {
+"file": "HZ_82.glb",
+"h": "0d5df9a5c4",
+"i": 158,
+"key": "Concrete",
+"s": [
+140.9,
+16.9,
+84.0
+]
+},
+"HZ_SmugglersDen__Glass": {
+"file": "HZ_82.glb",
+"h": "a1ee97e9c3",
+"i": 176,
+"key": "Glass",
+"s": [
+43.0,
+0.8,
+43.0
+]
+},
+"HZ_SmugglersDen__Glow": {
+"file": "HZ_82.glb",
+"h": "4b6c6aecf8",
+"i": 175,
+"key": "Glow",
+"s": [
+107.72,
+5.1624,
+50.72
+]
+},
+"HZ_SmugglersDen__Parquet": {
+"file": "HZ_82.glb",
+"h": "56342510dc",
+"i": 163,
+"key": "Parquet",
+"s": [
+118.0,
+0.0,
+12.0
+]
+},
+"HZ_SmugglersDen__Rust_dark": {
+"file": "HZ_82.glb",
+"h": "e25ae3f048",
+"i": 167,
+"key": "Rust:dark",
+"s": [
+112.0139,
+14.6923,
+60.85
+]
+},
+"HZ_SmugglersDen__Rust_rust": {
+"file": "HZ_82.glb",
+"h": "581219dc2a",
+"i": 168,
+"key": "Rust:rust",
+"s": [
+56.4,
+7.3,
+10.0
+]
+},
+"HZ_SmugglersDen__Rust_steel": {
+"file": "HZ_82.glb",
+"h": "a4bbd97d03",
+"i": 166,
+"key": "Rust:steel",
+"s": [
+64.24,
+7.4889,
+4.2
+]
+},
+"HZ_SmugglersDen__Rust_teal": {
+"file": "HZ_82.glb",
+"h": "1c6a9b353d",
+"i": 170,
+"key": "Rust:teal",
+"s": [
+13.2,
+7.3,
+16.4
+]
+},
+"HZ_SmugglersDen__Rust_yellow": {
+"file": "HZ_82.glb",
+"h": "98fcff3694",
+"i": 165,
+"key": "Rust:yellow",
+"s": [
+118.22,
+11.8,
+16.72
+]
+},
+"HZ_SmugglersDen__Stone": {
+"file": "HZ_82.glb",
+"h": "cb51edf2b0",
+"i": 157,
+"key": "Stone",
+"s": [
+141.0,
+13.75,
+64.4
+]
+},
+"HZ_SmugglersDen__Stucco_dark": {
+"file": "HZ_82.glb",
+"h": "9217eef3f9",
+"i": 161,
+"key": "Stucco:dark",
+"s": [
+140.0,
+0.0,
+5.2
+]
+},
+"HZ_SmugglersDen__Stucco_green": {
+"file": "HZ_82.glb",
+"h": "8c81891feb",
+"i": 172,
+"key": "Stucco:green",
+"s": [
+27.0,
+14.4,
+72.0
+]
+},
+"HZ_SmugglersDen__Stucco_rose": {
+"file": "HZ_82.glb",
+"h": "d712c00e8d",
+"i": 171,
+"key": "Stucco:rose",
+"s": [
+110.0,
+14.4,
+72.0
+]
+},
+"HZ_SmugglersDen__Tiles_sand": {
+"file": "HZ_82.glb",
+"h": "ac59bcd579",
+"i": 174,
+"key": "Tiles:sand",
+"s": [
+108.8,
+0.0,
+22.8
+]
+},
+"HZ_SmugglersDen__Walk": {
+"file": "HZ_82.glb",
+"h": "0dcc852958",
+"i": 159,
+"key": "Walk",
+"s": [
+140.0,
+0.0,
+84.0
+]
+},
+"HZ_SmugglersDen__Water": {
+"file": "HZ_82.glb",
+"h": "20391340c5",
+"i": 160,
+"key": "Water",
+"s": [
+140.0,
+0.0,
+5.2
+]
+},
+"HZ_SmugglersDen__Wood": {
+"file": "HZ_82.glb",
+"h": "456b23b37a",
+"i": 169,
+"key": "Wood",
+"s": [
+87.2,
+7.3,
+11.0
+]
+},
+"HZ_SmugglersDen__Wood_bark": {
+"file": "HZ_82.glb",
+"h": "8ce088783d",
+"i": 164,
+"key": "Wood:bark",
+"s": [
+116.7,
+7.3,
+0.7
+]
+},
+"HZ_SmugglersDen__Wood_brown": {
+"file": "HZ_82.glb",
+"h": "df924146b9",
+"i": 173,
+"key": "Wood:brown",
+"s": [
+102.5,
+8.4,
+22.5
+]
+},
+"HZ_SmugglersDen__Wood_old": {
+"file": "HZ_82.glb",
+"h": "743a060574",
+"i": 162,
+"key": "Wood:old",
+"s": [
+118.0,
+8.2,
+45.4
+]
+},
 "HZ_Sofa__Sheet": {
 "file": "HZ_28.glb",
 "h": "aa514805cf",
@@ -90636,6 +101360,457 @@
 7.8,
 2.5,
 2.9
+]
+},
+"HZ_SoldiersClubA__Brick_sand": {
+"file": "HZ_80.glb",
+"h": "e3f8e0291e",
+"i": 52,
+"key": "Brick:sand",
+"s": [
+82.0,
+22.0,
+50.0
+]
+},
+"HZ_SoldiersClubA__Concrete": {
+"file": "HZ_80.glb",
+"h": "7a745406e1",
+"i": 51,
+"key": "Concrete",
+"s": [
+83.2,
+20.25,
+51.4
+]
+},
+"HZ_SoldiersClubA__Decal": {
+"file": "HZ_80.glb",
+"h": "0c5f75709a",
+"i": 58,
+"key": "Decal",
+"s": [
+67.05,
+8.0,
+50.1
+]
+},
+"HZ_SoldiersClubA__Glass": {
+"file": "HZ_80.glb",
+"h": "2bf45c59da",
+"i": 56,
+"key": "Glass",
+"s": [
+75.49,
+16.1,
+49.0
+]
+},
+"HZ_SoldiersClubA__Glow": {
+"file": "HZ_80.glb",
+"h": "bdbce4eac0",
+"i": 66,
+"key": "Glow",
+"s": [
+4.2,
+0.1,
+0.5
+]
+},
+"HZ_SoldiersClubA__Parquet": {
+"file": "HZ_80.glb",
+"h": "5a5513be2d",
+"i": 50,
+"key": "Parquet",
+"s": [
+82.0,
+0.0,
+50.0
+]
+},
+"HZ_SoldiersClubA__Rust_dark": {
+"file": "HZ_80.glb",
+"h": "4abeb4f966",
+"i": 55,
+"key": "Rust:dark",
+"s": [
+60.89,
+18.4,
+42.7
+]
+},
+"HZ_SoldiersClubA__Rust_steel": {
+"file": "HZ_80.glb",
+"h": "ac332fa802",
+"i": 57,
+"key": "Rust:steel",
+"s": [
+82.24,
+17.0,
+50.24
+]
+},
+"HZ_SoldiersClubA__Rust_teal": {
+"file": "HZ_80.glb",
+"h": "83fea63681",
+"i": 60,
+"key": "Rust:teal",
+"s": [
+28.83,
+9.2,
+48.76
+]
+},
+"HZ_SoldiersClubA__Rust_white": {
+"file": "HZ_80.glb",
+"h": "5d88c0aee3",
+"i": 65,
+"key": "Rust:white",
+"s": [
+72.2,
+11.0,
+29.35
+]
+},
+"HZ_SoldiersClubA__Rust_yellow": {
+"file": "HZ_80.glb",
+"h": "6c6497f7e2",
+"i": 62,
+"key": "Rust:yellow",
+"s": [
+10.5,
+9.0,
+1.6
+]
+},
+"HZ_SoldiersClubA__Rust_zinc": {
+"file": "HZ_80.glb",
+"h": "6f7ff4aaf0",
+"i": 61,
+"key": "Rust:zinc",
+"s": [
+10.0,
+2.0,
+0.13
+]
+},
+"HZ_SoldiersClubA__Sheet": {
+"file": "HZ_80.glb",
+"h": "14015cfb06",
+"i": 63,
+"key": "Sheet",
+"s": [
+0.18,
+6.0022,
+5.0
+]
+},
+"HZ_SoldiersClubA__Stone": {
+"file": "HZ_80.glb",
+"h": "4d27045c80",
+"i": 54,
+"key": "Stone",
+"s": [
+82.0,
+17.0,
+50.0
+]
+},
+"HZ_SoldiersClubA__Stucco_rose": {
+"file": "HZ_80.glb",
+"h": "273c6b5168",
+"i": 53,
+"key": "Stucco:rose",
+"s": [
+82.0,
+22.0,
+50.0
+]
+},
+"HZ_SoldiersClubA__Stucco_white": {
+"file": "HZ_80.glb",
+"h": "1b527ce017",
+"i": 59,
+"key": "Stucco:white",
+"s": [
+28.2,
+20.0,
+47.7
+]
+},
+"HZ_SoldiersClubA__Wood_brown": {
+"file": "HZ_80.glb",
+"h": "404d45f25a",
+"i": 64,
+"key": "Wood:brown",
+"s": [
+15.0,
+2.6,
+26.0
+]
+},
+"HZ_SoldiersClubB__Brick_sand": {
+"file": "HZ_80.glb",
+"h": "e7b19e51e3",
+"i": 70,
+"key": "Brick:sand",
+"s": [
+29.0,
+11.0,
+50.0
+]
+},
+"HZ_SoldiersClubB__Concrete": {
+"file": "HZ_80.glb",
+"h": "06584e4b7a",
+"i": 69,
+"key": "Concrete",
+"s": [
+29.45,
+10.95,
+51.4
+]
+},
+"HZ_SoldiersClubB__Decal": {
+"file": "HZ_80.glb",
+"h": "523769ae11",
+"i": 76,
+"key": "Decal",
+"s": [
+23.55,
+3.0,
+50.1
+]
+},
+"HZ_SoldiersClubB__Glass": {
+"file": "HZ_80.glb",
+"h": "b9dfd66ee2",
+"i": 74,
+"key": "Glass",
+"s": [
+22.13,
+5.2,
+48.26
+]
+},
+"HZ_SoldiersClubB__Glow": {
+"file": "HZ_80.glb",
+"h": "69f757e6b8",
+"i": 79,
+"key": "Glow",
+"s": [
+4.2,
+0.1,
+0.5
+]
+},
+"HZ_SoldiersClubB__Parquet": {
+"file": "HZ_80.glb",
+"h": "ac96119250",
+"i": 67,
+"key": "Parquet",
+"s": [
+28.6,
+0.0,
+50.0
+]
+},
+"HZ_SoldiersClubB__Rust_dark": {
+"file": "HZ_80.glb",
+"h": "f909e1125b",
+"i": 80,
+"key": "Rust:dark",
+"s": [
+5.1,
+14.5546,
+17.38
+]
+},
+"HZ_SoldiersClubB__Rust_steel": {
+"file": "HZ_80.glb",
+"h": "15a1ab745b",
+"i": 75,
+"key": "Rust:steel",
+"s": [
+25.9,
+20.3,
+48.8
+]
+},
+"HZ_SoldiersClubB__Rust_teal": {
+"file": "HZ_80.glb",
+"h": "744b60e123",
+"i": 73,
+"key": "Rust:teal",
+"s": [
+22.88,
+6.2,
+48.76
+]
+},
+"HZ_SoldiersClubB__Rust_white": {
+"file": "HZ_80.glb",
+"h": "d44cdb66cd",
+"i": 78,
+"key": "Rust:white",
+"s": [
+6.4,
+0.4,
+26.7
+]
+},
+"HZ_SoldiersClubB__Stone": {
+"file": "HZ_80.glb",
+"h": "1b7edc9f07",
+"i": 72,
+"key": "Stone",
+"s": [
+23.5,
+9.2,
+50.0
+]
+},
+"HZ_SoldiersClubB__Stucco_rose": {
+"file": "HZ_80.glb",
+"h": "5e10abf03f",
+"i": 71,
+"key": "Stucco:rose",
+"s": [
+29.0,
+11.0,
+50.0
+]
+},
+"HZ_SoldiersClubB__Stucco_white": {
+"file": "HZ_80.glb",
+"h": "dce3857ffb",
+"i": 68,
+"key": "Stucco:white",
+"s": [
+28.6,
+10.6,
+50.0
+]
+},
+"HZ_SoldiersClubB__Wood_old": {
+"file": "HZ_80.glb",
+"h": "b8d37b371a",
+"i": 77,
+"key": "Wood:old",
+"s": [
+0.1957,
+5.2582,
+6.5838
+]
+},
+"HZ_SoldiersClubC__Brick_sand": {
+"file": "HZ_80.glb",
+"h": "6a7bd06aa1",
+"i": 83,
+"key": "Brick:sand",
+"s": [
+82.0,
+3.4,
+50.0
+]
+},
+"HZ_SoldiersClubC__Concrete": {
+"file": "HZ_80.glb",
+"h": "f4fa798110",
+"i": 84,
+"key": "Concrete",
+"s": [
+82.8,
+3.95,
+50.8
+]
+},
+"HZ_SoldiersClubC__Decal": {
+"file": "HZ_80.glb",
+"h": "4f90f83c09",
+"i": 85,
+"key": "Decal",
+"s": [
+62.8328,
+1.0,
+35.2781
+]
+},
+"HZ_SoldiersClubC__Felt": {
+"file": "HZ_80.glb",
+"h": "a6f63112cb",
+"i": 81,
+"key": "Felt",
+"s": [
+82.0,
+1.0,
+50.0
+]
+},
+"HZ_SoldiersClubC__Glow": {
+"file": "HZ_80.glb",
+"h": "0a102a0af5",
+"i": 88,
+"key": "Glow",
+"s": [
+6.48,
+1.0,
+7.3439
+]
+},
+"HZ_SoldiersClubC__Rust_dark": {
+"file": "HZ_80.glb",
+"h": "3cbec279a5",
+"i": 86,
+"key": "Rust:dark",
+"s": [
+18.16,
+6.0,
+0.16
+]
+},
+"HZ_SoldiersClubC__Rust_wine": {
+"file": "HZ_80.glb",
+"h": "d9c21ed63a",
+"i": 90,
+"key": "Rust:wine",
+"s": [
+36.0,
+3.0,
+0.3
+]
+},
+"HZ_SoldiersClubC__Rust_yellow": {
+"file": "HZ_80.glb",
+"h": "de305cc5d7",
+"i": 87,
+"key": "Rust:yellow",
+"s": [
+26.3169,
+6.4922,
+31.62
+]
+},
+"HZ_SoldiersClubC__Stucco_cream": {
+"file": "HZ_80.glb",
+"h": "3433bf938d",
+"i": 89,
+"key": "Stucco:cream",
+"s": [
+26.48,
+1.0,
+7.3439
+]
+},
+"HZ_SoldiersClubC__Stucco_white": {
+"file": "HZ_80.glb",
+"h": "e308f5a325",
+"i": 82,
+"key": "Stucco:white",
+"s": [
+82.0,
+1.0,
+50.0
 ]
 },
 "HZ_SpecimenTank0__Glass": {
@@ -96807,6 +107982,259 @@
 3.2
 ]
 },
+"HZ_TankWorksA__Asphalt": {
+"file": "HZ_80.glb",
+"h": "fc5ea0b31f",
+"i": 91,
+"key": "Asphalt",
+"s": [
+90.0,
+0.0,
+64.0
+]
+},
+"HZ_TankWorksA__Brick_white": {
+"file": "HZ_80.glb",
+"h": "a5450c5ecd",
+"i": 94,
+"key": "Brick:white",
+"s": [
+90.0,
+20.0,
+64.0
+]
+},
+"HZ_TankWorksA__Concrete": {
+"file": "HZ_80.glb",
+"h": "ed7693e1a5",
+"i": 92,
+"key": "Concrete",
+"s": [
+91.4,
+19.2,
+65.2
+]
+},
+"HZ_TankWorksA__Decal": {
+"file": "HZ_80.glb",
+"h": "f1c047c8b8",
+"i": 99,
+"key": "Decal",
+"s": [
+90.1,
+3.0,
+56.05
+]
+},
+"HZ_TankWorksA__Glass": {
+"file": "HZ_80.glb",
+"h": "b3efe9bfe2",
+"i": 98,
+"key": "Glass",
+"s": [
+89.0,
+10.0,
+55.5
+]
+},
+"HZ_TankWorksA__Panel_pale": {
+"file": "HZ_80.glb",
+"h": "ba262b6d7d",
+"i": 93,
+"key": "Panel:pale",
+"s": [
+90.0,
+20.0,
+64.0
+]
+},
+"HZ_TankWorksA__Parquet": {
+"file": "HZ_80.glb",
+"h": "a9130f5f49",
+"i": 100,
+"key": "Parquet",
+"s": [
+26.4,
+0.0,
+31.4
+]
+},
+"HZ_TankWorksA__Rust_dark": {
+"file": "HZ_80.glb",
+"h": "4fac3596a8",
+"i": 101,
+"key": "Rust:dark",
+"s": [
+20.04,
+15.2763,
+15.2
+]
+},
+"HZ_TankWorksA__Rust_steel": {
+"file": "HZ_80.glb",
+"h": "07c47cace8",
+"i": 95,
+"key": "Rust:steel",
+"s": [
+90.24,
+15.0,
+64.24
+]
+},
+"HZ_TankWorksA__Rust_yellow": {
+"file": "HZ_80.glb",
+"h": "21a97cb13b",
+"i": 96,
+"key": "Rust:yellow",
+"s": [
+73.5,
+15.0,
+64.6
+]
+},
+"HZ_TankWorksA__Rust_zinc": {
+"file": "HZ_80.glb",
+"h": "9bcffa33be",
+"i": 97,
+"key": "Rust:zinc",
+"s": [
+73.0,
+7.0,
+63.0
+]
+},
+"HZ_TankWorksB__Glow": {
+"file": "HZ_80.glb",
+"h": "5b1efaa20c",
+"i": 105,
+"key": "Glow",
+"s": [
+62.8,
+8.1,
+33.0
+]
+},
+"HZ_TankWorksB__Rust_dark": {
+"file": "HZ_80.glb",
+"h": "abb2f7b9e7",
+"i": 103,
+"key": "Rust:dark",
+"s": [
+28.2,
+3.3046,
+62.18
+]
+},
+"HZ_TankWorksB__Rust_steel": {
+"file": "HZ_80.glb",
+"h": "4a3a5abf7d",
+"i": 102,
+"key": "Rust:steel",
+"s": [
+32.8,
+1.1,
+49.4
+]
+},
+"HZ_TankWorksB__Rust_white": {
+"file": "HZ_80.glb",
+"h": "a9d28eba40",
+"i": 104,
+"key": "Rust:white",
+"s": [
+63.0,
+8.4,
+38.95
+]
+},
+"HZ_TankWorksB__Stucco_white": {
+"file": "HZ_80.glb",
+"h": "f5d6b199e4",
+"i": 106,
+"key": "Stucco:white",
+"s": [
+38.0,
+8.1,
+38.75
+]
+},
+"HZ_TankWorksC__Glass": {
+"file": "HZ_80.glb",
+"h": "3e46205afb",
+"i": 110,
+"key": "Glass",
+"s": [
+72.0,
+8.0,
+64.0
+]
+},
+"HZ_TankWorksC__Panel_pale": {
+"file": "HZ_80.glb",
+"h": "65f0b5ae79",
+"i": 109,
+"key": "Panel:pale",
+"s": [
+90.0,
+9.0,
+64.0
+]
+},
+"HZ_TankWorksC__Rust_olive": {
+"file": "HZ_80.glb",
+"h": "48275bdf54",
+"i": 112,
+"key": "Rust:olive",
+"s": [
+32.0,
+2.6,
+0.3
+]
+},
+"HZ_TankWorksC__Rust_rust": {
+"file": "HZ_80.glb",
+"h": "f7a41cc023",
+"i": 107,
+"key": "Rust:rust",
+"s": [
+90.0,
+9.0,
+65.2
+]
+},
+"HZ_TankWorksC__Rust_steel": {
+"file": "HZ_80.glb",
+"h": "86d2b00577",
+"i": 111,
+"key": "Rust:steel",
+"s": [
+72.7,
+10.1,
+65.2
+]
+},
+"HZ_TankWorksC__Rust_white": {
+"file": "HZ_80.glb",
+"h": "4ba48bb321",
+"i": 113,
+"key": "Rust:white",
+"s": [
+18.8795,
+1.475,
+0.16
+]
+},
+"HZ_TankWorksC__Wood_old": {
+"file": "HZ_80.glb",
+"h": "db9fd51a98",
+"i": 108,
+"key": "Wood:old",
+"s": [
+90.0,
+9.0,
+65.2
+]
+},
 "HZ_Tank__Glass": {
 "file": "HZ_24.glb",
 "h": "907d1a34aa",
@@ -99149,6 +110577,72 @@
 2.5,
 2.9,
 2.3776
+]
+},
+"HZ_TrenchesA__Glow": {
+"file": "HZ_80.glb",
+"h": "9363972eb6",
+"i": 119,
+"key": "Glow",
+"s": [
+3.0,
+0.1,
+0.5
+]
+},
+"HZ_TrenchesA__Ground": {
+"file": "HZ_80.glb",
+"h": "a10365a1dc",
+"i": 114,
+"key": "Ground",
+"s": [
+100.0,
+0.74,
+60.0
+]
+},
+"HZ_TrenchesA__Rust_white": {
+"file": "HZ_80.glb",
+"h": "39d8c53d4f",
+"i": 118,
+"key": "Rust:white",
+"s": [
+3.2,
+0.4,
+0.7
+]
+},
+"HZ_TrenchesA__Wood": {
+"file": "HZ_80.glb",
+"h": "591a4c8d03",
+"i": 117,
+"key": "Wood",
+"s": [
+85.0,
+6.0,
+24.6
+]
+},
+"HZ_TrenchesA__Wood_bark": {
+"file": "HZ_80.glb",
+"h": "e266ed71f3",
+"i": 116,
+"key": "Wood:bark",
+"s": [
+95.1,
+6.7,
+50.1
+]
+},
+"HZ_TrenchesA__Wood_old": {
+"file": "HZ_80.glb",
+"h": "1280f39909",
+"i": 115,
+"key": "Wood:old",
+"s": [
+95.0,
+0.0,
+50.0
 ]
 },
 "HZ_TruckWorkshopA__Concrete": {
@@ -102909,6 +114403,369 @@
 32.0,
 0.0,
 51.0
+]
+},
+"HZ_WorksOfficeA__Concrete": {
+"file": "HZ_82.glb",
+"h": "cb4d67f449",
+"i": 178,
+"key": "Concrete",
+"s": [
+88.5,
+14.6,
+33.4
+]
+},
+"HZ_WorksOfficeA__Decal": {
+"file": "HZ_82.glb",
+"h": "f4b9c61711",
+"i": 184,
+"key": "Decal",
+"s": [
+64.0,
+3.0,
+32.1
+]
+},
+"HZ_WorksOfficeA__Glass": {
+"file": "HZ_82.glb",
+"h": "3ad9bddbb9",
+"i": 183,
+"key": "Glass",
+"s": [
+81.6309,
+6.0,
+30.63
+]
+},
+"HZ_WorksOfficeA__Glow": {
+"file": "HZ_82.glb",
+"h": "1e476e58dd",
+"i": 189,
+"key": "Glow",
+"s": [
+58.2,
+0.1,
+16.5
+]
+},
+"HZ_WorksOfficeA__Rust_dark": {
+"file": "HZ_82.glb",
+"h": "6af2e72ec3",
+"i": 182,
+"key": "Rust:dark",
+"s": [
+70.99,
+14.5404,
+19.79
+]
+},
+"HZ_WorksOfficeA__Rust_steel": {
+"file": "HZ_82.glb",
+"h": "3f7cb86bf3",
+"i": 185,
+"key": "Rust:steel",
+"s": [
+66.62,
+8.9,
+32.24
+]
+},
+"HZ_WorksOfficeA__Rust_teal": {
+"file": "HZ_82.glb",
+"h": "9a4390a3bf",
+"i": 186,
+"key": "Rust:teal",
+"s": [
+59.44,
+9.2,
+15.83
+]
+},
+"HZ_WorksOfficeA__Rust_white": {
+"file": "HZ_82.glb",
+"h": "0c98818510",
+"i": 188,
+"key": "Rust:white",
+"s": [
+58.4,
+0.4,
+16.7
+]
+},
+"HZ_WorksOfficeA__Sheet": {
+"file": "HZ_82.glb",
+"h": "20092ffcaa",
+"i": 187,
+"key": "Sheet",
+"s": [
+5.0,
+6.0164,
+0.18
+]
+},
+"HZ_WorksOfficeA__Stone": {
+"file": "HZ_82.glb",
+"h": "f6a658a344",
+"i": 181,
+"key": "Stone",
+"s": [
+66.5,
+9.2,
+32.0
+]
+},
+"HZ_WorksOfficeA__Stucco_green": {
+"file": "HZ_82.glb",
+"h": "fb1b13d475",
+"i": 180,
+"key": "Stucco:green",
+"s": [
+87.0,
+13.0,
+32.0
+]
+},
+"HZ_WorksOfficeA__Stucco_white": {
+"file": "HZ_82.glb",
+"h": "0caef6c78d",
+"i": 179,
+"key": "Stucco:white",
+"s": [
+88.0,
+13.0,
+32.0
+]
+},
+"HZ_WorksOfficeA__Tiles_sand": {
+"file": "HZ_82.glb",
+"h": "9ab44a8fa3",
+"i": 177,
+"key": "Tiles:sand",
+"s": [
+87.5,
+0.0,
+32.0
+]
+},
+"HZ_WorksOfficeB__Concrete": {
+"file": "HZ_82.glb",
+"h": "84a95797e6",
+"i": 196,
+"key": "Concrete",
+"s": [
+66.7,
+12.0,
+33.4
+]
+},
+"HZ_WorksOfficeB__Decal": {
+"file": "HZ_82.glb",
+"h": "4dd0e58c9d",
+"i": 197,
+"key": "Decal",
+"s": [
+47.55,
+3.0,
+32.1
+]
+},
+"HZ_WorksOfficeB__Glass": {
+"file": "HZ_82.glb",
+"h": "17362a7610",
+"i": 195,
+"key": "Glass",
+"s": [
+64.63,
+6.0,
+30.63
+]
+},
+"HZ_WorksOfficeB__Glow": {
+"file": "HZ_82.glb",
+"h": "5c7b8bae7d",
+"i": 201,
+"key": "Glow",
+"s": [
+28.2,
+0.1,
+15.5
+]
+},
+"HZ_WorksOfficeB__Parquet": {
+"file": "HZ_82.glb",
+"h": "aa58a65b13",
+"i": 190,
+"key": "Parquet",
+"s": [
+82.6,
+0.0,
+32.0
+]
+},
+"HZ_WorksOfficeB__Rust_dark": {
+"file": "HZ_82.glb",
+"h": "259bb8d7ad",
+"i": 194,
+"key": "Rust:dark",
+"s": [
+47.99,
+14.5404,
+19.79
+]
+},
+"HZ_WorksOfficeB__Rust_steel": {
+"file": "HZ_82.glb",
+"h": "07d09ec37a",
+"i": 199,
+"key": "Rust:steel",
+"s": [
+36.42,
+8.3,
+24.22
+]
+},
+"HZ_WorksOfficeB__Rust_teal": {
+"file": "HZ_82.glb",
+"h": "e41872ffba",
+"i": 198,
+"key": "Rust:teal",
+"s": [
+37.88,
+9.2,
+26.88
+]
+},
+"HZ_WorksOfficeB__Rust_white": {
+"file": "HZ_82.glb",
+"h": "2707615655",
+"i": 200,
+"key": "Rust:white",
+"s": [
+28.4,
+0.4,
+15.7
+]
+},
+"HZ_WorksOfficeB__Stone": {
+"file": "HZ_82.glb",
+"h": "fe5a5c6aaa",
+"i": 193,
+"key": "Stone",
+"s": [
+47.5,
+9.2,
+32.0
+]
+},
+"HZ_WorksOfficeB__Stucco_green": {
+"file": "HZ_82.glb",
+"h": "217025b6cd",
+"i": 192,
+"key": "Stucco:green",
+"s": [
+65.0,
+13.0,
+32.0
+]
+},
+"HZ_WorksOfficeB__Stucco_white": {
+"file": "HZ_82.glb",
+"h": "272c77d66e",
+"i": 191,
+"key": "Stucco:white",
+"s": [
+88.0,
+13.0,
+32.0
+]
+},
+"HZ_WorksOfficeC__Concrete": {
+"file": "HZ_82.glb",
+"h": "8e09b9f71b",
+"i": 204,
+"key": "Concrete",
+"s": [
+22.7,
+2.95,
+32.8
+]
+},
+"HZ_WorksOfficeC__Decal": {
+"file": "HZ_82.glb",
+"h": "9970be93dd",
+"i": 205,
+"key": "Decal",
+"s": [
+14.1298,
+0.0,
+14.8869
+]
+},
+"HZ_WorksOfficeC__Felt": {
+"file": "HZ_82.glb",
+"h": "55ff00867c",
+"i": 202,
+"key": "Felt",
+"s": [
+82.6,
+12.0,
+32.0
+]
+},
+"HZ_WorksOfficeC__Rust_dark": {
+"file": "HZ_82.glb",
+"h": "dbe10fb41c",
+"i": 206,
+"key": "Rust:dark",
+"s": [
+77.35,
+13.9046,
+24.3
+]
+},
+"HZ_WorksOfficeC__Rust_steel": {
+"file": "HZ_82.glb",
+"h": "2cf773c0d6",
+"i": 208,
+"key": "Rust:steel",
+"s": [
+0.433,
+20.0,
+0.5
+]
+},
+"HZ_WorksOfficeC__Rust_teal": {
+"file": "HZ_82.glb",
+"h": "f5e3ba533f",
+"i": 209,
+"key": "Rust:teal",
+"s": [
+20.0,
+1.8,
+0.3
+]
+},
+"HZ_WorksOfficeC__Rust_white": {
+"file": "HZ_82.glb",
+"h": "e3bbc105a5",
+"i": 207,
+"key": "Rust:white",
+"s": [
+67.0051,
+17.2217,
+32.15
+]
+},
+"HZ_WorksOfficeC__Stucco_white": {
+"file": "HZ_82.glb",
+"h": "e80b90a942",
+"i": 203,
+"key": "Stucco:white",
+"s": [
+82.6,
+12.0,
+32.0
 ]
 },
 "HZ_WorksR0__Brick_white": {

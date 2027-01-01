@@ -31,7 +31,8 @@ New meshes without an id show as plain shapes, and `sound.test` says too few flo
 | Factory (`block_works.py`, buildings in `places_works.py`) | done; import `HZ_70.glb`, `HZ_71.glb`, `HZ_72.glb`, the four Factory minimap PNGs and `HZ_Full_Factory.jpg` |
 | School (`block_learn.py`, buildings in `places_school.py`) | done; import `HZ_73.glb`, `HZ_74.glb`, `HZ_75.glb`, the four School minimap PNGs and `HZ_Full_School.jpg` |
 | Station (`block_rail.py`, buildings in `places_rail.py`) | done; import `HZ_76.glb`, `HZ_77.glb`, the four Station minimap PNGs and `HZ_Full_Station.jpg` |
-| Military, Sewers | to do |
+| Military (`block_camp.py`, buildings in `places_base.py`; `block_military.py` stays as the library) | done; import `HZ_78.glb`, `HZ_79.glb`, `HZ_80.glb`, the four Military minimap PNGs and `HZ_Full_Military.jpg` |
+| Sewers (`block_water.py`, buildings in `places_water.py`, new halls in `places_deep.py`, old halls in `under.py`) | done; import `HZ_81.glb`, `HZ_82.glb`, the four Sewers minimap PNGs and `HZ_Full_Sewers.jpg` |
 
 ## To import for Market
 - Models: `HZ_60.glb` to `HZ_63.glb`
@@ -48,7 +49,7 @@ New meshes without an id show as plain shapes, and `sound.test` says too few flo
 ## Notes for whoever goes on
 Resumed the same day: the new main is merged into this branch and Factory is finished.
 1. `tests/client.test.luau` can fail when it runs beside exports; run it alone before looking for a fault.
-2. Next: Military, Sewers.
+2. All eight maps are built. Next: the enemy spawn fix (`claude/project-thread-8xtw7l`) into this branch, all tests, then Joseph's imports and ids.
 3. School: training copies it. Keep the flat corner round the truck and update the crate names in `TrainingBlock.luau`.
 4. `foot` of a building cuts the lawn out below it, `keep` only keeps trees away. Porches and passages need `keep`.
 5. Floor plates thinner than 1.1 can be missed by the walk check.

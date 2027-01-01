@@ -7,7 +7,7 @@ import traceback
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import export
 
-BLOCKS = dict(home='ResidentialNorth', med='Hospital', works='Factory', learn='School', rail='Station', market='Market', military='Military', sewers='Sewers')
+BLOCKS = dict(home='ResidentialNorth', med='Hospital', works='Factory', learn='School', rail='Station', market='Market', camp='Military', water='Sewers')
 try:
     P, puts = {}, set()
     for m, b in BLOCKS.items():

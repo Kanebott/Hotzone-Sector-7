@@ -435,7 +435,7 @@ def lab():
     X, C = 42., -5.4
     t = 'Tiles:grey'
     shell(p, X, X, F, TOP, dict(E=[0], N=[0]), t, None, None)
-    p.solid(-X, -X, F - 1.5, X, X, F), p.rect(t, -X, -X, X, X, F), p.rect('Stucco:white', -X, -X, X, X, C, -1), p.solid(-X, -X, C, X, X, C + 1)
+    p.solid(-X, -X, F - 1.5, X, X, F), p.rect('Tiles:sand', -X, -X, X, X, F), p.rect('Stucco:white', -X, -X, X, X, C, -1), p.solid(-X, -X, C, X, X, C + 1)
     p.wall('y', -14, 1, -X, X, F, C, [(-34, -29, F, F + 8), (-24, -8, F + 3, F + 9), (16, 21, F, F + 8), (24, 38, F + 3, F + 9)], t, t, 'Rust:steel')   # rooms in the west
     p.wall('x', 0, 1, -X, -14.5, F, C, [(-32, -27, F, F + 8)], t, t, 'Rust:steel')
     for a, b in ((-24, -8), (24, 38)):                       # observation windows
