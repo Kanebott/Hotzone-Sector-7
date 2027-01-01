@@ -1,7 +1,7 @@
 # Handoff: new buildings for every map
 
 Branch `claude/map-redesign`, started from main 6f4d4be. Joseph's wish: a bank must look and work like a bank, no building printed again and again,
-maps made for PvPvE extraction. **Waiting for import: `HZ_83.glb`, `HZ_84.glb` (repairs, 254 meshes of all maps, folder UPLOAD NOW 7).** Then read the ids from the saved .rbxm files, export all maps, test, merge to main together with `claude/hub-redesign`. Build 4 (`NEW BUILD IMPORT NOW 4`) only when both are in.
+maps made for PvPvE extraction. **Waiting for import: `HZ_83.glb`, `HZ_84.glb` (repairs, 254 meshes of all maps, folder UPLOAD NOW 6).** Then read the ids from the saved .rbxm files, export all maps, test, merge to main together with `claude/hub-redesign`. Build 4 (`NEW BUILD IMPORT NOW 4`) only when both are in.
 
 ## How a map is made now
 - `assets/source/map/arch.py`: building kit (`Arch`: walls with openings, slabs, roofs, stairs, loot). `place(site, building, x, y, rot)` puts one into a block.
