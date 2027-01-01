@@ -488,6 +488,11 @@ end
 function MatchService.leave(player: Player)
 	local run = Runs.all()[player]
 	if run then
+		-- The tutorial starts once: whoever leaves the game in the middle of it is not sent again.
+		local data = DataService.get(player)
+		if run.training and data and data.tutorial == 0 then
+			data.tutorial = 2
+		end
 		if run.spawned then
 			RunEnd.finish(run, "Died", "Left")
 		else
