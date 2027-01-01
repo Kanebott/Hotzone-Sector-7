@@ -106,7 +106,8 @@ local function attack(run: Runs.Run, aim: Vector3)
 	local broken = (held.dur or 0) <= 0
 	run.nextAttack = math.max(now, run.nextAttack) + weapon.interval
 
-	local shot: Types.Shot = { shooter = run.player.UserId, weapon = held.id, noise = if held.mods then weapon.noise else nil, to = {}, hits = {} }
+	local muzzle = held.mods and held.mods.Muzzle
+	local shot: Types.Shot = { shooter = run.player.UserId, weapon = held.id, noise = if held.mods then weapon.noise else nil, muzzle = muzzle, to = {}, hits = {} }
 	if weapon.magazine then
 		local magazine = run.magazines[held.uid]
 		if not magazine or magazine.own + magazine.bound == 0 then
@@ -125,7 +126,6 @@ local function attack(run: Runs.Run, aim: Vector3)
 	end
 	held.dur = math.max(0, (held.dur or 0) - weapon.wear)
 	NoiseService.emit(from, weapon.noise)
-	local muzzle = held.mods and held.mods.Muzzle
 	if weapon.magazine and not (muzzle and Mutants.Moth.hides[muzzle]) then
 		MutantService.flash(run)
 	end

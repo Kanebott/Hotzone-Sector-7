@@ -12,6 +12,8 @@ local Ids: { [string]: number } = {
 	Wind = 113693990748682,
 	Fresh = 81677970331901, -- breath and searching without a mask
 	Alarm = 129383653937965, -- somebody is extracting
+	Shots = 0, -- every gun's own shot; until then one sound per class from Guns
+	Hushed = 0, -- the same guns with a silencer
 }
 
 return table.freeze({

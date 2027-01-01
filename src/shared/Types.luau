@@ -165,6 +165,7 @@ export type Shot = {
 	shooter: number, -- UserId
 	weapon: string,
 	noise: number?, -- metres, if attachments change it
+	muzzle: string?, -- the part on its muzzle
 	to: { Vector3 },
 	hits: { "flesh" | "wall" | "none" },
 	jam: boolean?,

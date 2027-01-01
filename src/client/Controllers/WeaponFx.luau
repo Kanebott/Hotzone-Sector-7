@@ -133,7 +133,10 @@ local function show(shot: Types.Shot)
 			Particles.play("Muzzle", from, aim.Unit, 12)
 		end
 		-- A shot is heard as far as mutants hear it, and a little beyond.
-		if Sfx.play("Shot" .. weapon.class, { at = parent, metres = shot.noise or weapon.noise }) then
+		-- Every gun has its own sound, and another one for every muzzle part it takes. One per class until those files are uploaded.
+		local heard: Sfx.Options = { at = parent, metres = shot.noise or weapon.noise }
+		local gun = "Shot" .. shot.weapon
+		if (shot.muzzle and Sfx.play(gun .. shot.muzzle, heard)) or Sfx.play(gun, heard) or Sfx.play("Shot" .. weapon.class, heard) then
 			task.delay(0.45, function()
 				if parent.Parent then
 					Sfx.play("Casing", { at = parent, metres = 8 })
