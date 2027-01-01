@@ -104,6 +104,14 @@ local function signal()
 				end,
 			}
 		end,
+		Once = function(self, fn)
+			local connection
+			connection = self:Connect(function(...)
+				connection:Disconnect()
+				fn(...)
+			end)
+			return connection
+		end,
 		fire = function(...)
 			for _, entry in table.clone(handlers) do
 				spawn(entry.fn, ...)
@@ -172,6 +180,9 @@ local DEFAULTS = {
 	end,
 	ScreenGui = function()
 		return { AbsoluteSize = World.viewport, Enabled = true, DisplayOrder = 0 }
+	end,
+	Atmosphere = function()
+		return { Color = C3.new(), Decay = C3.new(), Density = 0.3, Glare = 0, Haze = 0 }
 	end,
 	Lighting = function()
 		return { FogEnd = 100000, FogColor = C3.new(), ClockTime = 14, Brightness = 2 }
@@ -442,6 +453,7 @@ local function cast(from, reach)
 	if hit then
 		hit.Distance = (hit.Position - from).Magnitude
 		-- The engine always says what was hit: a flat slab there when the test did not.
+		hit.Normal = hit.Normal or V3.new(0, 1, 0)
 		hit.Instance = hit.Instance or { Position = hit.Position, Size = V3.new(4096, 0, 4096), CFrame = roblox.CFrame.new(hit.Position) }
 	end
 	return hit

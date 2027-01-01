@@ -19,7 +19,7 @@ local Containers: { [string]: Container } = {
 	Safe = { name = "Safe", seconds = 5, rolls = { min = 3, max = 4 }, weights = { valuable = 6, blueprint = 2, artifact = 0.3 }, sure = "valuable", amounts = { OldBanknotes = 4 } },
 	Toolbox = { name = "Toolbox", seconds = 2, rolls = { min = 3, max = 4 }, weights = { tool = 6, OilCan = 0.7, Wrap = 0.5, Flashlight = 0.7, BlueprintRepairKit = 0.7 }, sure = "tool", amounts = { ScrapMetal = 2 } },
 	MedCabinet = { name = "Medicine Cabinet", seconds = 3, rolls = { min = 2, max = 4 }, weights = { medicine = 6, radaway = 3, BlueprintRadAway = 0.5 }, sure = "medicine", amounts = { Bandage = 3, RadAway = 2 } },
-	AmmoBox = { name = "Ammo Box", seconds = 4, rolls = { min = 2, max = 4 }, weights = { ammo = 5, LongMagazine = 1.5, DrumMagazine = 1.5 }, sure = "ammo", amounts = { ammo = 5 } },
+	AmmoBox = { name = "Ammo Box", seconds = 4, rolls = { min = 2, max = 4 }, weights = { headgear = 0.5, ammo = 5, LongMagazine = 1.5, DrumMagazine = 1.5 }, sure = "ammo", amounts = { ammo = 5 } },
 
 	-- Special crates: SpecialCrates says where, `luck` makes them hold rarer things than the plain ones around them.
 	WeaponCase = { name = "Weapon Case", seconds = 4, rolls = { min = 2, max = 3 }, luck = 1.2, weights = { weapon = 6, attachment = 3, ammo = 1, Knife = 0, Crowbar = 0, Axe = 0 }, sure = "weapon", amounts = { ammo = 1.5 } },
@@ -34,7 +34,7 @@ local Containers: { [string]: Container } = {
 	ToolChest = { name = "Tool Chest", seconds = 3, rolls = { min = 3, max = 5 }, luck = 1.3, weights = { tool = 7, OilCan = 0.7, Wrap = 0.5, Flashlight = 0.7, BlueprintRepairKit = 0.7 }, sure = "tool", amounts = { ScrapMetal = 2, RepairKit = 2 } },
 
 	-- Furniture and vehicles. assets/source/map/furniture.py puts these around what already stands in the blocks.
-	Locker = { name = "Locker", seconds = 2, rolls = { min = 0, max = 2 }, weights = { backpack = 2, armor = 2, mask = 1, valuable = 1 }, furniture = true },
+	Locker = { name = "Locker", seconds = 2, rolls = { min = 0, max = 2 }, weights = { headgear = 0.5, backpack = 2, armor = 2, mask = 1, valuable = 1 }, furniture = true },
 	Toilet = { name = "Toilet", seconds = 2, rolls = { min = 0, max = 1 }, weights = { medicine = 1, radaway = 1, valuable = 1 }, furniture = true },
 	Desk = { name = "Desk", seconds = 2, rolls = { min = 0, max = 1 }, weights = { valuable = 4, blueprint = 0.5 }, furniture = true },
 	LabTable = { name = "Lab Table", seconds = 2, rolls = { min = 0, max = 1 }, weights = { radaway = 3, medicine = 2, filter = 1, BlueprintRadAway = 0.5 }, furniture = true },
@@ -54,7 +54,7 @@ local Containers: { [string]: Container } = {
 	Trash = { name = "Trash", seconds = 2, rolls = { min = 0, max = 1 }, weights = { tool = 4, filter = 0.5, valuable = 0.5 }, furniture = true },
 	Car = { name = "Car Trunk", seconds = 3, rolls = { min = 0, max = 2 }, weights = { tool = 5, Crowbar = 1, Axe = 0.5, backpack = 0.5, Medkit = 1 }, furniture = true },
 	Ambulance = { name = "Ambulance", seconds = 4, rolls = { min = 1, max = 3 }, weights = { medicine = 5, radaway = 3 }, furniture = true },
-	ArmyTruck = { name = "Army Truck", seconds = 4, rolls = { min = 1, max = 3 }, weights = { ammo = 4, weapon = 2, armor = 2, attachment = 1, mask = 1, Knife = 0, Crowbar = 0, Axe = 0 }, amounts = { ammo = 1.5 }, furniture = true },
+	ArmyTruck = { name = "Army Truck", seconds = 4, rolls = { min = 1, max = 3 }, weights = { headgear = 0.5, ammo = 4, weapon = 2, armor = 2, attachment = 1, mask = 1, Knife = 0, Crowbar = 0, Axe = 0 }, amounts = { ammo = 1.5 }, furniture = true },
 	Cargo = { name = "Cargo Container", seconds = 4, rolls = { min = 1, max = 2 }, weights = { tool = 4, filter = 2, valuable = 1, backpack = 1, attachment = 0.7 }, furniture = true },
 }
 

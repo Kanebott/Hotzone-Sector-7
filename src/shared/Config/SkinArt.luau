@@ -86,6 +86,21 @@ local SkinArt: { [string]: boolean } = {
 	HS_Terracotta = true,
 	HS_Voltage = true,
 	HS_Skyserpent = true,
+	RR_Firebird = true,
+	RR_StarChart = true,
+	RR_NightOwl = true,
+	RR_Foxfire = true,
+	RR_Bamboo = true,
+	SR_Oni = true,
+	SR_Prism = true,
+	SR_NeonDistrict = true,
+	SR_Thermal = true,
+	SR_Blueprint = true,
+	FC_Pharaoh = true,
+	FC_EventHorizon = true,
+	FC_FirstHunt = true,
+	FC_Thunderhead = true,
+	FC_OldHull = true,
 }
 
 return table.freeze(SkinArt)

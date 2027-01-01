@@ -41,11 +41,11 @@ local function describe(reward)
 	return table.concat(list, " + ")
 end
 local wanted = {
-	"Bandage 3 + RadAway 2", "AmmoServicePistol 60", "rubles 150", "Medkit 1 + Filter 2", "ServicePistol 1 + AmmoServicePistol 30", "RadAway 4",
-	"RedDot 1", "rubles 200", "Medkit 2", "BackpackT1 1 + AmmoServicePistol 60", "OldBanknotes 5", "VestLight 1", "RepairKit 1",
-	"Suppressor 1", "SilverWatch 2", "rubles 300", "MaskT2 1", "AmmoAssaultRifle 60 + Medkit 1", "LongMagazine 1 + Flashlight 1",
+	"Bandage 3 + RadAway 2", "AmmoLight 60", "rubles 150", "Medkit 1 + Filter 2", "ServicePistol 1 + AmmoLight 30", "RadAway 4",
+	"RedDot 1", "rubles 200", "Medkit 2", "BackpackT1 1 + AmmoLight 60", "OldBanknotes 5", "VestLight 1", "RepairKit 1",
+	"Suppressor 1", "SilverWatch 2", "rubles 300", "MaskT2 1", "AmmoMedium 60 + Medkit 1", "LongMagazine 1 + Flashlight 1",
 	"MachinePistol 1", "DoctorsKit 1", "SealedDossier 1", "rubles 400", "VestHeavy 1", "BackpackT2 1",
-	"LightMachineGun 1 + AmmoLightMachineGun 60",
+	"LightMachineGun 1 + AmmoMedium 60",
 }
 for number, reward in Config.Rewards do
 	Check.equal(describe(reward), wanted[number], `reward {number}`)
@@ -160,7 +160,7 @@ Check.that(logged, "analytics")
 refused("EventTaken", "second claim on the same day")
 at(2, 1)
 Check.that(claim(a), "the next day")
-Check.equal(count("AmmoServicePistol"), 60, "60 rounds")
+Check.equal(count("AmmoLight"), 60, "60 rounds")
 at(3)
 local before = data.currencies.rubles
 Check.that(claim(a), "day 3")
@@ -211,7 +211,7 @@ DataService.setStash(data, {})
 at(26)
 Check.that(claim(a), "day 26")
 Check.equal(count("LightMachineGun"), 1, "the light machine gun")
-Check.equal(count("AmmoLightMachineGun"), 60, "and 60 rounds")
+Check.equal(count("AmmoMedium"), 60, "and 60 rounds")
 Check.equal(data.event.claimed, 26, "all claimed")
 refused("EventDone", "nothing more after the last reward")
 

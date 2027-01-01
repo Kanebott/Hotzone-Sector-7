@@ -29,7 +29,7 @@ DataService.store(data, {
 	{ uid = 0, id = "AssaultRifle", n = 1, dur = 90 },
 	{ uid = 0, id = "ServicePistol", n = 1, dur = 90 },
 	{ uid = 0, id = "Knife", n = 1, dur = 90 },
-	{ uid = 0, id = "AmmoAssaultRifle", n = 60 },
+	{ uid = 0, id = "AmmoMedium", n = 60 },
 	{ uid = 0, id = "ScrapMetal", n = 10 },
 	{ uid = 0, id = "Toolset", n = 1 },
 })
@@ -109,9 +109,9 @@ ok, code = ask("BuyItems", { { id = "MaskT1", n = 1 } })
 Check.that(ok and code == "AllStash", `and a third one wholly: {ok} {code}`)
 restore()
 data.currencies.rubles = 100000
-local ammo = count("AmmoAssaultRifle")
+local ammo = count("AmmoMedium")
 for _ = 1, 40 do
-	local bought, where = ask("BuyItems", { { id = "AmmoAssaultRifle", n = 60 } })
+	local bought, where = ask("BuyItems", { { id = "AmmoMedium", n = 60 } })
 	Check.that(bought, `rounds are always delivered: {where}`)
 	if where then
 		break
@@ -126,8 +126,8 @@ for _, found in DataService.stash(data) do
 	end
 end
 Check.that(Inventory.weight(bag) <= Inventory.capacity(bag, Levels.carryKg(data.progression.level)), "the backpack is never filled past what a run allows")
-Check.equal((count("AmmoAssaultRifle") - ammo) % 60, 0, "every round paid for is owned")
-Check.equal(data.currencies.rubles, 100000 - (count("AmmoAssaultRifle") - ammo) * run(Shared.Config.Items).AmmoAssaultRifle.price, "and paid once")
+Check.equal((count("AmmoMedium") - ammo) % 60, 0, "every round paid for is owned")
+Check.equal(data.currencies.rubles, 100000 - (count("AmmoMedium") - ammo) * run(Shared.Config.Items).AmmoMedium.price, "and paid once")
 restore()
 local tabsBefore = data.progression.stashTabs
 data.progression.stashTabs = -10
@@ -195,7 +195,7 @@ ask("CraftPart", "StockPad")
 refused("NoMaterials", "no scrap left", "CraftPart", "OilCan")
 
 -- The gun in a run
-Check.that(ask("JoinGate", 1, { rookie = true, items = { { uid = rifle, n = 1 }, { uid = stack("AmmoAssaultRifle").uid, n = 60 } } }), "waiting at the gate")
+Check.that(ask("JoinGate", 1, { rookie = true, items = { { uid = rifle, n = 1 }, { uid = stack("AmmoMedium").uid, n = 60 } } }), "waiting at the gate")
 World.advance(28)
 local current = Runs.get(player)
 Check.that(current, "the run starts")

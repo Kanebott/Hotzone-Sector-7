@@ -108,7 +108,7 @@ Check.equal(select(2, request(a, "Reload")), "Full", "no reload when full")
 local bound, own = 0, 0
 Runs.unload(runA)
 for _, stack in runA.items do
-	if stack.id == "AmmoBoltRifle" then
+	if stack.id == "AmmoMedium" then
 		if stack.bound then
 			bound += stack.n
 		else
@@ -384,6 +384,36 @@ Check.near(shootB(), 58, 1, "after that players can fight")
 Inventory.add(runB.items, runB.nextUid, "VestHeavy", 1)
 runB.humanoid.Health = 100
 Check.near(shootB(), 58 * 0.7, 1, "armor helps")
+
+-- A hit limps and bleeds; squad mates cannot hit each other; snipers hit hardest.
+local HitGame = run(Shared.Config.Game)
+runB.humanoid.Health = 100
+a.received.HitFx = nil
+shootB()
+Check.equal(a.received.HitFx and a.received.HitFx.userId, b.UserId, "everybody hears who bleeds")
+World.advance(0.3)
+Check.near(runB.humanoid.WalkSpeed, HitGame.WalkSpeed * HitGame.Hurt.Speed, 0.01, "a hit player limps")
+World.advance(3)
+Check.near(runB.humanoid.WalkSpeed, HitGame.WalkSpeed, 0.01, "and then walks again")
+runA.squad, runB.squad = "s", "s"
+a.received.HitFx = nil
+Check.equal(shootB(), 0, "squad mates cannot hurt each other")
+Check.equal(a.received.HitFx, nil, "and do not bleed")
+runA.squad, runB.squad = nil, nil
+local Guns = run(Shared.Config.Weapons).Types
+local hardest = 0
+for id, gun in Guns do
+	if not (id:match("Sniper") or id:match("MarksmanRifle") or id == "RangerRifle" or id == "FiftyCal") then
+		hardest = math.max(hardest, gun.damage * (gun.pellets or 1))
+	end
+end
+Check.that(Guns.SniperRifle.damage > hardest and Guns.HeavySniper.damage > hardest and Guns.FiftyCal.damage > Guns.HeavySniper.damage, "snipers hit hardest")
+local Scope = run(Shared.Logic.Scope)
+Check.equal(Scope.magnification("ScopeLong", 1), 5, "the long scope starts at 5x")
+Check.equal(Scope.magnification("ScopeLong", Scope.step("ScopeLong", 4, 1)), 25, "and stops at 25x")
+Check.equal(Scope.magnification("Scope", 1), nil, "the old scope is fixed")
+Check.that(Scope.fov(25) < Scope.fov(4), "more magnification, narrower view")
+runB.humanoid.Health = 100
 local exit = a.received.MatchSync and a.received.MatchSync.extractions[1]
 	or (request(a, "ClientReady") and nil)
 	or a.received.MatchSync.extractions[1]
@@ -420,7 +450,8 @@ for _ = 1, 60 do
 	highest = math.max(highest, cost)
 end
 Check.that(highest > 0, "the director sends mutants")
-Check.that(highest <= 8 + 5 + 0.8 * 1.5 * 100 / 60, `but not too many, got {highest}`)
+-- The budget, plus what a kind that has not come for a while may add on top of it.
+Check.that(highest <= 8 + 5 + 0.8 * 1.5 * 100 / 60 + run(Shared.Config.Mutants).Director.debutExtra, `but not too many, got {highest}`)
 Check.equal(hunters, 0, "and no Pack Hunters in the first three minutes")
 directing = false
 
@@ -523,8 +554,8 @@ do
 	runC.magazines = {}
 	Inventory.add(runC.items, runC.nextUid, "AssaultRifle", 1)
 	Inventory.add(runC.items, runC.nextUid, "ServicePistol", 1)
-	Inventory.add(runC.items, runC.nextUid, "AmmoAssaultRifle", 12)
-	Inventory.add(runC.items, runC.nextUid, "AmmoServicePistol", 8)
+	Inventory.add(runC.items, runC.nextUid, "AmmoMedium", 12)
+	Inventory.add(runC.items, runC.nextUid, "AmmoLight", 8)
 	local rifle, pistol = runC.items[1], runC.items[2]
 	Runs.loadAll(runC)
 	Check.equal(runC.magazines[rifle.uid].own, 12, "the rifle takes its own rounds")
@@ -546,6 +577,54 @@ do
 	Check.equal(runC.lean, -1, "leaning left")
 	World.game:GetService("ReplicatedStorage").Shared.Remotes.SetAim.OnServerEvent.fire(c, false)
 	Check.equal(runC.lean, nil, "standing up with the sights down")
+end
+
+-- Laser sight, night vision goggles, day and night --------------------------------------------------------
+do
+	local DayNight = run(Shared.Logic.DayNight)
+	Check.equal(select(2, DayNight.at(0, nil)), 0, "the cycle starts by day")
+	Check.equal(select(2, DayNight.at(run(Shared.Config.DayNight).CycleSeconds * 0.7, nil)), 1, "and has a night")
+	Check.equal(select(2, DayNight.at(0, "Night")), 1, "night can be forced")
+
+	local d, runD = deploy()
+	World.advance(3)
+	local from = V3.new(0, 3, 400)
+	runD.root.CFrame = CF.new(from)
+	calm()
+	local Remotes = Shared.Remotes
+	local function point(aim)
+		World.advance(0.2)
+		Remotes.LaserAim.OnServerEvent.fire(d, aim)
+		return d.Character:GetAttribute("Laser")
+	end
+	local ahead = from + V3.new(0, 1.5, -20)
+	Check.equal(point(ahead), nil, "no laser on the gun, no line")
+	Runs.held(runD).mods = { Tactical = "Laser" }
+	local far = point(ahead)
+	Check.that(far and (far - from).Magnitude > 40, "with nothing in the way the line runs to the gun's range")
+	World.raycast = function(start, reach)
+		return { Position = start + reach.Unit * 10 }
+	end
+	Check.near((point(ahead) - (from + V3.new(0, 1.5, 0))).Magnitude, 10, 0.01, "it stops at a wall")
+	World.raycast = nil
+	MutantService.spawn("BlindOne", V3.new(0, 0, 390), 1)
+	local mutant = only()
+	local hit = point(aimAt(mutant))
+	Check.that(hit and (hit - aimAt(mutant)).Magnitude <= mutant.config.radius + 0.01, "it stops on what would be hit")
+	Check.equal(point(V3.new(0, -9999, 0)), nil, "a point far below switches it off")
+	Check.that(point(ahead), "on again")
+	Remotes.SetTactical.OnServerEvent.fire(d, false)
+	Check.equal(d.Character:GetAttribute("Laser"), nil, "F switches it off")
+	calm()
+
+	Check.equal(d.Character:FindFirstChild("NightVisionGoggles"), nil, "no goggles without any")
+	if not d.Character:FindFirstChild("Head") then
+		local head = World.new("Part")
+		head.Name, head.Parent = "Head", d.Character
+	end
+	Inventory.add(runD.items, runD.nextUid, "NightVision", 1)
+	Runs.sync(runD)
+	Check.that(d.Character:FindFirstChild("NightVisionGoggles"), "goggles in the bag are worn on the head")
 end
 
 guard.step = guardStep

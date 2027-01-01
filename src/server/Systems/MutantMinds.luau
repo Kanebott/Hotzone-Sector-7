@@ -339,7 +339,7 @@ local function steal(mutant: any, victim: Runs.Run)
 	local stack = pick(victim)
 	if not stack then
 		mind.shyUntil = os.clock() + rules.shy
-		Runs.hurt(victim, rules.scratch - mutant.config.damage, mutant.type)
+		Runs.hurt(victim, rules.scratch - mutant.config.damage, mutant.type, mutant.position)
 		return
 	end
 	Runs.unload(victim, stack.uid) -- the rounds in a gun stay with the player

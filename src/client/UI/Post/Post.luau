@@ -49,7 +49,7 @@ local TABS: { [string]: { Tab } } = {
 	Sell = {
 		{ name = "ALL", has = all },
 		{ name = "LOOT", has = ofCategory("valuable", "artifact", "blueprint", "tool") },
-		{ name = "GEAR", has = ofCategory("weapon", "armor", "mask", "backpack", "attachment") },
+		{ name = "GEAR", has = ofCategory("weapon", "armor", "headgear", "mask", "backpack", "attachment") },
 		{ name = "SUPPLIES", has = ofCategory("ammo", "medicine", "radaway", "filter") },
 	},
 	Buy = {
@@ -61,11 +61,11 @@ local TABS: { [string]: { Tab } } = {
 			end,
 		},
 		{ name = "MELEE", has = melee },
-		{ name = "WEAR", has = ofCategory("armor", "mask", "backpack", "filter") },
+		{ name = "WEAR", has = ofCategory("armor", "headgear", "mask", "backpack", "filter") },
 		{ name = "MEDS", has = ofCategory("medicine", "radaway") },
 	},
 }
-local ORDER = { "weapon", "ammo", "armor", "mask", "filter", "backpack", "medicine", "radaway" }
+local ORDER = { "weapon", "ammo", "armor", "headgear", "mask", "filter", "backpack", "medicine", "radaway" }
 
 local Post = {}
 Post.FieldOfView = 44

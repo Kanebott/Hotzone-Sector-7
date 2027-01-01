@@ -12,6 +12,7 @@ local Inventory = require(Shared.Logic.Inventory)
 local Types = require(Shared.Types)
 local NetService = require(script.Parent.Parent.Services.NetService)
 local Outfit = require(script.Parent.Outfit)
+local Goggles = require(Shared.Models.Goggles)
 local WeaponModels = require(script.Parent.WeaponModels)
 
 type Stack = Types.Stack
@@ -61,6 +62,7 @@ export type Run = {
 	magazines: { [number]: Magazine },
 	nextAttack: number,
 	stunnedUntil: number,
+	slowedUntil: number?, -- after a hit
 	nextStep: number, -- when the next footstep can be heard
 	kills: number,
 	searched: number, -- containers of the block searched first
@@ -112,6 +114,9 @@ function Runs.applySpeed(run: Run)
 	end
 	if run.rad >= Zones.SickAt then
 		speed *= Zones.SickSpeed
+	end
+	if os.clock() < (run.slowedUntil or 0) then
+		speed *= Game.Hurt.Speed
 	end
 	if Runs.stunned(run) then
 		speed = 0
@@ -259,6 +264,7 @@ function Runs.sync(run: Run)
 	if run.spawned and character then
 		local mask = Inventory.ofCategory(run.items, "mask")
 		Outfit.face(character, if mask then mask.id else nil)
+		Goggles.wear(character, Inventory.ofCategory(run.items, "headgear") ~= nil)
 	end
 end
 
@@ -278,9 +284,23 @@ function Runs.protection(run: Run, category: string): number
 	return if worn then Items[worn.id].protection or 0 else 0
 end
 
--- Damage that armor protects against.
-function Runs.hurt(run: Run, amount: number, cause: string)
-	Runs.damage(run, amount * (1 - Runs.protection(run, "armor")), cause)
+-- A hit by a player or a monster from `from`: damage that armor protects against, a limp, and blood for all to see.
+function Runs.hurt(run: Run, amount: number, cause: string, from: Vector3?)
+	local dealt = amount * (1 - Runs.protection(run, "armor"))
+	local before = run.humanoid.Health
+	Runs.damage(run, dealt, cause)
+	if run.humanoid.Health >= before then
+		return
+	end
+	local hurt = Game.Hurt
+	local seconds = math.clamp(dealt / hurt.DamagePerSecond, hurt.Least, hurt.Most)
+	run.slowedUntil = math.max(run.slowedUntil or 0, os.clock() + seconds)
+	Runs.applySpeed(run)
+	local at = run.root.Position
+	local out = if from then at - from else Vector3.zero
+	local direction = if out.Magnitude > 0.1 then out.Unit else run.root.CFrame.LookVector
+	-- The point is on the side of the body that was hit.
+	NetService.sendAll("HitFx", { userId = run.player.UserId, point = at - direction * 0.8, direction = direction, damage = dealt } :: Types.HitView)
 end
 
 -- One timed action at a time: opening a container or using an item. It stops when `check` fails.

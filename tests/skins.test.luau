@@ -86,7 +86,7 @@ for key, skin in Skins do
 	check(player.PlayerGui, key, "as the prize")
 	CrateOpening.close()
 end
-Check.equal(count, 85, "all skins")
+Check.equal(count, 100, "all skins")
 if next(waiting) then
 	print("skins: NOT CHECKED: skins of weapons whose models are not uploaded yet")
 end
@@ -161,8 +161,8 @@ do
 		eyes += if find(page, `View{key}`) then 1 else 0
 		buys += if find(page, `Get{key}`) then 1 else 0
 	end
-	Check.equal(eyes, 85, "an eye on every skin")
-	Check.equal(buys, 84, "buy on every skin that is not owned")
+	Check.equal(eyes, 100, "an eye on every skin")
+	Check.equal(buys, 99, "buy on every skin that is not owned")
 	Check.equal(find(page, "WearAR_Ronin").Text, "EQUIP", "an owned skin offers equip where buy was")
 	State.profile.shop.skins.AssaultRifle = "AR_Ronin"
 	host.redraw()

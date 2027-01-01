@@ -25,10 +25,11 @@ It is no noise for `NoiseService`: mutants do not hear it. Numbers: `Config/Extr
 
 ## The starter tutorial
 
-A new player (`data.tutorial == 0`) meets Flare in the depot and has to play one training run before a gate opens. It is a
+A new player (`data.tutorial == 0`) meets Flare in the depot and has to play one training run before a gate opens. It starts once: whoever
+leaves the game in the middle of it is not sent again. It is a
 normal run on gate 0, alone, on the block `Training`: a copy of School No. 7 with the few markers of `TrainingBlock`.
 `Config/Tutorial` has the 13 steps and all texts, `TutorialService` decides when a step is done, `UI/Guide` shows the pop-up.
-Only free gear goes in, health stops at 30, and leaving starts it over. The loot found (271 rubles) is kept; statistics and
+Only free gear goes in, health stops at 30, and falling out of the world starts it over. The loot found (271 rubles) is kept; statistics and
 season goals do not count it. The attribute `SkipTutorial` on the workspace turns the tutorial off, for tests in Studio.
 
 ## Combat and mutants
@@ -61,9 +62,9 @@ season goals do not count it. The attribute `SkipTutorial` on the workspace turn
 - `MutantAbilities.step` runs before a mutant's normal behaviour and can take over the tick. Kinds without their own
   rules in `MutantService` hunt alone by sight and sound.
 - The director (`Logic/Director` and `direct()` in `MutantService`) decides how many mutants there are. Tuning: `Config/Mutants`.
-- Every gun has its own ammunition (`ammo` in `Config/Weapons`, priced in `Config/Items`). A loot pile of dearer rounds is
-  smaller, so it is worth about the same. Saves with the old single `Ammo` are converted at the same ruble value
-  (`Logic/AmmoConvert`). When this is published, restart all servers: an old server would drop the new items.
+- There are three kinds of ammunition, light, medium and heavy, and every gun takes one (`ammo` in `Config/Weapons`,
+  priced in `Config/Items`). Saves with older kinds are converted at the same ruble value (`Logic/AmmoConvert`). When
+  this is published, restart all servers: an old server would drop the new items.
 - A stack can be split (`SplitStack` in a run, `SplitStash` in the depot; `UI/Menu/Split`).
 - Rookie ammo is `bound`. Magazines count free and real rounds apart, so free rounds never become real ones.
 - `WeaponModels` puts the weapon into the character's hand for the others; `Controllers/Viewmodel` shows the own one. Both take the parts

@@ -61,6 +61,9 @@ local Remotes: { [string]: Remote } = {
 	ClaimSeason = { class = "RemoteFunction", args = { "int", "boolean" }, limit = { calls = 5, per = 1 } }, -- tier, premium track
 	PlayEmote = { class = "RemoteFunction", args = { "key" }, limit = { calls = 2, per = 1 } },
 
+	-- where the laser sight on the gun in hand points (below -9000 = it is off), 10x per second
+	LaserAim = { class = "UnreliableRemoteEvent", args = { "vector3" }, limit = { calls = 15, per = 1 } },
+
 	-- server -> client (payload types in Types.luau)
 	TradeSync = { class = "RemoteEvent" }, -- TradeView, or { closed: string }
 	ProfileSync = { class = "RemoteEvent" }, -- ProfileView
@@ -84,6 +87,7 @@ local Remotes: { [string]: Remote } = {
 	MagazineSync = { class = "RemoteEvent" }, -- MagazineView, after every attack instead of a full RunSync
 	ShotFx = { class = "UnreliableRemoteEvent" }, -- Shot
 	Struck = { class = "RemoteEvent" }, -- { id, type, move }: a mutant has just hit this player
+	HitFx = { class = "RemoteEvent" }, -- HitView: somebody in the raid was hit, for the blood
 	MutantSync = { class = "UnreliableRemoteEvent" }, -- buffer, see MutantCodec, 10x per second
 	MateSync = { class = "UnreliableRemoteEvent" }, -- { MateView }, squad mates in the raid, 4x per second
 	DoorMove = { class = "RemoteEvent" }, -- DoorView

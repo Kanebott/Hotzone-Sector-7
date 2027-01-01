@@ -1,0 +1,8 @@
+SNIPER RIFLES, SKINS, ADDONS, GOGGLES, BLOOD - UPLOADED
+
+Nothing is waiting here. The saved model is ../Saved back/HZ_Snipers.rbxm, the picture numbers are in ../Saved back/snipers.csv.
+
+Where the numbers went
+   weapons/ids.py, arsenal/ids.py and gear/ids.py (all in assets/source) read the .rbxm and .csv; then weapons/export.py,
+   arsenal/export.py, "gear/goggles.py -- export" and skins/export.py <csv>.
+   HZ_Menu_Snipers is in src/shared/Config/Icons.luau (snipers), HZ_Blood... in src/client/Controllers/BloodFx.luau (IDS).

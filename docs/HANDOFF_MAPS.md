@@ -49,7 +49,7 @@ New meshes without an id show as plain shapes, and `sound.test` says too few flo
 ## Notes for whoever goes on
 Resumed the same day: the new main is merged into this branch and Factory is finished.
 1. `tests/client.test.luau` can fail when it runs beside exports; run it alone before looking for a fault.
-2. All eight maps are built. Next: the enemy spawn fix (`claude/project-thread-8xtw7l`) into this branch, all tests, then Joseph's imports and ids.
+2. All eight maps are built and the enemy spawn fix and tutorial fix (`claude/project-thread-8xtw7l`) are merged in. Waiting for Joseph: 23 models and 40 pictures, listed in `UPLOAD TO ROBLOX/HOW TO.txt`. Then `ids.py` with the saved models and the picture table, all `run.py ... export` again, all tests (sound.test must pass then), rebuild. main and the local HotZone folder only after his go.
 3. School: training copies it. Keep the flat corner round the truck and update the crate names in `TrainingBlock.luau`.
 4. `foot` of a building cuts the lawn out below it, `keep` only keeps trees away. Porches and passages need `keep`.
 5. Floor plates thinner than 1.1 can be missed by the walk check.

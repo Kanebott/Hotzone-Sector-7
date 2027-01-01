@@ -4,7 +4,7 @@ local STUDS_PER_METER = 3.57
 
 return table.freeze({
 	StudsPerMeter = STUDS_PER_METER,
-	MaxPlayers = 12,
+	MaxPlayers = 8, -- per raid; set the same as Server Size of the run place in Studio
 
 	Tick = 0.25, -- seconds between simulation steps (radiation, anomalies, extraction)
 	RunLength = 15 * 60, -- the clock starts with the first deployment, not when the block loads
@@ -17,6 +17,8 @@ return table.freeze({
 	CrouchDrop = 1.2, -- studs the root part sinks while crouched
 	OverweightSpeed = 0.8,
 	AimSpeed = 0.65, -- share of the speed while aiming down the sights
+	-- Hit by a player or a monster: slower for a moment, longer for a harder hit.
+	Hurt = table.freeze({ Speed = 0.55, Least = 0.8, Most = 2.5, DamagePerSecond = 30 }),
 	Stamina = table.freeze({
 		SprintSeconds = 8, -- a full bar lasts this long
 		RecoverSeconds = 10, -- from empty to full while standing
@@ -31,7 +33,7 @@ return table.freeze({
 	BaseCarryKg = 30,
 	HardCapFactor = 1.5, -- above capacity you are slow; above capacity * this you cannot pick up more
 
-	PackLimits = { weapon = 2, armor = 1, mask = 1, backpack = 1 } :: { [string]: number }, -- per run and category
+	PackLimits = { weapon = 2, armor = 1, mask = 1, headgear = 1, backpack = 1 } :: { [string]: number }, -- per run and category
 
 	InteractDistance = 8,
 	StashSlotsPerTab = 20,

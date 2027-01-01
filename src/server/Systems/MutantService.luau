@@ -258,7 +258,7 @@ end
 
 local function bite(mutant: Mutant, victim: Runs.Run)
 	calmUntil = os.clock() + Mutants.Director.calm
-	Runs.hurt(victim, mutant.config.damage, mutant.type)
+	Runs.hurt(victim, mutant.config.damage, mutant.type, mutant.position)
 	struck(mutant, victim, mutant.state)
 	MutantMinds.bitten(mutant, victim)
 end
@@ -664,6 +664,9 @@ local function roomForBrute(at: Vector3): boolean
 	return count < config.brutes
 end
 
+local met: { [string]: number } = {} -- when the director last sent each kind
+local nextDebut = 0
+
 local function direct(seconds: number)
 	local config = Mutants.Director
 	local now = os.clock()
@@ -684,12 +687,37 @@ local function direct(seconds: number)
 		end
 	end
 	local room = Director.wanted(Runs.count(), seconds, RadiationService.redShare(), crowd) - used
-	if room < 1 or now < calmUntil then
+	local debut = seconds >= config.debutFrom and now >= nextDebut and used < config.cap
+	if (room < 1 and not debut) or now < calmUntil then
 		return
 	end
 
+	local first = {}
 	local options = {}
-	if #nests > 0 and math.random() < config.indoors then
+	for _, spot in spots do
+		local _, distance = nearestRun(spot.position, config.far * METRE)
+		if distance > config.near * METRE and distance < config.far * METRE and hidden(spot.position) then
+			for _, type in Director.allowed(RadiationService.levelAt(spot.position + Vector3.new(0, 2, 0)), seconds, spot.only) do
+				if type ~= "Brute" or roomForBrute(spot.position) then
+					local kind = Mutants.Types[type]
+					if
+						debut
+						and now - (met[type] or -math.huge) >= config.debutAgain
+						and room + config.debutExtra >= kind.cost * kind.group.min
+					then
+						table.insert(first, { type = type, size = kind.group.min, position = spot.position })
+					end
+					local size = Director.groupSize(type, room, math.random)
+					if size > 0 then
+						table.insert(options, { type = type, size = size, position = spot.position })
+					end
+				end
+			end
+		end
+	end
+	-- A kind nobody has met yet goes first; otherwise some groups wait indoors.
+	if #first == 0 and #nests > 0 and math.random() < config.indoors then
+		local waiting = {}
 		for _, spot in nests do
 			local _, distance = nearestRun(spot.position, config.far * METRE)
 			local taken = false
@@ -697,24 +725,20 @@ local function direct(seconds: number)
 				taken = taken or (mutant.position - spot.position).Magnitude < 25
 			end
 			if not taken and distance > config.nearIndoors * METRE and distance < config.far * METRE and hidden(spot.position) then
-				table.insert(options, { type = "BlindOne", size = math.min(math.floor(room), math.random(config.lurkers)), position = spot.position })
+				table.insert(waiting, { type = "BlindOne", size = math.min(math.floor(room), math.random(config.lurkers)), position = spot.position })
 			end
+		end
+		if #waiting > 0 then
+			options = waiting
 		end
 	end
-	local outside: { Spot } = if #options > 0 then {} else spots
-	for _, spot in outside do
-		local _, distance = nearestRun(spot.position, config.far * METRE)
-		if distance > config.near * METRE and distance < config.far * METRE and hidden(spot.position) then
-			for _, type in Director.allowed(RadiationService.levelAt(spot.position + Vector3.new(0, 2, 0)), seconds, spot.only) do
-				local size = Director.groupSize(type, room, math.random)
-				if size > 0 and (type ~= "Brute" or roomForBrute(spot.position)) then
-					table.insert(options, { type = type, size = size, position = spot.position })
-				end
-			end
-		end
+	if #first > 0 then
+		options = first
+		nextDebut = now + config.debutEvery
 	end
 	if #options > 0 then
 		local choice = options[math.random(#options)]
+		met[choice.type] = now
 		MutantService.spawn(choice.type, choice.position, choice.size)
 	end
 end
@@ -749,6 +773,8 @@ function MutantService.clear()
 	generation += 1
 	nextDecision = 0
 	calmUntil = 0
+	table.clear(met)
+	nextDebut = 0
 end
 
 function MutantService.all(): { [number]: Mutant }

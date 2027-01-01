@@ -113,6 +113,24 @@ local Skins: { [string]: Skin } = {
 	MR_Clockwork = { name = "Clockwork", rarity = "Rare", text = "Keeps perfect time, down to the last second.", weapon = "MarksmanRifle", surface = true },
 	MR_Constellation = { name = "Constellation", rarity = "Rare", text = "The bear, the eagle and the swan show the way.", weapon = "MarksmanRifle", surface = true },
 	MR_Stag = { name = "Emerald Stag", rarity = "Legendary", text = "Green enamel and gold, for the lord of the forest.", weapon = "MarksmanRifle", surface = true },
+	-- RangerRifle
+	RR_Firebird = { name = "Firebird", rarity = "Legendary", text = "Black lacquer, gold leaf and a bird that will not stay dead.", weapon = "RangerRifle", surface = true },
+	RR_StarChart = { name = "Star Chart", rarity = "Legendary", text = "Every star it ever aimed past.", weapon = "RangerRifle", surface = true },
+	RR_NightOwl = { name = "Night Owl", rarity = "Rare", text = "It heard you first.", weapon = "RangerRifle", surface = true },
+	RR_Foxfire = { name = "Foxfire", rarity = "Rare", text = "Follow the blue lights. The foxes insist.", weapon = "RangerRifle", surface = true },
+	RR_Bamboo = { name = "Bamboo", rarity = "Common", text = "Quiet grove, busy pandas.", weapon = "RangerRifle", surface = true },
+	-- SniperRifle
+	SR_Oni = { name = "Oni", rarity = "Legendary", text = "Red lacquer, gold clouds and a very bad temper.", weapon = "SniperRifle", surface = true },
+	SR_Prism = { name = "Prism", rarity = "Legendary", text = "White light goes in. Everything else comes out.", weapon = "SniperRifle", surface = true },
+	SR_NeonDistrict = { name = "Neon District", rarity = "Rare", text = "The ramen is still warm. The district is not.", weapon = "SniperRifle", surface = true },
+	SR_Thermal = { name = "Thermal", rarity = "Rare", text = "Everyone glows if you know how to look.", weapon = "SniperRifle", surface = true },
+	SR_Blueprint = { name = "Blueprint", rarity = "Common", text = "Revision C. Do not ask about A and B.", weapon = "SniperRifle", surface = true },
+	-- FiftyCal
+	FC_Pharaoh = { name = "Pharaoh", rarity = "Legendary", text = "Lapis, gold and a four thousand year old grudge.", weapon = "FiftyCal", surface = true },
+	FC_EventHorizon = { name = "Event Horizon", rarity = "Legendary", text = "Nothing that crosses the line comes back.", weapon = "FiftyCal", surface = true },
+	FC_FirstHunt = { name = "First Hunt", rarity = "Rare", text = "Same idea, bigger spear.", weapon = "FiftyCal", surface = true },
+	FC_Thunderhead = { name = "Thunderhead", rarity = "Rare", text = "Count the seconds between the flash and the bang.", weapon = "FiftyCal", surface = true },
+	FC_OldHull = { name = "Old Hull", rarity = "Common", text = "Cut from a ship that never left the harbour.", weapon = "FiftyCal", surface = true },
 	-- DrumShotgun
 	DS_RoadWorks = { name = "Road Works", rarity = "Common", text = "Expect delays. Mostly theirs.", weapon = "DrumShotgun", surface = true },
 	DS_StreetTag = { name = "Street Tag", rarity = "Common", text = "Signed by everybody who ever ran from it.", weapon = "DrumShotgun", surface = true },

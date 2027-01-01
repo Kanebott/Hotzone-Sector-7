@@ -424,13 +424,16 @@ local function runWaves(now: number)
 end
 
 -- Living mutants in sight, for aim assist.
-function Controller.targets(): { { position: Vector3 } }
+function Controller.targets(): { { position: Vector3, radius: number } }
 	local list = {}
 	for _, actor in actors do
 		if actor.state ~= "Dead" then
 			table.insert(
 				list,
-				{ position = actor.position + Vector3.new(0, Mutants.Types[actor.type].height, 0) }
+				{
+					position = actor.position + Vector3.new(0, Mutants.Types[actor.type].height, 0),
+					radius = Mutants.Types[actor.type].radius,
+				}
 			)
 		end
 	end

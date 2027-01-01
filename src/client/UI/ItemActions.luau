@@ -14,7 +14,7 @@ local Components = require("./Components")
 local ContextMenu = require("./ContextMenu")
 local Theme = require("./TacticalTheme")
 
-local GEAR = { weapon = true, mask = true, armor = true, backpack = true }
+local GEAR = { weapon = true, headgear = true, mask = true, armor = true, backpack = true }
 
 local ItemActions = {}
 

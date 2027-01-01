@@ -20,7 +20,7 @@ export type Host = { redraw: () -> (), close: () -> (), backpack: () -> () }
 local CATEGORIES: { { name: string, has: { [string]: boolean }? } } = {
 	{ name = "ALL" },
 	{ name = "WEAPONS", has = { weapon = true } },
-	{ name = "ARMOR & MASKS", has = { armor = true, mask = true, filter = true } },
+	{ name = "ARMOR & MASKS", has = { armor = true, headgear = true, mask = true, filter = true } },
 	{ name = "BACKPACKS", has = { backpack = true } },
 	{ name = "MEDICAL", has = { medicine = true, radaway = true } },
 	{ name = "AMMO", has = { ammo = true } },

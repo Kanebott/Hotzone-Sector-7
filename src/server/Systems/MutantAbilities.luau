@@ -213,7 +213,7 @@ local function burrower(mutant: any, act: Act): boolean
 				local onGround = offset.Y < rules.jump and offset.Y > -rules.height
 				if onGround and distance > before and distance <= act.reach then
 					run.stunnedUntil = math.max(run.stunnedUntil, now + rules.stun)
-					Runs.hurt(run, rules.damage, mutant.type)
+					Runs.hurt(run, rules.damage, mutant.type, mutant.position)
 					tools.struck(mutant, run, "Wave")
 				end
 			end

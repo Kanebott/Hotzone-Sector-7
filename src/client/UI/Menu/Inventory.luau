@@ -62,7 +62,7 @@ function Page.sort(items: { Types.Stack }): ({ [string]: Types.Stack }, { Types.
 			elseif not worn.holster then
 				slot = "holster"
 			end
-		elseif (category == "mask" or category == "armor" or category == "backpack") and not worn[category] then
+		elseif (category == "headgear" or category == "mask" or category == "armor" or category == "backpack") and not worn[category] then
 			slot = category
 		end
 		if slot then
@@ -279,7 +279,8 @@ function Page.draw(canvas: Instance, host: Host): () -> ()
 	local function wear(x: number, y: number, w: number, h: number, key: string, label: string, empty: string?)
 		menu(Parts.slot(equipment, x, y, w, h, worn[key], selected, pick, label, empty or "EMPTY"), worn[key])
 	end
-	wear(12, 52, 381, 160, "mask", "FACE COVER")
+	wear(12, 52, 183, 160, "headgear", "HEADPIECE")
+	wear(210, 52, 183, 160, "mask", "FACE COVER")
 	wear(12, 224, 183, 200, "armor", "BODY ARMOR")
 	wear(210, 224, 183, 200, "backpack", "BACKPACK")
 	wear(12, 438, 255, 208, "primary", "PRIMARY")

@@ -272,11 +272,11 @@ end
 give()
 local revolver = me.items[#me.items]
 revolver.mods = { Optic = "RedDot" }
-me.magazines[revolver.uid] = { own = 6, bound = 0, ammo = "AmmoRevolver" }
+me.magazines[revolver.uid] = { own = 6, bound = 0, ammo = "AmmoLight" }
 snatch = one("Snatcher", ground + metres(1))
 snatch.nextAttack = 0
 World.advance(0.6)
-Check.equal(count().AmmoRevolver, 6, "the rounds stay with the player")
+Check.equal(count().AmmoLight, 6, "the rounds stay with the player")
 MutantService.hurt(snatch.id, 1000, me)
 Check.equal(spawned[#spawned].items[1].mods.Optic, "RedDot", "the parts stay on the gun")
 

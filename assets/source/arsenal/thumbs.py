@@ -1,13 +1,14 @@
-"""python thumbs.py <folder> guns|parts : small pictures on a clear background for the menus"""
+"""python thumbs.py <folder> guns|parts [name,name] : small pictures on a clear background for the menus"""
 import math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 from mathutils import Matrix, Vector
 import close, parts, bench
 
-out, what = os.path.abspath(sys.argv[1]), sys.argv[2]
-GUNS = 'AssaultRifle Carbine BoltRifle LightMachineGun Shotgun DoubleBarrel MachinePistol ServicePistol Revolver'.split()
-for n in (GUNS if what == 'guns' else list(parts.ALL)):
+argv = sys.argv[sys.argv.index('--'):] if '--' in sys.argv else sys.argv
+out, what = os.path.abspath(argv[1]), argv[2]
+GUNS = 'AssaultRifle Carbine BoltRifle LightMachineGun Shotgun DoubleBarrel MachinePistol ServicePistol Revolver MarksmanRifle SniperRifle HeavySniper'.split()
+for n in (argv[3].split(',') if len(argv) > 3 else GUNS if what == 'guns' else list(parts.ALL)):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     close.STOCK.clear()
     s = bpy.context.scene
@@ -23,7 +24,7 @@ for n in (GUNS if what == 'guns' else list(parts.ALL)):
         close.area(c + Vector(at) * L, c, z * L, pw * L * L, col)
     close.cpu(20)
     s.render.film_transparent = True
-    w, h = (480, 200) if what == 'guns' else (256, 256)
+    w, h = (1024, 340) if what == 'guns' else (256, 256)
     close.cam(c + d.normalized() * L * 4, c, 50, (w, h), .5)
     cam = s.camera
     cam.data.type = 'ORTHO'

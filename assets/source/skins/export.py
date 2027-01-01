@@ -11,7 +11,7 @@ import sys
 import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..', '..'))
-PICS = os.path.join(ROOT, 'UPLOAD TO ROBLOX', 'Skin pictures')
+PICS = [os.path.join(ROOT, 'UPLOAD TO ROBLOX', *p) for p in (('Skin pictures',), ('Snipers', 'Pictures'))]
 CHANNELS = dict(C='ColorMap', N='NormalMap', R='RoughnessMap', M='MetalnessMap')
 GLOW = 2.2                                                   # same strength as in the renders
 
@@ -26,7 +26,7 @@ def main(*tables):
             if n and i:
                 ids[n.group()] = int(i.group())
     json.dump(ids, open(F, 'w', newline='\n'), indent=0, sort_keys=True)
-    want = {f[:-4] for f in os.listdir(PICS) if f.endswith('.jpg')}
+    want = {f[:-4] for p in PICS for f in os.listdir(p) if f.startswith('HZS_') and f.endswith('.jpg')}
     keys = re.findall(r'^\t(\w+) = \{.*surface = true', open(os.path.join(ROOT, 'src', 'shared', 'Config', 'Skins.luau'), encoding='utf8').read(), re.M)
     out, ready = ['<roblox version="4"><Item class="Folder" referent="R0"><Properties><string name="Name">Skins</string></Properties>'], []
     for key in keys:

@@ -17,15 +17,15 @@ end
 
 local Rewards: { Reward } = {
 	items("Bandage", 3, "RadAway", 2),
-	items("AmmoServicePistol", 60),
+	items("AmmoLight", 60),
 	rubles(150),
 	items("Medkit", 1, "Filter", 2),
-	items("ServicePistol", 1, "AmmoServicePistol", 30),
+	items("ServicePistol", 1, "AmmoLight", 30),
 	items("RadAway", 4),
 	items("RedDot", 1),
 	rubles(200),
 	items("Medkit", 2),
-	items("BackpackT1", 1, "AmmoServicePistol", 60),
+	items("BackpackT1", 1, "AmmoLight", 60),
 	items("OldBanknotes", 5),
 	items("VestLight", 1),
 	items("RepairKit", 1),
@@ -33,7 +33,7 @@ local Rewards: { Reward } = {
 	items("SilverWatch", 2),
 	rubles(300),
 	items("MaskT2", 1),
-	items("AmmoAssaultRifle", 60, "Medkit", 1),
+	items("AmmoMedium", 60, "Medkit", 1),
 	items("LongMagazine", 1, "Flashlight", 1),
 	items("MachinePistol", 1),
 	items("DoctorsKit", 1),
@@ -41,7 +41,7 @@ local Rewards: { Reward } = {
 	rubles(400),
 	items("VestHeavy", 1),
 	items("BackpackT2", 1),
-	items("LightMachineGun", 1, "AmmoLightMachineGun", 60),
+	items("LightMachineGun", 1, "AmmoMedium", 60),
 }
 
 return table.freeze({

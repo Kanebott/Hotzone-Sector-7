@@ -5,6 +5,7 @@ local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Art = require(ReplicatedStorage.Shared.Config.SightArt)
+local Scope = require(ReplicatedStorage.Shared.Logic.Scope)
 local Components = require("./Components")
 local FirstPerson = require("../Controllers/FirstPerson")
 local State = require("../Controllers/State")
@@ -30,6 +31,7 @@ local holoParts: { [Frame]: number } = {}
 local holoRings: { [UIStroke]: number } = {}
 local scope: Frame
 local glass: Frame
+local power: TextButton -- the magnification; a tap steps it, for touch screens
 local shades: { { frame: Frame, stroke: UIStroke } } = {}
 local rubber: { UIStroke } = {}
 local sides: { Frame } = {}
@@ -175,6 +177,22 @@ local function buildScope()
 		side.ZIndex = 5
 		sides[index] = side
 	end
+	power = Instance.new("TextButton")
+	power.Name = "Magnification"
+	power.AnchorPoint = MIDDLE
+	power.Position = UDim2.fromScale(0.5, 0.86)
+	power.Size = UDim2.fromOffset(190, 34)
+	power.BackgroundTransparency = 1
+	power.Font = Enum.Font.GothamBold
+	power.TextSize = 18
+	power.TextColor3 = Color3.fromRGB(235, 235, 225)
+	power.TextStrokeTransparency = 0.3
+	power.ZIndex = 6
+	power.Selectable = false
+	power.Parent = scope
+	power.Activated:Connect(function()
+		FirstPerson.zoom(1, true)
+	end)
 end
 
 -- The corners get darker while the eye concentrates on the sight.
@@ -292,10 +310,13 @@ function Sights.update()
 		end
 	end
 
-	local inside = inRun and optic == "Scope" and motion.through > 0
+	local inside = inRun and Scope.is(optic) and motion.through > 0
 	scope.Visible = inside
 	if inside then
 		lookIn(motion.through)
+		local magnification = FirstPerson.magnification()
+		power.Visible = magnification ~= nil
+		power.Text = if magnification then `{magnification}x   [wheel / Z]` else ""
 	end
 	darken(if inside then 0 else up)
 	soften(if inside then 0 else up)

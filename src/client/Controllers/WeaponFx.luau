@@ -249,8 +249,19 @@ local function pose(dt: number)
 	end
 end
 
+-- Somebody was hit, by anyone or anything. BloodFx draws it.
+local function bleed(hit: Types.HitView)
+	local player = Players:GetPlayerByUserId(hit.userId)
+	local character = player and player.Character
+	local module = script.Parent:FindFirstChild("BloodFx")
+	if character and module then
+		(require :: any)(module).hit(character, hit.point, hit.direction, hit.damage)
+	end
+end
+
 function WeaponFx.start()
 	buildTracers()
+	Net.event("HitFx").OnClientEvent:Connect(bleed)
 	Net.event("ShotFx").OnClientEvent:Connect(show)
 	RunService.PreSimulation:Connect(pose)
 	Players.PlayerRemoving:Connect(function(player)

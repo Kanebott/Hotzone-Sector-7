@@ -9,6 +9,7 @@
       "Weapons": { "$path": "assets/weapons/Weapons.rbxm" },
       "Attachments": { "$path": { "optional": "assets/weapons/Attachments.rbxm" } },
       "Skins": { "$path": { "optional": "assets/weapons/Skins.rbxm" } },
+      "Gear": { "$path": { "optional": "assets/gear" } },
       "Crates": { "$path": { "optional": "assets/crates/Crates.rbxm" } }
     },
     "ServerScriptService": { "Server": { "$path": "src/server" } },
@@ -25,7 +26,7 @@
     },
     "StarterGui": { "$properties": { "ScreenOrientation": "LandscapeSensor" } },
     "Workspace": {
-      "$properties": { "StreamingEnabled": true, "StreamingMinRadius": 192, "StreamingTargetRadius": 512 }
+      "$properties": { "StreamingEnabled": true, "StreamingMinRadius": 192, "StreamingTargetRadius": 1024 }
     },
     "Lighting": { "$properties": { "Technology": "Future" } },
     "Players": { "$properties": { "CharacterAutoLoads": false } }

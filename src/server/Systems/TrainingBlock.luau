@@ -8,7 +8,7 @@ local Tutorial = require(ReplicatedStorage.Shared.Config.Tutorial)
 -- Containers of the map that stay usable, and what is always in them ("id:count").
 local LOOT: { [string]: string } = {
 	Crate153 = "OldBanknotes:3,SilverWatch:1,ScrapMetal:2",
-	AmmoBox152 = "AmmoBoltRifle:5,Bandage:2",
+	AmmoBox152 = "AmmoMedium:5,Bandage:2",
 }
 
 return function(block: Model)

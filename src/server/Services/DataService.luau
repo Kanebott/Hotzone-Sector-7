@@ -22,7 +22,7 @@ local NetService = require(script.Parent.NetService)
 type Data = Types.ProfileData
 type Stack = Types.Stack
 
-local VERSION = 2
+local VERSION = 3
 local MAX_PACKED = 40 -- as many stacks as a departure may list
 
 local TEMPLATE: Data = {
@@ -84,12 +84,25 @@ local MIGRATIONS: { [number]: (any) -> () } = {
 			AmmoConvert.apply(data.haul, {}) -- only the list the depot shows; the items are in the stash
 		end
 	end,
+	-- Light, medium and heavy instead of a kind for every gun.
+	[2] = function(data)
+		for _, bucket in data.inventory do
+			data.currencies.rubles += AmmoConvert.merge(bucket)
+		end
+		if data.run then
+			data.currencies.rubles += AmmoConvert.merge(data.run.items)
+		end
+		if data.haul then
+			AmmoConvert.merge(data.haul)
+		end
+	end,
 }
 
 local BUCKETS: { [string]: string } = {
 	weapon = "weapons",
 	armor = "armor",
 	mask = "armor",
+	headgear = "armor",
 	backpack = "armor",
 	medicine = "consumables",
 	radaway = "consumables",

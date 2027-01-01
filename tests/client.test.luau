@@ -97,7 +97,7 @@ DataService.store(data, {
 	{ uid = 0, id = "BackpackT1", n = 1 },
 	{ uid = 0, id = "RadAway", n = 4 },
 	{ uid = 0, id = "Medkit", n = 2 },
-	{ uid = 0, id = "AmmoServicePistol", n = 48 },
+	{ uid = 0, id = "AmmoLight", n = 48 },
 	{ uid = 0, id = "SilverWatch", n = 2 },
 	{ uid = 0, id = "ShadowStone", n = 1 },
 })
@@ -244,8 +244,8 @@ Check.that(find("TileBoltRifle") and not find("TileSuppressor"), "Anvil sells eq
 press("TabMEDS")
 Check.that(not find("TileBoltRifle") and find("TileMedkit"), "the tabs sort the goods")
 press("TabALL")
-press("TileAmmoServicePistol")
-press("TileAmmoServicePistol")
+press("TileAmmoLight")
+press("TileAmmoLight")
 press("TileBandage")
 Check.equal(text("^%- "), "- 210 ₽", "the order adds up")
 preview("post-2-buy")
