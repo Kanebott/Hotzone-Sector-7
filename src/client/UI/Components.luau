@@ -301,35 +301,6 @@ function Components.bar(parent: Instance, size: UDim2, position: UDim2?, color: 
 	}
 end
 
--- Item card with rarity colour. Without onClick it is only a picture that other buttons can sit on.
-function Components.card(parent: Instance, stack: Types.Stack, detail: string, onClick: (() -> ())?): (TextButton, TextLabel)
-	local item = Items[stack.id]
-	local rarity = Theme.Rarity[item.rarity]
-
-	local card = Instance.new("TextButton")
-	card.Name = `Item{stack.uid}`
-	card.Text = ""
-	card.AutoButtonColor = onClick ~= nil
-	card.Active = onClick ~= nil
-	card.Selectable = onClick ~= nil
-	card.BackgroundColor3 = rarity:Lerp(Theme.Ink, 0.65)
-	Components.corner(card)
-	Components.stroke(card, 2.5, rarity)
-	card.Parent = parent
-
-	local count = if stack.n > 1 then ` x{stack.n}` else ""
-	Components.label(card, Theme.icon(stack.id, item.category), UDim2.new(1, 0, 0, 28), UDim2.fromOffset(0, 3), 24)
-	local name = Components.label(card, item.name .. count, UDim2.new(1, -6, 0, 30), UDim2.fromOffset(3, 31), 12)
-	name.TextTruncate = Enum.TextTruncate.AtEnd
-	local info = Components.label(card, detail, UDim2.new(1, -6, 0, 26), UDim2.fromOffset(3, 61), 12)
-	info.TextColor3 = rarity:Lerp(Color3.new(1, 1, 1), 0.4)
-
-	if onClick then
-		card.Activated:Connect(onClick)
-	end
-	return card, info
-end
-
 -- Durability, filter time or rookie mark, if the stack has any.
 function Components.condition(stack: Types.Stack): string?
 	if stack.bound then
