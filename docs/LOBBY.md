@@ -47,7 +47,10 @@ the servers afterwards. "Maps" needs a server size of 12 or more. Saves and Memo
 
 ## The model
 `assets/lobby/Depot7.rbxm` is written by `python run_depot.py models` in `assets/source/map` (`depot.py` holds the hall, `../post` the trading post).
-`look_depot.py` takes pictures. Without the file the game uses the grey `Placeholder.luau`.
+The building itself (hall, gates, columns, crane, lamps, furniture) is in `hub.py`, its bevelled parts in
+`hubkit.py`, its pictures in `hubtex.py`; `depot.py` places them and holds stash, arsenal and markers. Approved by Joseph on 2027-01-01. `HZ_90.glb`, `HZ_91.glb` and the 19 "Hub pictures"
+have no ids yet: until `ids.py` has read them the hall shows plain shapes. Then run `run_depot.py` again. `unlit` in `depot.build()` names glowing parts that get no light of their own.
+`check_loose.py -- depot` lists parts that float. `look_depot.py` takes pictures. Without the file the game uses the grey `Placeholder.luau`.
 
 Folders in `Markers`, all invisible parts: `Spawns`, `Beds`, `Gates` and `Signs` (named 1 to 4; the front of a sign faces the reader), `Crate`,
 `CrateHinge`, `CrateSign`, `Sell` and `Buy` (the two counters), `SellView` and `BuyView` (the camera: `Eye` looks at `Aim`), `Medic`, `Lockers` (the stash), `StashHinge`, `Arsenal` (the table in the middle of the arsenal), `ArsenalGun` (middle of its mat; -Z is the left of the screen, +X the far edge), `Walls` (solid), `SoundGenerator`, `SoundStove`, `SoundRadio`, `SoundDrip`, `SoundWind`.

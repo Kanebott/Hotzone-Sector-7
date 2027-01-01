@@ -597,6 +597,7 @@ def build():
     S.mark('Walls', 'Wall', -20, 55.6, 10, 40, 1, 24)
     for k, x, y, z in (('Generator', 44, -42, 2), ('Stove', -24, -8, 2), ('Radio', -14, -9, 3), ('Drip', 20, 66, 5), ('Wind', -60, 66, 8), ('Wind', 60, 66, 8)):
         S.mark('Sound' + k, k, x, y, z, 1, 1, 1)
-    return dict(P=S.P, puts=S.puts, marks=S.marks, foot=[], whole=S.whole, site=S, reach=dict(HubRoof0=26, HubRoof1=26, HubLamp15=34, HubLamp17=34, HubLamp17b=34, HubGenerator=7, HubRadio=6, HubInvite=6, HubFire=20, DepotMetro=24), tint=dict(DepotMetro=GLOW[1], **{'HubGate%d' % (i + 1): c for i, c in enumerate(GLOW)}),
+    return dict(P=S.P, puts=S.puts, marks=S.marks, foot=[], whole=S.whole, site=S, unlit={'HubGate%d' % i: lambda c: c[1] < 4 or c[1] > 22 and abs(c[0]) > 2 for i in (1, 2, 3, 4)},
+                reach=dict(HubTable=8, HubRoof0=26, HubRoof1=26, HubLamp15=34, HubLamp17=34, HubLamp17b=34, HubGenerator=7, HubRadio=6, HubInvite=6, HubFire=20, DepotMetro=24), tint=dict(DepotMetro=GLOW[1], **{'HubGate%d' % (i + 1): c for i, c in enumerate(GLOW)}),
                 extra=furnish, dark=POST_DARK + ('DepotSignal',), lamps=STASH_LAMPS + ARSENAL_LAMPS + POST_LAMPS + event.LAMPS + [(-20, 58, 12, GLOW[1], 2.2, 34), (20, 58, 8, GLOW[2], 2, 30), (20, 88, 8, GLOW[2], 1.6, 34), (60, 53, 12, GLOW[3], 1.6, 26), (-60, 53, 12, GLOW[0], 1.6, 28)],
                 lighting=dict(ClockTime=17.35, GeographicLatitude=48., Brightness=2.2, Ambient=(.20, .18, .18), OutdoorAmbient=(.36, .32, .32), ColorShift_Top=(1., .80, .56), EnvironmentDiffuseScale=.55, EnvironmentSpecularScale=1., ExposureCompensation=.15, ShadowSoftness=.2))

@@ -1,6 +1,7 @@
 HOTZONE: SECTOR 7 - UPLOADS
 
-Everything has been uploaded; nothing is waiting. (The eight new maps, HZ_60 to HZ_82 and their 40 pictures, came in on 1 Jan 2027.)
+Waiting: the new hub. Models/HZ_90.glb and HZ_91.glb, and the 19 pictures in "Hub pictures".
+(The eight new maps, HZ_60 to HZ_82 and their 40 pictures, came in on 1 Jan 2027.)
 
 The saved models are in "Saved back", and the picture numbers are in the .csv files next to them.
 Other HOW TO files in the sub folders are kept as notes and may list things that are already done.
