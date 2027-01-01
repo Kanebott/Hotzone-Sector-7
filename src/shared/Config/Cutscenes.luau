@@ -1,7 +1,5 @@
 --!strict
 -- The camera moves between hub and block. Positions are studs in Roblox axes (x, height, z).
---   Leave[gate]   the way out in the hall (relative to the lobby's origin), only while the map is not known;
---                 otherwise the map's own ride plays (Config/Travel)
 --   Maps[block]   the arrival over the block the player is about to enter, before they are deployed into it
 --   Extracted     coming home through a gate from an unknown map (x is relative to the middle of that gate)
 --   Died          waking up on a ward bed (relative to the character's HumanoidRootPart)
@@ -18,13 +16,6 @@ local function scene(title: string, line: string, ...: Shot): Scene
 end
 
 local v = Vector3.new
-
-local Leave: { Scene } = {
-	scene("BOARDING THE TRUCK", "Low danger zone", shot(3.5, 62, v(-47, 10, -6), v(-60, 7, -48), v(-57, 7, -30), v(-61, 6, -70))),
-	scene("TAKING THE METRO", "Medium danger zone", shot(3.5, 62, v(-9, 10, -8), v(-20, 7, -48), v(-18, 6.5, -34), v(-22, 6, -60))),
-	scene("DOWN THE HATCH", "High danger zone", shot(3.5, 62, v(32, 10, -10), v(20, 6, -48), v(21, 6, -34), v(20, 5, -70))),
-	scene("WHEELS UP", "Extreme danger zone", shot(3.5, 66, v(48, 9, -8), v(62, 7, -55), v(58, 7, -34), v(70, 13, -90))),
-}
 
 local Maps: { [string]: Scene } = {
 	ResidentialNorth = scene(
@@ -91,7 +82,7 @@ local Died = scene(
 	shot(2.4, 70, v(0, -0.2, 7), v(0, 4, -4), v(0, 1.5, 0), v(0, 1.5, -10))
 )
 
-local Cutscenes = { Leave = Leave, Maps = Maps, Extracted = Extracted, Died = Died }
+local Cutscenes = { Maps = Maps, Extracted = Extracted, Died = Died }
 
 function Cutscenes.seconds(of: Scene?): number
 	local total = 0

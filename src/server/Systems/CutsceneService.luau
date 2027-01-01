@@ -39,22 +39,16 @@ function CutsceneService.party(passengers: { { player: Player, request: any } })
 	return list
 end
 
--- The way out: the ride of the map, or while that is not known the gate in the hall. `hall` false: there is no hall
--- here (a run server), so only a ride can be shown.
-function CutsceneService.leave(players: { Player }, gate: number, block: string?, party: { Types.TravelMember }?, hall: boolean?)
-	local ride = block ~= nil and Travel.Maps[block] ~= nil
-	local seconds: number
-	if ride then
-		seconds = Travel.seconds(block :: string, "Leave")
-	elseif hall ~= false and Cutscenes.Leave[gate] then
-		seconds = Cutscenes.seconds(Cutscenes.Leave[gate])
-	else
+-- The way out: the ride of the map. Nothing while the map is not known (a new run on a separate lobby, which the run
+-- server shows instead) or has no ride (the tutorial).
+function CutsceneService.leave(players: { Player }, gate: number, block: string?, party: { Types.TravelMember }?)
+	if not block or not Travel.Maps[block] then
 		return
 	end
 	for _, player in players do
-		NetService.send(player, "Cutscene", { kind = "Leave", gate = gate, block = if ride then block else nil, party = party })
+		NetService.send(player, "Cutscene", { kind = "Leave", gate = gate, block = block, party = party })
 	end
-	task.wait(seconds)
+	task.wait(Travel.seconds(block, "Leave"))
 end
 
 -- Over the loaded block, before the players are deployed into it. Without a character nothing streams, so the block

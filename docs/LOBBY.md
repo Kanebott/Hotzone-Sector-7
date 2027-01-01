@@ -36,8 +36,8 @@ time. While nobody is in a run every gate is open; the first player who waits at
 2. It teleports the group to a reserved server, or to a run of that danger level that still has room and at least 6.5 minutes left.
 3. The run server loads the save, reads the ticket, and only now takes the gear out of the stash. A failed journey costs nothing.
 4. After the run the save is written first, then the player travels back.
-The ride to the map (`Config/Travel`) plays at departure when the lobby knows the map (joining a running run); otherwise the
-lobby shows the short gate shot and the run server the ride, before the flyover. The way home names the map next to the gate.
+The ride to the map (`Config/Travel`) plays at departure when the lobby knows the map (joining a running run); otherwise the run
+server shows the ride, before the flyover. There is no shot of the gate in the hall. The way home names the map next to the gate.
 5. Players who left a gate together come back together: to the lobby server they left if it still runs and has room, otherwise to a reserved lobby of their own. The first one back decides (MemoryStore `Homes`).
 
 ### Publishing
