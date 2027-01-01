@@ -1,8 +1,9 @@
 HOTZONE: SECTOR 7 - UPLOADS
 
-WAITING: Models/HZ_83.glb and Models/HZ_84.glb (map repairs: nothing floats any more). Import both in Studio, save each as .rbxm into "Saved back".
-
-Everything else has been uploaded. (The eight new maps, HZ_60 to HZ_82 and their 40 pictures, came in on 1 Jan 2027.)
+Everything has been uploaded; nothing is waiting. These came in on 1 Jan 2027:
+- the eight new maps, HZ_60 to HZ_82, and their 40 pictures
+- the map repairs, HZ_83 and HZ_84
+- the new hub, HZ_90 and HZ_91, and the 19 "Hub pictures"
 
 The saved models are in "Saved back", and the picture numbers are in the .csv files next to them.
 Other HOW TO files in the sub folders are kept as notes and may list things that are already done.

@@ -150,6 +150,8 @@ def valve(p):
         for t in range(4):
             q = math.radians(45 + 90 * t)
             p.tube('Rust:steel', [(1.05 * math.cos(q), 1.05 * math.sin(q), 5.5), (1.05 * math.cos(q), 1.05 * math.sin(q), 9.6)], .06, 5, False)
+        for z in (6.5, 8.7):                                 # mica bridges hold the plates
+            p.box('Stucco:cream', -1.02, -.12, z, 1.02, .12, z + .06)
         for t in (0, 180):
             with p.at(rot=t):
                 p.box('Rust:dark', 1.0, -.5, 6.25, 1.08, .5, 8.95)
@@ -254,15 +256,6 @@ def place(S):
 
 def invite_board(S):
     """sister of the odds board, on the other side of the relief crate"""
-    n = 'DepotInvite'
-    S.sign(n, [], 8.4, 5, 'Rust:dark', post=1.2)
-    p = S.P[n]
-    p.box('Rust:yellow', -4.35, -.06, 6.2, 4.35, .3, 6.42), p.box('Rust:yellow', -4.35, -.06, 1.05, 4.35, .3, 1.2)
-    p.box('Rust:green', -3.3, -.02, 6.42, 3.3, .22, 7.75)
-    with p.at(0, -.05, 6.7):
-        text(p, 'Rust:white', 'SQUAD BOARD', .75, 5.8)
-    for s in (-1, 1):                                        # caged lamps on both ends
-        with p.at(s * 3.75, .12, 6.42):
-            p.lathe('Rust:dark', [(.3, 0), (.3, .18), (.2, .22)], 10), p.lathe('Glow', [(.18, .2), (.2, .5), (.1, .68), (.001, .7)], 8)
+    n = 'HubInvite'                                          # hub.py
     S.put(n, -10.1, 3, 0, -12)
     S.mark('Invite', 'Invite', -10.1, 2.6, 3.4, 8, 2, 5, -12), S.mark('InviteSign', 'Board', -10.12, 2.9, 3.7, 8, .1, 4.6, 168)

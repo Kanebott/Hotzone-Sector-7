@@ -26,7 +26,8 @@ PER_FILE = 240
 LOOK = dict(Panel=(816, (.92, .90, .86)), Concrete=(816, (.60, .58, .54)), Brick=(848, (.52, .25, .18)), Stone=(816, (.78, .73, .65)), Stucco=(816, (.95, .95, .95)), Asphalt=(1376, (.30, .30, .29)), Walk=(836, (.56, .55, .50)),
             Ground=(1360, (.36, .31, .18)), Rust=(1088, (.95, .93, .90)), Wood=(528, (.62, .47, .34)), Parquet=(528, (.42, .29, .19)), Paper=(816, (.9, .9, .85)), Tiles=(816, (.85, .85, .85)), Felt=(800, (.22, .22, .21)), Glass=(1568, (.5, .6, .6)),
             Leaf=(1280, (.7, .6, .3)), Water=(1568, (.12, .13, .09)), Sheet=(1312, (.5, .4, .35)), Mural=(816, (.6, .4, .3)), Decal=(816, (.4, .4, .4)), Puddle=(1568, (.15, .15, .14)), Glow=(288, (1., .78, .48)))
-CLEAR = {'Leaf', 'Decal', 'Glass', 'Puddle'}
+LOOK.update(Floor=(816, (.55, .53, .49)), Plaster=(816, (.86, .85, .82)), Steel=(1088, (.84, .83, .82)), Beton=(816, (.60, .58, .55)), Fabric=(1312, (.72, .71, .68)), Oak=(528, (.70, .58, .45)), Paint=(816, (.86, .85, .83)))      # the hub, hubtex.py
+CLEAR = {'Leaf', 'Decal', 'Glass', 'Puddle', 'Paint'}
 
 
 def load(name):
@@ -271,7 +272,7 @@ def block(B, bid, ids=None, folder='blocks'):
         for c in p.col:
             by.setdefault('' if done else c[6], []).append(c[:6])
         box = [(k, b) for k, g in by.items() for b in merge(g)]
-        M[n] = dict(V=V, done=done, box=box, ramps=p.ramps, lights=[] if n in B.get('dark', ()) or n in DARK else lights(p))
+        M[n] = dict(V=V, done=done, box=box, ramps=p.ramps, lights=[] if n in B.get('dark', ()) or n in DARK else [c for c in lights(p) if n not in B.get('unlit', {}) or not B['unlit'][n](c)])
         return M[n]
 
     def body(n, x, y, z, rot, whole=False):

@@ -14,11 +14,11 @@ OUTER = [(-960., -428, -566., -372), (566., -428, 960., -372), (372, 566., 428, 
 WALL = 560.
 
 
-def text(p, mat, s, size, w=None, depth=.0, both=False):
+def text(p, mat, s, size, w=None, depth=.0, both=False, res=2):
     """flat English lettering in the x-z plane facing -y, centred on x = 0, standing on z = 0"""
     import bpy
     c = bpy.data.curves.new('t', 'FONT')
-    c.body, c.size, c.resolution_u, c.align_x, c.extrude = s, 1, 2, 'CENTER', 0
+    c.body, c.size, c.resolution_u, c.align_x, c.extrude = s, 1, res, 'CENTER', 0
     o = bpy.data.objects.new('t', c)
     bpy.context.scene.collection.objects.link(o)
     bpy.context.view_layer.update()
