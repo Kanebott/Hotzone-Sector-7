@@ -31,7 +31,11 @@ type Playing = {
 	started: number,
 	seconds: number,
 	eyelids: boolean,
-	skippable: boolean,
+	skippable: boolean, -- alone, at once
+	vote: boolean, -- skipped by the server when everybody travelling together has voted
+	voted: boolean,
+	votes: number,
+	needed: number,
 	stage: TravelStage.Stage?, -- the ride of a map, built for this scene alone
 }
 
@@ -162,7 +166,18 @@ local function frame()
 	line.TextStrokeTransparency = 1 - words * 0.6
 end
 
-type Options = { eyelids: boolean?, skippable: boolean?, scenery: string?, stage: TravelStage.Stage? }
+local function prompt(now: Playing)
+	local crowd = if now.needed > 1 then `  ({now.votes}/{now.needed})` else ""
+	if not now.vote then
+		skip.Text = "Click or press Space to skip"
+	elseif now.voted then
+		skip.Text = `Waiting for the others{crowd}`
+	else
+		skip.Text = `Click or press Space to {if now.needed > 1 then "vote to skip" else "skip"}{crowd}`
+	end
+end
+
+type Options = { eyelids: boolean?, skippable: boolean?, vote: boolean?, scenery: string?, stage: TravelStage.Stage? }
 
 local function start(scene: Cutscenes.Scene, origin: CFrame, options: Options)
 	finish()
@@ -173,11 +188,16 @@ local function start(scene: Cutscenes.Scene, origin: CFrame, options: Options)
 		seconds = Cutscenes.seconds(scene),
 		eyelids = options.eyelids == true,
 		skippable = options.skippable == true,
+		vote = options.vote == true,
+		voted = false,
+		votes = 0,
+		needed = 1,
 		stage = options.stage,
 	}
 	title.Text = scene.title
 	line.Text = scene.line
-	skip.Visible = options.skippable == true
+	skip.Visible = options.skippable == true or options.vote == true
+	prompt(playing :: Playing)
 	black.BackgroundTransparency = 0
 	gui.Enabled = true
 	ProximityPromptService.Enabled = false
@@ -205,7 +225,8 @@ local function ride(block: string?, mode: "Leave" | "Arrive", party: { Types.Tra
 		return false
 	end
 	start(scene, stage.origin, {
-		skippable = mode == "Arrive", -- the server times the way out
+		skippable = mode == "Arrive",
+		vote = mode == "Leave", -- the server times the way out
 		scenery = if ReplicatedStorage:FindFirstChild("LookBlock") then "LookBlock" else nil,
 		stage = stage,
 	})
@@ -250,13 +271,25 @@ local function receive(order: Types.CutsceneOrder)
 		home(order.gate, order.died == true, order.block)
 		return
 	end
+	if order.kind == "Skip" or order.kind == "Votes" then
+		local now = playing
+		if now and now.vote then
+			if order.kind == "Skip" then
+				finish()
+			else
+				now.votes, now.needed = order.votes or 0, order.needed or 1
+				prompt(now)
+			end
+		end
+		return
+	end
 	queued += 1
 	if order.kind == "Leave" then
 		ride(order.block, "Leave", order.party)
 	elseif order.kind == "Map" then
 		local scene = order.block and Cutscenes.Maps[order.block]
 		if scene then
-			start(scene, CFrame.identity, { scenery = "LookBlock" })
+			start(scene, CFrame.identity, { scenery = "LookBlock", vote = true })
 		end
 	end
 end
@@ -313,7 +346,7 @@ function Cinematic.start(resultOpen: () -> boolean)
 		local now = playing
 		if
 			now
-			and now.skippable
+			and (now.skippable or now.vote and not now.voted)
 			and os.clock() - now.started > 0.8
 			and (
 				input.KeyCode == Enum.KeyCode.Space
@@ -322,7 +355,13 @@ function Cinematic.start(resultOpen: () -> boolean)
 				or input.UserInputType == Enum.UserInputType.Touch
 			)
 		then
-			finish()
+			if now.skippable then
+				finish()
+			else
+				now.voted = true
+				prompt(now)
+				Net.event("SkipCutscene"):FireServer()
+			end
 		end
 	end)
 	Components.menu(Cinematic.isPlaying) -- nobody walks, shoots or opens things meanwhile

@@ -25,3 +25,8 @@ Do not push to main or the user's HotZone folder until they have given asset ids
   SpinRotor, SpinTail, SpinPropeller; other `Spin*` turn like wheels. Missing maps get a stand-in from parts.
 - Coming home only the own character is shown. Not tried in Roblox Studio.
 - Test: `tests/travelscenes.test.luau`.
+
+## Skip vote
+The way out (ride and flyover) is skipped only when everybody travelling together has voted (`CutsceneService`,
+remote `SkipCutscene`). Those who saw it to the end or left count no more. The way home is each player's own, as before.
+Test: `tests/skipvote.test.luau`.
