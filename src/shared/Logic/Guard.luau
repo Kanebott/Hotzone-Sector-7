@@ -33,6 +33,10 @@ local Guard = {}
 
 local checks: { [string]: (any) -> boolean } = {
 	int = isInt,
+	-- newer accounts have ids above what `int` lets through
+	userid = function(value)
+		return type(value) == "number" and value % 1 == 0 and value >= 0 and value < 2 ^ 53
+	end,
 	-- a key of the shop's lists, or a weapon id
 	key = function(value)
 		return type(value) == "string" and #value <= 40

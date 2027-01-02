@@ -12,7 +12,7 @@ local Remotes: { [string]: Remote } = {
 	JoinGate = { class = "RemoteFunction", args = { "int", "loadout" }, limit = { calls = 2, per = 1 } }, -- gate number
 	LeaveGate = { class = "RemoteEvent", args = {}, limit = { calls = 4, per = 1 } },
 	ReturnToLobby = { class = "RemoteEvent", args = {}, limit = { calls = 1, per = 2 } }, -- after a run on a run server
-	InviteSquad = { class = "RemoteFunction", args = { "int" }, limit = { calls = 3, per = 5 } }, -- UserId
+	InviteSquad = { class = "RemoteFunction", args = { "userid" }, limit = { calls = 3, per = 5 } }, -- UserId
 	AnswerSquad = { class = "RemoteFunction", args = { "boolean" }, limit = { calls = 2, per = 1 } },
 	LeaveSquad = { class = "RemoteFunction", args = {}, limit = { calls = 2, per = 1 } },
 	SellItems = { class = "RemoteFunction", args = { "tray" }, limit = { calls = 4, per = 1 } }, -- what lies on the tray, all or nothing
@@ -65,7 +65,11 @@ local Remotes: { [string]: Remote } = {
 	-- where the laser sight on the gun in hand points (below -9000 = it is off), 10x per second
 	LaserAim = { class = "UnreliableRemoteEvent", args = { "vector3" }, limit = { calls = 15, per = 1 } },
 
+	-- developer tools; the server refuses everybody who is not in Services/Admins
+	Admin = { class = "RemoteFunction", args = { "key", "userid", "key", "vector3", "int" }, limit = { calls = 10, per = 1 } }, -- action, UserId, value, point, count
+
 	-- server -> client (payload types in Types.luau)
+	AdminNote = { class = "RemoteEvent" }, -- string: what a developer tool did
 	TradeSync = { class = "RemoteEvent" }, -- TradeView, or { closed: string }
 	ProfileSync = { class = "RemoteEvent" }, -- ProfileView
 	MatchSync = { class = "RemoteEvent" }, -- MatchView

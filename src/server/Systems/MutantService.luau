@@ -34,6 +34,7 @@ local STUCK = 4 -- seconds without a way before a mutant gives up
 
 export type Mutant = {
 	id: number,
+	admin: boolean?, -- spawned with the developer tools
 	type: string,
 	config: Mutants.Mutant,
 	group: { Mutant },
@@ -114,7 +115,7 @@ local function feet(run: Runs.Run): Vector3
 end
 
 local function alive(run: Runs.Run?): boolean
-	return run ~= nil and run.open and run.spawned and run.humanoid.Health > 0
+	return run ~= nil and run.open and run.spawned and run.humanoid.Health > 0 and not run.ghost
 end
 
 local function nearestRun(position: Vector3, range: number): (Runs.Run?, number)
@@ -570,6 +571,20 @@ function MutantService.spawn(type: string, at: Vector3, size: number): { Mutant 
 	return group
 end
 
+-- For developers: what a Snatcher took still drops.
+function MutantService.killAll(): number
+	local count = 0
+	for _, mutant in mutants do
+		if mutant.health > 0 then
+			mutant.health, mutant.state, mutant.mode = 0, "Dead", "dead"
+			mutant.modeUntil = os.clock() + Mutants.CorpseSeconds
+			MutantMinds.died(mutant)
+			count += 1
+		end
+	end
+	return count
+end
+
 local function hidden(position: Vector3): boolean
 	for _, run in Runs.all() do
 		if alive(run) and clear(position, feet(run)) then
@@ -822,9 +837,12 @@ function MutantService.hurt(id: number, amount: number, by: Runs.Run)
 	mutant.mode = "dead"
 	mutant.modeUntil = os.clock() + Mutants.CorpseSeconds
 	MutantMinds.died(mutant)
+	if mutant.admin then
+		return -- spawned by a developer: no XP, no quests, no season kills
+	end
 	by.kills += 1
 	local data = DataService.get(by.player)
-	if data then
+	if data and not by.test then
 		Quests.record(data.quests, os.time(), "kill", 1, mutant.type)
 	end
 	local _, added = ProgressionService.addXp(by.player, mutant.config.xp)

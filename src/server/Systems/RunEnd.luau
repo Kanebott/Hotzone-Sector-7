@@ -66,6 +66,7 @@ end
 
 local function close(run: Runs.Run, bodySeconds: number, died: boolean)
 	Runs.set(run.player, nil)
+	run.player:SetAttribute("TestRaid", nil)
 	NetService.send(run.player, "ChannelSync", nil)
 	NetService.send(run.player, "ContainerSync", nil)
 	local character = run.player.Character
@@ -157,7 +158,7 @@ function RunEnd.finish(run: Runs.Run, outcome: "Extracted" | "Died", cause: stri
 	local lootValue = Inventory.value(kept)
 	local xp = 0
 	if extracted then
-		if not run.training then
+		if not run.training and not run.test then
 			data.stats.extractions += 1
 			if run.searched >= QuestConfig.SearchesForExtract then
 				Quests.record(data.quests, os.time(), "extract", 1)
@@ -165,15 +166,17 @@ function RunEnd.finish(run: Runs.Run, outcome: "Extracted" | "Died", cause: stri
 			Quests.record(data.quests, os.time(), "haul", haul(run, kept))
 			data.radSickness = data.radSickness or run.rad > Zones.LastingSicknessAt
 		end
-		xp = Progression.ExtractionXp + math.floor(lootValue * Progression.XpPerLootValue)
+		xp = if run.test then 0 else Progression.ExtractionXp + math.floor(lootValue * Progression.XpPerLootValue)
 		if not run.training then
 			Analytics.onboarding(player, "first_extraction_success")
 		end
-		if data.stats.extractions == 2 then
+		if data.stats.extractions == 2 and not run.test then
 			Analytics.onboarding(player, "loop_2x")
 		end
 	else
-		data.stats.deaths += 1
+		if not run.test then
+			data.stats.deaths += 1
+		end
 		local dropped = {}
 		for _, stack in lost do
 			if not stack.bound then
@@ -182,7 +185,7 @@ function RunEnd.finish(run: Runs.Run, outcome: "Extracted" | "Died", cause: stri
 		end
 		layDown(run, dropped)
 	end
-	if not run.training then
+	if not run.training and not run.test then
 		SeasonLogic.record(data.season, os.time(), {
 			runs = 1,
 			extractions = if extracted then 1 else 0,

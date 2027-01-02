@@ -70,6 +70,12 @@ export type Run = {
 	training: ("Steps" | "Exit")?, -- the tutorial: nobody dies; "Exit" once the exit works
 	cooldowns: { [string]: number },
 	lastHit: { cause: string, at: number }?,
+	-- Developer tools (Systems/AdminService). A test raid brings nothing new home.
+	test: boolean?,
+	god: boolean?,
+	ghost: boolean?, -- monsters do not notice it
+	free: boolean?, -- flying, noclip or fast: MovementGuard leaves it alone
+	boost: number?, -- walking speed factor
 	root: BasePart,
 	humanoid: Humanoid,
 }
@@ -120,6 +126,9 @@ function Runs.applySpeed(run: Run)
 	end
 	if Runs.stunned(run) then
 		speed = 0
+	end
+	if run.boost then
+		speed *= run.boost
 	end
 	if run.humanoid.WalkSpeed ~= speed then
 		run.humanoid.WalkSpeed = speed
@@ -269,6 +278,9 @@ function Runs.sync(run: Run)
 end
 
 function Runs.damage(run: Run, amount: number, cause: string)
+	if run.god then
+		return
+	end
 	if run.training then
 		amount = math.min(amount, run.humanoid.Health - Tutorial.LowestHealth)
 		if amount <= 0 then

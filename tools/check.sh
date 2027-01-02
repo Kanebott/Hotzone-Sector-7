@@ -14,7 +14,7 @@ luau-lsp analyze --definitions="$types" --sourcemap="$map" --ignore="**/Lib/**" 
 echo "types: ok"
 # Side by side; the output of each test stays together.
 pids=()
-for test in skipvote shop logic blocks run maps fight client lobby travel sound doors arsenal bench outfit trade tradescreen quests skins friends event eventscreen tutorial crates minds; do
+for test in skipvote shop logic blocks run maps fight client lobby travel sound doors arsenal bench outfit trade tradescreen quests skins friends event eventscreen tutorial crates minds admin adminpanel; do
 	(code=0; one "$test" > "$map.$test.txt" 2>&1 || code=$?; cat "$map.$test.txt"; exit $code) &
 	pids+=($!)
 done

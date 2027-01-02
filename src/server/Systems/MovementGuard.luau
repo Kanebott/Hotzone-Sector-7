@@ -17,6 +17,10 @@ local MovementGuard = {}
 local tracks: { [Runs.Run]: Track } = setmetatable({}, { __mode = "k" }) :: any
 
 function MovementGuard.step(run: Runs.Run, dt: number)
+	if run.free then
+		tracks[run] = nil
+		return
+	end
 	local cframe = run.root.CFrame
 	local track = tracks[run]
 	if not track then
@@ -41,6 +45,11 @@ function MovementGuard.step(run: Runs.Run, dt: number)
 			else Noise.Walk)
 	end
 	track.cframe = cframe
+end
+
+-- After the server itself moved somebody.
+function MovementGuard.reset(run: Runs.Run)
+	tracks[run] = nil
 end
 
 return MovementGuard
