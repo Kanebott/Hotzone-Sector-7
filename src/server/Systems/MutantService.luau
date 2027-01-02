@@ -34,7 +34,6 @@ local STUCK = 4 -- seconds without a way before a mutant gives up
 
 export type Mutant = {
 	id: number,
-	admin: boolean?, -- spawned with the developer tools
 	type: string,
 	config: Mutants.Mutant,
 	group: { Mutant },
@@ -837,12 +836,9 @@ function MutantService.hurt(id: number, amount: number, by: Runs.Run)
 	mutant.mode = "dead"
 	mutant.modeUntil = os.clock() + Mutants.CorpseSeconds
 	MutantMinds.died(mutant)
-	if mutant.admin then
-		return -- spawned by a developer: no XP, no quests, no season kills
-	end
 	by.kills += 1
 	local data = DataService.get(by.player)
-	if data and not by.test then
+	if data then
 		Quests.record(data.quests, os.time(), "kill", 1, mutant.type)
 	end
 	local _, added = ProgressionService.addXp(by.player, mutant.config.xp)

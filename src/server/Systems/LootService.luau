@@ -188,7 +188,7 @@ local function open(player: Player, container: Container)
 			if not container.temporary then
 				current.searched += 1
 				local data = DataService.get(player)
-				if data and not current.test then
+				if data then
 					Quests.record(data.quests, os.time(), "search", 1)
 				end
 				local xp = if Containers.Types[container.type].furniture then Containers.XpPerFurniture else Containers.XpPerContainer
@@ -372,8 +372,7 @@ local function moveTo(run: Runs.Run, container: Container, stack: Stack): boolea
 	if not container.temporary or container.type == "Artifact" then
 		run.found[taken.id] = (run.found[taken.id] or 0) + taken.n
 	end
-	-- In a developer's test raid nothing from the block can leave it.
-	Inventory.add(run.items, run.nextUid, taken.id, taken.n, taken.dur, taken.bound or run.test, taken.mods)
+	Inventory.add(run.items, run.nextUid, taken.id, taken.n, taken.dur, taken.bound, taken.mods)
 	return true
 end
 
@@ -418,7 +417,6 @@ function LootService.start()
 			return false, "NotOwned"
 		end
 		local dropped = Inventory.take(container.items, uid, stack.n) :: Stack
-		dropped.bound = dropped.bound or run.test
 		LootService.drop(run, { dropped })
 		changed(container)
 		return true

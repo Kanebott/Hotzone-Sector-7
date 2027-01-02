@@ -1,9 +1,7 @@
 --!strict
 -- Developer tools. Every action is checked here against Services/Admins; the client only asks.
 --
--- Value is loss or gain, so the tools must not make any: a spawned item is bound (it never leaves the raid), and a
--- raid in which a tool touched somebody is a test raid for them. What they took in can still come home or be lost,
--- but nothing new does, and it counts for no XP, quests, season or statistics.
+-- A raid in which they are used counts like any other: spawned items are real and everything can be kept.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
@@ -33,77 +31,13 @@ local AdminService = {}
 
 local states: { [Player]: State } = {}
 
--- Whatever was found in the raid before it became a test raid stays in it as well.
-local function bind(run: Runs.Run, brought: { Stack })
-	Runs.unload(run)
-	local left: { [string]: number } = {}
-	local parts: { [string]: { { [string]: string } } } = {}
-	for _, stack in brought do
-		if not stack.bound then
-			left[stack.id] = (left[stack.id] or 0) + stack.n
-			if stack.mods then
-				parts[stack.id] = parts[stack.id] or {}
-				table.insert(parts[stack.id], stack.mods)
-			end
-		end
-	end
-	for _, stack in table.clone(run.items) do
-		if stack.bound then
-			continue
-		end
-		local own = math.min(stack.n, left[stack.id] or 0)
-		if own == 0 then
-			stack.bound = true
-			continue
-		end
-		left[stack.id] -= own
-		if own < stack.n then
-			local extra = table.clone(stack)
-			extra.uid, extra.n, extra.bound = run.nextUid(), stack.n - own, true
-			stack.n = own
-			table.insert(run.items, extra)
-		end
-		if stack.mods then
-			-- Only parts that came in with this kind of gun stay on it.
-			local had = if parts[stack.id] then table.remove(parts[stack.id]) else nil
-			local mods = {}
-			for slot, part in stack.mods do
-				if had and had[slot] == part then
-					mods[slot] = part
-				end
-			end
-			stack.mods = if next(mods) then mods else nil
-		end
-	end
-	Runs.loadAll(run)
-end
-
 local function note(player: Player, text: string)
 	NetService.send(player, "AdminNote", text)
-end
-
--- Exported for the tests.
-function AdminService.taint(run: Runs.Run)
-	if run.test then
-		return
-	end
-	local data = DataService.get(run.player)
-	run.test = true
-	run.player:SetAttribute("TestRaid", true)
-	bind(run, if data and data.run then data.run.items else {})
-	Runs.checkHeld(run)
-	Runs.equip(run, run.weapon)
-	Runs.sync(run)
-	note(run.player, "Test raid: nothing you find here goes to your stash.")
 end
 
 -- Puts the switches of a developer onto their run.
 local function apply(run: Runs.Run, state: State)
 	local speed = state.speed or 1
-	local active = state.fly or state.noclip or state.god or state.ghost or state.esp or speed > 1
-	if active then
-		AdminService.taint(run)
-	end
 	run.god = state.god
 	run.ghost = state.ghost
 	run.free = state.fly or state.noclip or speed > 1
@@ -136,9 +70,6 @@ local function move(player: Player, point: Vector3): boolean
 		return false
 	end
 	local run = Runs.get(player)
-	if run then
-		AdminService.taint(run)
-	end
 	character:PivotTo(CFrame.new(point) * root.CFrame.Rotation)
 	if run then
 		MovementGuard.reset(run)
@@ -160,11 +91,10 @@ local function give(target: Player, id: string, count: number): (boolean, string
 	if not item then
 		return false, "NotAllowed"
 	end
-	AdminService.taint(run)
-	Inventory.add(run.items, run.nextUid, id, math.clamp(count, 1, if item.stack > 1 then MAX_GIVE else 5), nil, true)
+	Inventory.add(run.items, run.nextUid, id, math.clamp(count, 1, if item.stack > 1 then MAX_GIVE else 5))
 	Runs.checkHeld(run)
 	Runs.sync(run)
-	note(target, `Developer item: {item.name}. It disappears when the raid ends.`)
+	note(target, `Developer item: {item.name}.`)
 	return true, nil
 end
 
@@ -183,9 +113,7 @@ local function spawnMutants(player: Player, kind: string, point: Vector3, count:
 	if alive + count > MAX_ALIVE then
 		return false, "Full"
 	end
-	for _, mutant in MutantService.spawn(kind, point, count) do
-		mutant.admin = true
-	end
+	MutantService.spawn(kind, point, count)
 	return true, nil
 end
 
@@ -220,7 +148,6 @@ local function act(player: Player, action: string, userId: number, value: string
 			return false, "NotReady"
 		end
 		if run then
-			AdminService.taint(run)
 			run.rad, run.stunnedUntil, run.slowedUntil = 0, 0, 0
 		end
 		humanoid.Health = humanoid.MaxHealth
@@ -261,16 +188,8 @@ local function act(player: Player, action: string, userId: number, value: string
 	elseif action == "give" then
 		return give(target, value, count)
 	elseif action == "mutant" then
-		local own = Runs.get(player)
-		if own then
-			AdminService.taint(own)
-		end
 		return spawnMutants(player, value, point, count)
 	elseif action == "clear" then
-		local own = Runs.get(player)
-		if own then
-			AdminService.taint(own)
-		end
 		note(player, `{MutantService.killAll()} monsters removed.`)
 	elseif action == "time" then
 		if value ~= "Day" and value ~= "Night" and value ~= "Auto" then

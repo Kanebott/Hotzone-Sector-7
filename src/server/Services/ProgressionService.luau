@@ -10,7 +10,7 @@ local ProgressionService = {}
 -- which is what everything that shows XP has to count.
 function ProgressionService.addXp(player: Player, amount: number): (number, number)
 	local data = DataService.get(player)
-	if not data or player:GetAttribute("TestRaid") then
+	if not data then
 		return 0, 0
 	end
 	local added = math.floor(amount * Friends.multiplier((player:GetAttribute("Friends") :: number?) or 0))

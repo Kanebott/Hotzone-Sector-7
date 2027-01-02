@@ -314,21 +314,9 @@ local function build()
 end
 
 function AdminPanel.start()
-	-- For everybody: a developer's tool may have touched their raid.
+	-- For everybody: a developer may have given them something.
 	Net.event("AdminNote").OnClientEvent:Connect(function(text: string)
 		Components.toast(text, Theme.Yellow, 5)
-	end)
-	local label: TextLabel?
-	player:GetAttributeChangedSignal("TestRaid"):Connect(function()
-		if not label then
-			local root = Components.screen("HotzoneTestRaid", 6)
-			local created = Components.label(root, "TEST RAID: finds are not kept", UDim2.fromOffset(240, 18), UDim2.new(0.5, -120, 1, -18), 13)
-			created.TextColor3 = Theme.Yellow
-			label = created
-		end
-		if label then
-			label.Visible = player:GetAttribute("TestRaid") == true
-		end
 	end)
 
 	local built = false
