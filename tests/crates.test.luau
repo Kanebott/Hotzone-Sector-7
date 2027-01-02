@@ -28,6 +28,14 @@ for kind, rig in Rigs do
 	Check.that(model:FindFirstChild("Lid"):FindFirstChild("Lid") and model:FindFirstChild("Body"), `{kind} has a body and a lid`)
 	Check.equal(model:FindFirstChild("Glow", true) ~= nil, true, `{kind} has a light`)
 	Check.that(not model.Body.CanCollide and hit.CanCollide ~= false, `{kind}: only the box is solid`)
+	-- The uploaded meshes stand turned in the file, and have to keep that turn.
+	local art = World.game:GetService("ReplicatedStorage").Crates:FindFirstChild(kind)
+	Check.that(art, `{kind} has its model`)
+	for _, name in { "Body", "Lid", "Glow" } do
+		local part = if name == "Lid" then model.Lid.Lid else model:FindFirstChild(name, true)
+		local look = floor:VectorToObjectSpace(part.CFrame.LookVector)
+		Check.near(look:Dot(art[name].CFrame.LookVector), 1, 0.001, `{kind}: {name} faces the way it was modelled`)
+	end
 end
 Check.equal(kinds, 10, "ten special crates")
 for map, weights in Special.Maps do

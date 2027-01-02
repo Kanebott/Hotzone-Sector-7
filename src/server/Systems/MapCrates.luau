@@ -56,7 +56,8 @@ function MapCrates.build(kind: string, spot: CFrame): Model
 	lid.Name = "Lid"
 	for name, piece in { Body = rig.body, Lid = rig.lid, Glow = rig.glow } do
 		local part = shape(rig, art, name :: any, piece)
-		part.CFrame = floor * CFrame.new(piece.at)
+		-- Studio turns imported meshes half round and the file turns them back, so what the piece came with stays.
+		part.CFrame = floor * CFrame.new(piece.at) * part.CFrame.Rotation
 		part.Parent = if name == "Lid" or (name == "Glow" and rig.glowOnLid) then lid else model
 		if name == "Glow" then
 			local light = Instance.new("PointLight")
