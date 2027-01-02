@@ -27,8 +27,10 @@ function DropBag.make(floor: CFrame): BasePart
 	for name, piece in pieces do
 		local mesh = art and art:FindFirstChild(name)
 		local part: BasePart
+		local turn = CFrame.identity
 		if mesh then
 			part = mesh:Clone() :: BasePart
+			turn = part.CFrame.Rotation -- Studio turns imported meshes half round; the file turns them back
 		else
 			-- Plain shapes until the model is uploaded.
 			part = Instance.new("Part")
@@ -38,7 +40,7 @@ function DropBag.make(floor: CFrame): BasePart
 		end
 		part.Name = name
 		still(part)
-		part.CFrame = floor * CFrame.new(piece.at)
+		part.CFrame = floor * CFrame.new(piece.at) * turn
 		if name == "Glow" then
 			part.Material = Enum.Material.Neon
 			part.Color = Rig.light

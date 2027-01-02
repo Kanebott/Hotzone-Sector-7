@@ -133,6 +133,16 @@ World.advance(1.5)
 Check.that(request(a, "TakeLoot", a.received.ContainerSync.id, 0), "pick it up again")
 Check.equal(World.workspace.Bag, dropped, "the emptied bag stays")
 Check.equal(dropped.Gear.Transparency, 1, "with nothing sticking out")
+do
+	-- The uploaded meshes stand turned in the file, and have to keep that turn.
+	local art = World.game:GetService("ReplicatedStorage"):FindFirstChild("DropBag")
+	Check.that(art and art:FindFirstChild("Body"), "the model is in the game")
+	local bag = run(server.Systems.DropBag).make(CF.new(0, 0, 0))
+	for _, name in { "Body", "Gear", "Glow" } do
+		Check.near((bag[name].CFrame.Position - art[name].CFrame.Position).Magnitude, 0, 0.001, `{name} sits where it was modelled`)
+		Check.near(bag[name].CFrame.LookVector:Dot(art[name].CFrame.LookVector), 1, 0.001, `{name} faces the way it was modelled`)
+	end
+end
 Check.that(dropped.ProximityPrompt.ObjectText:find("empty"), "and says so")
 
 -- Splitting a stack
