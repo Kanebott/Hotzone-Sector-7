@@ -14,5 +14,7 @@ through a wall.
 Model and pictures are uploaded (2 Jan 2027) and their ids are in. Do not run `make.py` again: the uploaded mesh has to stay the same.
 Still to do: look at it in Studio.
 
+`MapCrates` had the same need: the meshes of the special crates now keep their turn too.
+
 Build 6 is assembled on `claude/project-thread-uk8h4v` ("Fix loadout weight and second flashlight"). Its `packed` field is dropped by `Inventory.take` and `add` on purpose, so gear
 picked up from a bag weighs full.

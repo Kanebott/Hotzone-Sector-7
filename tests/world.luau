@@ -903,6 +903,7 @@ function World.mount(sourcemapPath)
 	replace(shared, shared:FindFirstChild("Weapons"), "assets/weapons/Weapons.rbxm")
 	replace(shared, shared:FindFirstChild("Attachments"), "assets/weapons/Attachments.rbxm")
 	replace(shared, shared:FindFirstChild("DropBag"), "assets/crates/DropBag.rbxm")
+	replace(shared, shared:FindFirstChild("Crates"), "assets/crates/Crates.rbxm")
 end
 
 -- Marker parts the grey Placeholder lobby does not have: { Folder = { "PartName", ... } }. Call before startServer.
