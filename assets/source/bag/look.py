@@ -1,4 +1,4 @@
-"""blender -b --factory-startup --python look.py -- outdir [samples] [views]: renders the bag full and emptied, lit like the crates"""
+"""blender -b --factory-startup --python look.py -- outdir [samples] [views] [baked]: renders the bag full and emptied, lit like the crates"""
 import os
 import sys
 import traceback
@@ -52,17 +52,20 @@ def dark(out, n):
     kit.shot(out + '/bag_dark.jpg', (-195, -480, 300), (0, 0, 35), 50, (1100, 1000), n)
 
 
-def main(out, samples='24', views='front'):
+def main(out, samples='24', views='front', *rest):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.preferences.addons.get('cycles') or bpy.ops.preferences.addon_enable(module='cycles')
-    k = bag.drop_bag()
-    for n, q in k.parts.items():
-        for o in sorted(q, key=lambda o: -len(o.data.polygons))[:6]:
-            print('@@  ', n, o.data.materials[0].name, len(o.data.polygons), o['bevel'])
-    P = k.finish()
+    if 'baked' in rest:                                      # as the game shows it
+        with bpy.data.libraries.load(os.path.join(H, 'baked', 'DropBag.blend')) as (x, y):
+            y.objects = [n for n in x.objects if n.startswith('DropBag_')]
+        for o in y.objects:
+            bpy.context.scene.collection.objects.link(o)
+        P = {o.name.split('_')[1]: o for o in y.objects}
+    else:
+        P = bag.drop_bag().finish()
     for n, o in P.items():
         print('@@', n, len(o.data.polygons), [round(c, 1) for c in o.dimensions], flush=True)
-    P['Glow'].data.materials.clear(), P['Glow'].data.materials.append(cl['glow']('g', k.at['light']))
+    P['Glow'].data.materials.clear(), P['Glow'].data.materials.append(cl['glow']('g', (1, .55, .2)))
     me = bpy.data.meshes.new('f')
     me.from_pydata([(-40000, -40000, 0), (40000, -40000, 0), (40000, 40000, 0), (-40000, 40000, 0)], [], [(0, 1, 2, 3)])
     f = bpy.data.objects.new('floor', me)

@@ -96,6 +96,12 @@ def skin(seed=4):
     kit.bake_modifiers(o)
     sc.frame_set(1)
     P = np.array([v.co for v in o.data.vertices]) / S
+    Q = P.reshape(NX + 1, NA, 3)                             # the sharpest creases fold into themselves: ironed a little
+    free = 1 - np.array(pin).reshape(NX + 1, NA, 1)[1:-1]
+    for _ in range(3):
+        near = (Q[:-2] + Q[2:] + np.roll(Q, 1, 1)[1:-1] + np.roll(Q, -1, 1)[1:-1]) / 4
+        Q[1:-1] += (near - Q[1:-1]) * .6 * free
+    P = Q.reshape(-1, 3)
     P[:, 2] -= P[:, 2].min()
     bpy.data.objects.remove(o), bpy.data.objects.remove(fo)
     return P, F

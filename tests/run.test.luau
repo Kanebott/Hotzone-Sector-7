@@ -131,7 +131,9 @@ Check.that(dropped ~= nil, "a bag lies on the ground")
 dropped.ProximityPrompt.Triggered.fire(a)
 World.advance(1.5)
 Check.that(request(a, "TakeLoot", a.received.ContainerSync.id, 0), "pick it up again")
-Check.equal(World.workspace.Bag, nil, "the empty bag is gone")
+Check.equal(World.workspace.Bag, dropped, "the emptied bag stays")
+Check.equal(dropped.Gear.Transparency, 1, "with nothing sticking out")
+Check.that(dropped.ProximityPrompt.ObjectText:find("empty"), "and says so")
 
 -- Splitting a stack
 local function rounds()
@@ -149,6 +151,28 @@ Check.that(not request(a, "SplitItem", ammoUid, 0), "cannot drop nothing")
 World.advance(2)
 Check.that(request(a, "SplitItem", ammoUid, 5), "drop part of a stack")
 Check.equal(rounds().n, had - 5, "the rest stays")
+Check.equal(World.workspace.Bag, dropped, "it goes into the bag that is there")
+Check.equal(dropped.Gear.Transparency, 0, "which is full again")
+Check.that(not dropped.ProximityPrompt.ObjectText:find("empty"), "and no longer called empty")
+do
+	-- What lies on another floor or behind a wall is never mixed in: nobody would find it there.
+	local LootService = run(server.Systems.LootService)
+	local function bagAt(offset)
+		return LootService.spawn("Bag", dropped.Position + offset, { { uid = 1, id = "Bandage", n = 1 } })
+	end
+	Check.that(bagAt(V3.new(0, 5, 0)).part ~= dropped, "a bag on the floor above is another one")
+	World.raycast = function(from, reach)
+		return if reach.X ~= 0 or reach.Z ~= 0 then { Position = from + reach / 2 } else nil
+	end
+	Check.that(bagAt(V3.new(4, 0, 0)).part ~= dropped, "and so is one behind a wall")
+	World.raycast = nil
+	Check.equal(bagAt(V3.new(-4, 0, 0)).part, dropped, "close by it is the same")
+	local first = nil
+	for _, stack in LootService.spawn("Bag", dropped.Position, { { uid = 1, id = "Bandage", n = 1 } }).items do
+		first = first or stack
+	end
+	Check.equal(first.id:match("^Ammo") ~= nil, true, "with what was in it")
+end
 World.workspace.Bag.ProximityPrompt.Triggered.fire(a)
 World.advance(1.5)
 Check.equal(a.received.ContainerSync.items[1].n, 5, "the bag holds the part")
