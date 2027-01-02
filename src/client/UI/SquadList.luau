@@ -12,7 +12,7 @@ local State = require("../Controllers/State")
 local ROW = 22
 
 local SquadList = {}
-SquadList.Top = 174 -- under the status panel and the "No PvP" badge
+SquadList.Top = 200 -- under the status panel, the microphone and the "No PvP" badge
 
 -- How far down it pushes what stands below, in HUD units.
 function SquadList.height(count: number): number

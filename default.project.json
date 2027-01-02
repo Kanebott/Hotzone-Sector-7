@@ -24,6 +24,7 @@
       "StarterCharacterScripts": { "$path": "src/character" },
       "StarterCharacter": { "$path": { "optional": "assets/character/StarterCharacter.rbxm" } }
     },
+    "VoiceChatService": { "$properties": { "UseAudioApi": "Enabled", "EnableDefaultVoice": true } },
     "StarterGui": { "$properties": { "ScreenOrientation": "LandscapeSensor" } },
     "Workspace": {
       "$properties": { "StreamingEnabled": true, "StreamingMinRadius": 192, "StreamingTargetRadius": 1024 }
