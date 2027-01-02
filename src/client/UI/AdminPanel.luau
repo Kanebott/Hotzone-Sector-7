@@ -140,7 +140,7 @@ pages.Players = function()
 end
 
 pages.Teleport = function()
-	button("Where I look [T]", function()
+	button("Where I look [J]", function()
 		toAim("tp")
 	end, "green")
 	local match = State.match
@@ -307,7 +307,7 @@ local function build()
 		end
 		if input.KeyCode == Enum.KeyCode.F4 then
 			toggle()
-		elseif input.KeyCode == Enum.KeyCode.T and not processed then
+		elseif input.KeyCode == Enum.KeyCode.J and not processed then
 			toAim("tp")
 		end
 	end)

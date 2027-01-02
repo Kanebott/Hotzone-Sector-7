@@ -1,6 +1,6 @@
 # Developer tools
 
-Panel: **F4** or the DEV button. **T** teleports to where you look. While flying: Space up, Left Ctrl down.
+Panel: **F4** or the DEV button. **J** teleports to where you look. While flying: Space up, Left Ctrl down.
 
 Who: the UserIds in `src/server/Services/Admins.luau` (apex_minecraft, Kanebott10). The server checks every action.
 
