@@ -66,6 +66,11 @@ local function fit(floor: CFrame, facing: number, side: boolean): CFrame
 	return best
 end
 
+-- The same for a bag, which lies across.
+function Bodies.lay(floor: CFrame, facing: number): CFrame
+	return fit(floor, facing, true)
+end
+
 -- The copy of the character, lying at `floor`. Not in the world yet.
 function Bodies.make(run: Runs.Run, floor: CFrame): Model?
 	local character = run.root.Parent or StarterPlayer:FindFirstChild("StarterCharacter")

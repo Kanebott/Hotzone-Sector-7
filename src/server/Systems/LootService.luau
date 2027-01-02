@@ -24,6 +24,8 @@ local Goggles = require(Shared.Models.Goggles)
 local RadiationService = require(script.Parent.RadiationService)
 local NoiseService = require(script.Parent.NoiseService)
 local Runs = require(script.Parent.Runs)
+local Bodies = require(script.Parent.Bodies)
+local DropBag = require(script.Parent.DropBag)
 
 type Stack = Types.Stack
 export type Container = {
@@ -34,13 +36,14 @@ export type Container = {
 	items: { Stack },
 	part: BasePart,
 	prompt: ProximityPrompt,
-	temporary: boolean, -- made by the game: bags vanish when empty
-	stays: boolean?, -- a dead player: lies there until the match is over
+	temporary: boolean, -- made by the game: gone when it is empty, unless it stays
+	stays: boolean?, -- a dead player or what a player dropped: lies there until the match is over
 	body: Model?,
 	opened: boolean,
 }
 
 local BAG_MERGE_DISTANCE = 6
+local BAG_MERGE_HEIGHT = 3 -- never with a bag on another floor
 local LEAVE_SLACK = 4 -- the prompt and the server see slightly different positions
 local EYE = Vector3.new(0, 1.5, 0) -- above the root part
 
@@ -61,14 +64,18 @@ local function inReach(run: Runs.Run, container: Container): boolean
 		and Box.distance(part.CFrame, part.Size, run.root.Position) <= Game.InteractDistance + LEAVE_SLACK
 end
 
-local function inSight(run: Runs.Run, container: Container): boolean
-	local characters = {}
+local function characters(): { Instance }
+	local list = {}
 	for _, other in Runs.all() do
 		if other.root then
-			table.insert(characters, other.root.Parent :: Instance)
+			table.insert(list, other.root.Parent :: Instance)
 		end
 	end
-	return Sight.sees(container.part, run.root.Position + EYE, characters)
+	return list
+end
+
+local function inSight(run: Runs.Run, container: Container): boolean
+	return Sight.sees(container.part, run.root.Position + EYE, characters())
 end
 
 local function inRange(run: Runs.Run, container: Container): boolean
@@ -98,8 +105,11 @@ local function remove(container: Container)
 	container.part:Destroy()
 end
 
--- A body shows only what is still on it.
+-- A body shows only what is still on it, a bag whether anything is in it.
 local function dress(container: Container)
+	if container.type == "Bag" then
+		DropBag.show(container.part, #container.items > 0)
+	end
 	local body = container.body
 	if not body then
 		return
@@ -130,8 +140,9 @@ local function changed(container: Container)
 		return
 	end
 	dress(container)
-	if #container.items == 0 and container.stays then
-		container.prompt.ObjectText = `{container.name} (empty)` -- already searched, so others need not
+	if container.stays then
+		-- Already searched, so others need not.
+		container.prompt.ObjectText = if #container.items == 0 then `{container.name} (empty)` else container.name
 	end
 	for _, other in Runs.all() do
 		if other.viewing == container.id then
@@ -264,47 +275,77 @@ function LootService.clear()
 	table.clear(containers)
 end
 
-local function place(kind: "Bag" | "Remains" | "Artifact", position: Vector3, items: { Stack }): Container
+local function place(kind: "Bag" | "Remains" | "Artifact", at: CFrame, items: { Stack }): Container
 	local own: { Stack } = {}
 	for _, stack in items do
 		Inventory.add(own, nextUid, stack.id, stack.n, stack.dur, stack.bound, stack.mods)
 	end
-	local part = Instance.new("Part")
-	part.Name = kind
-	part.Size = if kind == "Artifact" then Vector3.new(1.2, 1.2, 1.2) else Vector3.new(2.4, 1.2, 1.6)
-	part.Position = position
-	part.Anchored = true
-	part.CanCollide = false
-	part.CanQuery = false
-	part.Color = Color3.fromRGB(74, 70, 52)
-	part.Material = if kind == "Artifact" then Enum.Material.Neon else Enum.Material.Fabric
+	local part: BasePart
+	if kind == "Bag" then
+		part = DropBag.make(at)
+	else
+		part = Instance.new("Part")
+		part.Name = kind
+		part.Size = if kind == "Artifact" then Vector3.new(1.2, 1.2, 1.2) else Vector3.new(2.4, 1.2, 1.6)
+		part.Position = at.Position
+		part.Anchored = true
+		part.CanCollide = false
+		part.CanQuery = false
+		part.Color = Color3.fromRGB(74, 70, 52)
+		part.Material = if kind == "Artifact" then Enum.Material.Neon else Enum.Material.Fabric
+	end
 	part.Parent = workspace
 	local config = Containers.Special[kind]
 	return register(part, kind, config.name, config.seconds, own, true)
 end
 
--- Puts items on the ground. A bag dropped next to another bag is added to it.
+-- The bag on this spot of the ground that new things go into: close by, on the same floor and not behind a wall.
+local function bagAt(spot: Vector3): Container?
+	for _, container in containers do
+		if container.type == "Bag" then
+			local away = container.part.Position - spot
+			if away.Magnitude <= BAG_MERGE_DISTANCE and math.abs(away.Y) <= BAG_MERGE_HEIGHT and Sight.sees(container.part, spot + EYE, characters()) then
+				return container
+			end
+		end
+	end
+	return nil
+end
+
+local function bag(floor: CFrame, items: { Stack }, stays: boolean): Container
+	local container = bagAt(floor.Position)
+	if container then
+		for _, stack in items do
+			Inventory.add(container.items, nextUid, stack.id, stack.n, stack.dur, stack.bound, stack.mods)
+		end
+	else
+		container = place("Bag", Bodies.lay(floor, math.random() * 2 * math.pi), items)
+	end
+	local found = container :: Container
+	found.stays = found.stays or stays
+	changed(found)
+	return found
+end
+
+-- What a player drops. The bag lies on the floor under them until the match is over, also when it was emptied.
+function LootService.drop(run: Runs.Run, items: { Stack }): Container
+	return bag(Bodies.floor(run), items, true)
+end
+
+-- What the game itself leaves, `position` a little above the ground. A bag is gone once it is empty.
 function LootService.spawn(kind: "Bag" | "Artifact", position: Vector3, items: { Stack }): Container?
 	if #items == 0 then
 		return nil
 	end
 	if kind == "Bag" then
-		for _, container in containers do
-			if container.type == "Bag" and (container.part.Position - position).Magnitude <= BAG_MERGE_DISTANCE then
-				for _, stack in items do
-					Inventory.add(container.items, nextUid, stack.id, stack.n, stack.dur, stack.bound, stack.mods)
-				end
-				changed(container)
-				return container
-			end
-		end
+		return bag(CFrame.new(position - Vector3.new(0, 0.6, 0)), items, false)
 	end
-	return place(kind, position, items)
+	return place(kind, CFrame.new(position), items)
 end
 
--- A dead player. Unlike a bag this is there even with nothing in it, and stays when it was emptied.
+-- A dead player. This is there even with nothing in it, and stays when it was emptied.
 function LootService.remains(position: Vector3, items: { Stack }, body: Model?): Container
-	local container = place("Remains", position + Vector3.new(0, 0.6, 0), items)
+	local container = place("Remains", CFrame.new(position + Vector3.new(0, 0.6, 0)), items)
 	container.stays = true
 	container.body = body
 	if body then
@@ -378,7 +419,7 @@ function LootService.start()
 		end
 		local dropped = Inventory.take(container.items, uid, stack.n) :: Stack
 		dropped.bound = dropped.bound or run.test
-		LootService.spawn("Bag", run.root.Position - Vector3.new(0, 2.4, 0), { dropped })
+		LootService.drop(run, { dropped })
 		changed(container)
 		return true
 	end)
@@ -402,7 +443,7 @@ function LootService.start()
 			Runs.unpouch(run, uid)
 		end
 		local dropped = Inventory.take(run.items, uid, amount) :: Stack
-		LootService.spawn("Bag", run.root.Position - Vector3.new(0, 2.4, 0), { dropped })
+		LootService.drop(run, { dropped })
 		Runs.checkHeld(run)
 		Runs.sync(run)
 		return true, nil

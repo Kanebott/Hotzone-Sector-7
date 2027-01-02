@@ -10,7 +10,8 @@
       "Attachments": { "$path": { "optional": "assets/weapons/Attachments.rbxm" } },
       "Skins": { "$path": { "optional": "assets/weapons/Skins.rbxm" } },
       "Gear": { "$path": { "optional": "assets/gear" } },
-      "Crates": { "$path": { "optional": "assets/crates/Crates.rbxm" } }
+      "Crates": { "$path": { "optional": "assets/crates/Crates.rbxm" } },
+      "DropBag": { "$path": { "optional": "assets/crates/DropBag.rbxm" } }
     },
     "ServerScriptService": { "Server": { "$path": "src/server" } },
     "ServerStorage": { "Blocks": { "$path": "assets/blocks" }, "Lobby": { "$path": "assets/lobby" } },
