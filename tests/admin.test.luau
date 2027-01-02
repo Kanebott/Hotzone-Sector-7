@@ -1,4 +1,4 @@
--- Developer tools: only the listed accounts, and nothing they do may make value.
+-- Developer tools: only the listed accounts, and a raid with them counts like any other.
 local process = require("@lune/process")
 local roblox = require("@lune/roblox")
 local Check = require("./check")
@@ -48,7 +48,6 @@ Check.equal(other:GetAttribute("Admin"), nil, "nobody else does")
 Check.that(request(other, "RequestDeploy", ROOKIE), "deploy")
 Check.equal(select(2, admin(other, "god")), "NotAllowed", "a stranger is refused")
 Check.equal(select(2, admin(other, "give", 0, "ScrapMetal", 5)), "NotAllowed", "and cannot spawn items")
-Check.equal(Runs.get(other).test, nil, "and nothing happens to their raid")
 
 -- A piece of own gear goes in with Joseph.
 local data = DataService.get(joe)
@@ -59,12 +58,10 @@ Check.that(request(joe, "RequestDeploy", { rookie = false, items = { { uid = mas
 local mine = Runs.get(joe)
 Inventory.add(mine.items, mine.nextUid, "ScrapMetal", 3) -- found before any tool was used
 mine.found.ScrapMetal = 3
-local xp, level = data.progression.xp, data.progression.level
+local xp = data.progression.xp
 
 Check.that(admin(joe, "give", 0, "ScrapMetal", 5), "spawn items")
-Check.equal(mine.test, true, "that makes it a test raid")
-Check.equal(count(mine.items, "ScrapMetal", true), 8, "spawned and found are both bound")
-Check.equal(count(mine.items, "ScrapMetal", false), 0, "none of it is real")
+Check.equal(count(mine.items, "ScrapMetal", false), 8, "spawned and found are both real")
 Check.equal(count(mine.items, "MaskT1", false), 1, "own gear stays real")
 
 Check.that(admin(joe, "god"), "god mode")
@@ -82,18 +79,19 @@ Check.equal(select(2, admin(joe, "kick", KANEBOTT)), "NotAllowed", "no kicking d
 RunEnd.finish(mine, "Extracted")
 World.advance(1)
 local stash = DataService.stash(data)
-Check.equal(count(stash, "ScrapMetal", false), 0, "no spawned or found item reaches the stash")
+Check.equal(count(stash, "ScrapMetal", false), 8, "spawned and found items reach the stash")
 Check.equal(count(stash, "MaskT1", false), 1, "the mask came home")
-Check.equal(data.progression.xp, xp, "no XP")
-Check.equal(data.progression.level, level, "no level")
-Check.equal(data.stats.extractions, 0, "no statistics")
-Check.equal(joe:GetAttribute("TestRaid"), nil, "the mark is gone after the raid")
+local debrief = joe.received.RunEnded
+Check.equal(count(debrief.items, "ScrapMetal", false), 8, "the result screen shows them")
+Check.equal(debrief.lootValue, Inventory.value(debrief.items), "with their value")
+Check.that(debrief.lootValue > 0, "which is not nothing")
+Check.that(data.progression.xp ~= xp, "XP counts")
+Check.equal(data.stats.extractions, 1, "statistics count")
 
--- Helping another player makes theirs a test raid too.
+-- What is given to another player is theirs for real.
 Check.that(admin(joe, "fly"), "fly off")
 Check.that(admin(joe, "god"), "god off")
 Check.that(admin(joe, "give", 777, "ScrapMetal", 2), "give to a player")
-Check.equal(Runs.get(other).test, true, "their raid is a test raid")
-Check.equal(count(Runs.get(other).items, "ScrapMetal", true), 2, "and the item is bound")
+Check.equal(count(Runs.get(other).items, "ScrapMetal", false), 2, "and the item is real")
 
 Check.finish("admin")

@@ -70,8 +70,7 @@ export type Run = {
 	training: ("Steps" | "Exit")?, -- the tutorial: nobody dies; "Exit" once the exit works
 	cooldowns: { [string]: number },
 	lastHit: { cause: string, at: number }?,
-	-- Developer tools (Systems/AdminService). A test raid brings nothing new home.
-	test: boolean?,
+	-- Developer tools (Systems/AdminService).
 	god: boolean?,
 	ghost: boolean?, -- monsters do not notice it
 	free: boolean?, -- flying, noclip or fast: MovementGuard leaves it alone

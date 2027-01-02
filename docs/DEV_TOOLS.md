@@ -13,9 +13,7 @@ Who: the UserIds in `src/server/Services/Admins.luau` (apex_minecraft, Kanebott1
 | Enemies | spawn any monster, remove all |
 | World | day, night, automatic |
 
-Value is loss or gain, so the tools cannot make any:
-- A spawned item is bound: it never reaches a stash, a trade booth or the trader.
-- A raid a tool touched is a **test raid** for that player. Their own gear comes home or is lost as usual; nothing
-  found does, and it counts for no XP, quests, season or statistics. XP and quests stop from the moment it starts.
-- Monsters spawned with the tools give nothing.
-- There is deliberately no command for rubles or for putting items into a stash.
+A raid in which the tools are used counts like any other (Joseph's choice):
+- Spawned items are real: they go to the stash on extraction and can be sold and traded.
+- Loot, XP, quests, season and statistics all count, and so do kills of spawned monsters.
+- There is no command for rubles or for putting items straight into a stash.
